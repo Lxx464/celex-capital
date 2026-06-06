@@ -1,0 +1,23 @@
+{
+  "name": "Celex Strategy – Portfolio Tracker",
+  "short_name": "Celex Strategy",
+  "description": "Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden. Echtzeit-Kurse, CSV-Import und Dividendenanalyse.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141938",
+  "theme_color": "#141938",
+  "lang": "de",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

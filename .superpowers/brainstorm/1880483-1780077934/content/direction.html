@@ -1,0 +1,153 @@
+<h2>Design Direction</h2>
+<p class="subtitle">Three interpretations of "black-white minimalist" — pick the one that feels right</p>
+
+<div class="cards">
+
+  <!-- Option A: Ink -->
+  <div class="card" data-choice="ink" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0c0c0c;padding:20px;font-family:'Helvetica Neue',Helvetica,sans-serif;">
+      <!-- Mini nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;margin-bottom:14px;">
+        <span style="color:#fff;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;">Portfolio</span>
+        <div style="display:flex;gap:10px;">
+          <span style="color:rgba(255,255,255,0.35);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Overview</span>
+          <span style="color:rgba(255,255,255,0.35);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Analysis</span>
+          <span style="color:#fff;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;border-bottom:1px solid #fff;padding-bottom:1px;">Holdings</span>
+        </div>
+      </div>
+      <!-- Summary row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+        <div style="border:1px solid rgba(255,255,255,0.1);padding:8px 10px;border-radius:4px;">
+          <div style="color:rgba(255,255,255,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total Value</div>
+          <div style="color:#fff;font-size:13px;font-weight:400;">€24,812</div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.1);padding:8px 10px;border-radius:4px;">
+          <div style="color:rgba(255,255,255,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Today</div>
+          <div style="color:#e8e8e8;font-size:13px;font-weight:400;">+2.4%</div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.1);padding:8px 10px;border-radius:4px;">
+          <div style="color:rgba(255,255,255,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total P&L</div>
+          <div style="color:#fff;font-size:13px;font-weight:400;">+€3,241</div>
+        </div>
+      </div>
+      <!-- Holding row -->
+      <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="color:#fff;font-size:9.5px;letter-spacing:0.06em;">Apple Inc.</span>
+          <span style="color:rgba(255,255,255,0.5);font-size:9px;">AAPL</span>
+          <span style="color:#e0e0e0;font-size:9.5px;">€8,420</span>
+          <span style="color:rgba(255,255,255,0.7);font-size:9px;">+1.8%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;">
+          <span style="color:#fff;font-size:9.5px;letter-spacing:0.06em;">MSCI World</span>
+          <span style="color:rgba(255,255,255,0.5);font-size:9px;">ETF</span>
+          <span style="color:#e0e0e0;font-size:9.5px;">€6,100</span>
+          <span style="color:rgba(255,255,255,0.7);font-size:9px;">+0.4%</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Ink</h3>
+      <p>True near-black (#0c0c0c) background. Stark, editorial — like a Bloomberg terminal reimagined. High contrast, all accent removed. Data floats in darkness.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Paper -->
+  <div class="card" data-choice="paper" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f9f8f6;padding:20px;font-family:'Helvetica Neue',Helvetica,sans-serif;">
+      <!-- Mini nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,0.1);padding-bottom:10px;margin-bottom:14px;">
+        <span style="color:#0d0d0d;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;">Portfolio</span>
+        <div style="display:flex;gap:10px;">
+          <span style="color:rgba(0,0,0,0.3);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Overview</span>
+          <span style="color:rgba(0,0,0,0.3);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Analysis</span>
+          <span style="color:#0d0d0d;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;border-bottom:1px solid #0d0d0d;padding-bottom:1px;">Holdings</span>
+        </div>
+      </div>
+      <!-- Summary row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+        <div style="border:1px solid rgba(0,0,0,0.1);padding:8px 10px;border-radius:4px;background:#fff;">
+          <div style="color:rgba(0,0,0,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total Value</div>
+          <div style="color:#0d0d0d;font-size:13px;font-weight:400;">€24,812</div>
+        </div>
+        <div style="border:1px solid rgba(0,0,0,0.1);padding:8px 10px;border-radius:4px;background:#fff;">
+          <div style="color:rgba(0,0,0,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Today</div>
+          <div style="color:#1a1a1a;font-size:13px;font-weight:400;">+2.4%</div>
+        </div>
+        <div style="border:1px solid rgba(0,0,0,0.1);padding:8px 10px;border-radius:4px;background:#fff;">
+          <div style="color:rgba(0,0,0,0.35);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total P&L</div>
+          <div style="color:#0d0d0d;font-size:13px;font-weight:400;">+€3,241</div>
+        </div>
+      </div>
+      <!-- Holding row -->
+      <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(0,0,0,0.06);">
+          <span style="color:#0d0d0d;font-size:9.5px;letter-spacing:0.06em;">Apple Inc.</span>
+          <span style="color:rgba(0,0,0,0.4);font-size:9px;">AAPL</span>
+          <span style="color:#1a1a1a;font-size:9.5px;">€8,420</span>
+          <span style="color:rgba(0,0,0,0.55);font-size:9px;">+1.8%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;">
+          <span style="color:#0d0d0d;font-size:9.5px;letter-spacing:0.06em;">MSCI World</span>
+          <span style="color:rgba(0,0,0,0.4);font-size:9px;">ETF</span>
+          <span style="color:#1a1a1a;font-size:9.5px;">€6,100</span>
+          <span style="color:rgba(0,0,0,0.55);font-size:9px;">+0.4%</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Paper</h3>
+      <p>Off-white (#f9f8f6) background with near-black text. Light, clean, print-like — the Financial Times meets a Swiss annual report. Feels open and uncluttered.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Graphite -->
+  <div class="card" data-choice="graphite" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#181818;padding:20px;font-family:'Helvetica Neue',Helvetica,sans-serif;">
+      <!-- Mini nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:10px;margin-bottom:14px;">
+        <span style="color:#f0f0f0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;">Portfolio</span>
+        <div style="display:flex;gap:10px;">
+          <span style="color:rgba(255,255,255,0.28);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Overview</span>
+          <span style="color:rgba(255,255,255,0.28);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;">Analysis</span>
+          <span style="color:#f0f0f0;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.7);padding-bottom:1px;">Holdings</span>
+        </div>
+      </div>
+      <!-- Summary row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+        <div style="border:1px solid rgba(255,255,255,0.07);padding:8px 10px;border-radius:4px;background:rgba(255,255,255,0.04);">
+          <div style="color:rgba(255,255,255,0.28);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total Value</div>
+          <div style="color:#f0f0f0;font-size:13px;font-weight:300;">€24,812</div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.07);padding:8px 10px;border-radius:4px;background:rgba(255,255,255,0.04);">
+          <div style="color:rgba(255,255,255,0.28);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Today</div>
+          <div style="color:#e8e8e8;font-size:13px;font-weight:300;">+2.4%</div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.07);padding:8px 10px;border-radius:4px;background:rgba(255,255,255,0.04);">
+          <div style="color:rgba(255,255,255,0.28);font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Total P&L</div>
+          <div style="color:#f0f0f0;font-size:13px;font-weight:300;">+€3,241</div>
+        </div>
+      </div>
+      <!-- Holding row -->
+      <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <span style="color:#f0f0f0;font-size:9.5px;letter-spacing:0.06em;font-weight:300;">Apple Inc.</span>
+          <span style="color:rgba(255,255,255,0.35);font-size:9px;">AAPL</span>
+          <span style="color:#ddd;font-size:9.5px;font-weight:300;">€8,420</span>
+          <span style="color:rgba(255,255,255,0.55);font-size:9px;">+1.8%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;">
+          <span style="color:#f0f0f0;font-size:9.5px;letter-spacing:0.06em;font-weight:300;">MSCI World</span>
+          <span style="color:rgba(255,255,255,0.35);font-size:9px;">ETF</span>
+          <span style="color:#ddd;font-size:9.5px;font-weight:300;">€6,100</span>
+          <span style="color:rgba(255,255,255,0.55);font-size:9px;">+0.4%</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Graphite</h3>
+      <p>Dark gray (#181818) background, pure white text at light weight (300). Softer than Ink, richer than Paper. Luxurious and calm — closer to the existing vibe but fully desaturated.</p>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,202 @@
+export let latestEurUsd = 1.08;
+export let latestGbpUsd = 1.26;
+
+export function setLatestEurUsd(v) { latestEurUsd = v; }
+export function setLatestGbpUsd(v) { latestGbpUsd = v; }
+
+// Market watch seed data — replaced by live fetch on mount
+export const TICKER_SYMBOLS = [
+  ['^GSPC','S&P 500','num',5704.32,+0.31],['^IXIC','NASDAQ','num',17910.40,+0.52],
+  ['^FTSE','FTSE 100','num',8214.61,-0.18],['^N225','NIKKEI','num',39118.04,+0.42],
+  ['^STOXX50E','STOXX 50','num',4980.20,+0.08],['BTC-USD','BTC','num',62418.00,+1.84],
+  ['GC=F','GOLD','num',2418.20,+0.84],['BZ=F','BRENT','num',82.41,-0.62],
+  ['EURUSD=X','EUR/USD','fx',1.0834,+0.06],['GBPUSD=X','GBP/USD','fx',1.2641,-0.04],
+  ['^TNX','10Y UST','yield',4.218,+0.04],
+];
+
+export function fetchWithTimeout(url, opts = {}, ms = 10000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
+// No-ops kept for import compatibility
+export function resetCrumb() {}
+export async function ensureCrumb() {}
+
+async function fetchSingleChart(sym, ts) {
+  const url = `/yf2/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
+  const r = await fetchWithTimeout(url, {}, 8000);
+  if (!r.ok) return null;
+  const j = await r.json();
+  const meta = j?.chart?.result?.[0]?.meta;
+  if (!meta || !meta.regularMarketPrice) return null;
+  const prev = meta.chartPreviousClose || meta.regularMarketPreviousClose || meta.regularMarketPrice;
+  const pct = prev > 0 ? (meta.regularMarketPrice - prev) / prev * 100 : 0;
+  return {
+    symbol: meta.symbol || sym,
+    price: meta.regularMarketPrice,
+    pct,
+    currency: meta.currency || 'USD',
+  };
+}
+
+export async function fetchBulkQuotes(symbols) {
+  if (!symbols || !symbols.length) return [];
+
+  const uniqueSymbols = [...new Set([...symbols, 'EURUSD=X', 'GBPUSD=X'])];
+  const ts = Date.now();
+
+  console.log(`[Market] Bulk sync for ${uniqueSymbols.length} symbols via v8/chart...`);
+
+  const results = await parallelMap(uniqueSymbols, 8, sym =>
+    fetchSingleChart(sym, ts).catch(() => null)
+  );
+
+  const quotes = results.filter(Boolean);
+
+  quotes.forEach(q => {
+    if (q.symbol === 'EURUSD=X' && q.price > 0) setLatestEurUsd(q.price);
+    if (q.symbol === 'GBPUSD=X' && q.price > 0) setLatestGbpUsd(q.price);
+  });
+
+  console.log(`[Market] Bulk sync: ${quotes.length}/${uniqueSymbols.length} symbols resolved.`);
+  return quotes;
+}
+
+const EUR_EXCH_RE = /\.(DE|F|MU|HM|HA|BE|DU|SG|VI|MI|AS|PA|LS|MC|SW|BR|HE|CO|ST|OL|TG|TI)$/i;
+
+export async function isinToSymbol(query) {
+  if (!query) return null;
+  const cacheKey = 'isin_' + query;
+  try { const c = localStorage.getItem(cacheKey); if (c && c !== '__NONE__') return c; } catch {}
+  try {
+    const ts = Date.now();
+    const r = await fetchWithTimeout(
+      `/yf1/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=5&newsCount=0&_=${ts}`
+    );
+    if (!r.ok) return null;
+    const d = await r.json();
+    const quotes = (d.quotes || []).filter(q => q && q.symbol && q.quoteType !== 'MUTUALFUND');
+    if (!quotes.length) {
+      try { localStorage.setItem(cacheKey, '__NONE__'); } catch {}
+      return null;
+    }
+    const eurFirst = quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes[0];
+    try { localStorage.setItem(cacheKey, eurFirst.symbol); } catch {}
+    return eurFirst.symbol;
+  } catch { return null; }
+}
+
+export function convertToEur(price, currency) {
+  if (!price) return null;
+  if (currency === 'EUR' || currency === 'EURc') return price;
+  if (currency === 'USD') return latestEurUsd > 0 ? price / latestEurUsd : null;
+  if (currency === 'GBp' || currency === 'GBX') {
+    const gbp = price / 100;
+    return (latestEurUsd > 0 && latestGbpUsd > 0) ? gbp / (latestGbpUsd / latestEurUsd) : null;
+  }
+  if (currency === 'GBP') {
+    return (latestEurUsd > 0 && latestGbpUsd > 0) ? price / (latestGbpUsd / latestEurUsd) : null;
+  }
+  return null;
+}
+
+export async function fetchLiveForHolding(h) {
+  let symbol = await isinToSymbol(h.isin);
+  if (!symbol && h.wkn) symbol = await isinToSymbol(h.wkn);
+  if (!symbol && h.name) symbol = await isinToSymbol(h.name);
+  if (!symbol) return null;
+  const quotes = await fetchBulkQuotes([symbol]);
+  const q = quotes[0];
+  if (!q || !q.price) return null;
+  const cur = q.currency || 'EUR';
+  let eurPrice = convertToEur(q.price, cur);
+  if (!eurPrice) return null;
+  return { symbol, price: eurPrice, pct: q.pct, currency: cur };
+}
+
+export async function parallelMap(items, limit, fn) {
+  const results = new Array(items.length);
+  let i = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (true) {
+      const idx = i++;
+      if (idx >= items.length) return;
+      try { results[idx] = await fn(items[idx], idx); } catch { results[idx] = null; }
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+export const REGION_MAP = {
+  'United States':'r_north_america','Canada':'r_north_america','Mexico':'r_north_america',
+  'Germany':'r_europe_dev','France':'r_europe_dev','Switzerland':'r_europe_dev','Netherlands':'r_europe_dev','Sweden':'r_europe_dev','Italy':'r_europe_dev','Spain':'r_europe_dev','Denmark':'r_europe_dev','Finland':'r_europe_dev','Norway':'r_europe_dev','Belgium':'r_europe_dev','Austria':'r_europe_dev','Ireland':'r_europe_dev','Luxembourg':'r_europe_dev','Portugal':'r_europe_dev','Poland':'r_europe_dev','Czech Republic':'r_europe_dev','Hungary':'r_europe_dev','Romania':'r_europe_dev',
+  'United Kingdom':'r_uk',
+  'Japan':'r_japan',
+  'China':'r_emerging','South Korea':'r_asia_dev','Australia':'r_asia_dev','Taiwan':'r_asia_dev','Hong Kong':'r_asia_dev','Singapore':'r_asia_dev','New Zealand':'r_asia_dev','Thailand':'r_emerging',
+  'India':'r_emerging','Brazil':'r_emerging','Indonesia':'r_emerging','South Africa':'r_emerging','Turkey':'r_emerging','Saudi Arabia':'r_emerging','Russia':'r_emerging','Argentina':'r_emerging','Chile':'r_emerging'
+};
+const toRegion = c => REGION_MAP[c] || 'r_others';
+
+export const ETF_EXPOSURE = {
+  'msci world': { r_north_america: 0.70, r_europe_dev: 0.15, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.05 },
+  's&p 500': { r_north_america: 1.0 },
+  'msci emerging': { r_emerging: 1.0 },
+  'stoxx 600': { r_europe_dev: 0.75, r_uk: 0.25 },
+  'ftse all-world': { r_north_america: 0.62, r_europe_dev: 0.14, r_emerging: 0.10, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.04 }
+};
+
+export function getRegionalBreakdown(name, country) {
+  const n = name.toLowerCase();
+  for (const [kw, breakdown] of Object.entries(ETF_EXPOSURE)) { if (n.includes(kw)) return breakdown; }
+  return { [toRegion(country)]: 1.0 };
+}
+
+export function countryFromISIN(isin) {
+  const ISIN_COUNTRY = {US:'United States',CA:'Canada',MX:'Mexico',BR:'Brazil',AR:'Argentina',CL:'Chile',GB:'United Kingdom',DE:'Germany',FR:'France',IT:'Italy',ES:'Spain',NL:'Netherlands',CH:'Switzerland',SE:'Sweden',NO:'Norway',DK:'Denmark',FI:'Finland',AT:'Austria',BE:'Belgium',PT:'Portugal',PL:'Poland',CZ:'Czech Republic',HU:'Hungary',IE:'Ireland',LU:'Luxembourg',JP:'Japan',CN:'China',HK:'Hong Kong',KR:'South Korea',TW:'Taiwan',AU:'Australia',NZ:'New Zealand',SG:'Singapore',IN:'India',TH:'Thailand',ID:'Indonesia',MY:'Malaysia',PH:'Philippines',ZA:'South Africa',SA:'Saudi Arabia',AE:'UAE',IL:'Israel',TR:'Turkey',RU:'Russia'};
+  if (!isin || isin.length < 2) return '';
+  return ISIN_COUNTRY[isin.slice(0,2).toUpperCase()] || '';
+}
+
+export const ETF_DOMICILE = new Set(['IE','LU']);
+
+export const SECTOR_KW = {'Technology':['sap','software','tech','digital','data','systems','ibm','oracle','microsoft','apple','google','alphabet','amazon','meta','nvidia','intel','semiconductor','chip','cloud','asml','ericsson','nokia','infineon'],'Consumer Cyclical':['tesla','volkswagen','vw','bmw','mercedes','daimler','ford','gm','nike','adidas','puma','airbnb','booking'],'Consumer Defensive':['nestle','unilever','procter','henkel','beiersdorf','kellogg','kraft','coca-cola','pepsi','walmart','costco','loreal'],'Healthcare':['biontech','pfizer','roche','novartis','bayer','fresenius','merck','abbott','astrazeneca','johnson','eli lilly','gilead','amgen','moderna','sanofi'],'Financial Services':['allianz','munich re','deutsche bank','commerzbank','ubs','ing','bnp','axa','berkshire','jpmorgan','goldman','blackrock','visa','mastercard','paypal'],'Energy':['shell','bp','total','exxon','chevron','equinor','rwe','eon','orsted','vestas'],'Industrials':['siemens','airbus','boeing','ge','3m','honeywell','caterpillar','lockheed','rheinmetall'],'Basic Materials':['basf','linde','air liquide','dow','freeport','rio tinto','bhp','vale'],'Real Estate':['vonovia','leg','real estate','realty','prologis'],'Communication':['deutsche telekom','telefonica','vodafone','comcast','at&t','disney','netflix','spotify','tencent','alibaba'],'Utilities':['e.on','rwe','engie','enel','iberdrola','dominion','duke']};
+
+export function sectorFromName(name) {
+  if (!name) return '';
+  const n = name.toLowerCase();
+  for (const [sector, kws] of Object.entries(SECTOR_KW)) { if (kws.some(kw => n.includes(kw))) return sector; }
+  return '';
+}
+
+export async function fetchHistory(symbol, range = '3mo') {
+  try {
+    const ts = Date.now();
+    const url = `/yf2/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}&events=div&_=${ts}`;
+    const r = await fetchWithTimeout(url);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const res = j?.chart?.result?.[0];
+    if (!res) return null;
+    const divEvents = Object.values(res.events?.dividends || {});
+    const price = res.meta?.regularMarketPrice || 0;
+    // Yahoo no longer returns trailingAnnualDividendRate in v8/chart meta — sum events directly
+    const annualDiv = divEvents.length > 0
+      ? divEvents.reduce((s, d) => s + (d.amount || 0), 0)
+      : (res.meta?.trailingAnnualDividendRate || 0);
+    const divYield = annualDiv > 0 && price > 0
+      ? annualDiv / price
+      : (res.meta?.trailingAnnualDividendYield || 0);
+    return {
+      timestamps: res.timestamp || [],
+      closes: res.indicators?.quote?.[0]?.close || [],
+      currency: res.meta?.currency || 'EUR',
+      dividends: divEvents,
+      annualDiv,
+      divYield,
+      price,
+    };
+  } catch { return null; }
+}

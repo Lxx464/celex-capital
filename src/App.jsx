@@ -1,0 +1,131 @@
+import { useState, useEffect } from 'react';
+import { LangCtx } from './context/LangCtx';
+import { CurrencyCtx } from './context/CurrencyCtx';
+import { PrivacyCtx } from './context/PrivacyCtx';
+import { mkT } from './lib/translations';
+import { loadSettings, saveSettings } from './lib/settings';
+import NavTabs, { usePlatformHook } from './components/NavTabs';
+import { parsePortfolioCSV } from './lib/csv';
+import { DEMO_HOLDINGS } from './lib/demoData';
+import Copyright from './components/Copyright';
+import Ticker from './components/Ticker';
+import PortfolioTab from './components/PortfolioTab';
+import AnalyseTab from './components/AnalyseTab';
+import DividendenTab from './components/DividendenTab';
+import NewsTab from './components/NewsTab';
+import SettingsPanel from './components/SettingsPanel';
+import GuidePanel from './components/GuidePanel';
+import LegalModal from './components/LegalModal';
+import ErrorBoundary from './components/ErrorBoundary';
+
+export default function App() {
+  const [holdings, setHoldings] = useState(() => {
+    try { const s = localStorage.getItem('port_v2'); return s ? JSON.parse(s) : null; } catch { return null; }
+  });
+  const [syncedAt, setSyncedAt] = useState(() => {
+    try { return localStorage.getItem('port_synced') || null; } catch { return null; }
+  });
+  const [settings, setSettings] = useState(loadSettings);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState(null); // 'privacy' or 'terms'
+  const [activeTab, setActiveTab] = useState('portfolio');
+  const [isDemo, setIsDemo] = useState(false);
+  const platform = usePlatformHook();
+  const t = mkT(settings.lang || 'de');
+
+  const updateSettings = (next) => {
+    const s = typeof next === 'function' ? next(settings) : next;
+    setSettings(s);
+    saveSettings(s);
+  };
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else if (settings.theme === 'light') {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    } else {
+      // Auto
+      root.classList.remove('dark', 'light');
+    }
+  }, [settings.theme]);
+
+  const clearCache = () => {
+    try { Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
+  };
+  const clearAll = () => {
+    setHoldings(null); setSyncedAt(null); setIsDemo(false);
+    try { ['port_v2','port_synced','live_prices_v1','live_updated_at_v1'].forEach(k=>localStorage.removeItem(k)); Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
+  };
+
+  const loadDemo = () => {
+    setHoldings(DEMO_HOLDINGS);
+    setSyncedAt('demo');
+    setIsDemo(true);
+    window.history.replaceState(null, '', '/demo');
+  };
+
+  const exitDemo = () => {
+    clearAll();
+    window.history.replaceState(null, '', '/');
+  };
+
+  // Load demo when navigating directly to /demo
+  useEffect(() => {
+    if (window.location.pathname === '/demo') {
+      setHoldings(DEMO_HOLDINGS);
+      setSyncedAt('demo');
+      setIsDemo(true);
+    }
+  }, []);
+
+  return (
+    <LangCtx.Provider value={settings.lang || 'de'}>
+      <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
+      <PrivacyCtx.Provider value={{ 
+        isPrivacyMode: settings.privacyMode, 
+        setPrivacyMode: (val) => updateSettings(s => ({ ...s, privacyMode: val })) 
+      }}>
+        <div className={`app-root app-root--${platform}`}>
+          <div className="app-main">
+            <NavTabs active={activeTab} onChange={setActiveTab} onOpenSettings={() => setSettingsOpen(true)} onBrandClick={isDemo ? exitDemo : () => setActiveTab('portfolio')} />
+            {settings.showTicker && <Ticker />}
+            <main className="app-content">
+              <ErrorBoundary>
+                {(!holdings || activeTab === 'portfolio') && (
+                  <div className="animate-slide" key={`portfolio-${holdings ? 'data' : 'empty'}-${isDemo}`}>
+                    <PortfolioTab holdings={holdings} setHoldings={setHoldings} syncedAt={syncedAt} setSyncedAt={setSyncedAt} settings={settings} onOpenGuide={() => setGuideOpen(true)} isDemo={isDemo} onLoadDemo={loadDemo} onExitDemo={exitDemo} />
+                  </div>
+                )}
+                {holdings && activeTab === 'analyse' && (
+                  <div className="animate-slide">
+                    <AnalyseTab holdings={holdings} />
+                  </div>
+                )}
+                {holdings && activeTab === 'dividenden' && (
+                  <div className="animate-slide">
+                    <DividendenTab holdings={holdings} />
+                  </div>
+                )}
+                {holdings && activeTab === 'news' && (
+                  <div className="animate-slide">
+                    <NewsTab holdings={holdings} />
+                  </div>
+                )}
+              </ErrorBoundary>
+            </main>
+          </div>
+          <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} onClearCache={clearCache} onClearAll={clearAll} />
+          <GuidePanel open={guideOpen} onClose={() => setGuideOpen(false)} />
+          <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+          <Copyright onOpenLegal={setLegalModal} />
+        </div>
+      </PrivacyCtx.Provider>
+      </CurrencyCtx.Provider>
+    </LangCtx.Provider>
+  );
+}

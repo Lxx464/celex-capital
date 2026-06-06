@@ -1,0 +1,46 @@
+export const eur = n =>
+  (n == null || isNaN(n) ? 0 : n).toLocaleString('de-DE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+export const formatCurrency = (value, currency = 'EUR', eurUsdRate = 1) => {
+  const v = value == null || isNaN(value) ? 0 : value;
+  if (currency === 'USD') {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD',
+      minimumFractionDigits: 2, maximumFractionDigits: 2,
+    }).format(v * (eurUsdRate || 1));
+  }
+  return v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+};
+
+export const safe = (n, fallback = 0) =>
+  n == null || isNaN(n) ? fallback : n;
+
+export function fmtTkr(v, kind) {
+  if (v == null || isNaN(v)) return '—';
+  if (kind === 'fx') return v.toFixed(4);
+  if (kind === 'yield') return v.toFixed(3);
+  const dp = Math.abs(v) >= 10 ? 2 : 4;
+  return v.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+
+export function fmtPct(p, always = true) {
+  if (p == null || isNaN(p)) return '—';
+  const sign = p >= 0 ? '+' : '−';
+  return `${sign}${Math.abs(p).toFixed(2)}%`;
+}
+
+export function fmtLabel(k, t) {
+  const s = t(k);
+  if (s !== k) return s;
+  if (typeof k === 'string' && k.startsWith('r_')) {
+    return k.slice(2).split('_')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+  }
+  return k;
+}
+
+export const maskStyle = (isPrivacy) => isPrivacy ? { filter: 'blur(5px)', transition: 'filter 0.2s ease', opacity: 0.8, pointerEvents: 'none' } : { transition: 'filter 0.2s ease' };
