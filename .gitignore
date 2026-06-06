@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# IDE
+.idea/
+*.iml
+
+# Artifacts
+components.zip
+*.zip
+
+# Design audit (temp)
+DESIGN-IS-2026-06-06/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

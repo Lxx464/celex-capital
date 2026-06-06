@@ -1,0 +1,32 @@
+# Celex Tracker
+
+> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – ohne Registrierung, ohne Datenweitergabe.
+
+Celex Tracker ist eine kostenlose Web-App zur Verwaltung von Wertpapierdepots. Alle Daten werden lokal im Browser gespeichert (localStorage). Es werden keine persönlichen Daten oder Portfoliodaten an Server übertragen.
+
+## Funktionen
+
+- Echtzeit-Aktienkurse via Yahoo Finance
+- Automatische Dividendenberechnung und Jahresübersicht
+- Asset-Allokation Donut-Chart
+- Performance-Chart (historische Entwicklung)
+- CSV-Import aus allen gängigen deutschen Brokern
+- EUR/USD Währungsumrechnung
+- Datenschutz-Modus (Zahlen ausblenden)
+- Kostenlos und werbefrei
+
+## Unterstützte Broker (CSV-Import)
+
+Comdirect, ING, Trade Republic, Scalable Capital, Flatex, Consorsbank und weitere.
+
+## Technologie
+
+- React 18, Vite, Nginx, Docker
+- Keine Backend-Datenbank, keine Nutzerkonten
+- DSGVO-konform
+
+## Links
+
+- App: https://celexstrategy.com/
+- Demo: https://celexstrategy.com/demo
+- Sitemap: https://celexstrategy.com/sitemap.xml

@@ -1,0 +1,14 @@
+Dockerfile
+misc.xml
+.idea/
+.junie/
+.git
+.claude
+CLAUDE.md
+*.png
+*.jpeg
+node_modules
+tests
+playwright.config.js
+run-playwright.sh
+dist

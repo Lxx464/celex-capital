@@ -1,0 +1,143 @@
+import { useState, useMemo } from 'react';
+import { useLang } from '../context/LangCtx';
+import { Copy, ArrowUp, ArrowDown } from 'lucide-react';
+import { eur, safe, maskStyle } from '../lib/utils';
+import { useFmt } from '../context/CurrencyCtx';
+import { usePrivacy } from '../context/PrivacyCtx';
+
+function ClickToCopy({ text, t }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  };
+
+  return (
+    <div className="pm-copy-wrapper" onClick={handleCopy} title="Copy to clipboard">
+      <span className={`pm-ticker-badge ${copied ? 'pm-ticker-badge--copied' : ''}`} style={{ minWidth: 60, display: 'inline-block' }}>
+        {copied ? (t('lang') === 'de' ? 'Kopiert!' : 'Copied!') : text}
+      </span>
+      {!copied && (
+        <Copy className="pm-copy-icon" size={12} strokeWidth={2.5} />
+      )}
+    </div>
+  );
+}
+
+export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set() }) {
+  const t = useLang();
+  const fmt = useFmt();
+  const { isPrivacyMode } = usePrivacy();
+  const [pmTab, setPmTab] = useState('bestaende');
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() => {
+    if (!holdings) return [];
+    const q = search.toLowerCase();
+    const base = !q ? holdings : holdings.filter(h =>
+      (h.name||'').toLowerCase().includes(q) || (h.isin||'').toLowerCase().includes(q) || (h.wkn||'').toLowerCase().includes(q)
+    );
+    return [...base].sort((a,b) => b.value - a.value);
+  }, [holdings, search]);
+
+  return (
+    <div className="portfolio-manager">
+      <div className="dash-controls">
+        <div className="segmented-control">
+          <button className={`segmented-btn${pmTab==='bestaende'?' segmented-btn--active':''}`} onClick={() => setPmTab('bestaende')}>{t('bestaende')}</button>
+          <button className={`segmented-btn${pmTab==='dividenden'?' segmented-btn--active':''}`} onClick={() => setPmTab('dividenden')}>{t('tab_div')}</button>
+        </div>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+          <input 
+            className="search-input" 
+            style={{ height: 38, width: 240, fontSize: 13, padding: '0 16px' }}
+            type="text" 
+            placeholder={t('search_hint')} 
+            value={search} 
+            onChange={e => setSearch(e.target.value)} 
+          />
+        </div>
+      </div>
+
+      {pmTab === 'bestaende' && (
+        <div className="pm-table-wrap">
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
+                <th className="pm-th" style={{ width: '12%' }}>{t('col_symbol')}</th>
+                <th className="pm-th pm-th--r" style={{ width: '12%' }}>{t('col_qty')}</th>
+                <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_value')}</th>
+                <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_day_change')}</th>
+              </tr>
+            </thead>
+            <tbody className="animate-stagger">
+              {filtered.map(h => {
+                const livePct = safe(h.livePct);
+                const gainEur = safe(h.gainEur);
+                const gainPct = safe(h.gainPct);
+                const key = h.isin || h.name;
+                const isUpdated = updatedKeys.has(key);
+                const pnlUp = gainEur >= 0;
+
+                return (
+                  <tr key={key} className="pm-row animate-fade">
+                    <td className="pm-td pm-td--name">
+                      {h.name}
+                      <span className="pm-ticker-isin">{h.isin}</span>
+                    </td>
+                    <td className="pm-td pm-td--mono">
+                      <ClickToCopy text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} t={t} />
+                    </td>
+                    <td className="pm-td pm-td--mono pm-td--r">
+                      <span style={maskStyle(isPrivacyMode)}>{safe(h.qty).toFixed(2)}</span>
+                    </td>
+                    <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
+                      <div className="pm-pnl">
+                        <div className="pm-pnl__top">
+                          <span style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span>
+                        </div>
+                        <div className={`pm-pnl__sub pm-pnl__sub--${pnlUp ? 'up' : 'dn'}`}>
+                          <span style={maskStyle(isPrivacyMode)}>
+                            {pnlUp ? <ArrowUp size={11} /> : <ArrowDown size={11} />} {pnlUp ? '+' : ''}{fmt(gainEur)} ({pnlUp ? '+' : ''}{gainPct.toFixed(1)}%)
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
+                      {h.isLive ? (() => {
+                        const dayChangeEur = safe(h.value) * livePct / 100;
+                        const up = livePct >= 0;
+                        const cls = up ? 'pm-pnl__sub--up' : 'pm-pnl__sub--dn';
+                        return (
+                          <div className="pm-pnl">
+                            <div className={`pm-pnl__top ${cls}`}>
+                              {up ? '+' : ''}{livePct.toFixed(2)}%
+                            </div>
+                            <div className={`pm-pnl__sub ${cls}`}>
+                              <span style={maskStyle(isPrivacyMode)}>
+                                {up ? '+' : ''}{fmt(dayChangeEur)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })() : <span style={{ color: 'var(--fg-mute)', fontFamily: 'var(--mono)', fontSize: 13 }}>—</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      
+      {pmTab !== 'bestaende' && (
+        <div className="tab-loading">
+          {t('module_updating')}
+        </div>
+      )}
+    </div>
+  );
+}

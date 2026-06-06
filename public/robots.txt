@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /favicon.ico
+Allow: /icon.png
+Allow: /apple-touch-icon.png
+
+Sitemap: https://celexstrategy.com/sitemap.xml

@@ -1,0 +1,192 @@
+import { useState, useEffect, useContext, useMemo } from 'react';
+import { useLang, LangCtx } from '../context/LangCtx';
+import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
+import { eur, safe, maskStyle } from '../lib/utils';
+import { usePrivacy } from '../context/PrivacyCtx';
+import { useFmt } from '../context/CurrencyCtx';
+
+export default function DividendenTab({ holdings }) {
+  const t = useLang();
+  const fmt = useFmt();
+  const lang = useContext(LangCtx);
+  const { isPrivacyMode } = usePrivacy();
+  const [divData, setDivData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!holdings || !holdings.length) return;
+    let alive = true;
+    setLoading(true);
+    (async () => {
+      const results = await parallelMap(holdings, 3, async h => {
+        // Proactive symbol resolution
+        let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+        if (!sym || sym === '__NONE__') {
+          sym = await isinToSymbol(h.isin || h.wkn || h.name);
+        }
+        if (!sym || sym === '__NONE__') return null;
+
+        const hist = await fetchHistory(sym, '1y').catch(() => null);
+        if (!hist) return null;
+        
+        const qty = safe(h.qty);
+        const annualDiv = safe(hist.annualDiv);
+        const divYield = safe(hist.divYield);
+        const lastDivs = (hist.dividends || []).sort((a,b) => (b.date||0)-(a.date||0));
+        
+        let freq = 'freq_annual';
+        if (lastDivs.length >= 4) freq = 'freq_quarterly';
+        else if (lastDivs.length >= 2) freq = 'freq_semi';
+        else if (lastDivs.length >= 12) freq = 'freq_monthly';
+
+        return { 
+          name: h.name, sym, qty, val: safe(h.value), isin: h.isin,
+          annualDiv, divYield, lastDivs: lastDivs.slice(0, 4), 
+          annualTotal: qty * annualDiv, freq
+        };
+      });
+      if (!alive) return;
+      setDivData(
+        results
+          .filter(r => r && (r.annualTotal > 0 || r.lastDivs.length > 0))
+          .sort((a,b) => b.annualTotal - a.annualTotal)
+      );
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, [holdings]);
+
+  const { totalAnnual, avgYield, monthlyDist, nextPayout } = useMemo(() => {
+    const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0) || 1;
+    const annualTotal = divData.reduce((s, d) => s + d.annualTotal, 0);
+    const weightedYield = divData.reduce((s, d) => s + (d.divYield * (d.val / totalValue)), 0);
+    
+    // Monthly Distribution (Simple estimate based on last divs)
+    const dist = new Array(12).fill(0);
+    divData.forEach(d => {
+      d.lastDivs.forEach(div => {
+        const month = new Date(div.date * 1000).getMonth();
+        // Since we only have last divs, we extrapolate
+        if (d.freq === 'freq_quarterly') {
+          for(let i=0; i<4; i++) dist[(month + i*3) % 12] += (d.annualTotal / 4);
+        } else if (d.freq === 'freq_monthly') {
+          for(let i=0; i<12; i++) dist[i] += (d.annualTotal / 12);
+        } else if (d.freq === 'freq_semi') {
+          for(let i=0; i<2; i++) dist[(month + i*6) % 12] += (d.annualTotal / 2);
+        } else {
+          dist[month] += d.annualTotal;
+        }
+      });
+    });
+
+    // Find next payout (naive)
+    const nowMonth = new Date().getMonth();
+    let nextM = -1, nextAmt = 0;
+    for (let i = 1; i <= 12; i++) {
+      const m = (nowMonth + i) % 12;
+      if (dist[m] > 0) {
+        nextM = m;
+        nextAmt = dist[m];
+        break;
+      }
+    }
+
+    return { 
+      totalAnnual: annualTotal, 
+      avgYield: weightedYield * 100, 
+      monthlyDist: dist,
+      nextPayout: nextM !== -1 ? { month: nextM, amount: nextAmt } : null
+    };
+  }, [divData, holdings]);
+
+  if (loading && !divData.length) return <div className="tab-loading shell">{t('syncing_data')}</div>;
+  if (!divData.length) return <div className="tab-loading shell">{t('div_empty')}</div>;
+
+  const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const maxDist = Math.max(...monthlyDist, 1);
+
+  return (
+    <div className="shell tab-content">
+      {/* KPI Cards */}
+      <div className="summary" style={{ marginBottom: 32 }}>
+        <div className="summary__cell">
+          <div className="summary__label">{t('annual_dividends')}</div>
+          <div className="summary__num">
+            <span style={maskStyle(isPrivacyMode)}>{fmt(totalAnnual)}</span>
+          </div>
+        </div>
+        <div className="summary__cell">
+          <div className="summary__label">{t('avg_yield')}</div>
+          <div className="summary__num">{avgYield.toFixed(2)} %</div>
+        </div>
+        <div className="summary__cell">
+          <div className="summary__label">{t('next_payout')}</div>
+          <div className="summary__num">
+            {nextPayout ? (
+              <span style={{ fontSize: 16, fontWeight: 700 }}>
+                {t('month_' + months[nextPayout.month])} • <span style={maskStyle(isPrivacyMode)}>{fmt(nextPayout.amount)}</span>
+              </span>
+            ) : '—'}
+          </div>
+        </div>
+      </div>
+
+      {/* Monthly Distribution Chart */}
+      <div className="card" style={{ padding: '24px 32px 32px', marginBottom: 32 }}>
+        <div className="dash-title" style={{ marginBottom: 24 }}>{t('history')}</div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: 180, gap: 12 }}>
+          {monthlyDist.map((val, i) => {
+            const h = (val / maxDist) * 100;
+            const isHighest = val === maxDist && val > 0;
+            return (
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                <div style={{ 
+                  width: '100%', 
+                  height: `${Math.max(h, 2)}%`, 
+                  background: isHighest ? '#0066FF' : 'var(--blue)', 
+                  opacity: isHighest ? 1 : 0.4,
+                  borderRadius: '4px 4px 0 0',
+                  transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)'
+                }} />
+                <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--fg-mute)', textTransform: 'uppercase' }}>{t('month_' + months[i])}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Detailed Position List */}
+      <div className="pm-table-wrap animate-slide" style={{ animationDelay: '0.1s' }}>
+        <table className="pm-table">
+          <thead>
+            <tr>
+              <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
+              <th className="pm-th pm-th--r">{t('col_ex_date')}</th>
+              <th className="pm-th pm-th--r">{t('col_freq')}</th>
+              <th className="pm-th pm-th--r">{t('col_amount')}</th>
+            </tr>
+          </thead>
+          <tbody className="animate-stagger">
+            {divData.map(d => {
+              const lastDiv = d.lastDivs[0];
+              const exDate = lastDiv ? new Date(lastDiv.date * 1000).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day:'2-digit', month:'2-digit' }) : '—';
+              return (
+                <tr key={d.sym} className="pm-row">
+                  <td className="pm-td pm-td--name">
+                    {d.name}
+                    <span className="pm-ticker-isin">{d.isin || d.sym}</span>
+                  </td>
+                  <td className="pm-td pm-td--mono pm-td--r">{exDate}</td>
+                  <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-mute)' }}>{t(d.freq)}</td>
+                  <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                    <span style={maskStyle(isPrivacyMode)}>{fmt(d.annualTotal)}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
