@@ -161,11 +161,34 @@
 
 
 /* ── Base Reset ───────────────────────────────────────────────────────── */
-* { 
-  box-sizing: border-box; 
-  -webkit-tap-highlight-color: transparent; 
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
   transition: all 0.3s var(--ease-apple);
 }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ambient stealth backdrop — faint navy glow pools over the void */
+.celex-ambient {
+  background:
+    radial-gradient(120% 90% at 12% -10%, rgba(32,39,82,0.55) 0%, rgba(6,8,15,0) 60%),
+    radial-gradient(100% 80% at 100% 0%, rgba(110,139,255,0.10) 0%, rgba(6,8,15,0) 55%),
+    var(--bg-base);
+}
+
+::selection { background: rgba(110,139,255,0.30); color: var(--cream-50); }
+
+/* Slim stealth scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--radius-full); }
+*::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes appleFadeIn {
   from { opacity: 0; transform: scale(0.99) translateY(4px); }
@@ -709,6 +732,218 @@ body { -webkit-font-smoothing: antialiased; }
 .guide-format { margin-top: 24px; padding: 16px; background: var(--bg-sub); border-radius: 12px; }
 .guide-format__label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--fg-mute); margin-bottom: 4px; }
 .guide-format__val { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+
+/* ── Design System Primitives (cx-*) ─────────────────────────────────── */
+
+/* Glass surface — panels, modals */
+.celex-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
+  border: 1px solid var(--border);
+  box-shadow: var(--inset-hairline), var(--shadow-xl);
+  border-radius: var(--radius-2xl);
+}
+
+/* Card surface */
+.cx-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--inset-hairline), var(--shadow-md);
+  border-radius: var(--radius-xl);
+}
+.cx-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Stat block */
+.cx-stat__label {
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  font-weight: 600;
+}
+.cx-stat__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-h2);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Badges */
+.cx-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cx-badge--up      { background: var(--up-soft);      color: var(--up);      }
+.cx-badge--down    { background: var(--down-soft);    color: var(--down);    }
+.cx-badge--signal  { background: var(--signal-soft);  color: var(--signal);  }
+.cx-badge--warning { background: var(--warning-soft); color: var(--warning); }
+
+/* Buttons */
+.cx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--ease-out-soft) 160ms,
+              transform  var(--ease-out-soft) 120ms,
+              box-shadow var(--ease-out-soft) 160ms;
+}
+.cx-btn:active { transform: scale(0.97); }
+.cx-btn--primary  { background: var(--accent); color: var(--accent-ink); }
+.cx-btn--primary:hover { filter: brightness(1.06); box-shadow: var(--glow-accent); }
+.cx-btn--secondary { background: var(--surface-card); color: var(--text-primary); border: 1px solid var(--border); }
+.cx-btn--secondary:hover { background: var(--surface-hover); }
+.cx-btn--ghost    { background: transparent; color: var(--text-secondary); }
+.cx-btn--ghost:hover { background: var(--surface-card); color: var(--text-primary); }
+.cx-btn--danger   { background: var(--down-soft); color: var(--down); }
+.cx-btn--danger:hover { background: rgba(255, 92, 97, 0.22); }
+.cx-btn--sm { padding: 6px 14px; font-size: var(--text-caption); border-radius: var(--radius-sm); }
+
+/* Nav items */
+.cx-navitem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  transition: background var(--ease-out-soft) 160ms, color var(--ease-out-soft) 160ms;
+}
+.cx-navitem:hover { background: var(--surface-hover); color: var(--text-primary); }
+.cx-navitem--active { color: var(--text-primary); }
+.cx-navitem--active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: var(--signal);
+  border-radius: var(--radius-full);
+}
+
+/* Icon buttons */
+.cx-iconbtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: background var(--ease-out-soft) 160ms, color var(--ease-out-soft) 160ms;
+}
+.cx-iconbtn:hover { background: var(--surface-hover); color: var(--text-primary); }
+.cx-iconbtn--bare { background: transparent; border-color: transparent; }
+
+/* Toggle switch */
+.cx-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--ease-out-soft) 260ms, border-color var(--ease-out-soft) 260ms;
+}
+.cx-switch--on { background: var(--accent); border-color: var(--accent); }
+.cx-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--cream-50);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform var(--ease-spring) 260ms;
+}
+.cx-switch--on .cx-switch__thumb { transform: translateX(18px); }
+
+/* Segmented control */
+.cx-seg {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+.cx-seg__btn {
+  padding: 5px 12px;
+  border-radius: calc(var(--radius-sm) - 4px);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--ease-out-soft) 160ms, color var(--ease-out-soft) 160ms;
+}
+.cx-seg__btn:hover { color: var(--text-primary); }
+.cx-seg__btn--active { background: var(--accent); color: var(--accent-ink); }
+
+/* Text input */
+.cx-input {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  outline: none;
+  padding: 7px 14px;
+  transition: border-color var(--ease-out-soft) 160ms, box-shadow var(--ease-out-soft) 160ms;
+}
+.cx-input:focus { border-color: var(--border-strong); box-shadow: var(--ring); }
+.cx-input::placeholder { color: var(--text-tertiary); }
+
+/* Asset row (holdings table row) */
+.cx-assetrow {
+  display: grid;
+  align-items: center;
+  min-height: var(--row-h);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background var(--ease-out-soft) 160ms;
+}
+.cx-assetrow:hover  { background: var(--surface-hover); }
+.cx-assetrow--exp   { background: var(--surface-hover); }
 
 /* ── Utility ──────────────────────────────────────────────────────────── */
 .up { color: var(--green) !important; font-weight: 600; }
