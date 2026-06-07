@@ -817,7 +817,7 @@ body { -webkit-font-smoothing: antialiased; }
 .cx-btn--ghost    { background: transparent; color: var(--text-secondary); }
 .cx-btn--ghost:hover { background: var(--surface-card); color: var(--text-primary); }
 .cx-btn--danger   { background: var(--down-soft); color: var(--down); }
-.cx-btn--danger:hover { background: rgba(255, 92, 97, 0.22); }
+.cx-btn--danger:hover { filter: brightness(1.25); }
 .cx-btn--sm { padding: 6px 14px; font-size: var(--text-caption); border-radius: var(--radius-sm); }
 
 /* Nav items */
