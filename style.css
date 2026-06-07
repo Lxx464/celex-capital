@@ -149,7 +149,9 @@
   --green: var(--up);
   --red: var(--down);
   --blue: var(--signal);
-  --accent-glow: var(--glow-accent);
+  --accent-glow: rgba(241, 235, 221, 0.12);
+  --radius-lg: 24px;
+  --radius-sm: 10px;
   --sans: var(--font-sans);
   --mono: var(--font-mono);
   --ease-apple: var(--ease-out-deep);
