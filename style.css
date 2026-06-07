@@ -1,60 +1,160 @@
-/* ── Institutional Variables & Theme (Apple Hybrid) ───────────────────── */
+/* ── Design System Tokens (Celex Strategy v1) ─────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+
 :root {
-  --bg: #ffffff;
-  --bg-sub: #f5f5f7;
-  --surface: rgba(255, 255, 255, 0.7);
-  --fg: #1d1d1f;
-  --fg-mute: #86868b;
-  --fg-inactive: #a1a1a6;
-  --rule: rgba(0, 0, 0, 0.04);
-  --rule-strong: rgba(0, 0, 0, 0.08);
-  --green: #248a3d;
-  --red: #ff3b30;
-  --blue: #0071e3;
-  --accent: #000000;
-  --accent-glow: rgba(139, 92, 246, 0.12); /* Subtle Violet/Blurple */
-  --sans: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --mono: "SF Mono", "JetBrains Mono", monospace;
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 10px;
-  --glass: saturate(180%) blur(20px);
-  --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
-  --spring-heavy: cubic-bezier(0.16, 1, 0.3, 1);
-}
+  /* ---- Brand anchors ---- */
+  --celex-navy: #141938;
+  --celex-cream: #F1EBDD;
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --bg: #000000;
-    --bg-sub: #161617;
-    --surface: rgba(28, 28, 30, 0.7);
-    --fg: #f5f5f7;
-    --fg-mute: #86868b;
-    --fg-inactive: #48484a;
-    --rule: rgba(255, 255, 255, 0.1);
-    --rule-strong: rgba(255, 255, 255, 0.18);
-    --green: #34c759;
-    --red: #ff453a;
-    --blue: #0a84ff;
-    --accent: #ffffff;
-    --accent-glow: rgba(139, 92, 246, 0.2);
-  }
-}
+  /* ---- Navy substrate ramp ---- */
+  --navy-1000: #06080F;
+  --navy-950:  #090C18;
+  --navy-900:  #0D1122;
+  --navy-850:  #11152C;
+  --navy-800:  #141938;
+  --navy-750:  #191F44;
+  --navy-700:  #202752;
+  --navy-600:  #2B3361;
+  --navy-500:  #3A4377;
 
-.dark {
-  --bg: #000000;
-  --bg-sub: #161617;
-  --surface: rgba(28, 28, 30, 0.7);
-  --fg: #f5f5f7;
-  --fg-mute: #86868b;
-  --fg-inactive: #48484a;
-  --rule: rgba(255, 255, 255, 0.1);
-  --rule-strong: rgba(255, 255, 255, 0.18);
-  --green: #34c759;
-  --red: #ff453a;
-  --blue: #0a84ff;
-  --accent: #ffffff;
-  --accent-glow: rgba(139, 92, 246, 0.2);
+  /* ---- Cream / ink ramp ---- */
+  --cream-50:  #FBF8F1;
+  --cream-100: #F1EBDD;
+  --cream-300: #D8D2C4;
+  --cream-500: #B0AA9C;
+  --cream-700: #6E6A60;
+
+  /* ---- Alpha inks (text hierarchy) ---- */
+  --ink-1: rgba(241, 235, 221, 0.96);
+  --ink-2: rgba(241, 235, 221, 0.64);
+  --ink-3: rgba(241, 235, 221, 0.42);
+  --ink-4: rgba(241, 235, 221, 0.26);
+  --ink-on-cream: #14182E;
+
+  /* ---- Hairlines & glass borders ---- */
+  --line-subtle: rgba(255, 255, 255, 0.05);
+  --line:        rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-top:    rgba(255, 255, 255, 0.18);
+
+  /* ---- Glass surfaces ---- */
+  --glass-1: rgba(255, 255, 255, 0.03);
+  --glass-2: rgba(255, 255, 255, 0.05);
+  --glass-3: rgba(255, 255, 255, 0.08);
+  --glass-tint: rgba(20, 25, 56, 0.55);
+  --scrim: rgba(6, 8, 15, 0.62);
+
+  /* ---- Financial semantics ---- */
+  --up:        #34D88E;
+  --up-bright: #57F0A8;
+  --up-soft:   rgba(52, 216, 142, 0.14);
+  --down:        #FF5C61;
+  --down-bright: #FF7E82;
+  --down-soft:   rgba(255, 92, 97, 0.14);
+
+  /* ---- Signal accents ---- */
+  --signal:      #6E8BFF;
+  --signal-soft: rgba(110, 139, 255, 0.16);
+  --warning:      #FFCB57;
+  --warning-soft: rgba(255, 203, 87, 0.16);
+
+  /* ---- Semantic aliases ---- */
+  --bg-base:       var(--navy-1000);
+  --bg-raised:     var(--navy-950);
+  --surface-card:  var(--glass-2);
+  --surface-hover: var(--glass-3);
+  --surface-glass: var(--glass-tint);
+  --text-primary:   var(--ink-1);
+  --text-secondary: var(--ink-2);
+  --text-tertiary:  var(--ink-3);
+  --text-disabled:  var(--ink-4);
+  --border:        var(--line);
+  --border-subtle: var(--line-subtle);
+  --border-strong: var(--line-strong);
+  --accent:        var(--celex-cream);
+  --accent-ink:    var(--ink-on-cream);
+  --focus-ring:    var(--signal);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+  --fw-light: 300; --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --text-display:  3.5rem;
+  --text-h1:       2.25rem;
+  --text-h2:       1.75rem;
+  --text-h3:       1.375rem;
+  --text-h4:       1.125rem;
+  --text-body-lg:  1.0625rem;
+  --text-body:     0.9375rem;
+  --text-sm:       0.8125rem;
+  --text-caption:  0.75rem;
+  --text-micro:    0.6875rem;
+  --lh-tight: 1.05; --lh-snug: 1.2; --lh-normal: 1.45; --lh-loose: 1.6;
+  --ls-tighter: -0.03em; --ls-tight: -0.015em; --ls-normal: 0;
+  --ls-wide: 0.04em; --ls-wider: 0.12em;
+  --figs-tabular: 'tnum' 1, 'lnum' 1;
+
+  /* ---- Spacing (4px grid) ---- */
+  --space-0: 0; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
+  --gutter: var(--space-6);
+  --content-max: 1200px;
+  --sidebar-w: 264px;
+  --row-h: 56px;
+  --control-h: 40px; --control-h-sm: 32px; --control-h-lg: 48px;
+
+  /* ---- Radii ---- */
+  --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 20px;
+  --radius-xl: 24px; --radius-2xl: 32px; --radius-3xl: 40px; --radius-full: 999px;
+
+  /* ---- Blur ---- */
+  --blur-sm: 12px; --blur: 24px; --blur-lg: 40px; --blur-xl: 64px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.40);
+  --shadow-md: 0 8px 24px -8px rgba(0,0,0,0.55);
+  --shadow-lg: 0 24px 64px -16px rgba(0,0,0,0.65);
+  --shadow-xl: 0 40px 100px -24px rgba(0,0,0,0.72);
+  --inset-hairline: inset 0 1px 0 0 var(--line-top);
+  --inset-edge: inset 0 0 0 1px var(--line);
+
+  /* ---- Glows ---- */
+  --glow-up:     0 0 0 1px rgba(52,216,142,0.30), 0 8px 28px -6px rgba(52,216,142,0.35);
+  --glow-down:   0 0 0 1px rgba(255,92,97,0.30), 0 8px 28px -6px rgba(255,92,97,0.35);
+  --glow-signal: 0 0 0 1px rgba(110,139,255,0.40), 0 8px 28px -6px rgba(110,139,255,0.40);
+  --glow-accent: 0 8px 32px -6px rgba(241,235,221,0.22);
+  --ring: 0 0 0 3px rgba(110,139,255,0.45);
+
+  /* ---- Motion ---- */
+  --ease-out-deep: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-inout:    cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-instant: 90ms; --dur-fast: 160ms; --dur: 260ms; --dur-slow: 440ms; --dur-chart: 700ms;
+
+  /* ---- Privacy ---- */
+  --privacy-blur: 9px;
+
+  /* ── Backward-compat aliases — remove after style.css is fully migrated ── */
+  --bg: var(--bg-base);
+  --bg-sub: var(--bg-raised);
+  --surface: var(--surface-glass);
+  --fg: var(--text-primary);
+  --fg-mute: var(--text-secondary);
+  --fg-inactive: var(--text-tertiary);
+  --rule: var(--border);
+  --rule-strong: var(--border-strong);
+  --green: var(--up);
+  --red: var(--down);
+  --blue: var(--signal);
+  --accent-glow: var(--glow-accent);
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --ease-apple: var(--ease-out-deep);
+  --spring-heavy: var(--ease-out-deep);
+  --glass: blur(var(--blur)) saturate(150%);
 }
 
 /* ── Dark mode surface elevation ─────────────────────────────────────────── */
