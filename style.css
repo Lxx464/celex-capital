@@ -605,76 +605,58 @@ body { -webkit-font-smoothing: antialiased; }
   padding: 0 20px 16px; margin: 0;
 }
 
-/* ── Settings Sheet (macOS Preferences Aesthetic) ─────────────────── */
+/* ── Settings Sheet ──────────────────────────────────────────────────── */
 .sheet-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1999;
-  opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-apple); backdrop-filter: blur(12px);
+  position: fixed; inset: 0; background: var(--scrim); z-index: 1999;
+  opacity: 0; pointer-events: none;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: opacity var(--ease-out-soft) 300ms;
 }
 .sheet-backdrop--open { opacity: 1; pointer-events: all; }
 
 .settings-sheet {
   position: fixed; right: 0; top: 0; bottom: 0; width: 500px;
-  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
-  box-shadow: -20px 0 60px rgba(0,0,0,0.1);
-  z-index: 2000; transform: translateX(100%); 
-  transition: transform 0.6s var(--spring-heavy);
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--inset-hairline), var(--shadow-xl);
+  z-index: 2000; transform: translateX(100%);
+  transition: transform 0.6s var(--ease-out-deep);
   display: flex; flex-direction: column;
-  border-left: 1px solid var(--rule);
 }
 @media (max-width: 600px) { .settings-sheet { width: 100%; } }
 .settings-sheet--open { transform: translateX(0); }
 
-.settings-sheet__header { 
-  display: flex; align-items: center; padding: 32px 40px; 
-  border-bottom: 1px solid var(--rule);
+.settings-sheet__handle {
+  width: 36px; height: 4px; border-radius: var(--radius-full);
+  background: var(--border-strong); margin: 12px auto 0;
 }
-.settings-sheet__title { flex: 1; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-.settings-sheet__close { 
-  width: 32px; height: 32px; border-radius: 50%; background: var(--rule); 
-  border: none; color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center;
-  font-size: 14px; transition: all 0.3s var(--ease-apple);
+.settings-sheet__header {
+  display: flex; align-items: center; padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
 }
-.settings-sheet__close:hover { background: var(--rule-strong); transform: scale(1.1); }
-
+.settings-sheet__title {
+  flex: 1; font-size: 22px; font-weight: 700; letter-spacing: var(--ls-tight);
+  color: var(--text-primary);
+}
+.settings-sheet__close {
+  width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--surface-card); border: 1px solid var(--border);
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--ease-out-soft) 160ms, color var(--ease-out-soft) 160ms;
+}
+.settings-sheet__close:hover { background: var(--surface-hover); color: var(--text-primary); }
 .settings-sheet__body { flex: 1; overflow-y: auto; padding: 12px 0 60px; }
 
 /* ── Settings Rows & Controls ───────────────────────────────────────── */
-.s-section { 
-  padding: 24px 40px; 
-  border-bottom: 1px solid var(--rule);
-}
+.s-section { padding: 24px 40px; border-bottom: 1px solid var(--border-subtle); }
 .s-section:last-child { border-bottom: none; }
-
-.s-label { font-size: 15px; font-weight: 600; color: var(--fg); }
-.s-hint { font-size: 13px; font-weight: 500; color: var(--fg-mute); margin-top: 4px; line-height: 1.4; }
-
-.s-row { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-
-.s-divider { height: 12px; background: #000000; margin: 0; }
-
-
-/* Apple Toggle Switch */
-.s-toggle { 
-  width: 51px; height: 31px; border-radius: 999px; border: none; cursor: pointer; 
-  background: var(--rule-strong); position: relative; transition: background 0.3s var(--ease-apple); 
-  flex-shrink: 0;
-}
-.s-toggle--on { background: var(--green) !important; }
-.s-toggle__knob { 
-  position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; 
-  background: #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.15); 
-  transition: transform 0.3s var(--ease-apple); 
-}
-.s-toggle--on .s-toggle__knob { transform: translateX(20px); }
-
-/* System Buttons */
-.s-action-btn { 
-  padding: 10px 20px; border-radius: var(--radius-sm); border: 1px solid var(--rule); 
-  font-size: 13px; font-weight: 600; background: var(--surface); color: var(--fg); 
-  cursor: pointer; transition: all 0.3s var(--ease-apple); 
-}
-.s-action-btn:hover { background: var(--bg); border-color: var(--rule-strong); transform: scale(1.02); box-shadow: 0 4px 12px var(--accent-glow); }
-.s-action-btn:active { transform: scale(0.97); }
+.s-label { font-size: var(--text-body); font-weight: 600; color: var(--text-primary); }
+.s-hint  { font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+.s-row   { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.s-divider { height: 12px; background: var(--bg-base); margin: 0; }
 .guide-broker { border-bottom: 1px solid var(--rule); }
 .guide-broker__head { 
   width: 100%; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between;
