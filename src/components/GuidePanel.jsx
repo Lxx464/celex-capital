@@ -85,16 +85,16 @@ export default function GuidePanel({ open, onClose }) {
         </div>
         
         <div className="s-section" style={{ paddingBottom: 0 }}>
-          <div className="segmented-control" style={{ width: '100%' }}>
-            <button 
-              className={`segmented-btn${tab==='de'?' segmented-btn--active':''}`} 
+          <div className="cx-seg" style={{ width: '100%' }}>
+            <button
+              className={`cx-seg__btn${tab==='de'?' cx-seg__btn--active':''}`}
               style={{ flex: 1 }}
               onClick={() => setTab('de')}
             >
               {t('guide_tab_de')}
             </button>
-            <button 
-              className={`segmented-btn${tab==='us'?' segmented-btn--active':''}`} 
+            <button
+              className={`cx-seg__btn${tab==='us'?' cx-seg__btn--active':''}`}
               style={{ flex: 1 }}
               onClick={() => setTab('us')}
             >

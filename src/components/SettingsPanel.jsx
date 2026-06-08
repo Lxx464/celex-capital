@@ -20,21 +20,21 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <span className="s-label">{t('lang_label')}</span>
-              <div className="segmented-control">
+              <div className="cx-seg">
                 <button
-                  className={`segmented-btn${settings.lang==='de'?' segmented-btn--active':''}`}
+                  className={`cx-seg__btn${settings.lang==='de'?' cx-seg__btn--active':''}`}
                   onClick={() => set('lang','de')}
                 >
                   {t('lang_de')}
                 </button>
                 <button
-                  className={`segmented-btn${settings.lang==='en'?' segmented-btn--active':''}`}
+                  className={`cx-seg__btn${settings.lang==='en'?' cx-seg__btn--active':''}`}
                   onClick={() => set('lang','en')}
                 >
                   {t('lang_en')}
                 </button>
                 <button
-                  className={`segmented-btn${settings.lang==='zh'?' segmented-btn--active':''}`}
+                  className={`cx-seg__btn${settings.lang==='zh'?' cx-seg__btn--active':''}`}
                   onClick={() => set('lang','zh')}
                 >
                   {t('lang_zh')}
@@ -47,13 +47,13 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <span className="s-label">{t('currency_label')}</span>
-              <div className="segmented-control">
+              <div className="cx-seg">
                 <button
-                  className={`segmented-btn${(settings.displayCurrency||'EUR')==='EUR'?' segmented-btn--active':''}`}
+                  className={`cx-seg__btn${(settings.displayCurrency||'EUR')==='EUR'?' cx-seg__btn--active':''}`}
                   onClick={() => set('displayCurrency','EUR')}
                 >EUR €</button>
                 <button
-                  className={`segmented-btn${settings.displayCurrency==='USD'?' segmented-btn--active':''}`}
+                  className={`cx-seg__btn${settings.displayCurrency==='USD'?' cx-seg__btn--active':''}`}
                   onClick={() => set('displayCurrency','USD')}
                 >USD $</button>
               </div>
@@ -64,11 +64,11 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <span className="s-label">{t('auto_refresh')}</span>
-              <div className="segmented-control">
+              <div className="cx-seg">
                 {[[0,t('s_off')],[30,'30s'],[60,'60s'],[120,'2m']].map(([v,l]) => (
-                  <button 
-                    key={v} 
-                    className={`segmented-btn${settings.refreshInterval===v?' segmented-btn--active':''}`} 
+                  <button
+                    key={v}
+                    className={`cx-seg__btn${settings.refreshInterval===v?' cx-seg__btn--active':''}`}
                     onClick={() => set('refreshInterval',v)}
                   >
                     {l}
@@ -82,11 +82,11 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <span className="s-label">{t('default_sort')}</span>
-              <div className="segmented-control">
+              <div className="cx-seg">
                 {[['value',t('sort_value')],['return',t('sort_return')],['gain',t('sort_gain')]].map(([v,l]) => (
-                  <button 
-                    key={v} 
-                    className={`segmented-btn${settings.defaultSort===v?' segmented-btn--active':''}`} 
+                  <button
+                    key={v}
+                    className={`cx-seg__btn${settings.defaultSort===v?' cx-seg__btn--active':''}`}
                     onClick={() => set('defaultSort',v)}
                   >
                     {l}
@@ -115,11 +115,11 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <span className="s-label">{t('appearance')}</span>
-              <div className="segmented-control">
+              <div className="cx-seg">
                 {[['light',t('light')],['dark',t('dark')],['auto',t('auto')]].map(([v,l]) => (
-                  <button 
-                    key={v} 
-                    className={`segmented-btn${(settings.theme||'auto')===v?' segmented-btn--active':''}`} 
+                  <button
+                    key={v}
+                    className={`cx-seg__btn${(settings.theme||'auto')===v?' cx-seg__btn--active':''}`}
                     onClick={() => set('theme',v)}
                   >
                     {l}

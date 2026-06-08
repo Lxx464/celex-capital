@@ -420,18 +420,6 @@ body { -webkit-font-smoothing: antialiased; }
 .pm-copy-icon   { opacity: 0; color: var(--text-secondary); transition: opacity var(--ease-out-soft) 160ms; }
 .pm-copy-wrapper:hover .pm-copy-icon   { opacity: 0.6; }
 
-.search-input {
-  background: var(--bg-sub);
-  border: 1px solid var(--rule-strong);
-  border-radius: 10px;
-  color: var(--fg);
-  font-family: var(--sans);
-  font-size: 13px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-.search-input:focus { border-color: var(--fg-mute); }
-.search-input::placeholder { color: var(--fg-inactive); }
 
 /* ── Interactive Donut & Allocation Card ────────────────────────────── */
 .donut-card { background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border:1px solid var(--rule); border-radius: 16px; padding:24px; margin-bottom: 24px; }
@@ -664,22 +652,6 @@ body { -webkit-font-smoothing: antialiased; }
 
 .s-divider { height: 12px; background: #000000; margin: 0; }
 
-/* Segmented Control (Apple Style) */
-.segmented-control { 
-  background: var(--rule); padding: 3px; border-radius: 12px; 
-  display: flex; gap: 2px; min-width: fit-content;
-}
-.segmented-btn {
-  padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
-  color: var(--fg-mute); cursor: pointer; transition: all 0.3s var(--ease-apple); border: none; background: none;
-  white-space: nowrap;
-}
-.segmented-btn:hover { color: var(--fg); }
-.segmented-btn--active {
-  background: rgba(255,255,255,0.12) !important; color: var(--fg) !important;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
 
 /* Apple Toggle Switch */
 .s-toggle { 
@@ -977,15 +949,6 @@ body { -webkit-font-smoothing: antialiased; }
   transform: translateY(-1px);
 }
 
-.search-input {
-  background: var(--bg-sub); border: 1px solid var(--rule);
-  border-radius: 10px; color: var(--fg);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.search-input:focus {
-  outline: none; border-color: var(--blue); background: var(--bg);
-  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
-}
 
 .pg-footer-new {
   border-top: 1px solid var(--rule);
