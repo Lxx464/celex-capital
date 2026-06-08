@@ -45,14 +45,14 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
   return (
     <div className="portfolio-manager">
       <div className="dash-controls">
-        <div className="segmented-control">
-          <button className={`segmented-btn${pmTab==='bestaende'?' segmented-btn--active':''}`} onClick={() => setPmTab('bestaende')}>{t('bestaende')}</button>
-          <button className={`segmented-btn${pmTab==='dividenden'?' segmented-btn--active':''}`} onClick={() => setPmTab('dividenden')}>{t('tab_div')}</button>
+        <div className="cx-seg">
+          <button className={`cx-seg__btn${pmTab==='bestaende'?' cx-seg__btn--active':''}`} onClick={() => setPmTab('bestaende')}>{t('bestaende')}</button>
+          <button className={`cx-seg__btn${pmTab==='dividenden'?' cx-seg__btn--active':''}`} onClick={() => setPmTab('dividenden')}>{t('tab_div')}</button>
         </div>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <input 
-            className="search-input" 
-            style={{ height: 38, width: 240, fontSize: 13, padding: '0 16px' }}
+            className="cx-input"
+            style={{ height: 38, width: 240 }}
             type="text" 
             placeholder={t('search_hint')} 
             value={search} 
@@ -123,7 +123,7 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
                             </div>
                           </div>
                         );
-                      })() : <span style={{ color: 'var(--fg-mute)', fontFamily: 'var(--mono)', fontSize: 13 }}>—</span>}
+                      })() : <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>—</span>}
                     </td>
                   </tr>
                 );
