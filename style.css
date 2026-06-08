@@ -330,19 +330,33 @@ body { -webkit-font-smoothing: antialiased; }
 /* ── Summary & KPI Cards ──────────────────────────────────────────────── */
 .summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; margin: 32px 0 40px; }
 @media (max-width: 1024px) { .summary { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
-@media (max-width: 640px) { .summary { grid-template-columns: 1fr; } }
+@media (max-width: 640px)  { .summary { grid-template-columns: 1fr; } }
 
 .summary__cell {
-  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--rule); border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--inset-hairline), var(--shadow-md);
+  border-radius: var(--radius-xl);
   padding: 24px; display: flex; flex-direction: column; gap: 8px;
-  cursor: default;
-  will-change: transform, box-shadow;
+  transition: background var(--ease-out-soft) 160ms, border-color var(--ease-out-soft) 160ms;
 }
 .summary__cell:hover {
-  transform: translateY(-4px) scale(1.01);
-  box-shadow: 0 12px 32px var(--accent-glow);
-  border-color: var(--rule-strong);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.summary__label {
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  font-weight: 600;
+}
+.summary__num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-h2);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 /* ── Dashboard Grid ──────────────────────────────────────────────────────── */
@@ -350,19 +364,24 @@ body { -webkit-font-smoothing: antialiased; }
 @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
 .card {
-  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--rule); border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--inset-hairline), var(--shadow-md);
+  border-radius: var(--radius-xl);
   margin-bottom: 24px; overflow: hidden;
-  will-change: transform, box-shadow;
-  /* Isolate animations to prevent parent scrollbar flicker */
-  contain: paint;
+  transition: border-color var(--ease-out-soft) 160ms;
 }
-.card:hover {
-  border-color: var(--rule-strong);
-  transform: scale(1.01);
-  box-shadow: 0 20px 50px var(--accent-glow);
+.card:hover { border-color: var(--border-strong); }
+.card__header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: var(--text-caption);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  color: var(--text-tertiary);
+  display: flex; justify-content: space-between; align-items: center;
 }
-.card__header { padding: 16px 24px; border-bottom: 1px solid var(--rule); font-weight: 700; text-transform: uppercase; font-size: 12px; color: var(--fg-mute); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); }
 
 /* ── Portfolio Manager Panel ─────────────────────────────────────────── */
 .pm-panel { background: var(--bg); border: 1px solid var(--rule); border-radius: 16px; margin-bottom: 24px; overflow: hidden; }
