@@ -297,20 +297,34 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* ── Market Watch Ticker ──────────────────────────────────────────────── */
 .ticker {
-  background: var(--bg); border-bottom: 1px solid var(--rule);
+  background: var(--glass-1);
+  border-bottom: 1px solid var(--border);
   height: 44px; display: flex; align-items: center; overflow: hidden;
   position: relative;
 }
 .ticker__head {
-  padding: 0 24px 0 32px; font-size: 11px; font-weight: 700; text-transform: uppercase;
-  border-right: 1px solid var(--rule); white-space: nowrap; display: flex; align-items: center; gap: 8px;
-  background: var(--bg); position: relative; z-index: 10; height: 100%;
+  padding: 0 24px 0 32px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-wide);
+  border-right: 1px solid var(--border); white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--glass-1); position: relative; z-index: 10; height: 100%;
+  color: var(--text-secondary);
 }
-@media (max-width: 600px) {
-  .ticker { display: none; }
+.ticker__pip { width: 6px; height: 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+.ticker__pip--live  { background: var(--up);      box-shadow: 0 0 6px var(--up); }
+.ticker__pip--stale { background: var(--warning); }
+.ticker__pip--seed  { background: var(--text-tertiary); }
+@media (max-width: 600px) { .ticker { display: none; } }
+.ticker__track {
+  display: flex; gap: 48px; padding: 0 32px;
+  animation: scroll 120s linear infinite;
 }
-.ticker__track { display: flex; gap: 48px; padding: 0 32px; animation: scroll 120s linear infinite; }
-.ticker__item { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ticker__item {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.ticker__label { color: var(--text-secondary); }
 @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ── Summary & KPI Cards ──────────────────────────────────────────────── */
