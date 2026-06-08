@@ -199,19 +199,19 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
           </div>
         </div>
         <div style={{marginTop:24,display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
-          <button 
-            className="demo-btn" 
-            onClick={e => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-              onLoadDemo(); 
+          <button
+            className="cx-btn cx-btn--primary"
+            onClick={e => {
+              e.preventDefault();
+              e.stopPropagation();
+              onLoadDemo();
             }}
           >
             <Play size={15} strokeWidth={2} style={{marginRight:6,flexShrink:0}} />
             {t('demo_load')}
           </button>
           <span className="demo-btn__hint">{t('demo_hint')}</span>
-          <button className="guide-trigger" onClick={e=>{e.stopPropagation();onOpenGuide();}}>{t('view_guide')}</button>
+          <button className="cx-btn cx-btn--ghost" onClick={e=>{e.stopPropagation();onOpenGuide();}}>{t('view_guide')}</button>
         </div>
         <FAQSection />
       </div>
@@ -251,7 +251,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
               {liveText}
             </span>
           </div>
-          <button className="guide-trigger" style={{ background: 'none', padding: 0 }} onClick={e=>{e.stopPropagation();onOpenGuide();}}>{t('guide_btn').toUpperCase()} <ArrowRight size={12} /></button>
+          <button className="cx-btn cx-btn--ghost" onClick={e=>{e.stopPropagation();onOpenGuide();}}>{t('guide_btn').toUpperCase()} <ArrowRight size={12} /></button>
         </div>
 
         <div className="summary animate-stagger">
