@@ -52,7 +52,7 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
               {mainTabs.map(tab => (
                 <div
                   key={tab.id}
-                  className={`nav__link${active === tab.id ? ' nav__link--active' : ''}`}
+                  className={`cx-navitem${active === tab.id ? ' cx-navitem--active' : ''}`}
                   onClick={() => onChange(tab.id)}
                 >
                   {tab.label}
@@ -64,7 +64,7 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
           <div className="nav__right">
             <button
               onClick={() => setPrivacyMode(!isPrivacyMode)}
-              className="nav__settings-btn"
+              className="cx-iconbtn"
               style={{ marginRight: 4 }}
               aria-label="Toggle Privacy Mode"
             >
@@ -73,7 +73,7 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
 
             <button
               onClick={onOpenSettings}
-              className="nav__settings-btn"
+              className="cx-iconbtn"
               aria-label="Settings"
             >
               <Settings size={20} />
