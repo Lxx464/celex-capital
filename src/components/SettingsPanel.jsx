@@ -101,12 +101,12 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             <div className="s-row">
               <span className="s-label">{t('ticker_bar')}</span>
               <button
-                className={`s-toggle${settings.showTicker?' s-toggle--on':''}`}
-                onClick={() => set('showTicker',!settings.showTicker)}
+                className={`cx-switch${settings.showTicker ? ' cx-switch--on' : ''}`}
+                onClick={() => set('showTicker', !settings.showTicker)}
                 aria-label={t('ticker_bar')}
                 aria-pressed={settings.showTicker}
               >
-                <div className="s-toggle__knob" />
+                <div className="cx-switch__thumb" />
               </button>
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
                 <span className="s-label">{t('isin_cache')}</span>
                 <span className="s-hint">{t('isin_cache_hint')}</span>
               </div>
-              <button className="s-action-btn" onClick={() => { onClearCache(); onClose(); }}>
+              <button className="cx-btn cx-btn--secondary" onClick={() => { onClearCache(); onClose(); }}>
                 {t('clear_cache')}
               </button>
             </div>
@@ -148,12 +148,11 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           <div className="s-section">
             <div className="s-row">
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="s-label" style={{ color: 'var(--red)' }}>{t('delete_portfolio')}</span>
+                <span className="s-label" style={{ color: 'var(--down)' }}>{t('delete_portfolio')}</span>
                 <span className="s-hint">{t('delete_data_hint')}</span>
               </div>
-              <button 
-                className="s-action-btn" 
-                style={{ color: 'var(--red)', borderColor: 'rgba(192,57,43,0.2)', background: 'rgba(192,57,43,0.05)' }}
+              <button
+                className="cx-btn cx-btn--danger"
                 onClick={() => { onClearAll(); onClose(); }}
               >
                 {t('delete_data_btn')}
