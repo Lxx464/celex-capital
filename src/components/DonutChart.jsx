@@ -68,21 +68,21 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
           display: 'flex', flexDirection: 'column', alignItems: 'center'
         }}>
           <span style={{ 
-            fontSize: 11, fontWeight: 600, color: 'var(--fg-mute)', 
+            fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)',
             textTransform: 'uppercase', letterSpacing: '0.08em',
             marginBottom: 2
           }}>
             {hoveredSeg ? hoveredSeg.label : t('total_assets')}
           </span>
-          <span style={{ 
-            fontFamily: 'var(--mono)', fontSize: 20, fontWeight: 800, 
-            color: 'var(--fg)', letterSpacing: '-0.02em', ...maskStyle(isPrivacyMode)
+          <span style={{
+            fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800,
+            color: 'var(--text-primary)', letterSpacing: '-0.02em', ...maskStyle(isPrivacyMode)
           }}>
             {hoveredSeg ? fmt(hoveredSeg.val) : fmt(totalValue)}
           </span>
           {hoveredSeg && (
-            <span style={{ 
-              fontSize: 12, fontWeight: 700, color: 'var(--fg-mute)', marginTop: 2
+            <span style={{
+              fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginTop: 2
             }}>
               {hoveredSeg.pct.toFixed(1)}% {t('allocation_suffix')}
             </span>

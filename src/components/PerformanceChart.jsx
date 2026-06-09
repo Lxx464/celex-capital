@@ -60,8 +60,8 @@ export default function PerformanceChart({ holdings }) {
     return () => { alive = false; };
   }, [holdings, range]);
 
-  if (loading) return <div style={{ padding:'40px 0',textAlign:'center',fontFamily:'var(--mono)',fontSize:'10px',color:'var(--fg-mute)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_loading')}</div>;
-  if (!data.length) return <div style={{ padding:'32px 0',textAlign:'center',fontFamily:'var(--mono)',fontSize:'10px',color:'var(--fg-mute)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_empty')}</div>;
+  if (loading) return <div style={{ padding:'40px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_loading')}</div>;
+  if (!data.length) return <div style={{ padding:'32px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_empty')}</div>;
 
   const vals = data.map(d => d.val);
   const minV = Math.min(...vals), maxV = Math.max(...vals);
@@ -74,7 +74,7 @@ export default function PerformanceChart({ holdings }) {
   const last = vals[vals.length-1], first = vals[0];
   const pct = (last - first) / first * 100;
   const up = pct >= 0;
-  const color = up ? 'var(--green)' : 'var(--red)';
+  const color = up ? 'var(--up)' : 'var(--down)';
   const gradId = 'cg' + range;
   const fmtDate = ts => new Date(ts * 1000).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
 
@@ -100,11 +100,11 @@ export default function PerformanceChart({ holdings }) {
         </defs>
         <polygon points={areaPts} fill={`url(#${gradId})`} />
         <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--fg-mute)" style={maskStyle(isPrivacyMode)}>{fmtDate(data[0].ts)}</text>
-        <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--fg-mute)" textAnchor="end" style={maskStyle(isPrivacyMode)}>{fmtDate(data[data.length-1].ts)}</text>
+        <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" style={maskStyle(isPrivacyMode)}>{fmtDate(data[0].ts)}</text>
+        <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" textAnchor="end" style={maskStyle(isPrivacyMode)}>{fmtDate(data[data.length-1].ts)}</text>
       </svg>
       {coverage < 100 && (
-        <div style={{ fontFamily:'var(--mono)',fontSize:'9px',letterSpacing:'.1em',color:'var(--fg-mute)',textTransform:'uppercase',paddingTop:6 }}>
+        <div style={{ fontFamily:'var(--font-mono)',fontSize:'9px',letterSpacing:'.1em',color:'var(--text-secondary)',textTransform:'uppercase',paddingTop:6 }}>
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
         </div>
       )}
