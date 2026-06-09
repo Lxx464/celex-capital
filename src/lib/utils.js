@@ -43,4 +43,4 @@ export function fmtLabel(k, t) {
   return k;
 }
 
-export const maskStyle = (isPrivacy) => isPrivacy ? { filter: 'blur(5px)', transition: 'filter 0.2s ease', opacity: 0.8, pointerEvents: 'none' } : { transition: 'filter 0.2s ease' };
+export const maskStyle = (isPrivacy) => isPrivacy ? { filter: 'blur(9px)', transition: 'filter 0.2s ease', opacity: 0.8, pointerEvents: 'none' } : { transition: 'filter 0.2s ease' };
