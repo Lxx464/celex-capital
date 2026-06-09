@@ -28,13 +28,13 @@ export default function InsightDonut({ segments, label }) {
           offset += dash;
           return el;
         })}
-        <text x={cx} y={cy - 8} textAnchor="middle" fontFamily="monospace" fontSize="10" fill="var(--fg-mute)" letterSpacing=".08em" style={{ textRendering: 'optimizeLegibility' }}>
+        <text x={cx} y={cy - 8} textAnchor="middle" fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" letterSpacing=".08em" style={{ textRendering: 'optimizeLegibility' }}>
           {seg ? seg.label.slice(0, 10) : label}
         </text>
-        <text x={cx} y={cy + 10} textAnchor="middle" fontFamily="serif" fontSize="18" fontWeight="500" fill="var(--fg)" style={{ textRendering: 'optimizeLegibility' }}>
+        <text x={cx} y={cy + 10} textAnchor="middle" fontFamily="serif" fontSize="18" fontWeight="500" fill="var(--text-primary)" style={{ textRendering: 'optimizeLegibility' }}>
           {seg ? `${seg.pct.toFixed(1)}%` : ''}
         </text>
-        <text x={cx} y={cy + 26} textAnchor="middle" fontFamily="monospace" fontSize="9" fill="var(--fg-mute)" style={{ textRendering: 'optimizeLegibility', ...maskStyle(isPrivacyMode) }}>
+        <text x={cx} y={cy + 26} textAnchor="middle" fontFamily="monospace" fontSize="9" fill="var(--text-secondary)" style={{ textRendering: 'optimizeLegibility', ...maskStyle(isPrivacyMode) }}>
           {seg ? fmt(seg.val) : ''}
         </text>
       </svg>

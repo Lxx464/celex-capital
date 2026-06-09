@@ -143,12 +143,12 @@ export default function DividendenTab({ holdings }) {
                 <div style={{ 
                   width: '100%', 
                   height: `${Math.max(h, 2)}%`, 
-                  background: isHighest ? '#0066FF' : 'var(--blue)', 
+                  background: isHighest ? '#0066FF' : 'var(--signal)',
                   opacity: isHighest ? 1 : 0.4,
                   borderRadius: '4px 4px 0 0',
                   transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)'
                 }} />
-                <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--fg-mute)', textTransform: 'uppercase' }}>{t('month_' + months[i])}</span>
+                <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{t('month_' + months[i])}</span>
               </div>
             );
           })}
@@ -177,7 +177,7 @@ export default function DividendenTab({ holdings }) {
                     <span className="pm-ticker-isin">{d.isin || d.sym}</span>
                   </td>
                   <td className="pm-td pm-td--mono pm-td--r">{exDate}</td>
-                  <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-mute)' }}>{t(d.freq)}</td>
+                  <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{t(d.freq)}</td>
                   <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
                     <span style={maskStyle(isPrivacyMode)}>{fmt(d.annualTotal)}</span>
                   </td>
