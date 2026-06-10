@@ -1023,6 +1023,31 @@ h1, h2, h3, h4, h5, h6 {
 .cx-iconbtn:hover { background: var(--surface-hover); color: var(--text-primary); }
 .cx-iconbtn--bare { background: transparent; border-color: transparent; }
 
+/* Privacy toggle pill */
+.cx-privacy {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 6px 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface-card); border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: background 260ms var(--ease-out-soft), color 260ms var(--ease-out-soft), border-color 260ms var(--ease-out-soft);
+}
+.cx-privacy:hover { background: var(--surface-hover); color: var(--text-primary); }
+.cx-privacy:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,139,255,0.45); }
+.cx-privacy__icon { display: inline-flex; color: var(--signal); flex: none; }
+.cx-privacy__label { white-space: nowrap; }
+.cx-privacy--on { color: var(--text-primary); border-color: var(--border-strong); background: rgba(110,139,255,0.10); }
+.cx-privacy--on .cx-switch { background: var(--signal); border-color: transparent; }
+.cx-privacy--on .cx-switch__thumb { transform: translateX(18px); }
+.cx-privacy .cx-switch { pointer-events: none; width: 36px; height: 22px; }
+.cx-privacy .cx-switch__thumb { width: 16px; height: 16px; top: 2px; left: 2px; }
+@media (max-width: 600px) {
+  .cx-privacy { padding: 0 10px; gap: 0; }
+  .cx-privacy__label, .cx-privacy .cx-switch { display: none; }
+}
+
 /* Toggle switch */
 .cx-switch {
   position: relative;
