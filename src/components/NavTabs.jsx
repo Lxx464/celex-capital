@@ -81,7 +81,7 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
               <span className="cx-privacy__icon">
                 {isPrivacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
               </span>
-              <span className="cx-privacy__label">{isPrivacyMode ? 'Show values' : 'Hide values'}</span>
+              <span className="cx-privacy__label">{isPrivacyMode ? t('show_values') : t('hide_values')}</span>
               <span className="cx-switch"><span className="cx-switch__thumb" /></span>
             </button>
 
