@@ -1,0 +1,26 @@
+# Build artifacts
+dist/
+.vite/
+
+# Dependencies
+node_modules/
+
+# Lockfiles
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Media / binary assets
+public/*.png
+public/*.ico
+public/*.jpg
+public/*.webp
+public/*.svg
+
+# Docker / infra
+Dockerfile
+nginx.conf
+
+# Logs & OS noise
+*.log
+.DS_Store

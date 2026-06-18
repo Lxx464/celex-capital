@@ -50,9 +50,9 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
           <button className={`cx-seg__btn${pmTab==='dividenden'?' cx-seg__btn--active':''}`} onClick={() => setPmTab('dividenden')}>{t('tab_div')}</button>
         </div>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <input 
+          <input
             className="cx-input"
-            style={{ height: 38, width: 240 }}
+            style={{ height: 38, width: 240, maxWidth: '100%' }}
             type="text" 
             placeholder={t('search_hint')} 
             value={search} 
