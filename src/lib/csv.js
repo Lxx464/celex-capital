@@ -8,6 +8,32 @@ function parseDE(s) {
   return parseFloat(clean) || 0;
 }
 
+// German-locale number parser — dot is always thousands separator, comma is decimal
+function parseGerman(s) {
+  if (!s || !s.trim() || ['-', 'N/A', '--'].includes(s.trim())) return 0;
+  const clean = s.trim().replace(/\./g, '').replace(',', '.');
+  return parseFloat(clean) || 0;
+}
+
+// Proper RFC-4180 CSV splitter — handles quoted fields that contain the delimiter
+function splitCSV(line, delimiter) {
+  const cells = [];
+  let i = 0, inQuote = false, cell = '';
+  while (i < line.length) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuote && line[i + 1] === '"') { cell += '"'; i += 2; continue; }
+      inQuote = !inQuote; i++;
+    } else if (ch === delimiter && !inQuote) {
+      cells.push(cell.trim()); cell = ''; i++;
+    } else {
+      cell += ch; i++;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
 export function parsePortfolioCSV(text) {
   const rawLines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (rawLines.length < 2) return [];
@@ -36,20 +62,24 @@ export function parsePortfolioCSV(text) {
     }).filter(Boolean);
   }
 
-  const firstLine = rawLines[0];
-  const sc = (firstLine.match(/;/g)||[]).length, cc = (firstLine.match(/,/g)||[]).length;
-  const delimiter = sc >= cc ? ';' : ',';
   let startIdx = 0;
-  if (!/isin|symbol|name|bezeichnung|beschreibung|holding|produkt|titel/i.test(rawLines[0])) {
-    const hIdx = rawLines.findIndex(l => /isin|symbol|name|bezeichnung|holding|produkt|titel/i.test(l));
+  if (!/isin|symbol|name|bezeichnung|beschreibung|holding|produkt|titel|wpnr|wpkurs|bez1|kwww/i.test(rawLines[0])) {
+    const hIdx = rawLines.findIndex(l => /isin|symbol|name|bezeichnung|holding|produkt|titel|wpnr|wpkurs|bez1|kwww/i.test(l));
     if (hIdx > 0) startIdx = hIdx;
   }
   const lines = rawLines.slice(startIdx);
-  const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"(.*)"$/, '$1').replace(/^﻿/, ''));
+  const headerLine = lines[0];
+  const sc = (headerLine.match(/;/g)||[]).length, cc = (headerLine.match(/,/g)||[]).length;
+  const delimiter = sc >= cc ? ';' : ',';
+  const headers = splitCSV(headerLine, delimiter).map(h => h.replace(/^﻿/, ''));
 
   const isZero = headers.includes('Kaufkurs') && headers.includes('Erfolg [EUR]');
-  const isScalable = headers.includes('Bezeichnung') && headers.includes('Einstandskurs') && headers.includes('Einstandswert');
-  const isTR = !isZero && !isScalable && headers.some(h => /durchschn|ø\s*kaufpreis|avg\.?\s*buy/i.test(h));
+  const isScalable = headers.includes('Bezeichnung') && headers.includes('Einstandskurs') && headers.includes('Einstandswert') && !headers.includes('Bestand');
+  // New Smartbroker+ export format (comma-delimited, ALL CAPS headers)
+  const isSmartbrokerNew = headers.includes('MARKTWERT') && headers.includes('GEWINN ABSOLUT');
+  const isSmartbrokerPlus = !isSmartbrokerNew && !isScalable && (headers.some(h => /wpnr|wpkurs|bez1|kwww/i.test(h)) ||
+    (headers.includes('Bezeichnung') && (headers.includes('Bestand') || headers.includes('Einstandskurs') || headers.includes('Einstandswert'))));
+  const isTR = !isZero && !isScalable && !isSmartbrokerNew && !isSmartbrokerPlus && headers.some(h => /durchschn|ø\s*kaufpreis|avg\.?\s*buy/i.test(h));
   const isRobinhood = headers.includes('Average Buy Price') && headers.includes('Equity') && headers.includes('Symbol');
   const isFidelity = headers.includes('Average Cost Basis') && headers.includes('Description') && (headers.includes('Current Value') || headers.includes('Last Price'));
   const isSchwab = headers.includes('Security Type') && headers.includes('Market Value') && headers.includes('Symbol');
@@ -57,7 +87,7 @@ export function parsePortfolioCSV(text) {
 
   return lines.slice(1).map(line => {
     if (!line.trim()) return null;
-    const cells = line.split(delimiter).map(c => c.trim().replace(/^"(.*)"$/, '$1'));
+    const cells = splitCSV(line, delimiter);
     const r = {};
     headers.forEach((h, i) => { r[h] = cells[i] ?? ''; });
 
@@ -74,6 +104,52 @@ export function parsePortfolioCSV(text) {
         qty:parseDE(r['Anzahl']), buyPrice:parseDE(r['Einstandskurs']), buyCost:parseDE(r['Einstandswert']),
         price:parseDE(r['Kurs']), priceDate:'', value:parseDE(r['Kurswert']),
         gainPct:parseDE(r['Erfolg relativ']), gainEur:parseDE(r['Erfolg absolut']) };
+    }
+    if (isSmartbrokerNew) {
+      if (!r['ISIN'] && !r['NAME 1']) return null;
+      // NAME 1 is sometimes the issuer (e.g. "Tradegate AG") — combine with NAME 2 for the full product name
+      const name = [r['NAME 1'], r['NAME 2']].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      // Find quantity column robustly — STÜCKE may encode differently on non-UTF-8 files
+      const qtyH = headers.find(h => /st.cke/i.test(h)) || 'STÜCKE';
+      const einstandskursH = headers.find(h => /einstandskurs\s*pro/i.test(h)) || 'EINSTANDSKURS PRO STÜCK';
+      const marktkursH    = headers.find(h => /marktkurs\s*pro/i.test(h))    || 'MARKTKURS PRO STÜCK';
+      // All monetary values from Smartbroker+ are German-locale — use parseGerman to avoid
+      // misreading "4.031" (four thousand thirty-one) as 4.031 (four point zero three one)
+      const qty      = parseGerman(r[qtyH]);
+      const buyPrice = parseGerman(r[einstandskursH]);
+      const price    = parseGerman(r[marktkursH]);
+      const buyCost  = parseGerman(r['EINSTANDSWERT']);
+      const value    = parseGerman(r['MARKTWERT']);
+      const gainEur  = parseGerman(r['GEWINN ABSOLUT']);
+      const gainPct  = parseGerman(r['GEWINN RELATIV']);
+      return { name, isin: r['ISIN'] || '', wkn: r['WKN'] || '', type: r['ASSETKLASSE'] || 'Asset',
+        qty, buyPrice, buyCost, price, priceDate: r['KURSDATUM'] || '', value, gainEur, gainPct };
+    }
+    if (isSmartbrokerPlus) {
+      const nameK = headers.find(h => /bez1|bezeichnung|name/i.test(h));
+      const isinK = headers.find(h => /isin/i.test(h)) || headers.find(h => /wpnr/i.test(h) && !/id/i.test(h));
+      const wknK = headers.find(h => /wkn/i.test(h)) || headers.find(h => /wpnrid|wpnid/i.test(h));
+      const qtyK = headers.find(h => /nw|bestand|anzahl|stk|stück|shares/i.test(h));
+      const priceK = headers.find(h => /^(wpkurs|kurs)$/i.test(h)) || headers.find(h => /wpkurs|kurs|preis|price/i.test(h));
+      const valueK = headers.find(h => /^(kwww|wert|kurswert)$/i.test(h)) || headers.find(h => /kwww|wert|kurswert|value/i.test(h));
+      const buyPK = headers.find(h => /einstandskurs|kaufkurs|buy\s*price|avg/i.test(h));
+      const buyCostK = headers.find(h => /einstandswert|kaufwert/i.test(h));
+      const gainEK = headers.find(h => /erfolg\s*absolut|gewinn|p&l/i.test(h));
+      const gainPK = headers.find(h => /erfolg\s*relativ/i.test(h));
+
+      if (!nameK || !qtyK || !r[nameK]) return null;
+
+      const qty = parseDE(r[qtyK]);
+      const price = priceK ? parseDE(r[priceK]) : 0;
+      const value = valueK ? parseDE(r[valueK]) : qty * price;
+      const buyPrice = buyPK ? parseDE(r[buyPK]) : price;
+      const buyCost = buyCostK ? parseDE(r[buyCostK]) : (qty * buyPrice);
+
+      const gainEur = gainEK ? parseDE(r[gainEK]) : (value - buyCost);
+      const gainPct = gainPK ? parseDE(r[gainPK]) : (buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0);
+
+      return { name: r[nameK], isin: isinK ? r[isinK] : '', wkn: wknK ? r[wknK] : '', type: 'Asset',
+        qty, buyPrice, buyCost, price, priceDate: '', value, gainEur, gainPct };
     }
     if (isTR) {
       const nameK = headers.find(h => /^(name|titel|wertpapier|security)$/i.test(h));

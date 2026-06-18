@@ -38,11 +38,20 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
       <nav className={`nav nav--${plat}`}>
         <div className="shell nav__inner">
           <div className="nav__brand" onClick={onBrandClick || (() => onChange('portfolio'))} role="button" aria-label="Celex – Zur Startseite">
-            <svg className="nav__logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M14 8L34 8L86 92L66 92Z" />
-              <path d="M22 16L28 16L78 84L72 84Z" />
-              <path d="M66 8L86 8L34 92L14 92Z" />
-              <path d="M72 16L78 16L28 84L22 84Z" />
+            <svg className="nav__logo" viewBox="0 0 512 512" fill="none">
+              <defs>
+                <linearGradient id="cx-mark-g" x1="72" y1="448" x2="440" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stopColor="#6E8BFF"/>
+                  <stop offset="52%"  stopColor="#A855F7"/>
+                  <stop offset="100%" stopColor="#E000FF"/>
+                </linearGradient>
+                <mask id="cx-mark-m">
+                  <rect width="512" height="512" fill="white"/>
+                  <path d="M 72 448 C 160 448 380 72 440 60" stroke="black" strokeWidth="54" strokeLinecap="round" fill="none"/>
+                </mask>
+              </defs>
+              <path d="M 72 64 L 440 448" stroke="#A1A1AA" strokeOpacity="0.72" strokeWidth="30" strokeLinecap="round" mask="url(#cx-mark-m)"/>
+              <path d="M 72 448 C 160 448 380 72 440 60" stroke="url(#cx-mark-g)" strokeWidth="30" strokeLinecap="round"/>
             </svg>
             <span className="nav__name">Celex</span>
           </div>
