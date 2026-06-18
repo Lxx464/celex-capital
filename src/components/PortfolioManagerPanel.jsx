@@ -4,6 +4,8 @@ import { Copy, ArrowUp, ArrowDown } from 'lucide-react';
 import { eur, safe, maskStyle } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
+import HoldingCard from './HoldingCard';
+import { usePlatformHook } from './NavTabs';
 
 function ClickToCopy({ text, t }) {
   const [copied, setCopied] = useState(false);
@@ -32,6 +34,13 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
   const { isPrivacyMode } = usePrivacy();
   const [pmTab, setPmTab] = useState('bestaende');
   const [search, setSearch] = useState('');
+  const [expandedId, setExpandedId] = useState(null);
+  const platform = usePlatformHook();
+  const isMobile = platform === 'mobile';
+
+  const totalValue = useMemo(() => {
+    return holdings ? holdings.reduce((s, h) => s + safe(h.value), 0) : 0;
+  }, [holdings]);
 
   const filtered = useMemo(() => {
     if (!holdings) return [];
@@ -62,79 +71,93 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
       </div>
 
       {pmTab === 'bestaende' && (
-        <div className="pm-table-wrap">
-          <table className="pm-table">
-            <thead>
-              <tr>
-                <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
-                <th className="pm-th" style={{ width: '12%' }}>{t('col_symbol')}</th>
-                <th className="pm-th pm-th--r" style={{ width: '12%' }}>{t('col_qty')}</th>
-                <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_value')}</th>
-                <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_day_change')}</th>
-              </tr>
-            </thead>
-            <tbody className="animate-stagger">
-              {filtered.map(h => {
-                const livePct = safe(h.livePct);
-                const gainEur = safe(h.gainEur);
-                const gainPct = safe(h.gainPct);
-                const key = h.isin || h.name;
-                const isUpdated = updatedKeys.has(key);
-                const pnlUp = gainEur >= 0;
+        isMobile ? (
+          <div className="pm-cards-wrap animate-stagger" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+            {filtered.map(h => (
+              <HoldingCard
+                key={h.isin || h.name}
+                h={h}
+                totalValue={totalValue}
+                isExpanded={expandedId === (h.isin || h.name)}
+                onToggle={() => setExpandedId(expandedId === (h.isin || h.name) ? null : (h.isin || h.name))}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="pm-table-wrap">
+            <table className="pm-table">
+              <thead>
+                <tr>
+                  <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
+                  <th className="pm-th" style={{ width: '12%' }}>{t('col_symbol')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '12%' }}>{t('col_qty')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_value')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_day_change')}</th>
+                </tr>
+              </thead>
+              <tbody className="animate-stagger">
+                {filtered.map(h => {
+                  const livePct = safe(h.livePct);
+                  const gainEur = safe(h.gainEur);
+                  const gainPct = safe(h.gainPct);
+                  const key = h.isin || h.name;
+                  const isUpdated = updatedKeys.has(key);
+                  const pnlUp = gainEur >= 0;
 
-                return (
-                  <tr key={key} className="pm-row animate-fade">
-                    <td className="pm-td pm-td--name">
-                      {h.name}
-                      <span className="pm-ticker-isin">{h.isin}</span>
-                    </td>
-                    <td className="pm-td pm-td--mono">
-                      <ClickToCopy text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} t={t} />
-                    </td>
-                    <td className="pm-td pm-td--mono pm-td--r">
-                      <span style={maskStyle(isPrivacyMode)}>{safe(h.qty).toFixed(2)}</span>
-                    </td>
-                    <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
-                      <div className="pm-pnl">
-                        <div className="pm-pnl__top">
-                          <span style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span>
-                        </div>
-                        <div className={`pm-pnl__sub pm-pnl__sub--${pnlUp ? 'up' : 'dn'}`}>
-                          {pnlUp ? <ArrowUp size={11} /> : <ArrowDown size={11} />}{' '}
-                          <span style={maskStyle(isPrivacyMode)}>
-                            {pnlUp ? '+' : ''}{fmt(gainEur)}
-                          </span>{' '}
-                          <span>
-                            ({pnlUp ? '+' : ''}{gainPct.toFixed(1)}%)
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
-                      {h.isLive ? (() => {
-                        const dayChangeEur = safe(h.value) * livePct / 100;
-                        const up = livePct >= 0;
-                        const cls = up ? 'pm-pnl__sub--up' : 'pm-pnl__sub--dn';
-                        return (
-                          <div className="pm-pnl">
-                            <div className={`pm-pnl__top ${cls}`}>
-                              {up ? '+' : ''}{livePct.toFixed(2)}%
-                            </div>
-                            <div className={`pm-pnl__sub ${cls}`}>
-                              <span style={maskStyle(isPrivacyMode)}>
-                                {up ? '+' : ''}{fmt(dayChangeEur)}
-                              </span>
-                            </div>
+                  return (
+                    <tr key={key} className="pm-row animate-fade">
+                      <td className="pm-td pm-td--name">
+                        {h.name}
+                        <span className="pm-ticker-isin">{h.isin}</span>
+                      </td>
+                      <td className="pm-td pm-td--mono">
+                        <ClickToCopy text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} t={t} />
+                      </td>
+                      <td className="pm-td pm-td--mono pm-td--r">
+                        <span style={maskStyle(isPrivacyMode)}>{safe(h.qty).toFixed(2)}</span>
+                      </td>
+                      <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
+                        <div className="pm-pnl">
+                          <div className="pm-pnl__top">
+                            <span style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span>
                           </div>
-                        );
-                      })() : <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>—</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                          <div className={`pm-pnl__sub pm-pnl__sub--${pnlUp ? 'up' : 'dn'}`}>
+                            {pnlUp ? <ArrowUp size={11} /> : <ArrowDown size={11} />}{' '}
+                            <span style={maskStyle(isPrivacyMode)}>
+                              {pnlUp ? '+' : ''}{fmt(gainEur)}
+                            </span>{' '}
+                            <span>
+                              ({pnlUp ? '+' : ''}{gainPct.toFixed(1)}%)
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className={`pm-td pm-td--r ${isUpdated ? 'data-flash' : ''}`}>
+                        {h.isLive ? (() => {
+                          const dayChangeEur = safe(h.value) * livePct / 100;
+                          const up = livePct >= 0;
+                          const cls = up ? 'pm-pnl__sub--up' : 'pm-pnl__sub--dn';
+                          return (
+                            <div className="pm-pnl">
+                              <div className={`pm-pnl__top ${cls}`}>
+                                {up ? '+' : ''}{livePct.toFixed(2)}%
+                              </div>
+                              <div className={`pm-pnl__sub ${cls}`}>
+                                <span style={maskStyle(isPrivacyMode)}>
+                                  {up ? '+' : ''}{fmt(dayChangeEur)}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })() : <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>—</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
       )}
       
       {pmTab !== 'bestaende' && (

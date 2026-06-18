@@ -351,7 +351,7 @@ body { -webkit-font-smoothing: antialiased; }
 .mobile-nav__item--active .mobile-nav__icon { transform: translateY(-2px); }
 
 @media (max-width: 600px) {
-  .app-content { padding-bottom: 80px; }
+  .app-content { padding-bottom: calc(72px + env(safe-area-inset-bottom, 16px)); }
   .summary { margin: 20px 0 32px; gap: 12px; }
   .summary__cell { padding: 16px; }
   .summary__num { font-size: 20px; }
@@ -369,6 +369,23 @@ body { -webkit-font-smoothing: antialiased; }
   /* Portfolio manager search row: stack vertically on mobile */
   .portfolio-manager .dash-controls { flex-direction: column; align-items: stretch; gap: 10px; }
   .portfolio-manager .cx-input { width: 100%; box-sizing: border-box; }
+
+  /* Safe-area bottom navigation */
+  .mobile-nav {
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding: 0 8px env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Sheet padding optimizations */
+  .s-section { padding: 20px; }
+  .settings-sheet__header { padding: 16px 20px; }
+  .guide-broker__head { padding: 18px 20px; }
+  .guide-broker__inner { padding: 8px 20px 24px; }
+
+  /* Legal modal optimizations */
+  .legal-modal-body { padding: 8px 20px 24px; }
+  .legal-modal-overlay { padding: 10px; }
+  .legal-title { font-size: 20px; margin-bottom: 16px; }
 }
 
 /* ── Market Watch Ticker ──────────────────────────────────────────────── */
@@ -406,7 +423,7 @@ body { -webkit-font-smoothing: antialiased; }
 /* ── Summary & KPI Cards ──────────────────────────────────────────────── */
 .summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; margin: 32px 0 40px; }
 @media (max-width: 1024px) { .summary { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
-@media (max-width: 640px)  { .summary { grid-template-columns: 1fr; } }
+@media (max-width: 640px)  { .summary { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 
 .summary__cell {
   background: var(--surface-card);
