@@ -17,7 +17,7 @@ async function fetchPortfolioHistory(holdings, range) {
   const active = holdings.filter(h => h.qty > 0 && (h.isin || h.name));
   const results = await parallelMap(active, 3, async h => {
     const sym = localStorage.getItem('isin_' + (h.isin || h.name));
-    if (!sym) return null;
+    if (!sym || sym === '__NONE__') return null;
     const hist = await fetchHistory(sym, range).catch(() => null);
     if (!hist) return null;
     return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency };
