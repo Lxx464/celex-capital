@@ -268,7 +268,7 @@ function PositionsTable({ holdings, totalValue, T, fmt, isPrivacyMode }) {
                 {/* Weight + relative bar */}
                 <td style={{ padding: '12px 12px', textAlign: 'right', minWidth: 110 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
-                    <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{pct.toFixed(1)}%</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{pct.toFixed(1)}%</span>
                     <div style={{ position: 'relative', height: 3, width: 80, background: 'var(--border)', borderRadius: 999 }}>
                       <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${barW}%`, background: color, borderRadius: 999 }} />
                     </div>

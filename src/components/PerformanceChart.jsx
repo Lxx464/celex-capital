@@ -83,7 +83,7 @@ export default function PerformanceChart({ holdings }) {
       <div className="chart-header">
         <div>
           <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
-          <div className={`chart-pct ${up?'up':'dn'}`} style={maskStyle(isPrivacyMode)}>{up?'+':''}{pct.toFixed(2)}% ({range})</div>
+          <div className={`chart-pct ${up?'up':'dn'}`}>{up?'+':''}{pct.toFixed(2)}% ({range})</div>
         </div>
         <div className="chart-pills">
           {RANGES.map(([r,l]) => (
@@ -100,8 +100,8 @@ export default function PerformanceChart({ holdings }) {
         </defs>
         <polygon points={areaPts} fill={`url(#${gradId})`} />
         <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" style={maskStyle(isPrivacyMode)}>{fmtDate(data[0].ts)}</text>
-        <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" textAnchor="end" style={maskStyle(isPrivacyMode)}>{fmtDate(data[data.length-1].ts)}</text>
+        <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)">{fmtDate(data[0].ts)}</text>
+        <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
       </svg>
       {coverage < 100 && (
         <div style={{ fontFamily:'var(--font-mono)',fontSize:'9px',letterSpacing:'.1em',color:'var(--text-secondary)',textTransform:'uppercase',paddingTop:6 }}>
