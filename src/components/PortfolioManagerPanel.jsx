@@ -100,8 +100,12 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
                           <span style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span>
                         </div>
                         <div className={`pm-pnl__sub pm-pnl__sub--${pnlUp ? 'up' : 'dn'}`}>
+                          {pnlUp ? <ArrowUp size={11} /> : <ArrowDown size={11} />}{' '}
                           <span style={maskStyle(isPrivacyMode)}>
-                            {pnlUp ? <ArrowUp size={11} /> : <ArrowDown size={11} />} {pnlUp ? '+' : ''}{fmt(gainEur)} ({pnlUp ? '+' : ''}{gainPct.toFixed(1)}%)
+                            {pnlUp ? '+' : ''}{fmt(gainEur)}
+                          </span>{' '}
+                          <span>
+                            ({pnlUp ? '+' : ''}{gainPct.toFixed(1)}%)
                           </span>
                         </div>
                       </div>

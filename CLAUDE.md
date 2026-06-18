@@ -36,12 +36,17 @@ No lint or test scripts. Browser tests use Playwright — see `.claude/skills/br
 ```
 src/
   main.jsx          # React root
-  App.jsx           # All top-level state
+  App.jsx           # All top-level state; app-root has .celex-ambient class
   context/          # LangCtx · CurrencyCtx · PrivacyCtx
   lib/              # market.js · csv.js · settings.js · utils.js · translations.js · demoData.js · brokerGuides.js
   components/       # one file per component
-style.css           # all styles
+style.css           # all styles — single source of truth, DS v1 tokens
 index.html          # Vite entry, SEO meta, JSON-LD
+public/
+  celex-mark.svg    # Stealth Nexus mark (squircle + gradient growth vector + zinc precision vector)
+  favicon.ico / icon.png / apple-touch-icon.png / icon-512.png
+tests/
+  csv_parser.spec.js  # Playwright-based CSV parser tests
 ```
 
 ---
@@ -69,11 +74,118 @@ index.html          # Vite entry, SEO meta, JSON-LD
 
 ---
 
-## Color Tokens (quick ref)
+## Design System (DS v1)
 
-**Light** (`:root`): `--bg #fff` · `--bg-sub #f5f5f7` · `--fg #000` · `--fg-mute #666` · `--green #1a8348` · `--red #c0392b` · `--blue #0066cc`  
-**Dark** (`.dark`): `--bg #000` · `--bg-sub #1c1c1e` · `--fg #fff` · `--fg-mute #98989d` · `--green #2ecc71` · `--red #e74c3c` · `--blue #0a84ff`  
-**Radii:** `--radius-lg 28px` · `--radius-md 16px` · `--radius-sm 8px`
+Design tokens live in `style.css` under `:root`. The app is dark-mode-first with a `.light` override.
+
+**Brand palette:**
+- Void background: `--navy-1000: #06080F`
+- Navy substrate ramp: `--navy-950` → `--navy-500`
+- Cream ink ramp: `--cream-50: #FBF8F1` → `--cream-700`
+
+**Text hierarchy (dark):**
+- `--ink-1: rgba(241,235,221,0.96)` — primary
+- `--ink-2: rgba(241,235,221,0.64)` — secondary
+- `--ink-3: rgba(241,235,221,0.42)` — tertiary (labels, captions)
+- `--ink-4: rgba(241,235,221,0.26)` — disabled
+
+**Glass surfaces (dark):**
+- `--glass-1/2/3`: `rgba(255,255,255,0.03/0.05/0.08)` — card / hover layers
+- `--glass-tint: rgba(20,25,56,0.55)` — nav / sheet frosted glass
+- `--surface-card: var(--glass-2)` — card background
+
+**Glass surfaces (light):**
+- `--surface-card: #FFFFFF` — white cards on `#F2F2F7` substrate
+- Shadows recalibrated to soft (6–10% black opacity)
+- Dark navy ambient gradient suppressed: `.light .celex-ambient { background: var(--bg-base) }`
+
+**Financial signals:**
+- `--up: #34D88E` / `--down: #FF5C61` (dark) · `#1a8348` / `#c0392b` (light)
+- `--signal: #6E8BFF` (dark) · `#3355CC` (light)
+- `--warning: #FFCB57` (dark) · `#B8860B` (light)
+
+**Frosted glass pattern (nav, sheets, overlays):**
+```css
+background: var(--glass-tint);
+backdrop-filter: blur(24px) saturate(150%);
+border: 1px solid var(--border);         /* rgba(255,255,255,0.10) */
+box-shadow: var(--inset-hairline), var(--shadow-xl);
+```
+
+**Ambient background** (dark mode only — applied via `.celex-ambient` on `app-root`):
+```css
+background:
+  radial-gradient(120% 90% at 12% -10%, rgba(32,39,82,0.55) 0%, rgba(6,8,15,0) 60%),
+  radial-gradient(100% 80% at 100% 0%,  rgba(110,139,255,0.10) 0%, rgba(6,8,15,0) 55%),
+  var(--bg-base);
+```
+
+**Typography:** `Instrument Sans` (sans) + `JetBrains Mono` (mono, tabular nums for financials)
+
+---
+
+## Logo — Stealth Nexus Mark
+
+Inline SVG in `NavTabs.jsx` (26×26, `viewBox="0 0 512 512"`):
+- **Growth vector**: curved path `M72,448 C160,448 380,72 440,60` — indigo→purple→magenta gradient
+- **Precision vector**: straight diagonal `M72,64 L440,448` — zinc `#A1A1AA` at 72% opacity, masked behind the growth vector
+
+Static asset at `public/celex-mark.svg` (same mark on `#141938` squircle, `rx="112"`).
+
+---
+
+## CSV Parsing (`src/lib/csv.js`)
+
+Two key helpers:
+
+**`splitCSV(line, delimiter)`** — RFC-4180 compliant; handles quoted fields containing the delimiter (e.g. `"Name with, comma"`). Replaces naive `split(',')`.
+
+**`parseGerman(s)`** — Always treats `.` as thousands separator and `,` as decimal. Use for German-locale CSVs (Smartbroker+). The generic `parseDE` is ambiguous for numbers like `"4.031"` (four thousand vs 4.031).
+
+### Supported broker formats
+
+| Broker | Detection | Notes |
+|---|---|---|
+| **Smartbroker+** (new) | `MARKTWERT` + `GEWINN ABSOLUT` headers | Comma-delimited, ALL CAPS, quoted fields may contain commas. Uses `parseGerman`. Name = `NAME 1` + `NAME 2` combined. |
+| **Smartbroker+ / Baader Bank** (old) | `Bezeichnung` + `Bestand`/`Einstandskurs` | Semicolon-delimited |
+| **Scalable Capital** | `Bezeichnung` + `Einstandskurs` + `Einstandswert` (no `Bestand`) | Semicolon-delimited |
+| **Zero / Comdirect** | `Kaufkurs` + `Erfolg [EUR]` | Semicolon-delimited |
+| **Trade Republic** | `durchschn`/`ø Kaufpreis`/`avg. buy` header | Semicolon-delimited |
+| **Interactive Brokers** | `Open Positions,Header` / `Positions,Header` | Comma-delimited, multi-section |
+| **Robinhood** | `Average Buy Price` + `Equity` + `Symbol` | |
+| **Fidelity** | `Average Cost Basis` + `Description` | |
+| **Schwab** | `Security Type` + `Market Value` + `Symbol` | |
+| **Webull** | `Cost/Share` + `Market Price` + `Market Value` | |
+
+### Holding shape (output)
+
+```js
+{
+  name, isin, wkn, type,          // string
+  qty, buyPrice, buyCost,          // numbers
+  price, priceDate, value,         // numbers / string
+  gainEur, gainPct                 // numbers
+}
+```
+
+### 24h change
+
+Not in any CSV — comes exclusively from live Yahoo Finance lookups (`isinToSymbol` → `fetchBulkQuotes`). German derivatives (`DE000...`) are not indexed by YF; their 24h column always shows `—`.
+
+---
+
+## Live Price Flow
+
+```
+App mount
+  → PortfolioTab.refreshLive()
+    → parallelMap(holdings, isinToSymbol(isin|wkn|name))   // resolves to YF symbol
+    → fetchBulkQuotes(symbols)                              // /yf2/v8/finance/chart/
+    → livePrices[isin|name] = { price, pct, currency }
+    → holdings enriched with: price, value, gainEur, gainPct, livePct, isLive
+```
+
+Cached in `localStorage`: `live_prices_v1`, `live_updated_at_v1`, `isin_<query>`.
 
 ---
 
@@ -83,7 +195,7 @@ index.html          # Vite entry, SEO meta, JSON-LD
 |---|---|---|
 | `holdings` | `port_v2` | Portfolio positions (null = no data loaded) |
 | `settings` | `app_settings_v1` | `{ lang, theme, refreshInterval, defaultSort, showTicker, privacyMode, displayCurrency }` |
-| `activeTab` | — | `'portfolio'` · `'dividenden'` · `'news'` |
+| `activeTab` | — | `'portfolio'` · `'analyse'` · `'dividenden'` · `'news'` |
 | `isDemo` | — | Demo mode active |
 | `settingsOpen / guideOpen / legalModal` | — | Panel/modal visibility |
 
