@@ -143,7 +143,7 @@ export default function DividendenTab({ holdings }) {
                 <div style={{ 
                   width: '100%', 
                   height: `${Math.max(h, 2)}%`, 
-                  background: isHighest ? '#0066FF' : 'var(--signal)',
+                  background: 'var(--signal)',
                   opacity: isHighest ? 1 : 0.4,
                   borderRadius: '4px 4px 0 0',
                   transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)'
