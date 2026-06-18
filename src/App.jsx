@@ -90,7 +90,7 @@ export default function App() {
         isPrivacyMode: settings.privacyMode, 
         setPrivacyMode: (val) => updateSettings(s => ({ ...s, privacyMode: val })) 
       }}>
-        <div className={`app-root app-root--${platform}`}>
+        <div className={`app-root app-root--${platform} celex-ambient`}>
           <div className="app-main">
             <NavTabs active={activeTab} onChange={setActiveTab} onOpenSettings={() => setSettingsOpen(true)} onBrandClick={isDemo ? exitDemo : () => setActiveTab('portfolio')} />
             {settings.showTicker && <Ticker />}
