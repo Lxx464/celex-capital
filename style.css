@@ -59,6 +59,11 @@
   --warning:      #FFCB57;
   --warning-soft: rgba(255, 203, 87, 0.16);
 
+  /* ---- Stealth Nexus gradient ---- */
+  --violet:         #E000FF;
+  --violet-soft:    rgba(224, 0, 255, 0.14);
+  --gradient-nexus: linear-gradient(135deg, #6E8BFF 0%, #A855F7 52%, #E000FF 100%);
+
   /* ---- Semantic aliases ---- */
   --bg-base:       var(--navy-1000);
   --bg-raised:     var(--navy-950);

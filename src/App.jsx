@@ -58,6 +58,17 @@ export default function App() {
     document.documentElement.lang = settings.lang || 'de';
   }, [settings.lang]);
 
+  useEffect(() => {
+    const descEl = document.querySelector('meta[name="description"]');
+    if (isDemo) {
+      document.title = t('demo_meta_title');
+      if (descEl) descEl.setAttribute('content', t('demo_meta_desc'));
+    } else {
+      document.title = "Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividenden";
+      if (descEl) descEl.setAttribute('content', "Celex Tracker by Celex Strategy – Free Portfolio Tracker & Manager for Stocks, ETFs, and Dividends. Live prices, CSV import, and analytics at a glance. Free, with no registration.");
+    }
+  }, [isDemo, settings.lang]);
+
   const clearCache = () => {
     try { Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
   };
