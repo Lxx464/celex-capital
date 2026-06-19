@@ -14,7 +14,7 @@ Minimalist portfolio management web app. No login, no server-side storage — al
 | Build | Vite → `/dist` |
 | Styling | Single `style.css` — no Tailwind, no CSS modules |
 | Server | Nginx (`nginx.conf`) |
-| Deploy | Docker multi-stage (`node:20-alpine` → `nginx:alpine`) |
+| Deploy | Git push to production remote (auto-builds via server hook) |
 | Analytics | Umami (`cloud.umami.is`) |
 
 ---
@@ -25,6 +25,12 @@ Minimalist portfolio management web app. No login, no server-side storage — al
 npm run dev        # local dev server (http://localhost:5173)
 npm run build      # production build → /dist
 npm run preview    # preview built output
+```
+
+**Deploy:**
+```bash
+git add -A && git commit -m "vN"
+git push production main
 ```
 
 No lint or test scripts. Browser tests use Playwright — see `.claude/skills/browser_verification.md`.
@@ -60,7 +66,7 @@ tests/
 - **No new packages** without explicit approval
 - **Dark mode is first-class** — test both light and dark before marking done
 - **Privacy core** — zero user data leaves the browser (except proxied YF price lookups)
-- Deploy each meaningful change as a new Docker version (increment `vNN`)
+- Deploy by committing and pushing to the `production` remote (`git push production main`)
 
 ---
 

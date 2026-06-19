@@ -360,20 +360,26 @@ body { -webkit-font-smoothing: antialiased; }
   html, body { scrollbar-width: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
-  /* pm-table: hide scrollbar, stack controls, hide low-priority columns */
+  /* pm-table: hide scrollbar, make padding tighter on mobile, show all columns */
   .pm-table-wrap { scrollbar-width: none; }
   .pm-table-wrap::-webkit-scrollbar { display: none; }
-  .pm-th:nth-child(2), .pm-td:nth-child(2),
-  .pm-th:nth-child(3), .pm-td:nth-child(3) { display: none; }
+  .pm-th, .pm-td { padding: 10px 12px; }
 
   /* Portfolio manager search row: stack vertically on mobile */
   .portfolio-manager .dash-controls { flex-direction: column; align-items: stretch; gap: 10px; }
+  .pm-search-wrap { width: 100%; }
   .portfolio-manager .cx-input { width: 100%; box-sizing: border-box; }
 
-  /* Safe-area bottom navigation */
+  /* Safe-area bottom navigation with solid glass backing to avoid clashing text */
   .mobile-nav {
     height: calc(56px + env(safe-area-inset-bottom, 0px));
     padding: 0 8px env(safe-area-inset-bottom, 0px);
+    background: rgba(6, 8, 15, 0.88);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+  .light .mobile-nav {
+    background: rgba(255, 255, 255, 0.92);
   }
 
   /* Sheet padding optimizations */
@@ -478,6 +484,8 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* ── Portfolio Manager Panel ─────────────────────────────────────────── */
 .portfolio-manager .dash-controls { padding: 16px 24px 8px; }
+.pm-search-wrap { display: flex; gap: 16px; align-items: center; }
+.portfolio-manager .cx-input { width: 240px; }
 
 .pm-table-wrap {
   width: 100%; overflow-x: auto; overflow-y: hidden;
