@@ -1704,6 +1704,7 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 24px;
 }
 @media (max-width: 768px) { .ins-secondary-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .ins-hero__body { flex-direction: column; gap: 24px; } }
 /* Active/inactive bar row states */
 .ins-bar-row--active {
   background: var(--signal-soft);

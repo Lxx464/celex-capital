@@ -4,12 +4,12 @@ import PerformanceChart from './PerformanceChart';
 import InsightSection from './InsightSection';
 import SimulationTab from './SimulationTab';
 import { PieChart, LayoutGrid, Globe, RefreshCw } from 'lucide-react';
-import { ensureCrumb, fetchWithTimeout, countryFromISIN, getRegionalBreakdown, ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap } from '../lib/market';
+import { fetchWithTimeout, countryFromISIN, getRegionalBreakdown, ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap } from '../lib/market';
 import { safe, fmtLabel, maskStyle } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
 
-const BLUE_PALETTE = ['#0A2540', '#0033aa', '#0052CC', '#0066FF', '#4CB3FF', '#99DDFF', '#E5F5FF'];
+const CHART_PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
 
 export default function AnalyseTab({ holdings }) {
   const t = useLang();
@@ -50,8 +50,6 @@ export default function AnalyseTab({ holdings }) {
       });
 
       if (!symList.length) { if (alive) setLoadingInsights(false); return; }
-      // Batch query
-      await ensureCrumb();
       const symsStr = symList.map(x => encodeURIComponent(x.sym)).join(',');
       let batchData = {};
       try {
@@ -121,7 +119,7 @@ export default function AnalyseTab({ holdings }) {
     const tot = Object.values(obj).reduce((s,v) => s+v, 0)||1;
     return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],i) => ({
       key: k,
-      label: fmtLabel(k, t), val:v, pct:v/tot*100, color:BLUE_PALETTE[Math.min(i, BLUE_PALETTE.length-1)]
+      label: fmtLabel(k, t), val:v, pct:v/tot*100, color:CHART_PALETTE[Math.min(i, CHART_PALETTE.length-1)]
     }));
   };
 
@@ -171,53 +169,54 @@ export default function AnalyseTab({ holdings }) {
       {activeView === 'simulation' && <SimulationTab holdings={holdings} />}
       {activeView === 'einblicke' && (
         <>
-          <div className="insights-grid">
-            <InsightSection 
-              icon={<PieChart size={14} />} 
-              title={t('asset_alloc')} 
-              donutLabel={t('alloc_lbl')} 
-              segments={assetSegs} 
-              showBars 
-              loading={false} 
-              selectedKey={selectedDrilldown?.type === 'asset' ? selectedDrilldown.key : null}
-              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'asset', key } : null)} 
-            />
-            <InsightSection 
-              icon={<LayoutGrid size={14} />} 
-              title={t('sectors')} 
-              donutLabel={t('sector_lbl')} 
-              segments={sectorSegs} 
-              showBars 
-              loading={loadingInsights} 
+          <InsightSection
+            hero
+            icon={<PieChart size={14} />}
+            title={t('asset_alloc')}
+            donutLabel={t('alloc_lbl')}
+            segments={assetSegs}
+            showBars
+            loading={false}
+            selectedKey={selectedDrilldown?.type === 'asset' ? selectedDrilldown.key : null}
+            onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'asset', key } : null)}
+          />
+          <div className="ins-secondary-grid">
+            <InsightSection
+              icon={<LayoutGrid size={14} />}
+              title={t('sectors')}
+              donutLabel={t('sector_lbl')}
+              segments={sectorSegs}
+              showBars
+              loading={loadingInsights}
               selectedKey={selectedDrilldown?.type === 'sector' ? selectedDrilldown.key : null}
-              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'sector', key } : null)} 
+              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'sector', key } : null)}
             />
-            <InsightSection 
-              icon={<Globe size={14} />} 
-              title={t('regions')} 
-              donutLabel={t('region_lbl')} 
-              segments={regionSegs} 
-              showBars 
-              loading={loadingInsights} 
+            <InsightSection
+              icon={<Globe size={14} />}
+              title={t('regions')}
+              donutLabel={t('region_lbl')}
+              segments={regionSegs}
+              showBars
+              loading={loadingInsights}
               selectedKey={selectedDrilldown?.type === 'region' ? selectedDrilldown.key : null}
-              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'region', key } : null)} 
+              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'region', key } : null)}
             />
           </div>
 
-          {/* Drilldown Table View */}
+          {/* Drilldown Table */}
           {selectedDrilldown && (
-            <div className="card animate-slide" style={{ padding: '24px 32px 32px', marginTop: 32 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
-                  <span style={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
+            <div className="card animate-slide ins-drilldown">
+              <div className="ins-drilldown__head">
+                <div className="ins-drilldown__breadcrumb">
+                  <span className="ins-drilldown__crumb-parent">
                     {t(selectedDrilldown.type === 'sector' ? 'sectors' : selectedDrilldown.type === 'region' ? 'regions' : 'tab_portfolio')}
                   </span>
-                  <span>&gt;</span>
-                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <span className="ins-drilldown__sep" style={{ color: 'var(--text-tertiary)', padding: '0 2px' }}>/</span>
+                  <span className="ins-drilldown__crumb-active">
                     {fmtLabel(selectedDrilldown.key, t)}
                   </span>
                 </div>
-                <button className="ins-refresh-btn" style={{ margin: 0, padding: '4px 12px', fontSize: 11 }} onClick={() => setSelectedDrilldown(null)}>
+                <button className="cx-btn cx-btn--ghost cx-btn--sm" onClick={() => setSelectedDrilldown(null)}>
                   ✕ {t('clear_btn').split(' ')[0]}
                 </button>
               </div>
@@ -257,9 +256,22 @@ export default function AnalyseTab({ holdings }) {
             </div>
           )}
 
-          {!loadingInsights && !selectedDrilldown && (sectorSegs.length > 0 || regionSegs.length > 0) && <div className="ins-note">{t('sec_note')}</div>}
+          {!loadingInsights && !selectedDrilldown && (sectorSegs.length > 0 || regionSegs.length > 0) && (
+            <div className="ins-note">{t('sec_note')}</div>
+          )}
           {!selectedDrilldown && (
-            <button className="ins-refresh-btn" onClick={() => { try { localStorage.removeItem('sector_data_v3'); } catch {} setSectors({}); setCountries({}); setReloadInsights(n => n+1); }}><RefreshCw size={12} style={{marginRight:5}} />{t('reload_sec')}</button>
+            <button
+              className="cx-btn cx-btn--ghost cx-btn--sm"
+              style={{ display: 'flex', margin: '20px auto 0' }}
+              onClick={() => {
+                try { localStorage.removeItem('sector_data_v3'); } catch {}
+                setSectors({});
+                setCountries({});
+                setReloadInsights(n => n + 1);
+              }}
+            >
+              <RefreshCw size={12} style={{ marginRight: 5 }} />{t('reload_sec')}
+            </button>
           )}
         </>
       )}
