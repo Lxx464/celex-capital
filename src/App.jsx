@@ -54,6 +54,10 @@ export default function App() {
     }
   }, [settings.theme]);
 
+  useEffect(() => {
+    document.documentElement.lang = settings.lang || 'de';
+  }, [settings.lang]);
+
   const clearCache = () => {
     try { Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
   };

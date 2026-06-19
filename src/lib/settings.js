@@ -3,7 +3,7 @@ export const DEFAULT_SETTINGS = {
   defaultSort: 'value',
   showTicker: true,
   theme: 'auto',
-  lang: 'de',
+  lang: 'en',
   privacyMode: false,
   displayCurrency: 'EUR',
 };
