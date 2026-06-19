@@ -6,6 +6,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    cssTarget: ['chrome87', 'safari14', 'firefox78', 'edge88'],
   },
   server: {
     proxy: {
