@@ -211,7 +211,7 @@ export default function AnalyseTab({ holdings }) {
                   <span className="ins-drilldown__crumb-parent">
                     {t(selectedDrilldown.type === 'sector' ? 'sectors' : selectedDrilldown.type === 'region' ? 'regions' : 'tab_portfolio')}
                   </span>
-                  <span className="ins-drilldown__sep" style={{ color: 'var(--text-tertiary)', padding: '0 2px' }}>/</span>
+                  <span className="ins-drilldown__sep">/</span>
                   <span className="ins-drilldown__crumb-active">
                     {fmtLabel(selectedDrilldown.key, t)}
                   </span>
