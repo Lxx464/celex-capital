@@ -49,6 +49,7 @@ export default function PerformanceChart({ holdings }) {
   const [selectedBenchmark, setSelectedBenchmark] = useState('none');
   const [benchmarkData, setBenchmarkData] = useState([]);
   const [loadingBenchmark, setLoadingBenchmark] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const BENCHMARKS = useMemo(() => [
     { id: 'none', label: t('comp_none') || 'None' },
