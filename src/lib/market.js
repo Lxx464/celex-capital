@@ -20,9 +20,6 @@ export function fetchWithTimeout(url, opts = {}, ms = 10000) {
   return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(id));
 }
 
-// No-ops kept for import compatibility
-export function resetCrumb() {}
-export async function ensureCrumb() {}
 
 async function fetchSingleChart(sym, ts) {
   const url = `/yf2/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;

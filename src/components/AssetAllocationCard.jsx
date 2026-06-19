@@ -150,7 +150,7 @@ function ClassTiles({ holdings, totalValue, T, fmt, isPrivacyMode }) {
             <div style={{ ...maskStyle(isPrivacyMode), fontSize: 18, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', marginBottom: 2 }}>
               {fmt(d.value)}
             </div>
-            <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)', marginBottom: 10 }}>
+            <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', marginBottom: 10 }}>
               {pct.toFixed(1)}%
             </div>
             {/* mini weight bar */}
@@ -196,12 +196,12 @@ function PositionsTable({ holdings, totalValue, T, fmt, isPrivacyMode }) {
     background: 'var(--glass-1)', whiteSpace: 'nowrap',
   };
   const SortTH = ({ k, label, right }) => (
-    <th onClick={() => toggle(k)} style={{ ...thBase, textAlign: right ? 'right' : 'left', cursor: 'pointer', userSelect: 'none', color: sort.key === k ? 'var(--text-secondary)' : 'var(--text-tertiary)' }}>
+    <th onClick={() => toggle(k)} style={{ ...thBase, textAlign: right ? 'right' : 'left', cursor: 'pointer', userSelect: 'none', color: sort.key === k ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
       {label}{sort.key === k ? (sort.dir === -1 ? ' ↓' : ' ↑') : ''}
     </th>
   );
   const StaticTH = ({ label, right }) => (
-    <th style={{ ...thBase, textAlign: right ? 'right' : 'left', color: 'var(--text-tertiary)' }}>{label}</th>
+    <th style={{ ...thBase, textAlign: right ? 'right' : 'left', color: 'var(--text-secondary)' }}>{label}</th>
   );
 
   const totalGain  = holdings.reduce((s, h) => s + safe(h.gainEur), 0);
@@ -488,7 +488,7 @@ export default function AssetAllocationCard({ holdings, totalValue }) {
           <div className="details-content">
             {activeTab === 'positions' ? (
               /* Sortable positions table */
-              <div style={{ padding: isMobile ? '0 4px' : '0 4px', width: '100%' }}>
+              <div style={{ padding: isMobile ? '12px 16px' : '16px 32px', width: '100%', overflowY: 'auto' }}>
                 <PositionsTable
                   holdings={holdings}
                   totalValue={totalValue}

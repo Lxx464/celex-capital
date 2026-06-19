@@ -1,9 +1,29 @@
 import { useLang } from '../context/LangCtx';
 import { X } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function LegalModal({ type, onClose }) {
   const t = useLang();
-  if (!type) return null;
+  const [activeType, setActiveType] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (type) {
+      setActiveType(type);
+      const timer = setTimeout(() => {
+        setIsOpen(true);
+      }, 30);
+      return () => clearTimeout(timer);
+    } else {
+      setIsOpen(false);
+      const timer = setTimeout(() => {
+        setActiveType(null);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [type]);
+
+  if (!activeType) return null;
 
   const content = {
     privacy: {
@@ -37,10 +57,10 @@ export default function LegalModal({ type, onClose }) {
     }
   };
 
-  const active = content[type] || content.privacy;
+  const active = content[activeType] || content.privacy;
 
   return (
-    <div className="legal-modal-overlay" onClick={onClose}>
+    <div className={`legal-modal-overlay ${isOpen ? 'legal-modal-overlay--open' : ''}`} onClick={onClose}>
       <div className="legal-modal-container" onClick={e => e.stopPropagation()}>
         <div className="legal-modal-header">
           <button className="legal-modal-close" onClick={onClose}>

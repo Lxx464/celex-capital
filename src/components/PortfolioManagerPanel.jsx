@@ -18,14 +18,14 @@ function ClickToCopy({ text, t }) {
   };
 
   return (
-    <div className="pm-copy-wrapper" onClick={handleCopy} title="Copy to clipboard">
+    <button className="pm-copy-wrapper" onClick={handleCopy} title="Copy to clipboard">
       <span className={`pm-ticker-badge ${copied ? 'pm-ticker-badge--copied' : ''}`} style={{ minWidth: 60, display: 'inline-block' }}>
         {copied ? (t('lang') === 'de' ? 'Kopiert!' : 'Copied!') : text}
       </span>
       {!copied && (
         <Copy className="pm-copy-icon" size={12} strokeWidth={2.5} />
       )}
-    </div>
+    </button>
   );
 }
 

@@ -31,4 +31,33 @@ test.describe('Celex Portfolio Tracker', () => {
     await page.reload();
     expect(errors).toHaveLength(0);
   });
+
+  test('legal modals open and close successfully with animations', async ({ page }) => {
+    const privacyBtn = page.locator('button.pg-footer-new__link').filter({ hasText: /Privacy Policy|Datenschutz/i });
+    await expect(privacyBtn).toBeVisible();
+    await privacyBtn.click();
+
+    // Verify modal overlay is mounted and has the open class
+    const modalOverlay = page.locator('.legal-modal-overlay');
+    await expect(modalOverlay).toBeVisible();
+    await expect(modalOverlay).toHaveClass(/legal-modal-overlay--open/);
+
+    // Verify modal content is rendered
+    const modalTitle = page.locator('.legal-title');
+    await expect(modalTitle).toBeVisible();
+    await expect(modalTitle).toHaveText(/Privacy Policy|Datenschutz/i);
+
+    // Close the modal
+    const closeBtn = page.locator('button.legal-modal-close');
+    await expect(closeBtn).toBeVisible();
+    await closeBtn.click();
+
+    // Verify the --open class is immediately removed (exit animation starts)
+    await expect(modalOverlay).not.toHaveClass(/legal-modal-overlay--open/);
+
+    // Wait 350ms to ensure the exit animation completes and the modal unmounts from the DOM
+    await page.waitForTimeout(350);
+    await expect(modalOverlay).not.toBeAttached();
+  });
 });
+
