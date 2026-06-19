@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { parallelMap, isinToSymbol, fetchHistory } from '../lib/market';
 import { useLang } from '../context/LangCtx';
 import { Copy, ArrowUp, ArrowDown } from 'lucide-react';
 import { eur, safe, maskStyle } from '../lib/utils';
@@ -33,6 +34,50 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
   const [pmTab, setPmTab] = useState('bestaende');
+  const [divData, setDivData] = useState({});
+  const [loadingDiv, setLoadingDiv] = useState(false);
+
+  useEffect(() => {
+    if (pmTab !== 'dividenden' || !holdings || !holdings.length) return;
+    let alive = true;
+    setLoadingDiv(true);
+    (async () => {
+      const dataMap = {};
+      await parallelMap(holdings, 4, async h => {
+        let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+        if (!sym || sym === '__NONE__') {
+          sym = await isinToSymbol(h.isin || h.wkn || h.name);
+        }
+        if (!sym || sym === '__NONE__') return;
+        
+        const hist = await fetchHistory(sym, '1y').catch(() => null);
+        if (!hist) return;
+        
+        const lastDivs = hist.dividends || [];
+        const hasDiv = lastDivs.length > 0 || (hist.annualDiv && hist.annualDiv > 0);
+        if (!hasDiv) return;
+
+        let freqKey = 'freq_annual';
+        let freqLabel = 'Annual';
+        if (lastDivs.length >= 12) { freqKey = 'freq_monthly'; freqLabel = 'Monthly'; }
+        else if (lastDivs.length >= 4) { freqKey = 'freq_quarterly'; freqLabel = 'Quarterly'; }
+        else if (lastDivs.length >= 2) { freqKey = 'freq_semi'; freqLabel = 'Semi-Annual'; }
+
+        dataMap[h.isin || h.name] = {
+          yield: hist.divYield * 100,
+          annualRate: hist.annualDiv,
+          annualTotal: safe(h.qty) * hist.annualDiv,
+          freqKey,
+          freq: freqLabel
+        };
+      });
+      if (alive) {
+        setDivData(dataMap);
+        setLoadingDiv(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [pmTab, holdings]);
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState(null);
   const platform = usePlatformHook();
@@ -160,10 +205,52 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
         )
       )}
       
-      {pmTab !== 'bestaende' && (
-        <div className="tab-loading">
-          {t('module_updating')}
-        </div>
+      {pmTab === 'dividenden' && (
+        loadingDiv ? (
+          <div className="tab-loading" style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-secondary)' }}>
+            <div className="ins-spinner" style={{ margin: '0 auto 12px', width: 24, height: 24, borderWidth: 2 }} />
+            <span>{t('syncing_data')}</span>
+          </div>
+        ) : (
+          <div className="pm-table-wrap animate-slide">
+            <table className="pm-table">
+              <thead>
+                <tr>
+                  <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('col_freq')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('yield_lbl')}</th>
+                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('col_amount')}</th>
+                </tr>
+              </thead>
+              <tbody className="animate-stagger">
+                {filtered.map(h => {
+                  const key = h.isin || h.name;
+                  const div = divData[key];
+                  
+                  return (
+                    <tr key={key} className="pm-row">
+                      <td className="pm-td pm-td--name">
+                        {h.name}
+                        <span className="pm-ticker-isin">{h.isin || h.sym || ''}</span>
+                      </td>
+                      <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        {div ? t(div.freqKey) || div.freq : '—'}
+                      </td>
+                      <td className="pm-td pm-td--mono pm-td--r">
+                        {div && div.yield > 0 ? `${div.yield.toFixed(2)}%` : '—'}
+                      </td>
+                      <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                        {div && div.annualTotal > 0 ? (
+                          <span style={maskStyle(isPrivacyMode)}>{fmt(div.annualTotal)}</span>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
       )}
     </div>
   );

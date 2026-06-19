@@ -43,6 +43,14 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
   const [sortKey, setSortKey] = useState(settings?.defaultSort || 'value');
   const [livePrices, setLivePrices] = useState(() => { try { return JSON.parse(localStorage.getItem('live_prices_v1')||'{}'); } catch { return {}; } });
   const [liveStatus, setLiveStatus] = useState('idle');
+  const [chartCollapsed, setChartCollapsed] = useState(() => {
+    try { return localStorage.getItem('pref_chart_collapsed') === 'true'; } catch { return false; }
+  });
+  const toggleChartCollapse = () => {
+    const next = !chartCollapsed;
+    setChartCollapsed(next);
+    try { localStorage.setItem('pref_chart_collapsed', String(next)); } catch {}
+  };
   const [liveUpdatedAt, setLiveUpdatedAt] = useState(() => { try { return localStorage.getItem('live_updated_at_v1')||null; } catch { return null; } });
   
   // Track last prices for flash animation
@@ -131,7 +139,10 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
 
     let intervalId;
     const startPolling = () => {
-      intervalId = setInterval(refreshLive, 60000);
+      const intervalSec = settings?.refreshInterval !== undefined ? settings.refreshInterval : 60;
+      if (intervalSec > 0) {
+        intervalId = setInterval(refreshLive, intervalSec * 1000);
+      }
     };
     const stopPolling = () => {
       if (intervalId) clearInterval(intervalId);
@@ -152,7 +163,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
       stopPolling();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [rawHoldings, refreshLive]);
+  }, [rawHoldings, refreshLive, settings?.refreshInterval]);
 
   const holdings = useMemo(() => {
     if (!rawHoldings) return rawHoldings;
@@ -421,8 +432,19 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
 
           <div className="overview-right">
             <div className="card">
-              <div className="card__header">{t('perf_velocity')}</div>
-              <div className="chart-card"><PerformanceChart holdings={holdings} /></div>
+              <div className="card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span>{t('perf_velocity')}</span>
+                <button 
+                  onClick={toggleChartCollapse} 
+                  className="cx-btn cx-btn--ghost" 
+                  style={{ padding: '3px 8px', fontSize: 11, height: 'auto', textTransform: 'uppercase' }}
+                >
+                  {chartCollapsed ? (t('lang') === 'de' ? 'Anzeigen' : 'Show') : (t('lang') === 'de' ? 'Ausblenden' : 'Hide')}
+                </button>
+              </div>
+              <div className={`chart-card-wrapper ${chartCollapsed ? 'chart-card-wrapper--collapsed' : ''}`}>
+                <div className="chart-card"><PerformanceChart holdings={holdings} /></div>
+              </div>
             </div>
 
             {holdings?.length > 0 && (

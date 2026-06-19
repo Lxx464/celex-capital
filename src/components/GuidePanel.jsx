@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../lib/brokerGuides';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, X, Copy, Check } from 'lucide-react';
 
 const BROKER_DOMAINS = {
   zero: 'finanzen.net',
@@ -70,6 +70,35 @@ function BrokerIcon({ id, name }) {
   );
 }
 
+function CopyTemplate({ template, t }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(template);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <button
+      onClick={handleCopy}
+      className="guide-format__copy-btn"
+      title="Copy CSV header row to clipboard"
+    >
+      {copied ? (
+        <>
+          <Check size={11} strokeWidth={3} style={{ color: 'var(--up)' }} />
+          <span style={{ color: 'var(--up)', fontWeight: 700 }}>{t('lang') === 'de' ? 'Kopiert!' : 'Copied!'}</span>
+        </>
+      ) : (
+        <>
+          <Copy size={11} strokeWidth={2.5} />
+          <span>{t('lang') === 'de' ? 'Kopieren' : 'Copy'}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
 export default function GuidePanel({ open, onClose }) {
   const t = useLang();
   const lang = useContext(LangCtx);
@@ -127,9 +156,12 @@ export default function GuidePanel({ open, onClose }) {
                     <ol className="guide-steps">
                       {steps.map((step, i) => <li key={i} className="guide-step">{step}</li>)}
                     </ol>
-                    <div className="guide-format">
-                      <span className="guide-format__label">{t('guide_format_lbl')}</span>
-                      <span className="guide-format__val">{b.fmt}</span>
+                    <div className="guide-format" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span className="guide-format__label">{t('guide_format_lbl')}</span>
+                        <span className="guide-format__val">{b.fmt}</span>
+                      </div>
+                      {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
                     </div>
                     {note && <div className="guide-note">{note}</div>}
                   </div>

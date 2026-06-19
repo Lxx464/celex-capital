@@ -112,52 +112,68 @@ export default function PerformanceChart({ holdings }) {
         }
       }
       if (idx >= 0 && bCl[idx] != null) {
-        result.push({ index: i, val: bCl[idx] });
+        result.push({ index: i, rawVal: bCl[idx] });
       }
     });
 
-    if (result.length < 2) return [];
-
-    const firstBenchVal = result[0].val;
-    if (firstBenchVal === 0) return [];
-    const firstPortVal = data[0].val;
-
-    return result.map(pt => ({
-      index: pt.index,
-      val: firstPortVal * (pt.val / firstBenchVal)
-    }));
+    return result;
   }, [data, benchmarkData, selectedBenchmark]);
 
   if (loading) return <div style={{ padding:'40px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_loading')}</div>;
   if (!data.length) return <div style={{ padding:'32px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_empty')}</div>;
 
-  const vals = data.map(d => d.val);
-  const allVals = [...vals];
-  if (alignedBenchmark.length) {
-    alignedBenchmark.forEach(pt => allVals.push(pt.val));
+  const firstPortVal = data[0]?.val || 1;
+  const isCompareActive = selectedBenchmark !== 'none' && alignedBenchmark.length > 0;
+  
+  let firstBenchVal = 1;
+  if (isCompareActive) {
+    firstBenchVal = alignedBenchmark[0].rawVal || 1;
   }
 
-  const minV = Math.min(...allVals), maxV = Math.max(...allVals);
+  const chartPoints = data.map((d, i) => ({
+    ts: d.ts,
+    plotVal: isCompareActive ? ((d.val - firstPortVal) / firstPortVal) * 100 : d.val,
+    originalVal: d.val
+  }));
+
+  const benchPoints = isCompareActive 
+    ? alignedBenchmark.map(pt => ({
+        index: pt.index,
+        plotVal: ((pt.rawVal - firstBenchVal) / firstBenchVal) * 100,
+        originalVal: pt.rawVal
+      }))
+    : [];
+
+  const vals = data.map(d => d.val);
+  const plotVals = chartPoints.map(p => p.plotVal);
+  const allPlotVals = [...plotVals];
+  if (benchPoints.length) {
+    benchPoints.forEach(p => allPlotVals.push(p.plotVal));
+  }
+
+  const minV = Math.min(...allPlotVals), maxV = Math.max(...allPlotVals);
   const span = maxV - minV || 1;
   const W = 400, H = 180;
   const x = i => i / (data.length - 1) * W;
   const y = v => H - (v - minV) / span * (H - 16) - 4;
-  const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.val).toFixed(1)}`).join(' ');
+
+  const pts = chartPoints.map((p, i) => `${x(i).toFixed(1)},${y(p.plotVal).toFixed(1)}`).join(' ');
   const areaPts = `0,${H} ${pts} ${W},${H}`;
-  const last = vals[vals.length-1], first = vals[0];
-  const pct = (last - first) / first * 100;
+  
+  const lastOriginal = data[data.length-1]?.val || 0;
+  const last = lastOriginal;
+  const lastPlot = plotVals[plotVals.length-1];
+  const pct = isCompareActive ? lastPlot : ((lastOriginal - firstPortVal) / firstPortVal) * 100;
   const up = pct >= 0;
   const color = up ? 'var(--up)' : 'var(--down)';
   const gradId = 'cg' + range;
   const fmtDate = ts => new Date(ts * 1000).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
 
-  const benchPts = alignedBenchmark.map(pt => `${x(pt.index).toFixed(1)},${y(pt.val).toFixed(1)}`).join(' ');
+  const benchPts = benchPoints.map(pt => `${x(pt.index).toFixed(1)},${y(pt.plotVal).toFixed(1)}`).join(' ');
   
   let benchPct = 0;
-  if (alignedBenchmark.length) {
-    const firstB = alignedBenchmark[0].val;
-    const lastB = alignedBenchmark[alignedBenchmark.length - 1].val;
-    benchPct = ((lastB - firstB) / firstB) * 100;
+  if (benchPoints.length) {
+    benchPct = benchPoints[benchPoints.length - 1].plotVal;
   }
 
   return (
@@ -167,7 +183,7 @@ export default function PerformanceChart({ holdings }) {
           <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
           <div className={`chart-pct ${up?'up':'dn'}`} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
-            {alignedBenchmark.length > 0 && (
+            {isCompareActive && (
               <span style={{ color: 'var(--text-secondary)', fontWeight: '400', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ opacity: 0.5 }}>•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
               </span>
@@ -200,7 +216,7 @@ export default function PerformanceChart({ holdings }) {
       </div>
       
       {/* Floating Tooltip Box */}
-      {hoveredIdx !== null && data[hoveredIdx] && (
+      {hoveredIdx !== null && chartPoints[hoveredIdx] && (
         <div style={{
           position: 'absolute',
           top: '84px',
@@ -220,23 +236,27 @@ export default function PerformanceChart({ holdings }) {
           gap: 4
         }}>
           <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)', letterSpacing: '0.05em' }}>
-            {fmtDate(data[hoveredIdx].ts)}
+            {fmtDate(chartPoints[hoveredIdx].ts)}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: color }} />
             <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>Portfolio:</span>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', ...maskStyle(isPrivacyMode) }}>
-              {fmt(data[hoveredIdx].val)}
+            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+              {isCompareActive ? (
+                `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
+              ) : (
+                <span style={maskStyle(isPrivacyMode)}>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
+              )}
             </span>
           </div>
-          {alignedBenchmark.length > 0 && alignedBenchmark.find(pt => pt.index === hoveredIdx) && (
+          {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--text-secondary)' }} />
               <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>
                 {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}:
               </span>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', ...maskStyle(isPrivacyMode) }}>
-                {fmt(alignedBenchmark.find(pt => pt.index === hoveredIdx).val)}
+              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+                {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${benchPoints.find(pt => pt.index === hoveredIdx).plotVal.toFixed(2)}%`}
               </span>
             </div>
           )}
@@ -281,7 +301,7 @@ export default function PerformanceChart({ holdings }) {
         <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         
         {/* Hover vertical line and circles */}
-        {hoveredIdx !== null && data[hoveredIdx] && (
+        {hoveredIdx !== null && chartPoints[hoveredIdx] && (
           <>
             <line 
               x1={x(hoveredIdx).toFixed(1)} 
@@ -294,16 +314,16 @@ export default function PerformanceChart({ holdings }) {
             />
             <circle 
               cx={x(hoveredIdx).toFixed(1)} 
-              cy={y(data[hoveredIdx].val).toFixed(1)} 
+              cy={y(chartPoints[hoveredIdx].plotVal).toFixed(1)} 
               r="5" 
               fill={color} 
               stroke="var(--bg-base)" 
               strokeWidth="1.5" 
             />
-            {alignedBenchmark.length > 0 && alignedBenchmark.find(pt => pt.index === hoveredIdx) && (
+            {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
               <circle 
                 cx={x(hoveredIdx).toFixed(1)} 
-                cy={y(alignedBenchmark.find(pt => pt.index === hoveredIdx).val).toFixed(1)} 
+                cy={y(benchPoints.find(pt => pt.index === hoveredIdx).plotVal).toFixed(1)} 
                 r="4" 
                 fill="var(--text-secondary)" 
                 stroke="var(--bg-base)" 
