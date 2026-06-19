@@ -4,6 +4,7 @@ Allow: /
 User-agent: Googlebot-Image
 Allow: /favicon.ico
 Allow: /icon.png
+Allow: /icon-48.png
 Allow: /apple-touch-icon.png
 
 Sitemap: https://celexstrategy.com/sitemap.xml
