@@ -1271,7 +1271,7 @@ h1, h2, h3, h4, h5, h6 {
   position: fixed; inset: 0; z-index: 5000;
   display: flex; align-items: center; justify-content: center;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--scrim);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   opacity: 0; pointer-events: none;
@@ -1281,7 +1281,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .details-sheet {
   width: 100%; max-width: 1000px; height: 100%; max-height: 850px;
-  background: var(--surface-glass);
+  background: rgba(13, 17, 34, 0.92);
   backdrop-filter: blur(var(--blur)) saturate(150%);
   -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
   border-radius: 32px;
@@ -1291,6 +1291,9 @@ h1, h2, h3, h4, h5, h6 {
   transform: scale(0.9) translateY(40px);
   transition: transform 0.7s var(--ease-out-deep);
   will-change: transform, opacity;
+}
+.light .details-sheet {
+  background: rgba(255, 255, 255, 0.96);
 }
 .details-overlay--open .details-sheet { transform: scale(1) translateY(0); }
 

@@ -57,15 +57,17 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
           </div>
           
           {!isMobile && (
-            <div className="nav__links">
+            <div className="nav__links" role="tablist" aria-label={t('lang') === 'de' ? 'Hauptnavigation' : 'Main navigation'}>
               {mainTabs.map(tab => (
-                <div
+                <button
                   key={tab.id}
+                  role="tab"
+                  aria-selected={active === tab.id}
                   className={`cx-navitem${active === tab.id ? ' cx-navitem--active' : ''}`}
                   onClick={() => onChange(tab.id)}
                 >
                   {tab.label}
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -92,16 +94,18 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
       </nav>
 
       {isMobile && (
-        <div className="mobile-nav">
+        <div className="mobile-nav" role="tablist" aria-label={t('lang') === 'de' ? 'Mobile Navigation' : 'Mobile navigation'}>
           {mainTabs.map(tab => (
-            <div
+            <button
               key={tab.id}
+              role="tab"
+              aria-selected={active === tab.id}
               className={`mobile-nav__item${active === tab.id ? ' mobile-nav__item--active' : ''}`}
               onClick={() => onChange(tab.id)}
             >
               <div className="mobile-nav__icon">{tab.icon}</div>
               <span className="mobile-nav__label">{tab.label}</span>
-            </div>
+            </button>
           ))}
         </div>
       )}

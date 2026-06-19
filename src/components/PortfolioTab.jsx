@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
 import { FileUp, Play, ArrowRight, Check } from 'lucide-react';
 import { parsePortfolioCSV } from '../lib/csv';
-import { fetchLiveForHolding, parallelMap, resetCrumb, isinToSymbol, fetchBulkQuotes, setLatestEurUsd, setLatestGbpUsd, convertToEur } from '../lib/market';
+import { parallelMap, isinToSymbol, fetchBulkQuotes, setLatestEurUsd, setLatestGbpUsd, convertToEur } from '../lib/market';
 import { eur, safe, maskStyle } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import HoldingCard from './HoldingCard';
@@ -425,14 +425,14 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
         <div className="dashboard-grid">
           <div className="overview-left">
             <div className="card">
-              <div className="card__header">{t('port_mgmt')}</div>
+              <h2 className="card__header">{t('port_mgmt')}</h2>
               <PortfolioManagerPanel holdings={sorted} updatedKeys={updatedKeys} />
             </div>
           </div>
 
           <div className="overview-right">
             <div className="card">
-              <div className="card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 className="card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span>{t('perf_velocity')}</span>
                 <button 
                   onClick={toggleChartCollapse} 
@@ -441,7 +441,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
                 >
                   {chartCollapsed ? (t('lang') === 'de' ? 'Anzeigen' : 'Show') : (t('lang') === 'de' ? 'Ausblenden' : 'Hide')}
                 </button>
-              </div>
+              </h2>
               <div className={`chart-card-wrapper ${chartCollapsed ? 'chart-card-wrapper--collapsed' : ''}`}>
                 <div className="chart-card"><PerformanceChart holdings={holdings} /></div>
               </div>
@@ -454,7 +454,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
         </div>
 
         <div className="pg-footer">
-          <span>{t('app_name')} Terminal v2.4</span>
+          <span>{t('app_name')} Terminal v3.1</span>
           <div className="pg-footer__right">
             {syncedAt && <span style={{marginRight:24}}>{t('sync_lbl')}: {syncedAt}</span>}
             <button onClick={clear} style={{color:'var(--red)', background:'none', border:'none', cursor:'pointer', fontWeight:800, fontSize:11, textTransform:'uppercase'}}>{t('flush_data')}</button>

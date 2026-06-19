@@ -1,16 +1,34 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useLang } from '../context/LangCtx';
 import { ChevronDown } from 'lucide-react';
 
-function FAQItem({ question, answer }) {
+function FAQItem({ question, answer, index }) {
   const [open, setOpen] = useState(false);
+  const uniqueId = useId().replace(/:/g, '');
+  const triggerId = `faq-trig-${uniqueId}-${index}`;
+  const panelId = `faq-panel-${uniqueId}-${index}`;
+
   return (
-    <div className={`faq-item${open ? ' faq-item--open' : ''}`} onClick={() => setOpen(o => !o)}>
-      <div className="faq-trigger">
-        <span className="faq-question">{question}</span>
-        <ChevronDown className="faq-chevron" size={16} strokeWidth={2.5} />
-      </div>
-      <div className="faq-body">
+    <div className={`faq-item${open ? ' faq-item--open' : ''}`}>
+      <h3 style={{ margin: 0, font: 'inherit' }}>
+        <button
+          id={triggerId}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="faq-trigger"
+          onClick={() => setOpen(o => !o)}
+        >
+          <span className="faq-question">{question}</span>
+          <ChevronDown className="faq-chevron" size={16} strokeWidth={2.5} />
+        </button>
+      </h3>
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
+        className="faq-body"
+      >
         <div className="faq-body__inner">
           <p className="faq-answer">{answer}</p>
         </div>
@@ -29,10 +47,10 @@ export default function FAQSection() {
   ];
   return (
     <div className="faq-section">
-      <div className="faq-header">{t('faq_title')}</div>
+      <h2 className="faq-header">{t('faq_title')}</h2>
       <div className="faq-list">
         {items.map((item, i) => (
-          <FAQItem key={i} question={item.q} answer={item.a} />
+          <FAQItem key={i} index={i} question={item.q} answer={item.a} />
         ))}
       </div>
     </div>

@@ -16,6 +16,11 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
   const hoveredSeg = hoveredIndex !== null ? segments[hoveredIndex] : null;
   const { isPrivacyMode } = usePrivacy();
 
+  // Dynamic font sizing for centerpiece readability based on chart diameter
+  const labelSize = size > 300 ? 13 : 11;
+  const valSize = size > 300 ? 26 : 20;
+  const pctSize = size > 300 ? 14 : 12;
+
   return (
     <div className="donut-container" style={{ position: 'relative', width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 130 130" shapeRendering="geometricPrecision" textRendering="optimizeLegibility" style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
@@ -68,21 +73,21 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
           display: 'flex', flexDirection: 'column', alignItems: 'center'
         }}>
           <span style={{ 
-            fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)',
+            fontSize: labelSize, fontWeight: 600, color: 'var(--text-secondary)',
             textTransform: 'uppercase', letterSpacing: '0.08em',
-            marginBottom: 2
+            marginBottom: 4
           }}>
             {hoveredSeg ? hoveredSeg.label : t('total_assets')}
           </span>
           <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800,
+            fontFamily: 'var(--font-mono)', fontSize: valSize, fontWeight: 800,
             color: 'var(--text-primary)', letterSpacing: '-0.02em', ...maskStyle(isPrivacyMode)
           }}>
             {hoveredSeg ? fmt(hoveredSeg.val) : fmt(totalValue)}
           </span>
           {hoveredSeg && (
             <span style={{
-              fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginTop: 2
+              fontSize: pctSize, fontWeight: 700, color: 'var(--text-secondary)', marginTop: 4
             }}>
               {hoveredSeg.pct.toFixed(1)}% {t('allocation_suffix')}
             </span>
