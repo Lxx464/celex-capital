@@ -44,7 +44,7 @@ export function fmtLabel(k, t) {
 }
 
 export const maskStyle = (isPrivacy) => ({
-  filter: isPrivacy ? 'blur(5.5px)' : 'blur(0px)',
+  filter: isPrivacy ? 'blur(5.5px)' : 'none',
   opacity: isPrivacy ? 0.55 : 1,
   transition: 'filter 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
   userSelect: isPrivacy ? 'none' : 'auto',

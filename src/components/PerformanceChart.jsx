@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useLang } from '../context/LangCtx';
+import { useState, useEffect, useMemo, useContext } from 'react';
+import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/market';
 import { eur, safe, maskStyle } from '../lib/utils';
@@ -39,6 +39,7 @@ async function fetchPortfolioHistory(holdings, range) {
 
 export default function PerformanceChart({ holdings }) {
   const t = useLang();
+  const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
   const [range, setRange] = useState('3mo');
@@ -167,7 +168,23 @@ export default function PerformanceChart({ holdings }) {
   const up = pct >= 0;
   const color = up ? 'var(--up)' : 'var(--down)';
   const gradId = 'cg' + range;
-  const fmtDate = ts => new Date(ts * 1000).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  
+  // Format dates appropriately based on chart scope & locale
+  const fmtDate = ts => {
+    const d = new Date(ts * 1000);
+    const locale = lang === 'de' ? 'de-DE' : lang === 'zh' ? 'zh-CN' : 'en-US';
+    
+    if (range === '5d') {
+      return d.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' });
+    }
+    if (range === '1y') {
+      return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
+    }
+    if (range === 'max') {
+      return d.toLocaleDateString(locale, { month: '2-digit', year: 'numeric' });
+    }
+    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  };
 
   const benchPts = benchPoints.map(pt => `${x(pt.index).toFixed(1)},${y(pt.plotVal).toFixed(1)}`).join(' ');
   
