@@ -72,7 +72,7 @@ export default function InsightSection({ icon, title, donutLabel, segments, show
             <div className="ins-hero__donut">
               <InsightDonut segments={segments} label={donutLabel} selectedKey={selectedKey} onSelectSegment={onSelectSegment} size={200} />
             </div>
-            <div className="ins-hero__content">
+            <div className="ins-hero__content animate-stagger">
               {bars}
             </div>
           </div>

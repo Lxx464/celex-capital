@@ -1661,11 +1661,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ── Insight Sections (Analyse Tab) ──────────────────────────────────── */
-.insights-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 24px; margin: 0 0 24px;
-}
-@media (max-width: 1100px) { .insights-grid { grid-template-columns: 1fr; } }
 .insight-section {
   background: var(--surface-card); border: 1px solid var(--border);
   box-shadow: var(--inset-hairline), var(--shadow-md);
@@ -1679,7 +1674,7 @@ h1, h2, h3, h4, h5, h6 {
 .insight-donut-wrap { display: flex; align-items: center; gap: 20px; }
 .ins-section { background: var(--surface-card); border: 1px solid var(--border); box-shadow: var(--inset-hairline), var(--shadow-md); border-radius: var(--radius-xl); padding: 24px; }
 /* Hero card — full-width featured layout */
-.ins-section--hero { padding: 0; }
+.ins-section--hero { padding: 0; margin-bottom: 24px; }
 .ins-section--hero .ins-section__head {
   padding: 16px 24px;
   border-bottom: 1px solid var(--border);
@@ -1725,7 +1720,7 @@ h1, h2, h3, h4, h5, h6 {
 .ins-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
 .ins-bar-row { display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: opacity var(--ease-out-soft) 160ms; }
 .ins-bar-row:hover { opacity: 0.85; }
-.ins-bar-row--inactive { opacity: 0.4; }
+.ins-bar-row--inactive { opacity: 0.35; }
 .ins-bar-label { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
 .ins-bar-track { height: 5px; background: var(--border-strong); border-radius: var(--radius-full); overflow: hidden; }
 .ins-bar-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.6s var(--ease-out-soft); }
@@ -1746,7 +1741,7 @@ h1, h2, h3, h4, h5, h6 {
   font-size: var(--text-caption); font-weight: 700; text-transform: uppercase;
   letter-spacing: var(--ls-wide); color: var(--text-secondary);
 }
-.ins-drilldown__sep { color: var(--text-tertiary); flex-shrink: 0; }
+.ins-drilldown__sep { color: var(--text-tertiary); flex-shrink: 0; padding: 0 2px; }
 .ins-drilldown__crumb-active { font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); }
 
 /* ── Dividenden Tab ───────────────────────────────────────────────────── */

@@ -15,8 +15,8 @@ export default function InsightDonut({ segments, label, selectedKey, onSelectSeg
   const cy = size / 2;
   const circ = 2 * Math.PI * r;
   const gap = 2;
-  const strokeNormal = 20;
-  const strokeActive = 24;
+  const strokeNormal = Math.round(size * 0.18);
+  const strokeActive = Math.round(size * 0.22);
   const dy = Math.sqrt(size / 110);
   const textSizes = size >= 160
     ? { label: 12, pct: 22, val: 10 }
