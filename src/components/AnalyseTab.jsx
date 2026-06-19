@@ -1,20 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
 import PerformanceChart from './PerformanceChart';
 import InsightSection from './InsightSection';
+import SimulationTab from './SimulationTab';
 import { PieChart, LayoutGrid, Globe, RefreshCw } from 'lucide-react';
 import { ensureCrumb, fetchWithTimeout, countryFromISIN, getRegionalBreakdown, ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap } from '../lib/market';
-import { safe, fmtLabel } from '../lib/utils';
+import { safe, fmtLabel, maskStyle } from '../lib/utils';
+import { usePrivacy } from '../context/PrivacyCtx';
+import { useFmt } from '../context/CurrencyCtx';
 
 const BLUE_PALETTE = ['#0A2540', '#0033aa', '#0052CC', '#0066FF', '#4CB3FF', '#99DDFF', '#E5F5FF'];
 
 export default function AnalyseTab({ holdings }) {
   const t = useLang();
+  const fmt = useFmt();
+  const { isPrivacyMode } = usePrivacy();
   const [sectors, setSectors] = useState({});
   const [countries, setCountries] = useState({});
   const [loadingInsights, setLoadingInsights] = useState(false);
   const [reloadInsights, setReloadInsights] = useState(0);
   const [activeView, setActiveView] = useState('verlauf');
+  const [selectedDrilldown, setSelectedDrilldown] = useState(null); // { type: 'asset' | 'sector' | 'region', key: string }
 
   const assetMap = (holdings || []).reduce((acc, h) => {
     const k = h.name || 'Unknown';
@@ -50,7 +56,14 @@ export default function AnalyseTab({ holdings }) {
       let batchData = {};
       try {
         const r = await fetchWithTimeout(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symsStr}&lang=en&region=US`, { credentials:'include' });
-        if (r.ok) { const j = await r.json(); (j?.quoteResponse?.result||[]).forEach(q => { batchData[q.symbol] = { sector:q.sectorDisp||q.sector||'', industry:q.industryDisp||q.industry||'', quoteType:q.quoteType||'' }; }); }
+        if (r.ok) { 
+          const j = await r.json(); 
+          (j?.quoteResponse?.result||[]).forEach(q => { 
+            const secVal = q.sectorDisp||q.sector||'';
+            batchData[q.symbol] = { sector:secVal, industry:q.industryDisp||q.industry||'', quoteType:q.quoteType||'' }; 
+            try { localStorage.setItem('sec_cache_' + q.symbol, secVal); } catch {}
+          }); 
+        }
       } catch {}
       if (!alive) return;
       const sec = {}, cnt = {};
@@ -84,9 +97,30 @@ export default function AnalyseTab({ holdings }) {
     return () => { alive = false; };
   }, [holdings, reloadInsights]);
 
+  // Processed holdings with cached sector metadata for drilldown purposes
+  const processedHoldings = useMemo(() => {
+    return (holdings || []).map(h => {
+      const sym = localStorage.getItem('isin_' + (h.isin || h.name)) || '';
+      const cachedSec = sym ? localStorage.getItem('sec_cache_' + sym) : '';
+      const nameSector = sectorFromName(h.name);
+      const isEtfDomicile = h.isin && ETF_DOMICILE.has(h.isin.slice(0,2).toUpperCase());
+      const resolvedSector = cachedSec || nameSector || (h.type === 'ETF' || isEtfDomicile ? 'ETF' : '') || 'Other';
+      const country = countryFromISIN(h.isin || '');
+      const regionBreakdown = getRegionalBreakdown(h.name, isEtfDomicile ? 'r_etf' : country);
+      return {
+        ...h,
+        sym,
+        sector: resolvedSector,
+        country,
+        regionBreakdown
+      };
+    });
+  }, [holdings, sectors]);
+
   const mkSegs = (obj) => {
     const tot = Object.values(obj).reduce((s,v) => s+v, 0)||1;
     return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],i) => ({
+      key: k,
       label: fmtLabel(k, t), val:v, pct:v/tot*100, color:BLUE_PALETTE[Math.min(i, BLUE_PALETTE.length-1)]
     }));
   };
@@ -104,22 +138,129 @@ export default function AnalyseTab({ holdings }) {
   const sectorSegs = mkSegs(sectors);
   const regionSegs = mkSegs(regionMap);
 
+  // Drilldown Filter Logic
+  const { filteredHoldings, drilldownTotalValue } = useMemo(() => {
+    if (!selectedDrilldown) return { filteredHoldings: [], drilldownTotalValue: 0 };
+    const { type, key } = selectedDrilldown;
+    
+    let list = [];
+    if (type === 'asset') {
+      list = processedHoldings.filter(h => (h.name || 'Unknown') === key);
+    } else if (type === 'sector') {
+      list = processedHoldings.filter(h => h.sector === key);
+    } else if (type === 'region') {
+      list = processedHoldings.filter(h => h.regionBreakdown && h.regionBreakdown[key] > 0);
+    }
+
+    const totalVal = list.reduce((acc, h) => {
+      const v = type === 'region' ? safe(h.value) * (h.regionBreakdown[key] || 0) : safe(h.value);
+      return acc + v;
+    }, 0);
+
+    return { filteredHoldings: list, drilldownTotalValue: totalVal || 1 };
+  }, [selectedDrilldown, processedHoldings]);
+
   return (
     <div className="shell tab-content">
       <div className="sub-tabs">
-        <button className={`sub-tab${activeView==='verlauf'?' sub-tab--on':''}`} onClick={() => setActiveView('verlauf')}>{t('tab_history')}</button>
-        <button className={`sub-tab${activeView==='einblicke'?' sub-tab--on':''}`} onClick={() => setActiveView('einblicke')}>{t('tab_insights')}</button>
+        <button className={`sub-tab${activeView==='verlauf'?' sub-tab--on':''}`} onClick={() => { setActiveView('verlauf'); setSelectedDrilldown(null); }}>{t('tab_history')}</button>
+        <button className={`sub-tab${activeView==='einblicke'?' sub-tab--on':''}`} onClick={() => { setActiveView('einblicke'); setSelectedDrilldown(null); }}>{t('tab_insights')}</button>
+        <button className={`sub-tab${activeView==='simulation'?' sub-tab--on':''}`} onClick={() => { setActiveView('simulation'); setSelectedDrilldown(null); }}>{t('tab_simulation')}</button>
       </div>
       {activeView === 'verlauf' && <PerformanceChart holdings={holdings} />}
+      {activeView === 'simulation' && <SimulationTab holdings={holdings} />}
       {activeView === 'einblicke' && (
         <>
           <div className="insights-grid">
-            <InsightSection icon={<PieChart size={14} />} title={t('asset_alloc')} donutLabel={t('alloc_lbl')} segments={assetSegs} showBars loading={false} />
-            <InsightSection icon={<LayoutGrid size={14} />} title={t('sectors')} donutLabel={t('sector_lbl')} segments={sectorSegs} showBars loading={loadingInsights} />
-            <InsightSection icon={<Globe size={14} />} title={t('regions')} donutLabel={t('region_lbl')} segments={regionSegs} showBars loading={loadingInsights} />
+            <InsightSection 
+              icon={<PieChart size={14} />} 
+              title={t('asset_alloc')} 
+              donutLabel={t('alloc_lbl')} 
+              segments={assetSegs} 
+              showBars 
+              loading={false} 
+              selectedKey={selectedDrilldown?.type === 'asset' ? selectedDrilldown.key : null}
+              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'asset', key } : null)} 
+            />
+            <InsightSection 
+              icon={<LayoutGrid size={14} />} 
+              title={t('sectors')} 
+              donutLabel={t('sector_lbl')} 
+              segments={sectorSegs} 
+              showBars 
+              loading={loadingInsights} 
+              selectedKey={selectedDrilldown?.type === 'sector' ? selectedDrilldown.key : null}
+              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'sector', key } : null)} 
+            />
+            <InsightSection 
+              icon={<Globe size={14} />} 
+              title={t('regions')} 
+              donutLabel={t('region_lbl')} 
+              segments={regionSegs} 
+              showBars 
+              loading={loadingInsights} 
+              selectedKey={selectedDrilldown?.type === 'region' ? selectedDrilldown.key : null}
+              onSelectSegment={(key) => setSelectedDrilldown(key ? { type: 'region', key } : null)} 
+            />
           </div>
-          {!loadingInsights && (sectorSegs.length > 0 || regionSegs.length > 0) && <div className="ins-note">{t('sec_note')}</div>}
-          <button className="ins-refresh-btn" onClick={() => { try { localStorage.removeItem('sector_data_v3'); } catch {} setSectors({}); setCountries({}); setReloadInsights(n => n+1); }}><RefreshCw size={12} style={{marginRight:5}} />{t('reload_sec')}</button>
+
+          {/* Drilldown Table View */}
+          {selectedDrilldown && (
+            <div className="card animate-slide" style={{ padding: '24px 32px 32px', marginTop: 32 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
+                  <span style={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
+                    {t(selectedDrilldown.type === 'sector' ? 'sectors' : selectedDrilldown.type === 'region' ? 'regions' : 'tab_portfolio')}
+                  </span>
+                  <span>&gt;</span>
+                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {fmtLabel(selectedDrilldown.key, t)}
+                  </span>
+                </div>
+                <button className="ins-refresh-btn" style={{ margin: 0, padding: '4px 12px', fontSize: 11 }} onClick={() => setSelectedDrilldown(null)}>
+                  ✕ {t('clear_btn').split(' ')[0]}
+                </button>
+              </div>
+              <div className="pm-table-wrap">
+                <table className="pm-table">
+                  <thead>
+                    <tr>
+                      <th className="pm-th" style={{ width: '50%' }}>{t('col_pos')}</th>
+                      <th className="pm-th pm-th--r">{t('col_value')}</th>
+                      <th className="pm-th pm-th--r">{t('alloc_lbl')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredHoldings.map((fh, idx) => {
+                      const valueInDrilldown = selectedDrilldown.type === 'region'
+                        ? safe(fh.value) * (fh.regionBreakdown[selectedDrilldown.key] || 0)
+                        : safe(fh.value);
+                      const pctOfDrilldown = (valueInDrilldown / drilldownTotalValue) * 100;
+                      return (
+                        <tr key={idx} className="pm-row">
+                          <td className="pm-td pm-td--name">
+                            {fh.name}
+                            <span className="pm-ticker-isin">{fh.isin || fh.sym || ''}</span>
+                          </td>
+                          <td className="pm-td pm-td--mono pm-td--r">
+                            <span style={maskStyle(isPrivacyMode)}>{fmt(valueInDrilldown)}</span>
+                          </td>
+                          <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                            {pctOfDrilldown.toFixed(1)}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {!loadingInsights && !selectedDrilldown && (sectorSegs.length > 0 || regionSegs.length > 0) && <div className="ins-note">{t('sec_note')}</div>}
+          {!selectedDrilldown && (
+            <button className="ins-refresh-btn" onClick={() => { try { localStorage.removeItem('sector_data_v3'); } catch {} setSectors({}); setCountries({}); setReloadInsights(n => n+1); }}><RefreshCw size={12} style={{marginRight:5}} />{t('reload_sec')}</button>
+          )}
         </>
       )}
     </div>

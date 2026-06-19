@@ -5,14 +5,14 @@ import { eur, maskStyle } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
 
-function BarRow({ label, pct, val, color }) {
+function BarRow({ label, pct, val, color, active, inactive, onClick }) {
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
   const [w, setW] = useState(0);
   useEffect(() => { const id = setTimeout(() => setW(pct), 80); return () => clearTimeout(id); }, [pct]);
   return (
-    <div className="ins-bar-row">
-      <div className="ins-bar-label">{label}</div>
+    <div className={`ins-bar-row${inactive ? ' ins-bar-row--inactive' : ''}`} onClick={onClick}>
+      <div className="ins-bar-label" style={active ? { color: 'var(--text-primary)', fontWeight: 700 } : {}}>{label}</div>
       <div className="ins-bar-track"><div className="ins-bar-fill" style={{ width: `${w}%`, background: color }} /></div>
       <div className="ins-bar-nums">
         <span className="ins-bar-pct">{pct.toFixed(1)}%</span>
@@ -22,10 +22,11 @@ function BarRow({ label, pct, val, color }) {
   );
 }
 
-export default function InsightSection({ icon, title, donutLabel, segments, showBars, loading }) {
+export default function InsightSection({ icon, title, donutLabel, segments, showBars, loading, selectedKey, onSelectSegment }) {
   const t = useLang();
+  const hasActive = selectedKey !== undefined && selectedKey !== null && segments.some(s => s.key === selectedKey);
   return (
-    <div className="ins-section">
+    <div className="ins-section glow-card">
       <div className="ins-section__head">
         <span className="ins-section__icon">{icon}</span>
         <span className="ins-section__title">{title}</span>
@@ -33,10 +34,29 @@ export default function InsightSection({ icon, title, donutLabel, segments, show
       </div>
       {segments.length > 0 ? (
         <>
-          <InsightDonut segments={segments} label={donutLabel} />
+          <InsightDonut segments={segments} label={donutLabel} selectedKey={selectedKey} onSelectSegment={onSelectSegment} />
           {showBars && (
             <div className="ins-bars">
-              {segments.map((s, i) => <BarRow key={i} label={s.label} pct={s.pct} val={s.val} color={s.color} />)}
+              {segments.map((s, i) => {
+                const isActive = s.key === selectedKey;
+                const isInactive = hasActive && !isActive;
+                return (
+                  <BarRow 
+                    key={i} 
+                    label={s.label} 
+                    pct={s.pct} 
+                    val={s.val} 
+                    color={s.color} 
+                    active={isActive}
+                    inactive={isInactive}
+                    onClick={() => {
+                      if (onSelectSegment) {
+                        onSelectSegment(isActive ? null : s.key);
+                      }
+                    }}
+                  />
+                );
+              })}
             </div>
           )}
         </>
