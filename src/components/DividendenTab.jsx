@@ -35,9 +35,9 @@ export default function DividendenTab({ holdings }) {
         const lastDivs = (hist.dividends || []).sort((a,b) => (b.date||0)-(a.date||0));
         
         let freq = 'freq_annual';
-        if (lastDivs.length >= 4) freq = 'freq_quarterly';
+        if (lastDivs.length >= 12) freq = 'freq_monthly';
+        else if (lastDivs.length >= 4) freq = 'freq_quarterly';
         else if (lastDivs.length >= 2) freq = 'freq_semi';
-        else if (lastDivs.length >= 12) freq = 'freq_monthly';
 
         return { 
           name: h.name, sym, qty, val: safe(h.value), isin: h.isin,
@@ -165,7 +165,7 @@ export default function DividendenTab({ holdings }) {
                     style={{
                       width: '76%',
                       height: barPx,
-                      background: isHighest ? 'var(--gradient-nexus)' : 'var(--signal)',
+                      background: isHighest ? 'var(--gradient-gold)' : 'var(--signal)',
                       opacity: isHighest ? 1 : 0.45,
                       borderRadius: '3px 3px 0 0',
                       transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, background 0.2s',

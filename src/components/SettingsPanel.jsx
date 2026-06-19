@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { saveSettings } from '../lib/settings';
-import { X } from 'lucide-react';
+import { X, Globe, Sliders, Database } from 'lucide-react';
 
 export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll }) {
   const t = useLang();
@@ -16,10 +17,19 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         </div>
         
         <div className="settings-sheet__body">
+          {/* GROUP 1: PREFERENCES */}
+          <div className="s-group-header">
+            <Globe size={13} strokeWidth={2.5} />
+            <span>{t('lang') === 'de' ? 'Allgemeine Präferenzen' : 'General Preferences'}</span>
+          </div>
+
           {/* Language Selection */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('lang_label')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('lang_label')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Sprache der Benutzeroberfläche.' : 'Preferred interface language.'}</span>
+              </div>
               <div className="cx-seg">
                 <button
                   className={`cx-seg__btn${settings.lang==='de'?' cx-seg__btn--active':''}`}
@@ -46,7 +56,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           {/* Display Currency */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('currency_label')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('currency_label')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Live-Umrechnung von Fremdwährungen.' : 'Live conversion of foreign assets.'}</span>
+              </div>
               <div className="cx-seg">
                 <button
                   className={`cx-seg__btn${(settings.displayCurrency||'EUR')==='EUR'?' cx-seg__btn--active':''}`}
@@ -60,16 +73,19 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             </div>
           </div>
 
-          {/* Auto Refresh */}
+          {/* Appearance / Theme */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('auto_refresh')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('appearance')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Farbschema der Benutzeroberfläche.' : 'Application color scheme.'}</span>
+              </div>
               <div className="cx-seg">
-                {[[0,t('s_off')],[30,'30s'],[60,'60s'],[120,'2m']].map(([v,l]) => (
+                {[['light',t('light')],['dark',t('dark')],['auto',t('auto')]].map(([v,l]) => (
                   <button
                     key={v}
-                    className={`cx-seg__btn${settings.refreshInterval===v?' cx-seg__btn--active':''}`}
-                    onClick={() => set('refreshInterval',v)}
+                    className={`cx-seg__btn${(settings.theme||'auto')===v?' cx-seg__btn--active':''}`}
+                    onClick={() => set('theme',v)}
                   >
                     {l}
                   </button>
@@ -78,10 +94,19 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             </div>
           </div>
 
+          {/* GROUP 2: DASHBOARD */}
+          <div className="s-group-header">
+            <Sliders size={13} strokeWidth={2.5} />
+            <span>{t('lang') === 'de' ? 'Dashboard & Anzeige' : 'Dashboard & Display'}</span>
+          </div>
+
           {/* Default Sort */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('default_sort')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('default_sort')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Standardmäßige Reihung deiner Bestände.' : 'Initial ordering of position rows.'}</span>
+              </div>
               <div className="cx-seg">
                 {[['value',t('sort_value')],['return',t('sort_return')],['gain',t('sort_gain')]].map(([v,l]) => (
                   <button
@@ -99,7 +124,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           {/* Ticker Toggle */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('ticker_bar')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('ticker_bar')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Laufende Marktübersichtsleiste oben.' : 'Running market watch bar at the top.'}</span>
+              </div>
               <button
                 className={`cx-switch${settings.showTicker ? ' cx-switch--on' : ''}`}
                 onClick={() => set('showTicker', !settings.showTicker)}
@@ -111,16 +139,19 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             </div>
           </div>
 
-          {/* Appearance / Theme */}
+          {/* Auto Refresh */}
           <div className="s-section">
             <div className="s-row">
-              <span className="s-label">{t('appearance')}</span>
+              <div className="s-label-wrap">
+                <span className="s-label">{t('auto_refresh')}</span>
+                <span className="s-hint">{t('lang') === 'de' ? 'Aktualisierungsrate für Kurse im Hintergrund.' : 'Background sync interval for market prices.'}</span>
+              </div>
               <div className="cx-seg">
-                {[['light',t('light')],['dark',t('dark')],['auto',t('auto')]].map(([v,l]) => (
+                {[[0,t('s_off')],[30,'30s'],[60,'60s'],[120,'2m']].map(([v,l]) => (
                   <button
                     key={v}
-                    className={`cx-seg__btn${(settings.theme||'auto')===v?' cx-seg__btn--active':''}`}
-                    onClick={() => set('theme',v)}
+                    className={`cx-seg__btn${settings.refreshInterval===v?' cx-seg__btn--active':''}`}
+                    onClick={() => set('refreshInterval',v)}
                   >
                     {l}
                   </button>
@@ -129,12 +160,16 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             </div>
           </div>
 
-          <div className="s-divider" />
+          {/* GROUP 3: DATA MANAGEMENT */}
+          <div className="s-group-header">
+            <Database size={13} strokeWidth={2.5} />
+            <span>{t('lang') === 'de' ? 'Daten & Speicher' : 'Data & Cache'}</span>
+          </div>
 
           {/* ISIN Cache */}
           <div className="s-section">
             <div className="s-row">
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div className="s-label-wrap">
                 <span className="s-label">{t('isin_cache')}</span>
                 <span className="s-hint">{t('isin_cache_hint')}</span>
               </div>
@@ -145,9 +180,9 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           </div>
 
           {/* Delete Portfolio */}
-          <div className="s-section">
+          <div className="s-section" style={{ borderBottom: 'none' }}>
             <div className="s-row">
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div className="s-label-wrap">
                 <span className="s-label" style={{ color: 'var(--down)' }}>{t('delete_portfolio')}</span>
                 <span className="s-hint">{t('delete_data_hint')}</span>
               </div>
