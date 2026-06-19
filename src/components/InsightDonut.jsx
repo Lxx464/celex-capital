@@ -2,7 +2,7 @@ import { eur, maskStyle } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
 
-export default function InsightDonut({ segments, label, selectedKey, onSelectSegment }) {
+export default function InsightDonut({ segments, label, selectedKey, onSelectSegment, size = 110 }) {
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
   const activeIdx = (selectedKey !== undefined && selectedKey !== null)
@@ -10,21 +10,33 @@ export default function InsightDonut({ segments, label, selectedKey, onSelectSeg
     : -1;
   const hasActive = activeIdx !== -1;
   const seg = hasActive ? segments[activeIdx] : null;
-  const r = 43, cx = 55, cy = 55, circ = 2 * Math.PI * r, gap = 2;
+  const r = Math.round(size * 0.39);
+  const cx = size / 2;
+  const cy = size / 2;
+  const circ = 2 * Math.PI * r;
+  const gap = 2;
+  const strokeNormal = 20;
+  const strokeActive = 24;
+  const dy = Math.sqrt(size / 110);
+  const textSizes = size >= 160
+    ? { label: 12, pct: 22, val: 10 }
+    : size >= 120
+    ? { label: 11, pct: 20, val: 10 }
+    : { label: 10, pct: 18, val: 9 };
   const total = segments.reduce((s, g) => s + g.pct, 0) || 1;
   let offset = 0;
   return (
     <div className="id-wrap">
-      <svg width="110" height="110" viewBox="0 0 110 110" shapeRendering="geometricPrecision" textRendering="optimizeLegibility" style={{ flexShrink: 0, cursor: 'pointer' }}>
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--surface)" strokeWidth="20" />
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} shapeRendering="geometricPrecision" textRendering="optimizeLegibility" style={{ flexShrink: 0, cursor: 'pointer' }}>
+        <circle cx={cx} cy={cy} r={r} fill="none" style={{ stroke: 'var(--surface-card)' }} strokeWidth={strokeNormal} />
         {segments.map((s, i) => {
           const frac = s.pct / total;
           const dash = Math.max(0, frac * (circ - segments.length * gap));
           const el = (
             <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={s.color}
-              strokeWidth={activeIdx === i ? 24 : 20}
+              strokeWidth={activeIdx === i ? strokeActive : strokeNormal}
               strokeDasharray={`${dash} ${circ}`} strokeDashoffset={-(offset + i * gap)}
-              style={{ transform: 'rotate(-90deg)', transformOrigin: '55px 55px', transition: 'stroke-width .2s', cursor: 'pointer' }}
+              style={{ transform: 'rotate(-90deg)', transformOrigin: `${cx}px ${cy}px`, transition: 'stroke-width .2s', cursor: 'pointer' }}
               onClick={() => {
                 if (onSelectSegment) {
                   onSelectSegment(activeIdx === i ? null : s.key);
@@ -34,13 +46,13 @@ export default function InsightDonut({ segments, label, selectedKey, onSelectSeg
           offset += dash;
           return el;
         })}
-        <text x={cx} y={cy - 8} textAnchor="middle" fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" letterSpacing=".08em" style={{ textRendering: 'optimizeLegibility' }}>
+        <text x={cx} y={cy - Math.round(8 * dy)} textAnchor="middle" fontSize={textSizes.label} fill="var(--text-secondary)" letterSpacing=".08em" style={{ fontFamily: 'var(--font-mono)', textRendering: 'optimizeLegibility' }}>
           {seg ? seg.label.slice(0, 10) : label}
         </text>
-        <text x={cx} y={cy + 10} textAnchor="middle" fontFamily="serif" fontSize="18" fontWeight="500" fill="var(--text-primary)" style={{ textRendering: 'optimizeLegibility' }}>
+        <text x={cx} y={cy + Math.round(10 * dy)} textAnchor="middle" fontSize={textSizes.pct} fontWeight="600" fill="var(--text-primary)" style={{ fontFamily: 'var(--font-mono)', textRendering: 'optimizeLegibility' }}>
           {seg ? `${seg.pct.toFixed(1)}%` : ''}
         </text>
-        <text x={cx} y={cy + 26} textAnchor="middle" fontFamily="monospace" fontSize="9" fill="var(--text-secondary)" style={{ textRendering: 'optimizeLegibility', ...maskStyle(isPrivacyMode) }}>
+        <text x={cx} y={cy + Math.round(26 * dy)} textAnchor="middle" fontSize={textSizes.val} fill="var(--text-secondary)" style={{ fontFamily: 'var(--font-mono)', textRendering: 'optimizeLegibility', ...maskStyle(isPrivacyMode) }}>
           {seg ? fmt(seg.val) : ''}
         </text>
       </svg>
