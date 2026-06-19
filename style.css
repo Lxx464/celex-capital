@@ -60,6 +60,15 @@
   --warning:      #FFCB57;
   --warning-soft: rgba(255, 203, 87, 0.16);
 
+  /* ---- Chart palette (donut / bar segments) ---- */
+  --chart-1: #6E8BFF;
+  --chart-2: #5575E8;
+  --chart-3: #3D5FCC;
+  --chart-4: #2849B0;
+  --chart-5: #163494;
+  --chart-6: #34D88E;
+  --chart-7: #FFCB57;
+
   /* ---- Stealth Nexus gradient ---- */
   --violet:         #E000FF;
   --violet-soft:    rgba(224, 0, 255, 0.14);
@@ -379,6 +388,7 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: center; flex: 1; gap: 4px;
   color: var(--text-secondary); cursor: pointer;
   transition: color var(--ease-out-soft) 160ms;
+  background: none; border: none; font: inherit; padding: 0; outline: none;
 }
 .mobile-nav__icon { width: 22px; height: 22px; transition: transform var(--ease-out-soft) 200ms; }
 .mobile-nav__label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-wide); }
@@ -523,6 +533,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: var(--ls-wide);
   color: var(--text-tertiary);
   display: flex; justify-content: space-between; align-items: center;
+  margin: 0;
 }
 
 /* ── Portfolio Manager Panel ─────────────────────────────────────────── */
@@ -559,7 +570,7 @@ h1, h2, h3, h4, h5, h6 {
 .pm-pnl__sub--dn { color: var(--down); }
 
 .pm-ticker-badge--copied { color: var(--up) !important; font-weight: 700 !important; }
-.pm-copy-wrapper { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 0; }
+.pm-copy-wrapper { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 0; background: none; border: none; font: inherit; outline: none; text-align: left; color: inherit; }
 .pm-copy-icon   { opacity: 0; color: var(--text-secondary); transition: opacity var(--ease-out-soft) 160ms; }
 .pm-copy-wrapper:hover .pm-copy-icon   { opacity: 0.6; }
 
@@ -653,14 +664,14 @@ h1, h2, h3, h4, h5, h6 {
 .faq-header {
   font-size: var(--text-caption); font-weight: 700;
   letter-spacing: var(--ls-wider); text-transform: uppercase;
-  color: var(--text-tertiary); margin-bottom: 12px; padding: 0 4px;
+  color: var(--text-tertiary); margin: 0 0 12px; padding: 0 4px;
 }
 .faq-list {
   border: 1px solid var(--border); border-radius: var(--radius-xl);
   overflow: hidden; background: var(--surface-card);
 }
 .faq-item {
-  border-bottom: 1px solid var(--border-subtle); cursor: pointer;
+  border-bottom: 1px solid var(--border-subtle);
   transition: background var(--ease-out-soft) 160ms;
 }
 .faq-item:last-child { border-bottom: none; }
@@ -669,6 +680,8 @@ h1, h2, h3, h4, h5, h6 {
 .faq-trigger {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 18px 24px; user-select: none;
+  background: none; border: none; font: inherit; color: inherit; text-align: left;
+  width: 100%; cursor: pointer; outline: none;
 }
 .faq-question { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); line-height: 1.4; }
 .faq-item:hover .faq-question,
@@ -1664,10 +1677,45 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-tertiary); margin-bottom: 16px;
 }
 .insight-donut-wrap { display: flex; align-items: center; gap: 20px; }
-.ins-section { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; }
+.ins-section { background: var(--surface-card); border: 1px solid var(--border); box-shadow: var(--inset-hairline), var(--shadow-md); border-radius: var(--radius-xl); padding: 24px; }
+/* Hero card — full-width featured layout */
+.ins-section--hero { padding: 0; }
+.ins-section--hero .ins-section__head {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.ins-hero__body {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding: 28px 32px;
+}
+.ins-hero__donut { flex-shrink: 0; }
+.ins-hero__content { flex: 1; min-width: 0; }
+/* Secondary cards — compact variant */
+.ins-section--secondary { padding: 20px 24px; }
+.ins-section--secondary .ins-bars { gap: 10px; }
+/* Two-column grid for secondary cards */
+.ins-secondary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+@media (max-width: 768px) { .ins-secondary-grid { grid-template-columns: 1fr; } }
+/* Active/inactive bar row states */
+.ins-bar-row--active {
+  background: var(--signal-soft);
+  border-left: 2px solid var(--signal);
+  padding-left: 10px;
+  border-radius: var(--radius-xs);
+}
+/* Hero bar track is taller */
+.ins-section--hero .ins-bar-track { height: 7px; }
 .ins-section__head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 .ins-section__icon { font-size: 14px; color: var(--text-tertiary); }
-.ins-section__title { font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-wide); color: var(--text-tertiary); flex: 1; }
+.ins-section__title { font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-wide); color: var(--text-tertiary); flex: 1; margin: 0; }
 .ins-spinner {
   width: 12px; height: 12px; border-radius: 50%;
   border: 2px solid var(--border-strong); border-top-color: var(--text-tertiary);
@@ -1688,13 +1736,17 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes skel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .ins-empty { font-size: var(--text-sm); color: var(--text-secondary); padding: 20px 0; text-align: center; }
 .ins-note { font-size: var(--text-caption); color: var(--text-secondary); text-align: center; margin-top: 8px; }
-.ins-refresh-btn {
-  display: block; margin: 20px auto 0; padding: 8px 20px;
-  background: none; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  color: var(--text-secondary); font-size: var(--text-caption); font-weight: 600;
-  cursor: pointer; transition: all var(--ease-out-soft) 160ms;
+
+/* ── Insights Drilldown ───────────────────────────────────────────────── */
+.ins-drilldown { padding: 24px 32px 32px; margin-top: 32px; }
+.ins-drilldown__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.ins-drilldown__breadcrumb { display: flex; align-items: center; gap: 6px; }
+.ins-drilldown__crumb-parent {
+  font-size: var(--text-caption); font-weight: 700; text-transform: uppercase;
+  letter-spacing: var(--ls-wide); color: var(--text-secondary);
 }
-.ins-refresh-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+.ins-drilldown__sep { color: var(--text-tertiary); flex-shrink: 0; }
+.ins-drilldown__crumb-active { font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); }
 
 /* ── Dividenden Tab ───────────────────────────────────────────────────── */
 .div-kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
