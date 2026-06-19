@@ -1,6 +1,7 @@
 /* ── Design System Tokens (Celex Strategy v1) ─────────────────────── */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=bespoke-serif@300,400,600,700&display=swap');
 
 :root {
   /* ---- Brand anchors ---- */
@@ -82,8 +83,9 @@
   --focus-ring:    var(--signal);
 
   /* ---- Typography ---- */
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont,
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
                'Helvetica Neue', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
   --fw-light: 300; --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
   --text-display:  3.5rem;
@@ -296,6 +298,17 @@ html, body {
 }
 body { -webkit-font-smoothing: antialiased; }
 
+/* Display Typography Overrides (Option F - Grounded Luxury) */
+.dash-title,
+.details-title,
+.settings-sheet__title,
+.upload-zone__title,
+.legal-title,
+.legal-heading,
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+}
+
 .app-root {
   min-height: 100vh;
   display: flex;
@@ -329,7 +342,7 @@ body { -webkit-font-smoothing: antialiased; }
 }
 .nav__brand:hover { opacity: 0.65; }
 .nav__logo   { width: 26px; height: 26px; color: var(--text-primary); stroke-width: 2.5; }
-.nav__name   { font-weight: 700; font-size: 17px; letter-spacing: var(--ls-tight); color: var(--text-primary); }
+.nav__name   { font-family: 'Bespoke Serif', Georgia, serif; font-weight: 700; font-size: 17px; letter-spacing: var(--ls-tight); color: var(--text-primary); }
 .nav__links  { display: flex; align-items: center; gap: 4px; }
 .nav__right  { display: flex; align-items: center; gap: 4px; }
 
@@ -570,6 +583,8 @@ body { -webkit-font-smoothing: antialiased; }
 /* ── Upload & Landing ────────────────────────────────────────────────── */
 .upload-page { padding: 100px 0; display: flex; flex-direction: column; align-items: center; }
 .upload-zone {
+  position: relative;
+  overflow: hidden;
   width: calc(100% - 40px); max-width: 620px;
   background: var(--surface-card);
   border: 1px solid var(--border-strong);
@@ -1399,7 +1414,7 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* ── Performance Chart ────────────────────────────────────────────────── */
 .chart-card { padding: 20px 24px 24px; }
-.chart-wrap { padding: 20px 24px 16px; }
+.chart-wrap { position: relative; padding: 20px 24px 16px; }
 .chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
 .chart-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
 .chart-pct { font-family: var(--font-mono); font-size: 12px; margin-top: 4px; }
@@ -1490,7 +1505,9 @@ body { -webkit-font-smoothing: antialiased; }
   animation: spin 0.8s linear infinite; flex-shrink: 0;
 }
 .ins-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
-.ins-bar-row { display: flex; flex-direction: column; gap: 5px; }
+.ins-bar-row { display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: opacity var(--ease-out-soft) 160ms; }
+.ins-bar-row:hover { opacity: 0.85; }
+.ins-bar-row--inactive { opacity: 0.4; }
 .ins-bar-label { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
 .ins-bar-track { height: 5px; background: var(--border-strong); border-radius: var(--radius-full); overflow: hidden; }
 .ins-bar-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.6s var(--ease-out-soft); }
@@ -1565,3 +1582,66 @@ body { -webkit-font-smoothing: antialiased; }
 .news-item__source { font-size: var(--text-sm); font-weight: 600; color: var(--text-secondary); }
 .news-item__age { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--text-secondary); margin-left: auto; }
 .news-item__title { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
+
+/* ── Radial Hover Glow Effect ── */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+}
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(350px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(110, 139, 255, 0.06) 0%, rgba(168, 85, 247, 0.02) 50%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-soft);
+}
+.glow-card:hover::before {
+  opacity: 1;
+}
+
+/* ── Dividend Visuals Grid & Heatmap ── */
+.div-visuals-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 900px) {
+  .div-visuals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.div-bar-container {
+  position: relative;
+}
+.div-bar-val {
+  position: absolute;
+  top: -22px;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: var(--text-secondary);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.25s var(--ease-out-soft), transform 0.25s var(--ease-out-soft);
+  white-space: nowrap;
+}
+.div-bar-container:hover .div-bar-val {
+  opacity: 1;
+  transform: translateY(0);
+}
+.div-bar-container:hover .div-bar-fill {
+  opacity: 0.8 !important;
+}
+
+.heatmap-cell {
+  transition: transform 0.2s var(--ease-out-soft), border-color 0.2s;
+}
+.heatmap-cell:hover {
+  transform: scale(1.05);
+  border-color: var(--signal) !important;
+}

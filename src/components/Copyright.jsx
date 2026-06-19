@@ -31,6 +31,9 @@ export default function Copyright({ onOpenLegal }) {
           <button onClick={() => onOpenLegal?.('terms')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
             {t('terms_of_service')}
           </button>
+          <button onClick={() => onOpenLegal?.('imprint')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+            {t('imprint')}
+          </button>
         </div>
       </div>
     </footer>

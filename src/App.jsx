@@ -64,10 +64,25 @@ export default function App() {
       document.title = t('demo_meta_title');
       if (descEl) descEl.setAttribute('content', t('demo_meta_desc'));
     } else {
-      document.title = "Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividenden";
+      document.title = "Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividends";
       if (descEl) descEl.setAttribute('content', "Celex Tracker by Celex Strategy – Free Portfolio Tracker & Manager for Stocks, ETFs, and Dividends. Live prices, CSV import, and analytics at a glance. Free, with no registration.");
     }
   }, [isDemo, settings.lang]);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      const cards = document.querySelectorAll('.glow-card');
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   const clearCache = () => {
     try { Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}

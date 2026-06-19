@@ -26,6 +26,14 @@ export default function LegalModal({ type, onClose }) {
         { h: t('terms_s3_h'), p: t('terms_s3_p') },
         { h: t('terms_s4_h'), p: t('terms_s4_p') },
       ]
+    },
+    imprint: {
+      title: t('imprint'),
+      sections: [
+        { h: t('imprint_s1_h'), p: t('imprint_s1_p') },
+        { h: t('imprint_s2_h'), p: t('imprint_s2_p') },
+        { h: t('imprint_s3_h'), p: t('imprint_s3_p') },
+      ]
     }
   };
 
@@ -45,7 +53,7 @@ export default function LegalModal({ type, onClose }) {
           {active.sections.map((s, i) => (
             <section key={i} className="legal-section">
               <h2 className="legal-heading">{s.h}</h2>
-              <p className="legal-text">{s.p}</p>
+              <p className="legal-text" style={{ whiteSpace: 'pre-wrap' }}>{s.p}</p>
               {i < active.sections.length - 1 && <div className="legal-hairline" />}
             </section>
           ))}

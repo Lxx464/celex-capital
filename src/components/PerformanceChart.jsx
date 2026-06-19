@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/market';
@@ -46,6 +46,16 @@ export default function PerformanceChart({ holdings }) {
   const [loading, setLoading] = useState(false);
   const [coverage, setCoverage] = useState(0);
 
+  const [selectedBenchmark, setSelectedBenchmark] = useState('none');
+  const [benchmarkData, setBenchmarkData] = useState([]);
+  const [loadingBenchmark, setLoadingBenchmark] = useState(false);
+
+  const BENCHMARKS = useMemo(() => [
+    { id: 'none', label: t('comp_none') || 'None' },
+    { id: '^GSPC', label: 'S&P 500' },
+    { id: 'URTH', label: 'MSCI World' }
+  ], [t]);
+
   useEffect(() => {
     if (!holdings || !holdings.length) return;
     let alive = true;
@@ -60,11 +70,73 @@ export default function PerformanceChart({ holdings }) {
     return () => { alive = false; };
   }, [holdings, range]);
 
+  useEffect(() => {
+    if (selectedBenchmark === 'none') {
+      setBenchmarkData([]);
+      return;
+    }
+    let alive = true;
+    setLoadingBenchmark(true);
+    fetchHistory(selectedBenchmark, range).then(hist => {
+      if (!alive) return;
+      if (hist && hist.timestamps && hist.timestamps.length) {
+        setBenchmarkData(hist);
+      } else {
+        setBenchmarkData([]);
+      }
+      setLoadingBenchmark(false);
+    }).catch(() => {
+      if (alive) setLoadingBenchmark(false);
+    });
+    return () => { alive = false; };
+  }, [selectedBenchmark, range]);
+
+  const alignedBenchmark = useMemo(() => {
+    if (selectedBenchmark === 'none' || !data.length || !benchmarkData || !benchmarkData.timestamps || !benchmarkData.timestamps.length) {
+      return [];
+    }
+    const bTs = benchmarkData.timestamps;
+    const bCl = benchmarkData.closes;
+    if (!bTs.length || !bCl.length) return [];
+
+    const result = [];
+    data.forEach((d, i) => {
+      let idx = bTs.lastIndexOf(d.ts);
+      if (idx < 0) {
+        for (let j = bTs.length - 1; j >= 0; j--) {
+          if (bTs[j] <= d.ts) {
+            idx = j;
+            break;
+          }
+        }
+      }
+      if (idx >= 0 && bCl[idx] != null) {
+        result.push({ index: i, val: bCl[idx] });
+      }
+    });
+
+    if (result.length < 2) return [];
+
+    const firstBenchVal = result[0].val;
+    if (firstBenchVal === 0) return [];
+    const firstPortVal = data[0].val;
+
+    return result.map(pt => ({
+      index: pt.index,
+      val: firstPortVal * (pt.val / firstBenchVal)
+    }));
+  }, [data, benchmarkData, selectedBenchmark]);
+
   if (loading) return <div style={{ padding:'40px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_loading')}</div>;
   if (!data.length) return <div style={{ padding:'32px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_empty')}</div>;
 
   const vals = data.map(d => d.val);
-  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const allVals = [...vals];
+  if (alignedBenchmark.length) {
+    alignedBenchmark.forEach(pt => allVals.push(pt.val));
+  }
+
+  const minV = Math.min(...allVals), maxV = Math.max(...allVals);
   const span = maxV - minV || 1;
   const W = 400, H = 180;
   const x = i => i / (data.length - 1) * W;
@@ -78,20 +150,123 @@ export default function PerformanceChart({ holdings }) {
   const gradId = 'cg' + range;
   const fmtDate = ts => new Date(ts * 1000).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
 
+  const benchPts = alignedBenchmark.map(pt => `${x(pt.index).toFixed(1)},${y(pt.val).toFixed(1)}`).join(' ');
+  
+  let benchPct = 0;
+  if (alignedBenchmark.length) {
+    const firstB = alignedBenchmark[0].val;
+    const lastB = alignedBenchmark[alignedBenchmark.length - 1].val;
+    benchPct = ((lastB - firstB) / firstB) * 100;
+  }
+
   return (
-    <div className="chart-wrap">
-      <div className="chart-header">
+    <div className="chart-wrap glow-card">
+      <div className="chart-header" style={{ marginBottom: 12 }}>
         <div>
           <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
-          <div className={`chart-pct ${up?'up':'dn'}`}>{up?'+':''}{pct.toFixed(2)}% ({range})</div>
+          <div className={`chart-pct ${up?'up':'dn'}`} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
+            {alignedBenchmark.length > 0 && (
+              <span style={{ color: 'var(--text-secondary)', fontWeight: '400', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ opacity: 0.5 }}>•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
+              </span>
+            )}
+          </div>
         </div>
-        <div className="chart-pills">
-          {RANGES.map(([r,l]) => (
-            <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{l}</button>
-          ))}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+          <div className="chart-pills">
+            {RANGES.map(([r,l]) => (
+              <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{l}</button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '11px' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>{t('comp_lbl') || 'Compare:'}</span>
+            {loadingBenchmark && <span className="ins-spinner" style={{ width: 8, height: 8, borderWidth: 1, marginRight: 2 }} />}
+            <div className="chart-pills" style={{ margin: 0 }}>
+              {BENCHMARKS.map(b => (
+                <button 
+                  key={b.id} 
+                  className={`chart-pill${selectedBenchmark===b.id?' chart-pill--on':''}`} 
+                  style={{ padding: '2px 8px', fontSize: '10px' }}
+                  onClick={() => setSelectedBenchmark(b.id)}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-      <svg key={range} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" shapeRendering="geometricPrecision" textRendering="optimizeLegibility" className="chart-svg" style={{ width:'100%', height:160, display:'block' }}>
+      
+      {/* Floating Tooltip Box */}
+      {hoveredIdx !== null && data[hoveredIdx] && (
+        <div style={{
+          position: 'absolute',
+          top: '84px',
+          left: x(hoveredIdx) > W / 2 ? '24px' : 'auto',
+          right: x(hoveredIdx) > W / 2 ? 'auto' : '24px',
+          background: 'rgba(9, 12, 24, 0.85)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid var(--border-strong)',
+          borderRadius: 'var(--radius-md)',
+          padding: '10px 14px',
+          zIndex: 10,
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.24)',
+          pointerEvents: 'none',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4
+        }}>
+          <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)', letterSpacing: '0.05em' }}>
+            {fmtDate(data[hoveredIdx].ts)}
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: color }} />
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>Portfolio:</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', ...maskStyle(isPrivacyMode) }}>
+              {fmt(data[hoveredIdx].val)}
+            </span>
+          </div>
+          {alignedBenchmark.length > 0 && alignedBenchmark.find(pt => pt.index === hoveredIdx) && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--text-secondary)' }} />
+              <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}:
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', ...maskStyle(isPrivacyMode) }}>
+                {fmt(alignedBenchmark.find(pt => pt.index === hoveredIdx).val)}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <svg 
+        key={range} 
+        viewBox={`0 0 ${W} ${H}`} 
+        preserveAspectRatio="none" 
+        shapeRendering="geometricPrecision" 
+        textRendering="optimizeLegibility" 
+        className="chart-svg" 
+        style={{ width:'100%', height:160, display:'block', cursor: 'crosshair' }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const xRel = ((e.clientX - rect.left) / rect.width) * W;
+          const idx = Math.max(0, Math.min(data.length - 1, Math.round((xRel / W) * (data.length - 1))));
+          setHoveredIdx(idx);
+        }}
+        onMouseLeave={() => setHoveredIdx(null)}
+        onTouchMove={(e) => {
+          if (e.touches && e.touches[0]) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const xRel = ((e.touches[0].clientX - rect.left) / rect.width) * W;
+            const idx = Math.max(0, Math.min(data.length - 1, Math.round((xRel / W) * (data.length - 1))));
+            setHoveredIdx(idx);
+          }
+        }}
+        onTouchEnd={() => setHoveredIdx(null)}
+      >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity="0.25" />
@@ -99,7 +274,44 @@ export default function PerformanceChart({ holdings }) {
           </linearGradient>
         </defs>
         <polygon points={areaPts} fill={`url(#${gradId})`} />
+        {benchPts && (
+          <polyline points={benchPts} fill="none" stroke="var(--text-secondary)" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" />
+        )}
         <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        
+        {/* Hover vertical line and circles */}
+        {hoveredIdx !== null && data[hoveredIdx] && (
+          <>
+            <line 
+              x1={x(hoveredIdx).toFixed(1)} 
+              y1={0} 
+              x2={x(hoveredIdx).toFixed(1)} 
+              y2={H - 16} 
+              stroke="var(--border-strong)" 
+              strokeWidth="1.2"
+              strokeDasharray="4,4" 
+            />
+            <circle 
+              cx={x(hoveredIdx).toFixed(1)} 
+              cy={y(data[hoveredIdx].val).toFixed(1)} 
+              r="5" 
+              fill={color} 
+              stroke="var(--bg-base)" 
+              strokeWidth="1.5" 
+            />
+            {alignedBenchmark.length > 0 && alignedBenchmark.find(pt => pt.index === hoveredIdx) && (
+              <circle 
+                cx={x(hoveredIdx).toFixed(1)} 
+                cy={y(alignedBenchmark.find(pt => pt.index === hoveredIdx).val).toFixed(1)} 
+                r="4" 
+                fill="var(--text-secondary)" 
+                stroke="var(--bg-base)" 
+                strokeWidth="1.5" 
+              />
+            )}
+          </>
+        )}
+
         <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)">{fmtDate(data[0].ts)}</text>
         <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
       </svg>

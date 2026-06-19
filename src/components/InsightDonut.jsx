@@ -1,13 +1,15 @@
-import { useState } from 'react';
 import { eur, maskStyle } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
 
-export default function InsightDonut({ segments, label }) {
+export default function InsightDonut({ segments, label, selectedKey, onSelectSegment }) {
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
-  const [active, setActive] = useState(null);
-  const seg = active != null ? segments[active] : null;
+  const activeIdx = (selectedKey !== undefined && selectedKey !== null)
+    ? segments.findIndex(s => s.key === selectedKey)
+    : -1;
+  const hasActive = activeIdx !== -1;
+  const seg = hasActive ? segments[activeIdx] : null;
   const r = 43, cx = 55, cy = 55, circ = 2 * Math.PI * r, gap = 2;
   const total = segments.reduce((s, g) => s + g.pct, 0) || 1;
   let offset = 0;
@@ -20,10 +22,14 @@ export default function InsightDonut({ segments, label }) {
           const dash = Math.max(0, frac * (circ - segments.length * gap));
           const el = (
             <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={s.color}
-              strokeWidth={active === i ? 24 : 20}
+              strokeWidth={activeIdx === i ? 24 : 20}
               strokeDasharray={`${dash} ${circ}`} strokeDashoffset={-(offset + i * gap)}
               style={{ transform: 'rotate(-90deg)', transformOrigin: '55px 55px', transition: 'stroke-width .2s', cursor: 'pointer' }}
-              onClick={() => setActive(active === i ? null : i)} />
+              onClick={() => {
+                if (onSelectSegment) {
+                  onSelectSegment(activeIdx === i ? null : s.key);
+                }
+              }} />
           );
           offset += dash;
           return el;
@@ -40,7 +46,11 @@ export default function InsightDonut({ segments, label }) {
       </svg>
       <div className="id-legend">
         {segments.map((s, i) => (
-          <div key={i} className={`id-row${active===i?' id-row--on':''}`} onClick={() => setActive(active===i?null:i)}>
+          <div key={i} className={`id-row${activeIdx===i?' id-row--on':''}`} onClick={() => {
+            if (onSelectSegment) {
+              onSelectSegment(activeIdx === i ? null : s.key);
+            }
+          }}>
             <div className="id-dot" style={{ background: s.color }} />
             <span className="id-name">{s.label}</span>
             <span className="id-pct">{s.pct.toFixed(1)}%</span>
