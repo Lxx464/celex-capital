@@ -134,21 +134,22 @@ export default function DividendenTab({ holdings }) {
       {/* Monthly Distribution Chart */}
       <div className="card" style={{ padding: '24px 32px 32px', marginBottom: 32 }}>
         <div className="dash-title" style={{ marginBottom: 24 }}>{t('history')}</div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: 180, gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: 180, gap: 4 }}>
           {monthlyDist.map((val, i) => {
-            const h = (val / maxDist) * 100;
+            const barPx = Math.max((val / maxDist) * 148, val > 0 ? 3 : 0);
             const isHighest = val === maxDist && val > 0;
             return (
-              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                <div style={{ 
-                  width: '100%', 
-                  height: `${Math.max(h, 2)}%`, 
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 8, height: '100%' }}>
+                <div style={{
+                  width: '100%',
+                  height: barPx,
                   background: 'var(--signal)',
                   opacity: isHighest ? 1 : 0.4,
                   borderRadius: '4px 4px 0 0',
-                  transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)'
+                  transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                  flexShrink: 0,
                 }} />
-                <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{t('month_' + months[i])}</span>
+                <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', flexShrink: 0 }}>{t('month_' + months[i])}</span>
               </div>
             );
           })}
@@ -161,7 +162,7 @@ export default function DividendenTab({ holdings }) {
           <thead>
             <tr>
               <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
-              <th className="pm-th pm-th--r">{t('col_ex_date')}</th>
+              <th className="pm-th pm-th--r pm-col-exdate">{t('col_ex_date')}</th>
               <th className="pm-th pm-th--r">{t('col_freq')}</th>
               <th className="pm-th pm-th--r">{t('col_amount')}</th>
             </tr>
@@ -176,7 +177,7 @@ export default function DividendenTab({ holdings }) {
                     {d.name}
                     <span className="pm-ticker-isin">{d.isin || d.sym}</span>
                   </td>
-                  <td className="pm-td pm-td--mono pm-td--r">{exDate}</td>
+                  <td className="pm-td pm-td--mono pm-td--r pm-col-exdate">{exDate}</td>
                   <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{t(d.freq)}</td>
                   <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
                     <span style={maskStyle(isPrivacyMode)}>{fmt(d.annualTotal)}</span>
