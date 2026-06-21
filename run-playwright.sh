@@ -17,6 +17,7 @@ docker run --rm \
   --network "$NETWORK" \
   -e BASE_URL="$BASE_URL" \
   -v "$(pwd)/tests:/app/tests" \
+  -v "$(pwd)/src:/app/src" \
   -v "$(pwd)/playwright.config.js:/app/playwright.config.js" \
   -v "$(pwd)/package.json:/app/package.json" \
   -w /app \

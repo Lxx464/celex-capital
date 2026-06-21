@@ -14,7 +14,7 @@ const T = {
     feedback_submit: 'Feedback absenden',
     feedback_sending: 'Feedback wird gesendet...',
     feedback_copied: 'In die Zwischenablage kopiert!',
-    feedback_instructions: 'Da der direkte Versand nicht geklappt hat, wurde dein Feedback in die Zwischenablage kopiert. Bitte sende die E-Mail ab, die sich geöffnet hat, oder sende den kopierten Text manuell an mielis160@gmail.com.',
+    feedback_instructions: 'Bitte sende die E-Mail ab, die sich geöffnet hat, oder sende den kopierten Text manuell an support@celexstrategy.com. Der Text wurde auch in deine Zwischenablage kopiert.',
     feedback_meta: 'System-Metadaten anhängen',
     feedback_meta_hint: 'OS, Auflösung, Sprache, Währung. Keine persönlichen Daten.',
     feedback_success: 'Vielen Dank für dein Feedback!',
@@ -36,7 +36,7 @@ const T = {
     feedback_submit: 'Submit Feedback',
     feedback_sending: 'Sending feedback...',
     feedback_copied: 'Copied to clipboard!',
-    feedback_instructions: 'Direct submission failed. Your feedback was copied to the clipboard. Please send the email that opened, or manually send the text to mielis160@gmail.com.',
+    feedback_instructions: 'Please send the email that opened, or manually send the text to support@celexstrategy.com. The text has also been copied to your clipboard.',
     feedback_meta: 'Attach system metadata',
     feedback_meta_hint: 'OS, screen size, language, currency. No personal data.',
     feedback_success: 'Thank you for your feedback!',
@@ -58,7 +58,7 @@ const T = {
     feedback_submit: '提交反馈',
     feedback_sending: '正在发送反馈...',
     feedback_copied: '已复制到剪贴板！',
-    feedback_instructions: '直接发送失败。您的反馈内容已复制到剪贴板，请发送刚刚打开的电子邮件，或手动将复制的文本发送至 mielis160@gmail.com。',
+    feedback_instructions: '请发送刚刚打开的电子邮件，或手动将复制的文本发送至 support@celexstrategy.com。反馈内容已复制到剪贴板。',
     feedback_meta: '附带系统元数据',
     feedback_meta_hint: '操作系统、屏幕分辨率、语言、货币。不含个人敏感数据。',
     feedback_success: '感谢您的反馈！',
@@ -105,58 +105,28 @@ export default function FeedbackPanel({ open, onClose, settings }) {
 
   const getMailtoUrl = (body) => {
     const subject = `Celex Tracker Feedback - [${category.toUpperCase()}]`;
-    return `mailto:mielis160@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return `mailto:support@celexstrategy.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!message.trim()) return;
 
-    setSending(true);
-
     const bodyText = getEmailBody();
-    const payload = {
-      category,
-      email: email || 'Not provided',
-      message,
-      systemInfo: attachMeta ? {
-        userAgent: navigator.userAgent,
-        screen: `${window.screen.width}x${window.screen.height}`,
-        language: lang,
-        currency: settings?.displayCurrency || 'EUR',
-        theme: settings?.theme || 'auto'
-      } : null,
-      rawBody: bodyText
-    };
-
+    
+    // Copy to clipboard for user convenience
     try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        throw new Error('API returned non-OK status');
-      }
-
-      setIsDirect(true);
-      setSubmitted(true);
-    } catch (err) {
-      console.warn('[Feedback] Same-origin direct submission failed, invoking mailto fallback:', err);
-      // Fallback: Copy to clipboard and open mail client
-      try {
-        await navigator.clipboard.writeText(bodyText);
-        setCopied(true);
-      } catch (clipErr) {
-        console.error('[Feedback] Clipboard copy failed:', clipErr);
-      }
-      setIsDirect(false);
-      setSubmitted(true);
-      window.location.href = getMailtoUrl(bodyText);
-    } finally {
-      setSending(false);
+      await navigator.clipboard.writeText(bodyText);
+      setCopied(true);
+    } catch (clipErr) {
+      console.error('[Feedback] Clipboard copy failed:', clipErr);
     }
+
+    setIsDirect(false);
+    setSubmitted(true);
+
+    // Open local email client
+    window.location.href = getMailtoUrl(bodyText);
   };
 
   const handleCopyOnly = () => {

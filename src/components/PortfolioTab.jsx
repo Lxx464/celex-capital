@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
-import { FileUp, Play, ArrowRight, Check } from 'lucide-react';
+import { FileUp, Play, ArrowRight, Check, UploadCloud, ShieldCheck } from 'lucide-react';
 import { parsePortfolioCSV } from '../lib/csv';
 import { parallelMap, isinToSymbol, fetchBulkQuotes, setLatestEurUsd, setLatestGbpUsd, convertToEur } from '../lib/market';
 import { eur, safe, maskStyle } from '../lib/utils';
@@ -331,28 +331,36 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
           )}
 
           <div className="upload-zone__icon">
-            <FileUp size={48} strokeWidth={1.5} />
+            <UploadCloud size={40} strokeWidth={1.5} />
           </div>
-          <div className="upload-zone__title">{t('import_csv')}</div>
+          <div className="upload-zone__title">{t('upload_drop_title')}</div>
           <div className="upload-zone__hint">
-            <strong>{t('supported_brokers')}</strong> {t('broker_list')}<br/>
-            <span className="upload-zone__subhint">{t('drop_hint_long')}</span>
+            <strong>{t('supported_brokers')}</strong> {t('broker_list')}
           </div>
         </div>
-        <div style={{marginTop:24,display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
-          <button
-            className="cx-btn cx-btn--primary"
-            onClick={e => {
-              e.preventDefault();
-              e.stopPropagation();
-              onLoadDemo();
-            }}
-          >
-            <Play size={15} strokeWidth={2} style={{marginRight:6,flexShrink:0}} />
-            {t('demo_load')}
-          </button>
-          <span className="demo-btn__hint">{t('demo_hint')}</span>
+
+        <div className="landing-ctas">
+          <div className="landing-ctas__row">
+            <button className="cx-btn cx-btn--primary" onClick={e=>{e.stopPropagation();fileInputRef.current&&fileInputRef.current.click();}}>
+              <UploadCloud size={15} strokeWidth={2} />
+              {t('import_btn')}
+            </button>
+            <button className="cx-btn cx-btn--secondary" onClick={e=>{e.preventDefault();e.stopPropagation();onLoadDemo();}}>
+              <Play size={14} strokeWidth={2} />
+              {t('demo_load')}
+            </button>
+          </div>
           <button className="cx-btn cx-btn--ghost" onClick={e=>{e.stopPropagation();onOpenGuide();}}>{t('view_guide')}</button>
+          <span className="landing-demo-hint">{t('demo_hint')}</span>
+        </div>
+
+        <div className="landing-features">
+          {[1,2,3,4,5,6].map(n => (
+            <div key={n} className="landing-features__item">
+              <span className="landing-features__dot" />
+              <span className="landing-features__label">{t('feature_' + n)}</span>
+            </div>
+          ))}
         </div>
         <FAQSection />
       </div>
