@@ -14,7 +14,7 @@ const T = {
     feedback_submit: 'Feedback absenden',
     feedback_sending: 'Feedback wird gesendet...',
     feedback_copied: 'In die Zwischenablage kopiert!',
-    feedback_instructions: 'Da der direkte Versand nicht geklappt hat, wurde dein Feedback in die Zwischenablage kopiert. Bitte sende die E-Mail ab, die sich geöffnet hat, oder sende den kopierten Text manuell an mielis160@gmail.com.',
+    feedback_instructions: 'Da der direkte Versand nicht geklappt hat, wurde dein Feedback in die Zwischenablage kopiert. Bitte sende die E-Mail ab, die sich geöffnet hat, oder sende den kopierten Text manuell an support@celexstrategy.com.',
     feedback_meta: 'System-Metadaten anhängen',
     feedback_meta_hint: 'OS, Auflösung, Sprache, Währung. Keine persönlichen Daten.',
     feedback_success: 'Vielen Dank für dein Feedback!',
@@ -36,7 +36,7 @@ const T = {
     feedback_submit: 'Submit Feedback',
     feedback_sending: 'Sending feedback...',
     feedback_copied: 'Copied to clipboard!',
-    feedback_instructions: 'Direct submission failed. Your feedback was copied to the clipboard. Please send the email that opened, or manually send the text to mielis160@gmail.com.',
+    feedback_instructions: 'Direct submission failed. Your feedback was copied to the clipboard. Please send the email that opened, or manually send the text to support@celexstrategy.com.',
     feedback_meta: 'Attach system metadata',
     feedback_meta_hint: 'OS, screen size, language, currency. No personal data.',
     feedback_success: 'Thank you for your feedback!',
@@ -58,7 +58,7 @@ const T = {
     feedback_submit: '提交反馈',
     feedback_sending: '正在发送反馈...',
     feedback_copied: '已复制到剪贴板！',
-    feedback_instructions: '直接发送失败。您的反馈内容已复制到剪贴板，请发送刚刚打开的电子邮件，或手动将复制的文本发送至 mielis160@gmail.com。',
+    feedback_instructions: '直接发送失败。您的反馈内容已复制到剪贴板，请发送刚刚打开的电子邮件，或手动将复制的文本发送至 support@celexstrategy.com。',
     feedback_meta: '附带系统元数据',
     feedback_meta_hint: '操作系统、屏幕分辨率、语言、货币。不含个人敏感数据。',
     feedback_success: '感谢您的反馈！',
@@ -105,7 +105,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
 
   const getMailtoUrl = (body) => {
     const subject = `Celex Tracker Feedback - [${category.toUpperCase()}]`;
-    return `mailto:mielis160@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return `mailto:support@celexstrategy.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const handleSubmit = async (e) => {
