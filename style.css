@@ -1681,7 +1681,6 @@ h1, h2, h3, h4, h5, h6 {
   text-transform: uppercase;
   padding-top: 6px;
 }
-.chart-date-label { font-family: var(--font-mono); font-size: 10px; fill: var(--text-secondary); }
 .chart-zero-line { stroke: var(--border-strong); stroke-opacity: 0.6; stroke-width: 1; stroke-dasharray: 3,4; }
 
 /* ── Analyse Tab Sub-navigation ──────────────────────────────────────── */
