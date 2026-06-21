@@ -142,7 +142,16 @@ export const ETF_EXPOSURE = {
   's&p 500': { r_north_america: 1.0 },
   'msci emerging': { r_emerging: 1.0 },
   'stoxx 600': { r_europe_dev: 0.75, r_uk: 0.25 },
-  'ftse all-world': { r_north_america: 0.62, r_europe_dev: 0.14, r_emerging: 0.10, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.04 }
+  'ftse all-world': { r_north_america: 0.62, r_europe_dev: 0.14, r_emerging: 0.10, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.04 },
+  'ftse 100': { r_uk: 1.0 },
+  'dax': { r_europe_dev: 1.0 },
+  'euro stoxx': { r_europe_dev: 1.0 },
+  // Bond ETFs — regional exposure by issuer domicile (approximate)
+  'corp bond': { r_europe_dev: 0.65, r_north_america: 0.20, r_uk: 0.10, r_others: 0.05 },
+  'gov bond': { r_europe_dev: 0.45, r_north_america: 0.40, r_uk: 0.10, r_others: 0.05 },
+  'aggregate bond': { r_north_america: 0.40, r_europe_dev: 0.35, r_uk: 0.10, r_emerging: 0.10, r_others: 0.05 },
+  'high yield': { r_north_america: 0.55, r_europe_dev: 0.30, r_uk: 0.10, r_others: 0.05 },
+  'emerging market bond': { r_emerging: 0.80, r_others: 0.20 },
 };
 
 export function getRegionalBreakdown(name, country) {
@@ -159,7 +168,7 @@ export function countryFromISIN(isin) {
 
 export const ETF_DOMICILE = new Set(['IE','LU']);
 
-export const SECTOR_KW = {'Technology':['sap','software','tech','digital','data','systems','ibm','oracle','microsoft','apple','google','alphabet','amazon','meta','nvidia','intel','semiconductor','chip','cloud','asml','ericsson','nokia','infineon'],'Consumer Cyclical':['tesla','volkswagen','vw','bmw','mercedes','daimler','ford','gm','nike','adidas','puma','airbnb','booking'],'Consumer Defensive':['nestle','unilever','procter','henkel','beiersdorf','kellogg','kraft','coca-cola','pepsi','walmart','costco','loreal'],'Healthcare':['biontech','pfizer','roche','novartis','bayer','fresenius','merck','abbott','astrazeneca','johnson','eli lilly','gilead','amgen','moderna','sanofi'],'Financial Services':['allianz','munich re','deutsche bank','commerzbank','ubs','ing','bnp','axa','berkshire','jpmorgan','goldman','blackrock','visa','mastercard','paypal'],'Energy':['shell','bp','total','exxon','chevron','equinor','rwe','eon','orsted','vestas'],'Industrials':['siemens','airbus','boeing','ge','3m','honeywell','caterpillar','lockheed','rheinmetall'],'Basic Materials':['basf','linde','air liquide','dow','freeport','rio tinto','bhp','vale'],'Real Estate':['vonovia','leg','real estate','realty','prologis'],'Communication':['deutsche telekom','telefonica','vodafone','comcast','at&t','disney','netflix','spotify','tencent','alibaba'],'Utilities':['e.on','rwe','engie','enel','iberdrola','dominion','duke']};
+export const SECTOR_KW = {'Fixed Income':['bond etf','bond fund','corp bond','gov bond','aggregate bond','high yield bond','fixed income','gilt fund','treasury fund'],'Technology':['sap','software','tech','digital','data','systems','ibm','oracle','microsoft','apple','google','alphabet','amazon','meta','nvidia','intel','semiconductor','chip','cloud','asml','ericsson','nokia','infineon'],'Consumer Cyclical':['tesla','volkswagen','vw','bmw','mercedes','daimler','ford','gm','nike','adidas','puma','airbnb','booking'],'Consumer Defensive':['nestle','unilever','procter','henkel','beiersdorf','kellogg','kraft','coca-cola','pepsi','walmart','costco','loreal'],'Healthcare':['biontech','pfizer','roche','novartis','bayer','fresenius','merck','abbott','astrazeneca','johnson','eli lilly','gilead','amgen','moderna','sanofi'],'Financial Services':['allianz','munich re','deutsche bank','commerzbank','ubs','ing bank','ing group','ing groep','bnp','axa','berkshire','jpmorgan','goldman','blackrock','visa','mastercard','paypal'],'Energy':['shell','bp','total','exxon','chevron','equinor','rwe','eon','orsted','vestas'],'Industrials':['siemens','airbus','boeing','ge','3m','honeywell','caterpillar','lockheed','rheinmetall'],'Basic Materials':['basf','linde','air liquide','dow','freeport','rio tinto','bhp','vale'],'Real Estate':['vonovia','leg','real estate','realty','prologis'],'Communication':['deutsche telekom','telefonica','vodafone','comcast','at&t','disney','netflix','spotify','tencent','alibaba'],'Utilities':['e.on','rwe','engie','enel','iberdrola','dominion','duke']};
 
 export function sectorFromName(name) {
   if (!name) return '';
