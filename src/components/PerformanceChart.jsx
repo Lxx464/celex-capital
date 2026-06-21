@@ -24,7 +24,10 @@ async function fetchPortfolioHistory(holdings, range) {
   });
   const valid = results.filter(r => r && r.ts.length > 0);
   if (!valid.length) return [];
-  const tsSet = new Set(valid.flatMap(r => r.ts));
+  // Clip to the period where every holding has data — prevents an artificial
+  // "ramp up" at the start caused by holdings with shorter history joining later.
+  const startTs = Math.max(...valid.map(r => r.ts[0]));
+  const tsSet = new Set(valid.flatMap(r => r.ts.filter(t => t >= startTs)));
   const sorted = [...tsSet].sort((a, b) => a - b);
   return sorted.map(ts => {
     let val = 0, covered = 0;
@@ -33,7 +36,7 @@ async function fetchPortfolioHistory(holdings, range) {
       if (idx < 0) { for (let i = r.ts.length-1; i >= 0; i--) { if (r.ts[i] <= ts) { idx=i; break; } } }
       if (idx >= 0 && r.cl[idx] != null) { val += r.qty * toEur(r.cl[idx], r.cur); covered++; }
     });
-    return covered > 0 ? { ts, val } : null;
+    return covered === valid.length ? { ts, val } : null;
   }).filter(Boolean);
 }
 
