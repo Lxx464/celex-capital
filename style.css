@@ -285,6 +285,11 @@ body, .card, .nav, button, input, .summary__cell, .app-root {
   100% { transform: scale(0.9); opacity: 0.4; }
 }
 
+@keyframes pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
 @keyframes dataFadeIn {
   from { opacity: 0.4; filter: blur(2px); }
   to { opacity: 1; filter: none; }
@@ -476,6 +481,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .ticker__label { color: var(--text-secondary); }
 @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* ── Summary & KPI Cards ──────────────────────────────────────────────── */
 .summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; margin: 32px 0 40px; }
@@ -1682,6 +1688,8 @@ h1, h2, h3, h4, h5, h6 {
   padding-top: 6px;
 }
 .chart-zero-line { stroke: var(--border-strong); stroke-opacity: 0.6; stroke-width: 1; stroke-dasharray: 3,4; }
+.chart-dates { display: flex; justify-content: space-between; padding: 4px 0 0; }
+.chart-date  { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); letter-spacing: 0.04em; }
 
 /* ── Analyse Tab Sub-navigation ──────────────────────────────────────── */
 .tab-content { padding: 32px 0; }
