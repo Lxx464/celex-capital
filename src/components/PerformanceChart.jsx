@@ -159,7 +159,7 @@ export default function PerformanceChart({ holdings }) {
   const span = maxV - minV || 1;
   const W = 400, H = 180;
   const x = i => i / (data.length - 1) * W;
-  const y = v => H - (v - minV) / span * (H - 16) - 4;
+  const y = v => H - (v - minV) / span * (H - 8) - 4;
 
   const pts = chartPoints.map((p, i) => `${x(i).toFixed(1)},${y(p.plotVal).toFixed(1)}`).join(' ');
   const areaPts = `0,${H} ${pts} ${W},${H}`;
@@ -337,9 +337,11 @@ export default function PerformanceChart({ holdings }) {
           </>
         )}
 
-        <text x="2" y={H-2} fontFamily="var(--font-mono)" fontSize="10" fill="var(--text-secondary)">{fmtDate(data[0].ts)}</text>
-        <text x={W-2} y={H-2} fontFamily="var(--font-mono)" fontSize="10" fill="var(--text-secondary)" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
       </svg>
+      <div className="chart-dates">
+        <span className="chart-date">{fmtDate(data[0].ts)}</span>
+        <span className="chart-date">{fmtDate(data[data.length-1].ts)}</span>
+      </div>
       {coverage < 100 && (
         <div className="chart-coverage">
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
