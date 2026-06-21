@@ -49,7 +49,18 @@ export default function AnalyseTab({ holdings }) {
         }
       });
 
-      if (!symList.length) { if (alive) setLoadingInsights(false); return; }
+      if (!symList.length) {
+        // No symbols resolved — classify by name so Sectors is never blank
+        const fallbackSec = {};
+        holdings.forEach(h => {
+          const v = safe(h.value);
+          const isEtfDomicile = h.isin && ETF_DOMICILE.has(h.isin.slice(0,2).toUpperCase());
+          const ns = sectorFromName(h.name) || (h.type === 'ETF' || isEtfDomicile ? 'ETF' : '');
+          if (ns) fallbackSec[ns] = (fallbackSec[ns] || 0) + v;
+        });
+        if (alive) { if (Object.keys(fallbackSec).length) setSectors(fallbackSec); setLoadingInsights(false); }
+        return;
+      }
       const symsStr = symList.map(x => encodeURIComponent(x.sym)).join(',');
       let batchData = {};
       try {
@@ -81,7 +92,8 @@ export default function AnalyseTab({ holdings }) {
         const sym = localStorage.getItem('isin_'+(h.isin||h.name));
         if (!sym) {
           const v = safe(h.value);
-          const ns = sectorFromName(h.name)||(h.type==='ETF'?'ETF':'');
+          const isEtfDomicile2 = h.isin && ETF_DOMICILE.has(h.isin.slice(0,2).toUpperCase());
+          const ns = sectorFromName(h.name)||(h.type==='ETF'||isEtfDomicile2?'ETF':'');
           if (ns) sec[ns] = (sec[ns]||0)+v;
           const country = countryFromISIN(h.isin||'');
           const isEtfDomicile = h.isin && ETF_DOMICILE.has(h.isin.slice(0,2).toUpperCase());
