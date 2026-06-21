@@ -50,7 +50,7 @@ function BrokerIcon({ id, name }) {
     return (
       <div className="guide-broker__logo-wrap">
         <img
-          src={`https://logo.clearbit.com/${domain}`}
+          src={`https://www.google.com/s2/favicons?sz=128&domain=${domain}`}
           alt={name}
           className="guide-broker__logo"
           width="32"
