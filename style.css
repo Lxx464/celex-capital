@@ -1088,6 +1088,12 @@ h1, h2, h3, h4, h5, h6 {
 .cx-input:focus { border-color: var(--border-strong); box-shadow: var(--ring); }
 .cx-input::placeholder { color: var(--text-tertiary); }
 
+.cx-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
 /* Asset row (holdings table row) */
 .cx-assetrow {
   display: grid;

@@ -1,6 +1,6 @@
 import { useLang } from '../context/LangCtx';
 
-export default function Copyright({ onOpenLegal }) {
+export default function Copyright({ onOpenLegal, onOpenFeedback }) {
   const t = useLang();
   const year = new Date().getFullYear();
 
@@ -25,6 +25,9 @@ export default function Copyright({ onOpenLegal }) {
           <a href="/docs" className="pg-footer-new__link" target="_blank" rel="noopener noreferrer">
             {t('docs')}
           </a>
+          <button onClick={onOpenFeedback} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+            {t('feedback')}
+          </button>
           <button onClick={() => onOpenLegal?.('privacy')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
             {t('privacy_policy')}
           </button>

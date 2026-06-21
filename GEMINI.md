@@ -8,8 +8,8 @@ Welcome to the **Celex Portfolio Tracker** codebase! This document serves as the
 
 - **Frontend:** React 18, functional components, plain JavaScript (no TypeScript)
 - **Styling:** Single global [style.css](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/style.css) — **No Tailwind, CSS Modules, or Inline Styling** (except dynamic transforms/variables)
-- **Deployment:** Nginx (`nginx.conf`) & Docker multi-stage (`Dockerfile`)
-- **Privacy Core:** 100% client-side storage (`localStorage`). No servers, databases, or cookies are used.
+- **Deployment:** Hybrid Docker configuration running Nginx (static/routing/proxies) and Node.js (`server.js` for feedback API).
+- **Privacy Core:** 100% client-side storage (`localStorage`) for investment assets. Minimal same-origin backend logic purely to handle form submission securely without leaking secrets.
 
 ---
 

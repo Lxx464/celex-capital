@@ -25,6 +25,7 @@ Minimalist portfolio management web app. No login, no server-side storage — al
 npm run dev        # local dev server (http://localhost:5173)
 npm run build      # production build → /dist
 npm run preview    # preview built output
+npm run server     # start feedback API backend locally (http://localhost:3000)
 ```
 
 **Deploy:**
@@ -34,6 +35,23 @@ git push production main
 ```
 
 No lint or test scripts. Browser tests use Playwright — see `.claude/skills/browser_verification.md`.
+
+---
+
+## Feedback API Backend (`server.js`)
+
+The app includes a Node.js/Express backend server that processes feedback and sends emails via SMTP. 
+
+### Environment Variables
+When running the Docker container in production, pass the following environment variables to configure the feedback service:
+* `SMTP_HOST`: Hostname of the mail server (e.g. `smtp.gmail.com`)
+* `SMTP_PORT`: Port of the mail server (e.g. `587` or `465`)
+* `SMTP_USER`: Email username for authentication (e.g. `user@gmail.com`)
+* `SMTP_PASS`: Password or App Password for authentication
+* `FEEDBACK_TO`: Destination email address to receive feedback (e.g. `mielis160@gmail.com`)
+* `SMTP_SECURE`: `true` to force TLS (or defaults to true if port is 465)
+* `SMTP_FROM_NAME`: Display name for sender (defaults to `"Celex Feedback"`)
+* `SMTP_REJECT_UNAUTHORIZED`: Set to `false` to ignore self-signed certificate issues on private mail servers.
 
 ---
 
