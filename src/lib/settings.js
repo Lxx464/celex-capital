@@ -1,16 +1,9 @@
-const SUPPORTED_LANGS = ['de', 'en', 'zh'];
-
-function detectLang() {
-  const primary = (navigator.language || 'en').split('-')[0].toLowerCase();
-  return SUPPORTED_LANGS.includes(primary) ? primary : 'en';
-}
-
 export const DEFAULT_SETTINGS = {
   refreshInterval: 60,
   defaultSort: 'value',
   showTicker: true,
   theme: 'auto',
-  lang: detectLang(),
+  lang: 'en',
   privacyMode: false,
   displayCurrency: 'EUR',
 };

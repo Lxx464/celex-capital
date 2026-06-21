@@ -75,14 +75,11 @@ export default function NavTabs({ active, onChange, onOpenSettings, onBrandClick
           <div className="nav__right">
             <button
               onClick={() => setPrivacyMode(!isPrivacyMode)}
-              className={`cx-privacy${isPrivacyMode ? ' cx-privacy--on' : ''}`}
+              className="cx-iconbtn"
+              style={{ marginRight: 4 }}
               aria-label="Toggle Privacy Mode"
             >
-              <span className="cx-privacy__icon">
-                {isPrivacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
-              </span>
-              <span className="cx-privacy__label">{isPrivacyMode ? t('show_values') : t('hide_values')}</span>
-              <span className="cx-switch"><span className="cx-switch__thumb" /></span>
+              {isPrivacyMode ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
 
             <button
