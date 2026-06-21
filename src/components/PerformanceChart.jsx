@@ -334,8 +334,8 @@ export default function PerformanceChart({ holdings }) {
           </>
         )}
 
-        <text x="2" y={H-2} className="chart-date-label">{fmtDate(data[0].ts)}</text>
-        <text x={W-2} y={H-2} className="chart-date-label" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
+        <text x="2" y={H-2} fontFamily="var(--font-mono)" fontSize="10" fill="var(--text-secondary)">{fmtDate(data[0].ts)}</text>
+        <text x={W-2} y={H-2} fontFamily="var(--font-mono)" fontSize="10" fill="var(--text-secondary)" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
       </svg>
       {coverage < 100 && (
         <div className="chart-coverage">
