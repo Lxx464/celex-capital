@@ -232,16 +232,6 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
         <input ref={fileInputRef} type="file" accept="*/*" aria-label={t('import_csv')}
           style={{position:'absolute',left:'-9999px',width:'1px',height:'1px',opacity:0}}
           onChange={e => { const f=e.target.files&&e.target.files[0]; if(f) loadFile(f); e.target.value=''; }} />
-
-        <div className="landing-hero">
-          <svg className="landing-hero__mark" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-            <path d="M14 8L34 8L86 92L66 92Z" /><path d="M22 16L28 16L78 84L72 84Z" />
-            <path d="M66 8L86 8L34 92L14 92Z" /><path d="M72 16L78 16L28 84L22 84Z" />
-          </svg>
-          <h1 className="landing-hero__headline">{t('hero_headline')}</h1>
-          <p className="landing-hero__sub">{t('hero_sub')}</p>
-        </div>
-
         <div className={`upload-zone${dragging?' upload-zone--drag':''}`}
           onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)}
           onDrop={e=>{e.preventDefault();setDragging(false);loadFile(e.dataTransfer.files[0])}}
@@ -372,12 +362,6 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
             </div>
           ))}
         </div>
-
-        <div className="landing-privacy">
-          <ShieldCheck size={13} strokeWidth={2.2} />
-          {t('privacy_promise')}
-        </div>
-
         <FAQSection />
       </div>
     );
