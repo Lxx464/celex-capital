@@ -120,8 +120,8 @@ export default function PerformanceChart({ holdings }) {
     return result;
   }, [data, benchmarkData, selectedBenchmark]);
 
-  if (loading) return <div style={{ padding:'40px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_loading')}</div>;
-  if (!data.length) return <div style={{ padding:'32px 0',textAlign:'center',fontFamily:'var(--font-mono)',fontSize:'10px',color:'var(--text-secondary)',letterSpacing:'.14em',textTransform:'uppercase' }}>{t('chart_empty')}</div>;
+  if (loading) return <div className="chart-loading">{t('chart_loading')}</div>;
+  if (!data.length) return <div className="chart-empty">{t('chart_empty')}</div>;
 
   const firstPortVal = data[0]?.val || 1;
   const isCompareActive = selectedBenchmark !== 'none' && alignedBenchmark.length > 0;
@@ -195,33 +195,32 @@ export default function PerformanceChart({ holdings }) {
 
   return (
     <div className="chart-wrap glow-card">
-      <div className="chart-header" style={{ marginBottom: 12 }}>
-        <div>
+      <div className="chart-header">
+        <div className="chart-header__left">
           <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
-          <div className={`chart-pct ${up?'up':'dn'}`} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className={`chart-pct ${up?'up':'dn'}`}>
             <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
             {isCompareActive && (
-              <span style={{ color: 'var(--text-secondary)', fontWeight: '400', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span className="chart-pct__bench">
                 <span style={{ opacity: 0.5 }}>•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
               </span>
             )}
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+        <div className="chart-header__right">
           <div className="chart-pills">
             {RANGES.map(([r,l]) => (
               <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{l}</button>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '11px' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>{t('comp_lbl') || 'Compare:'}</span>
-            {loadingBenchmark && <span className="ins-spinner" style={{ width: 8, height: 8, borderWidth: 1, marginRight: 2 }} />}
-            <div className="chart-pills" style={{ margin: 0 }}>
+          <div className="chart-compare">
+            <span className="chart-compare__lbl">{t('comp_lbl') || 'Compare:'}</span>
+            {loadingBenchmark && <span className="ins-spinner" />}
+            <div className="chart-pills">
               {BENCHMARKS.map(b => (
-                <button 
-                  key={b.id} 
-                  className={`chart-pill${selectedBenchmark===b.id?' chart-pill--on':''}`} 
-                  style={{ padding: '2px 8px', fontSize: '10px' }}
+                <button
+                  key={b.id}
+                  className={`chart-pill chart-pill--sm${selectedBenchmark===b.id?' chart-pill--on':''}`}
                   onClick={() => setSelectedBenchmark(b.id)}
                 >
                   {b.label}
@@ -234,31 +233,14 @@ export default function PerformanceChart({ holdings }) {
       
       {/* Floating Tooltip Box */}
       {hoveredIdx !== null && chartPoints[hoveredIdx] && (
-        <div style={{
-          position: 'absolute',
-          top: '84px',
-          left: x(hoveredIdx) > W / 2 ? '24px' : 'auto',
-          right: x(hoveredIdx) > W / 2 ? 'auto' : '24px',
-          background: 'rgba(9, 12, 24, 0.85)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid var(--border-strong)',
-          borderRadius: 'var(--radius-md)',
-          padding: '10px 14px',
-          zIndex: 10,
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.24)',
-          pointerEvents: 'none',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 4
-        }}>
-          <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)', letterSpacing: '0.05em' }}>
+        <div className={`chart-tooltip${x(hoveredIdx) > W / 2 ? ' chart-tooltip--left' : ''}`}>
+          <span className="chart-tooltip__date">
             {fmtDate(chartPoints[hoveredIdx].ts)}
           </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: color }} />
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>Portfolio:</span>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+          <div className="chart-tooltip__row">
+            <span className="chart-tooltip__dot" style={{ background: color }} />
+            <span className="chart-tooltip__label">Portfolio:</span>
+            <span className="chart-tooltip__val">
               {isCompareActive ? (
                 `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
               ) : (
@@ -267,12 +249,12 @@ export default function PerformanceChart({ holdings }) {
             </span>
           </div>
           {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--text-secondary)' }} />
-              <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>
+            <div className="chart-tooltip__row">
+              <span className="chart-tooltip__dot" style={{ background: 'var(--text-secondary)' }} />
+              <span className="chart-tooltip__label">
                 {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}:
               </span>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+              <span className="chart-tooltip__val">
                 {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${benchPoints.find(pt => pt.index === hoveredIdx).plotVal.toFixed(2)}%`}
               </span>
             </div>
@@ -287,7 +269,6 @@ export default function PerformanceChart({ holdings }) {
         shapeRendering="geometricPrecision" 
         textRendering="optimizeLegibility" 
         className="chart-svg" 
-        style={{ width:'100%', height:160, display:'block', cursor: 'crosshair' }}
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const xRel = ((e.clientX - rect.left) / rect.width) * W;
@@ -311,6 +292,9 @@ export default function PerformanceChart({ holdings }) {
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
+        {isCompareActive && (
+          <line className="chart-zero-line" x1="0" y1={y(0).toFixed(1)} x2={W} y2={y(0).toFixed(1)} />
+        )}
         <polygon points={areaPts} fill={`url(#${gradId})`} />
         {benchPts && (
           <polyline points={benchPts} fill="none" stroke="var(--text-secondary)" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" />
@@ -350,11 +334,11 @@ export default function PerformanceChart({ holdings }) {
           </>
         )}
 
-        <text x="2" y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)">{fmtDate(data[0].ts)}</text>
-        <text x={W-2} y={H-2} fontFamily="monospace" fontSize="10" fill="var(--text-secondary)" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
+        <text x="2" y={H-2} className="chart-date-label">{fmtDate(data[0].ts)}</text>
+        <text x={W-2} y={H-2} className="chart-date-label" textAnchor="end">{fmtDate(data[data.length-1].ts)}</text>
       </svg>
       {coverage < 100 && (
-        <div style={{ fontFamily:'var(--font-mono)',fontSize:'9px',letterSpacing:'.1em',color:'var(--text-secondary)',textTransform:'uppercase',paddingTop:6 }}>
+        <div className="chart-coverage">
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
         </div>
       )}
