@@ -127,7 +127,7 @@ export default function App() {
             <NavTabs active={activeTab} onChange={setActiveTab} onOpenSettings={() => setSettingsOpen(true)} onBrandClick={isDemo ? exitDemo : () => setActiveTab('portfolio')} />
             {settings.showTicker && <Ticker />}
             <main className="app-content">
-              <h1 className="sr-only">Celex Tracker – Portfolio-Übersicht</h1>
+              <h1 className="sr-only">Kostenloser Portfolio Tracker – Aktien, ETFs &amp; Dividenden verwalten | Celex Tracker</h1>
               <ErrorBoundary>
                 {(!holdings || activeTab === 'portfolio') && (
                   <div className="animate-slide" key={`portfolio-${holdings ? 'data' : 'empty'}-${isDemo}`}>
