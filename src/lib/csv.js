@@ -84,6 +84,15 @@ export function parsePortfolioCSV(text) {
   const isFidelity = headers.includes('Average Cost Basis') && headers.includes('Description') && (headers.includes('Current Value') || headers.includes('Last Price'));
   const isSchwab = headers.includes('Security Type') && headers.includes('Market Value') && headers.includes('Symbol');
   const isWebull = headers.includes('Cost/Share') && headers.includes('Market Price') && headers.includes('Market Value');
+  const isETrade = headers.includes('Qty') && headers.includes('Market Value') && headers.some(h => /Day.s Gain|Total Gain/i.test(h));
+  const isVanguard = headers.includes('Share Price') && headers.includes('Total Value') && (headers.includes('Shares') || headers.includes('Average Cost Basis'));
+  const isMerrillEdge = headers.includes('Unit Cost') && headers.includes('Market Value') && headers.includes('Symbol');
+  const isRevolut = headers.includes('Price per share') && headers.includes('Total value') && headers.includes('Ticker');
+  const isTrading212 = headers.includes('Average price') && headers.includes('Ticker') && headers.includes('Return %');
+  const isTigerBrokers = headers.includes('Average Cost') && headers.includes('Last Price') && headers.includes('Unrealized P/L');
+  const isFutu = (headers.includes('Holding Shares') && headers.includes('Cost Price')) ||
+    (headers.includes('Avg Cost') && headers.includes('Mkt Value'));
+  const isLightyear = headers.includes('Instrument') && headers.includes('Average price') && headers.includes('Current price');
 
   return lines.slice(1).map(line => {
     if (!line.trim()) return null;
@@ -201,6 +210,84 @@ export function parsePortfolioCSV(text) {
       return { name:r['Name']||r['Symbol'], isin:'', wkn:r['Symbol'], type:'Asset',
         qty, buyPrice, buyCost, price, priceDate:'', value,
         gainEur:parseDE(r['Unrealized P&L']), gainPct:parseDE(r['Unrealized P&L%']) };
+    }
+    if (isETrade) {
+      if (!r['Symbol']||r['Symbol']==='Symbol'||!r['Qty']) return null;
+      const qty=parseDE(r['Qty']), price=parseDE(r['Price']), value=parseDE(r['Market Value']);
+      const gainH=headers.find(h=>/Total Gain.*Unrealized/i.test(h));
+      const gainEur=gainH?parseDE(r[gainH]):0;
+      const buyCost=value-gainEur, buyPrice=qty>0?buyCost/qty:0;
+      return { name:r['Description']||r['Symbol'], isin:'', wkn:r['Symbol'], type:r['Held As']||'Asset',
+        qty, buyPrice, buyCost, price, priceDate:r['Last Price Date']||'', value,
+        gainEur, gainPct:buyCost>0?gainEur/buyCost*100:0 };
+    }
+    if (isVanguard) {
+      if (!r['Symbol']||r['Symbol']==='Symbol'||!r['Shares']) return null;
+      const qty=parseDE(r['Shares']), price=parseDE(r['Share Price']), value=parseDE(r['Total Value']);
+      const buyPrice=parseDE(r['Average Cost Basis'])||price;
+      const buyCost=qty*buyPrice;
+      const gainEur=parseDE(r['Unrealized Gain/Loss $'])||value-buyCost;
+      const gainPct=parseDE(r['Unrealized Gain/Loss %'])||(buyCost>0?gainEur/buyCost*100:0);
+      return { name:r['Security']||r['Symbol'], isin:'', wkn:r['Symbol'], type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value, gainEur, gainPct };
+    }
+    if (isMerrillEdge) {
+      if (!r['Symbol']||r['Symbol']==='Symbol') return null;
+      const qty=parseDE(r['Quantity']), price=parseDE(r['Current Price']), value=parseDE(r['Market Value']);
+      const buyPrice=parseDE(r['Unit Cost']), buyCost=parseDE(r['Total Cost'])||qty*buyPrice;
+      const gainEur=parseDE(r['Gain/Loss'])||value-buyCost;
+      return { name:r['Description']||r['Symbol'], isin:'', wkn:r['Symbol'], type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value,
+        gainEur, gainPct:buyCost>0?gainEur/buyCost*100:0 };
+    }
+    if (isRevolut) {
+      if (!r['Ticker']||r['Ticker']==='Ticker') return null;
+      const qty=parseDE(r['Quantity']), price=parseDE(r['Price per share']), value=parseDE(r['Total value']);
+      return { name:r['Name']||r['Ticker'], isin:'', wkn:r['Ticker'], type:r['Type']||'Asset',
+        qty, buyPrice:0, buyCost:0, price, priceDate:'', value, gainEur:0, gainPct:0 };
+    }
+    if (isTrading212) {
+      if (!r['Ticker']||r['Ticker']==='Ticker') return null;
+      const qty=parseDE(r['Quantity']), price=parseDE(r['Current price']), value=parseDE(r['Value']||r['Total value']);
+      const buyPrice=parseDE(r['Average price']), buyCost=qty*buyPrice;
+      const gainEur=value-buyCost;
+      return { name:r['Company name']||r['Name']||r['Ticker'], isin:'', wkn:r['Ticker'], type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value,
+        gainEur, gainPct:buyCost>0?gainEur/buyCost*100:parseDE(r['Return %']) };
+    }
+    if (isTigerBrokers) {
+      if (!r['Symbol']||r['Symbol']==='Symbol') return null;
+      const qty=parseDE(r['Quantity']), price=parseDE(r['Last Price']), value=parseDE(r['Market Value']);
+      const buyPrice=parseDE(r['Average Cost']), buyCost=qty*buyPrice;
+      const gainEur=parseDE(r['Unrealized P/L'])||value-buyCost;
+      const gainPct=parseDE(r['Unrealized P/L%'])||(buyCost>0?gainEur/buyCost*100:0);
+      return { name:r['Name']||r['Symbol'], isin:'', wkn:r['Symbol'], type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value, gainEur, gainPct };
+    }
+    if (isFutu) {
+      if (!r['Symbol']||r['Symbol']==='Symbol') return null;
+      let qty,buyPrice,price,value,buyCost,gainEur,gainPct;
+      if (headers.includes('Holding Shares')) {
+        qty=parseDE(r['Holding Shares']); buyPrice=parseDE(r['Cost Price']); price=parseDE(r['Current Price']);
+        value=parseDE(r['Market Value']); buyCost=qty*buyPrice;
+        gainEur=parseDE(r['Unrealized P/L'])||value-buyCost;
+        gainPct=parseDE(r['Unrealized P/L(%)'])||(buyCost>0?gainEur/buyCost*100:0);
+      } else {
+        qty=parseDE(r['Qty']); buyPrice=parseDE(r['Avg Cost']); price=parseDE(r['Mkt Price']);
+        value=parseDE(r['Mkt Value']); buyCost=qty*buyPrice;
+        gainEur=parseDE(r["Total P/L($)"])||value-buyCost;
+        gainPct=parseDE(r["Total P/L(%)"])||(buyCost>0?gainEur/buyCost*100:0);
+      }
+      return { name:r['Name']||r['Symbol'], isin:'', wkn:r['Symbol'], type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value, gainEur, gainPct };
+    }
+    if (isLightyear) {
+      if (!r['Instrument']) return null;
+      const qty=parseDE(r['Quantity']), price=parseDE(r['Current price']), value=parseDE(r['Value']);
+      const buyPrice=parseDE(r['Average price']), buyCost=qty*buyPrice;
+      return { name:r['Instrument'], isin:r['ISIN']||'', wkn:'', type:'Asset',
+        qty, buyPrice, buyCost, price, priceDate:'', value,
+        gainEur:value-buyCost, gainPct:buyCost>0?(value-buyCost)/buyCost*100:0 };
     }
 
     const nameKey = headers.find(h => /^(name|bezeichnung|instrument|titel|description|symbol|produkt|holding|wertpapier|security\s*description)$/i.test(h));

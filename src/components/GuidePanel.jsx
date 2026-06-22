@@ -14,13 +14,26 @@ const BROKER_DOMAINS = {
   comdirect: 'comdirect.de',
   dkb: 'dkb.de',
   ing: 'ing.de',
+  consorsbank: 'consorsbank.de',
   'generic-de': 'google.com',
   robinhood: 'robinhood.com',
   fidelity: 'fidelity.com',
   schwab: 'schwab.com',
   ibkr: 'interactivebrokers.com',
   webull: 'webull.com',
-  'generic-us': 'google.com'
+  etrade: 'etrade.com',
+  vanguard: 'vanguard.com',
+  merrill: 'merrilledge.com',
+  'generic-us': 'google.com',
+  revolut: 'revolut.com',
+  trading212: 'trading212.com',
+  etoro: 'etoro.com',
+  lightyear: 'lightyear.com',
+  saxo: 'home.saxo',
+  xtb: 'xtb.com',
+  tiger: 'tigerbrokers.com',
+  futu: 'futunn.com',
+  'generic-intl': 'google.com',
 };
 
 function BrokerIcon({ id, name }) {
@@ -38,12 +51,25 @@ function BrokerIcon({ id, name }) {
     dkb: { bg: '#009EE3', c: '#ffffff', t: 'D' },
     ing: { bg: '#FF6600', c: '#ffffff', t: 'I' },
     'generic-de': { bg: '#86868b', c: '#ffffff', t: 'C' },
+    consorsbank: { bg: '#E3001B', c: '#ffffff', t: 'C' },
     robinhood: { bg: '#00C805', c: '#ffffff', t: 'R' },
     fidelity: { bg: '#003D7B', c: '#ffffff', t: 'F' },
     schwab: { bg: '#00A0DF', c: '#ffffff', t: 'S' },
     ibkr: { bg: '#BF0000', c: '#ffffff', t: 'I' },
     webull: { bg: '#005CB9', c: '#ffffff', t: 'W' },
+    etrade: { bg: '#56A0D3', c: '#ffffff', t: 'E' },
+    vanguard: { bg: '#8B0000', c: '#ffffff', t: 'V' },
+    merrill: { bg: '#BE0000', c: '#ffffff', t: 'M' },
     'generic-us': { bg: '#86868b', c: '#ffffff', t: 'C' },
+    revolut: { bg: '#191C1F', c: '#ffffff', t: 'R' },
+    trading212: { bg: '#1CB85B', c: '#ffffff', t: 'T' },
+    etoro: { bg: '#6DC066', c: '#ffffff', t: 'e' },
+    lightyear: { bg: '#1A1A2E', c: '#F5C518', t: 'L' },
+    saxo: { bg: '#0033A0', c: '#ffffff', t: 'S' },
+    xtb: { bg: '#E8000D', c: '#ffffff', t: 'X' },
+    tiger: { bg: '#F5820D', c: '#ffffff', t: '虎' },
+    futu: { bg: '#F0841C', c: '#ffffff', t: '富' },
+    'generic-intl': { bg: '#86868b', c: '#ffffff', t: 'C' },
   };
 
   if (!error && domain) {
@@ -130,6 +156,13 @@ export default function GuidePanel({ open, onClose }) {
               onClick={() => setTab('us')}
             >
               {t('guide_tab_us')}
+            </button>
+            <button
+              className={`cx-seg__btn${tab==='intl'?' cx-seg__btn--active':''}`}
+              style={{ flex: 1 }}
+              onClick={() => setTab('intl')}
+            >
+              {t('guide_tab_intl')}
             </button>
           </div>
         </div>
