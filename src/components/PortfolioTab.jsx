@@ -268,9 +268,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
             <div className="upload-processing-overlay" style={{
               position: 'absolute',
               inset: 0,
-              background: 'var(--surface-card)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
+              background: 'var(--bg-base)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
