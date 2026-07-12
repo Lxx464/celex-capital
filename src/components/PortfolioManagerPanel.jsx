@@ -19,7 +19,7 @@ function ClickToCopy({ text, t }) {
 
   return (
     <button className="pm-copy-wrapper" onClick={handleCopy} title="Copy to clipboard">
-      <span className={`pm-ticker-badge ${copied ? 'pm-ticker-badge--copied' : ''}`} style={{ minWidth: 60, display: 'inline-block' }}>
+      <span className={`pm-ticker-badge pm-ticker-badge--fixed ${copied ? 'pm-ticker-badge--copied' : ''}`}>
         {copied ? (t('lang') === 'de' ? 'Kopiert!' : 'Copied!') : text}
       </span>
       {!copied && (
@@ -106,8 +106,7 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
         <div className="pm-search-wrap">
           <input
             className="cx-input"
-            style={{ height: 38 }}
-            type="text" 
+            type="text"
             placeholder={t('search_hint')} 
             value={search} 
             onChange={e => setSearch(e.target.value)} 
@@ -117,7 +116,7 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
 
       {pmTab === 'bestaende' && (
         isMobile ? (
-          <div className="pm-cards-wrap animate-stagger" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <div className="pm-cards-wrap animate-stagger">
             {filtered.map(h => (
               <HoldingCard
                 key={h.isin || h.name}
@@ -133,11 +132,11 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
             <table className="pm-table">
               <thead>
                 <tr>
-                  <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
-                  <th className="pm-th" style={{ width: '12%' }}>{t('col_symbol')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '12%' }}>{t('col_qty')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_value')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '18%' }}>{t('col_day_change')}</th>
+                  <th className="pm-th pm-th--40">{t('col_pos')}</th>
+                  <th className="pm-th pm-th--12">{t('col_symbol')}</th>
+                  <th className="pm-th pm-th--r pm-th--12">{t('col_qty')}</th>
+                  <th className="pm-th pm-th--r pm-th--18">{t('col_value')}</th>
+                  <th className="pm-th pm-th--r pm-th--18">{t('col_day_change')}</th>
                 </tr>
               </thead>
               <tbody className="animate-stagger">
@@ -194,7 +193,7 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
                               </div>
                             </div>
                           );
-                        })() : <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>—</span>}
+                        })() : <span className="pm-td--dash">—</span>}
                       </td>
                     </tr>
                   );
@@ -207,8 +206,8 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
       
       {pmTab === 'dividenden' && (
         loadingDiv ? (
-          <div className="tab-loading" style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            <div className="ins-spinner" style={{ margin: '0 auto 12px', width: 24, height: 24, borderWidth: 2 }} />
+          <div className="tab-loading tab-loading--centered">
+            <div className="ins-spinner ins-spinner--centered" />
             <span>{t('syncing_data')}</span>
           </div>
         ) : (
@@ -216,10 +215,10 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
             <table className="pm-table">
               <thead>
                 <tr>
-                  <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('col_freq')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('yield_lbl')}</th>
-                  <th className="pm-th pm-th--r" style={{ width: '20%' }}>{t('col_amount')}</th>
+                  <th className="pm-th pm-th--40">{t('col_pos')}</th>
+                  <th className="pm-th pm-th--r pm-th--20">{t('col_freq')}</th>
+                  <th className="pm-th pm-th--r pm-th--20">{t('yield_lbl')}</th>
+                  <th className="pm-th pm-th--r pm-th--20">{t('col_amount')}</th>
                 </tr>
               </thead>
               <tbody className="animate-stagger">
@@ -233,13 +232,13 @@ export default function PortfolioManagerPanel({ holdings, updatedKeys = new Set(
                         {h.name}
                         <span className="pm-ticker-isin">{h.isin || h.sym || ''}</span>
                       </td>
-                      <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                      <td className="pm-td pm-td--r pm-td--freq">
                         {div ? t(div.freqKey) || div.freq : '—'}
                       </td>
                       <td className="pm-td pm-td--mono pm-td--r">
                         {div && div.yield > 0 ? `${div.yield.toFixed(2)}%` : '—'}
                       </td>
-                      <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                      <td className="pm-td pm-td--mono pm-td--r pm-td--bold">
                         {div && div.annualTotal > 0 ? (
                           <span style={maskStyle(isPrivacyMode)}>{fmt(div.annualTotal)}</span>
                         ) : '—'}

@@ -121,7 +121,7 @@ export default function DividendenTab({ holdings }) {
   return (
     <div className="shell tab-content">
       {/* KPI Cards */}
-      <div className="summary" style={{ marginBottom: 32 }}>
+      <div className="summary summary--tight">
         <div className="summary__cell">
           <div className="summary__label">{t('annual_dividends')}</div>
           <div className="summary__num">
@@ -136,7 +136,7 @@ export default function DividendenTab({ holdings }) {
           <div className="summary__label">{t('next_payout')}</div>
           <div className="summary__num">
             {nextPayout ? (
-              <span style={{ fontSize: 16, fontWeight: 700 }}>
+              <span className="div-payout">
                 {t('month_' + months[nextPayout.month])} • <span style={maskStyle(isPrivacyMode)}>{fmt(nextPayout.amount)}</span>
               </span>
             ) : '—'}
@@ -145,35 +145,30 @@ export default function DividendenTab({ holdings }) {
       </div>
 
       {/* Monthly Distribution Visuals Grid */}
-      <div className="div-visuals-grid" style={{ marginBottom: 32 }}>
+      <div className="div-visuals-grid">
         {/* Bar Chart Card */}
-        <div className="card glow-card" style={{ padding: '24px 32px 32px' }}>
+        <div className="cx-card cx-card--spaced div-card--chart">
           <div className="dash-title" style={{ marginBottom: 24 }}>{t('history')}</div>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: 180, gap: 4 }}>
+          <div className="div-bar-row">
             {monthlyDist.map((val, i) => {
               const barPx = Math.max((val / maxDist) * 128, val > 0 ? 4 : 0);
               const isHighest = val === maxDist && val > 0;
               return (
-                <div key={i} className="div-bar-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 8, height: '100%', position: 'relative' }}>
+                <div key={i} className="div-bar-container">
                   {val > 0 && (
                     <div className="div-bar-val" style={maskStyle(isPrivacyMode)}>
                       {fmt(val)}
                     </div>
                   )}
-                  <div 
+                  <div
                     className="div-bar-fill"
                     style={{
-                      width: '76%',
                       height: barPx,
                       background: isHighest ? 'var(--gradient-gold)' : 'var(--signal)',
                       opacity: isHighest ? 1 : 0.45,
-                      borderRadius: '3px 3px 0 0',
-                      transition: 'height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, background 0.2s',
-                      flexShrink: 0,
-                      cursor: 'pointer'
-                    }} 
+                    }}
                   />
-                  <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', flexShrink: 0 }}>{t('month_' + months[i])}</span>
+                  <span className="div-bar-month">{t('month_' + months[i])}</span>
                 </div>
               );
             })}
@@ -181,40 +176,30 @@ export default function DividendenTab({ holdings }) {
         </div>
 
         {/* Heatmap Distribution Grid */}
-        <div className="card glow-card" style={{ padding: '24px' }}>
+        <div className="cx-card cx-card--spaced div-card--heatmap">
           <div className="dash-title" style={{ marginBottom: 20 }}>{t('heatmap_title')}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+          <div className="div-heatmap-grid">
             {months.map((m, idx) => {
               const count = monthCounts[idx];
               const val = monthlyDist[idx];
               const intensity = val > 0 ? 0.08 + (val / maxDist) * 0.48 : 0.02;
               const bg = val > 0 ? `rgba(110, 139, 255, ${intensity})` : 'var(--glass-1)';
               const borderCol = val > 0 ? `rgba(110, 139, 255, ${intensity + 0.1})` : 'var(--border-subtle)';
-              
+
               return (
                 <div key={idx} className="heatmap-cell" style={{
                   background: bg,
                   border: `1px solid ${borderCol}`,
-                  borderRadius: 'var(--radius-md)',
-                  padding: '12px 6px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 4,
-                  aspectRatio: '1',
-                  transition: 'all 0.2s ease',
-                  cursor: 'pointer'
                 }} title={`${t('month_' + m)}: ${fmt(val)} (${count} positions)`}>
-                  <span style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: val > 0 ? 'var(--text-primary)' : 'var(--text-tertiary)' }}>
+                  <span className="div-heatmap-label" style={{ color: val > 0 ? 'var(--text-primary)' : 'var(--text-tertiary)' }}>
                     {t('month_' + m).slice(0, 3)}
                   </span>
                   {val > 0 ? (
-                    <span style={{ fontSize: '9px', fontWeight: 600, color: 'var(--signal)', opacity: 0.85 }}>
+                    <span className="div-heatmap-count">
                       {count}x
                     </span>
                   ) : (
-                    <span style={{ fontSize: '9px', color: 'var(--text-disabled)' }}>—</span>
+                    <span className="div-heatmap-empty">—</span>
                   )}
                 </div>
               );
@@ -224,11 +209,11 @@ export default function DividendenTab({ holdings }) {
       </div>
 
       {/* Detailed Position List */}
-      <div className="pm-table-wrap animate-slide" style={{ animationDelay: '0.1s' }}>
+      <div className="pm-table-wrap animate-slide animate-slide--delay-1">
         <table className="pm-table">
           <thead>
             <tr>
-              <th className="pm-th" style={{ width: '40%' }}>{t('col_pos')}</th>
+              <th className="pm-th pm-th--40">{t('col_pos')}</th>
               <th className="pm-th pm-th--r pm-col-exdate">{t('col_ex_date')}</th>
               <th className="pm-th pm-th--r">{t('col_freq')}</th>
               <th className="pm-th pm-th--r">{t('col_amount')}</th>
@@ -245,8 +230,8 @@ export default function DividendenTab({ holdings }) {
                     <span className="pm-ticker-isin">{d.isin || d.sym}</span>
                   </td>
                   <td className="pm-td pm-td--mono pm-td--r pm-col-exdate">{exDate}</td>
-                  <td className="pm-td pm-td--r" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{t(d.freq)}</td>
-                  <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                  <td className="pm-td pm-td--r pm-td--freq">{t(d.freq)}</td>
+                  <td className="pm-td pm-td--mono pm-td--r pm-td--bold">
                     <span style={maskStyle(isPrivacyMode)}>{fmt(d.annualTotal)}</span>
                   </td>
                 </tr>

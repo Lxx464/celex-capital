@@ -112,8 +112,8 @@ function CopyTemplate({ template, t }) {
     >
       {copied ? (
         <>
-          <Check size={11} strokeWidth={3} style={{ color: 'var(--up)' }} />
-          <span style={{ color: 'var(--up)', fontWeight: 700 }}>{t('lang') === 'de' ? 'Kopiert!' : 'Copied!'}</span>
+          <Check size={11} strokeWidth={3} className="guide-format__copied" />
+          <span className="guide-format__copied-label">{t('lang') === 'de' ? 'Kopiert!' : 'Copied!'}</span>
         </>
       ) : (
         <>
@@ -141,25 +141,22 @@ export default function GuidePanel({ open, onClose }) {
           <button className="settings-sheet__close" onClick={onClose} aria-label="Close"><X size={20} /></button>
         </div>
         
-        <div className="s-section" style={{ paddingBottom: 0 }}>
-          <div className="cx-seg" style={{ width: '100%' }}>
+        <div className="s-section s-section--flush-bottom">
+          <div className="cx-seg cx-seg--full">
             <button
-              className={`cx-seg__btn${tab==='de'?' cx-seg__btn--active':''}`}
-              style={{ flex: 1 }}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='de'?' cx-seg__btn--active':''}`}
               onClick={() => setTab('de')}
             >
               {t('guide_tab_de')}
             </button>
             <button
-              className={`cx-seg__btn${tab==='us'?' cx-seg__btn--active':''}`}
-              style={{ flex: 1 }}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='us'?' cx-seg__btn--active':''}`}
               onClick={() => setTab('us')}
             >
               {t('guide_tab_us')}
             </button>
             <button
-              className={`cx-seg__btn${tab==='intl'?' cx-seg__btn--active':''}`}
-              style={{ flex: 1 }}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='intl'?' cx-seg__btn--active':''}`}
               onClick={() => setTab('intl')}
             >
               {t('guide_tab_intl')}
@@ -175,7 +172,7 @@ export default function GuidePanel({ open, onClose }) {
               <Accordion.Item key={b.id} value={b.id} className="guide-broker">
                 <Accordion.Header>
                   <Accordion.Trigger className="guide-broker__head">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <div className="guide-broker__head-inner">
                       <BrokerIcon id={b.id} name={b.name} />
                       <span className="guide-broker__name">{b.name}</span>
                     </div>
@@ -189,8 +186,8 @@ export default function GuidePanel({ open, onClose }) {
                     <ol className="guide-steps">
                       {steps.map((step, i) => <li key={i} className="guide-step">{step}</li>)}
                     </ol>
-                    <div className="guide-format" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="guide-format">
+                      <div className="guide-format__left">
                         <span className="guide-format__label">{t('guide_format_lbl')}</span>
                         <span className="guide-format__val">{b.fmt}</span>
                       </div>

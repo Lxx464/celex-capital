@@ -37,7 +37,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
           <div className="h-detail__cell"><div className="h-detail__lbl">{h.isLive ? t('live_price_lbl') : t('csv_price_lbl')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{fmt(h.price)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{fmt(h.buyCost)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${up ? 'up' : 'dn'}`}><span style={maskStyle(isPrivacyMode)}>{up ? '+' : ''}{fmt(h.gainEur)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num" style={{ fontSize: 10, wordBreak: 'break-all' }}>{h.isin || '—'}</div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
         </div>
       </div>

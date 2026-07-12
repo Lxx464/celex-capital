@@ -27,7 +27,7 @@ export default function InsightDonut({ segments, label, selectedKey, onSelectSeg
   let offset = 0;
   return (
     <div className="id-wrap">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} shapeRendering="geometricPrecision" textRendering="optimizeLegibility" style={{ flexShrink: 0, cursor: 'pointer' }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} shapeRendering="geometricPrecision" textRendering="optimizeLegibility" className="id-svg">
         <circle cx={cx} cy={cy} r={r} fill="none" style={{ stroke: 'var(--surface-card)' }} strokeWidth={strokeNormal} />
         {segments.map((s, i) => {
           const frac = s.pct / total;

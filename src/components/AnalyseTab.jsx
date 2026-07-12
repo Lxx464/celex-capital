@@ -217,7 +217,7 @@ export default function AnalyseTab({ holdings }) {
 
           {/* Drilldown Table */}
           {selectedDrilldown && (
-            <div className="card animate-slide ins-drilldown">
+            <div className="cx-card cx-card--spaced animate-slide ins-drilldown">
               <div className="ins-drilldown__head">
                 <div className="ins-drilldown__breadcrumb">
                   <span className="ins-drilldown__crumb-parent">
@@ -236,7 +236,7 @@ export default function AnalyseTab({ holdings }) {
                 <table className="pm-table">
                   <thead>
                     <tr>
-                      <th className="pm-th" style={{ width: '50%' }}>{t('col_pos')}</th>
+                      <th className="pm-th pm-th--half">{t('col_pos')}</th>
                       <th className="pm-th pm-th--r">{t('col_value')}</th>
                       <th className="pm-th pm-th--r">{t('alloc_lbl')}</th>
                     </tr>
@@ -256,7 +256,7 @@ export default function AnalyseTab({ holdings }) {
                           <td className="pm-td pm-td--mono pm-td--r">
                             <span style={maskStyle(isPrivacyMode)}>{fmt(valueInDrilldown)}</span>
                           </td>
-                          <td className="pm-td pm-td--mono pm-td--r" style={{ fontWeight: 700 }}>
+                          <td className="pm-td pm-td--mono pm-td--r pm-td--bold">
                             {pctOfDrilldown.toFixed(1)}%
                           </td>
                         </tr>
@@ -273,8 +273,7 @@ export default function AnalyseTab({ holdings }) {
           )}
           {!selectedDrilldown && (
             <button
-              className="cx-btn cx-btn--ghost cx-btn--sm"
-              style={{ display: 'flex', margin: '20px auto 0' }}
+              className="cx-btn cx-btn--ghost cx-btn--sm ins-drilldown__reload"
               onClick={() => {
                 try { localStorage.removeItem('sector_data_v3'); } catch {}
                 setSectors({});
@@ -282,7 +281,7 @@ export default function AnalyseTab({ holdings }) {
                 setReloadInsights(n => n + 1);
               }}
             >
-              <RefreshCw size={12} style={{ marginRight: 5 }} />{t('reload_sec')}
+              <RefreshCw size={12} className="ins-drilldown__reload-icon" />{t('reload_sec')}
             </button>
           )}
         </>

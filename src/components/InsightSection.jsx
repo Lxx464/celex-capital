@@ -65,7 +65,7 @@ export default function InsightSection({ icon, title, donutLabel, segments, show
 
   if (hero) {
     return (
-      <div className="ins-section ins-section--hero glow-card">
+      <div className="ins-section ins-section--hero">
         {head}
         {segments.length > 0 ? (
           <div className="ins-hero__body">
@@ -82,7 +82,7 @@ export default function InsightSection({ icon, title, donutLabel, segments, show
   }
 
   return (
-    <div className="ins-section ins-section--secondary glow-card">
+    <div className="ins-section ins-section--secondary">
       {head}
       {segments.length > 0 ? (
         <>

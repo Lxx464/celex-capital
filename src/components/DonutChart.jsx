@@ -22,8 +22,8 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
   const pctSize = size > 300 ? 14 : 12;
 
   return (
-    <div className="donut-container" style={{ position: 'relative', width: size, height: size }}>
-      <svg width={size} height={size} viewBox="0 0 130 130" shapeRendering="geometricPrecision" textRendering="optimizeLegibility" style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
+    <div className="donut-container" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox="0 0 130 130" shapeRendering="geometricPrecision" textRendering="optimizeLegibility" className="donut-svg">
         <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--surface)" strokeWidth={strokeWidth} />
         {segments.map((seg, i) => {
           const frac = seg.val / (total || 1);
@@ -46,12 +46,10 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
               strokeLinecap="round"
               onMouseEnter={() => setHoveredIndex(i)}
               onMouseLeave={() => setHoveredIndex(null)}
+              className="donut-segment"
               style={{
-                transition: 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)',
-                cursor: 'pointer',
                 opacity: anyHovered ? (isHovered ? 1 : 0.4) : 1,
                 transform: isHovered ? 'scale(1.03)' : 'scale(1)',
-                transformOrigin: '65px 65px',
                 zIndex: isHovered ? 10 : 1
               }}
             />
@@ -62,33 +60,16 @@ export default function DonutChart({ segments, totalValue, size = 260, strokeWid
       </svg>
       
       {/* Centerpiece Text with Smooth Swap */}
-      <div className="donut-center" style={{
-        position: 'absolute',
-        top: 0, left: 0, right: 0, bottom: 0,
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        textAlign: 'center', pointerEvents: 'none'
-      }}>
-        <div key={hoveredIndex} className="donut-text-anim" style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center'
-        }}>
-          <span style={{ 
-            fontSize: labelSize, fontWeight: 600, color: 'var(--text-secondary)',
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            marginBottom: 4
-          }}>
+      <div className="donut-center">
+        <div key={hoveredIndex} className="donut-text-anim">
+          <span className="donut-label" style={{ fontSize: labelSize }}>
             {hoveredSeg ? hoveredSeg.label : t('total_assets')}
           </span>
-          <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: valSize, fontWeight: 800,
-            color: 'var(--text-primary)', letterSpacing: '-0.02em', ...maskStyle(isPrivacyMode)
-          }}>
+          <span className="donut-value" style={{ fontSize: valSize, ...maskStyle(isPrivacyMode) }}>
             {hoveredSeg ? fmt(hoveredSeg.val) : fmt(totalValue)}
           </span>
           {hoveredSeg && (
-            <span style={{
-              fontSize: pctSize, fontWeight: 700, color: 'var(--text-secondary)', marginTop: 4
-            }}>
+            <span className="donut-pct-label" style={{ fontSize: pctSize }}>
               {hoveredSeg.pct.toFixed(1)}% {t('allocation_suffix')}
             </span>
           )}
