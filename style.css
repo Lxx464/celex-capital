@@ -1479,6 +1479,10 @@ h1, h2, h3, h4, h5, h6 {
 .legal-text    { font-size: var(--text-sm); line-height: 1.7; color: var(--text-secondary); margin: 0; }
 .legal-hairline { height: 1px; background: var(--border-subtle); margin: 24px 0; }
 
+.changelog-date { font-size: var(--text-sm); font-weight: 400; color: var(--text-tertiary); margin-left: 10px; }
+.changelog-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.changelog-list .legal-text { margin: 0; }
+
 .alloc-list-val {
   font-weight: 600;
   font-family: var(--font-mono);
