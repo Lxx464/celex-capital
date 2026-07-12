@@ -73,7 +73,7 @@ export default function LegalModal({ type, onClose }) {
           {active.sections.map((s, i) => (
             <section key={i} className="legal-section">
               <h2 className="legal-heading">{s.h}</h2>
-              <p className="legal-text" style={{ whiteSpace: 'pre-wrap' }}>{s.p}</p>
+              <p className="legal-text">{s.p}</p>
               {i < active.sections.length - 1 && <div className="legal-hairline" />}
             </section>
           ))}

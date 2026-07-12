@@ -74,10 +74,10 @@ export default function SimulationTab({ holdings, initialYield = 3.5 }) {
   return (
     <div className="animate-slide">
       {/* Metrics Cards */}
-      <div className="summary" style={{ marginBottom: 32 }}>
+      <div className="summary summary--tight">
         <div className="summary__cell">
           <div className="summary__label">{t('sim_wealth')}</div>
-          <div className="summary__num" style={{ color: 'var(--signal)' }}>
+          <div className="summary__num summary__num--signal">
             <span style={maskStyle(isPrivacyMode)}>{fmt(finalWealth)}</span>
           </div>
         </div>
@@ -89,18 +89,18 @@ export default function SimulationTab({ holdings, initialYield = 3.5 }) {
         </div>
         <div className="summary__cell">
           <div className="summary__label">{t('sim_dividends')}</div>
-          <div className="summary__num" style={{ color: '#99DDFF' }}>
+          <div className="summary__num summary__num--dividend">
             <span style={maskStyle(isPrivacyMode)}>{fmt(finalDividends)}</span>
           </div>
         </div>
       </div>
 
-      <div className="insights-grid" style={{ gridTemplateColumns: '1.2fr 0.8fr', gap: 32 }}>
+      <div className="insights-grid">
         {/* Projections Chart */}
-        <div className="card glow-card" style={{ padding: '24px 32px 32px' }}>
+        <div className="cx-card cx-card--spaced div-card--chart">
           <div className="dash-title" style={{ marginBottom: 24 }}>{t('perf_title')} ({years} {t('sim_horizon').split(' ')[1]})</div>
-          <div className="chart-wrap" style={{ position: 'relative' }}>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="chart-svg" style={{ width: '100%', height: 180, display: 'block' }}>
+          <div className="chart-wrap">
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="chart-svg chart-svg--sim">
               <defs>
                 <linearGradient id="wealthGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="var(--signal)" stopOpacity="0.2" />
@@ -115,72 +115,67 @@ export default function SimulationTab({ holdings, initialYield = 3.5 }) {
               <text x="2" y={H - 2} fontFamily="monospace" fontSize="9" fill="var(--text-secondary)">0Y</text>
               <text x={W - 2} y={H - 2} fontFamily="monospace" fontSize="9" fill="var(--text-secondary)" textAnchor="end">{years}Y</text>
             </svg>
-            <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 10, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--signal)' }} /> {t('sim_wealth')}
+            <div className="sim-legend">
+              <span className="sim-legend__item">
+                <span className="sim-legend__dot" /> {t('sim_wealth')}
               </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ width: 8, height: 8, borderTop: '1.5px dashed var(--text-secondary)', display: 'inline-block' }} /> {t('sim_contributions')}
+              <span className="sim-legend__item">
+                <span className="sim-legend__dash" /> {t('sim_contributions')}
               </span>
             </div>
           </div>
         </div>
 
         {/* Inputs Sliders Control */}
-        <div className="card glow-card" style={{ padding: '24px 32px' }}>
+        <div className="cx-card cx-card--spaced sim-card--inputs">
           <div className="dash-title" style={{ marginBottom: 24 }}>{t('settings_nav')}</div>
-          
+
           {/* Monthly Savings */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{t('sim_monthly')}</span>
-              <span style={{ fontWeight: 600 }}>{fmt(monthlyContribution)}</span>
+          <div className="sim-slider-row">
+            <div className="sim-slider-head">
+              <span className="sim-slider-label">{t('sim_monthly')}</span>
+              <span className="sim-slider-value">{fmt(monthlyContribution)}</span>
             </div>
-            <input type="range" min="0" max="5000" step="50" value={monthlyContribution} onChange={e => setMonthlyContribution(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--signal)' }} />
+            <input type="range" min="0" max="5000" step="50" value={monthlyContribution} onChange={e => setMonthlyContribution(Number(e.target.value))} className="sim-slider-input" />
           </div>
 
           {/* Dividend Yield */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{t('sim_yield')}</span>
-              <span style={{ fontWeight: 600 }}>{dividendYield.toFixed(1)}%</span>
+          <div className="sim-slider-row">
+            <div className="sim-slider-head">
+              <span className="sim-slider-label">{t('sim_yield')}</span>
+              <span className="sim-slider-value">{dividendYield.toFixed(1)}%</span>
             </div>
-            <input type="range" min="0" max="15" step="0.1" value={dividendYield} onChange={e => setDividendYield(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--signal)' }} />
+            <input type="range" min="0" max="15" step="0.1" value={dividendYield} onChange={e => setDividendYield(Number(e.target.value))} className="sim-slider-input" />
           </div>
 
           {/* Growth Rate */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{t('sim_growth')}</span>
-              <span style={{ fontWeight: 600 }}>{capitalAppreciation.toFixed(1)}%</span>
+          <div className="sim-slider-row">
+            <div className="sim-slider-head">
+              <span className="sim-slider-label">{t('sim_growth')}</span>
+              <span className="sim-slider-value">{capitalAppreciation.toFixed(1)}%</span>
             </div>
-            <input type="range" min="-5" max="15" step="0.1" value={capitalAppreciation} onChange={e => setCapitalAppreciation(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--signal)' }} />
+            <input type="range" min="-5" max="15" step="0.1" value={capitalAppreciation} onChange={e => setCapitalAppreciation(Number(e.target.value))} className="sim-slider-input" />
           </div>
 
           {/* Horizon */}
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
-              <span style={{ color: 'var(--text-secondary)' }}>{t('sim_horizon')}</span>
-              <span style={{ fontWeight: 600 }}>{years} {t('sim_horizon').split(' ')[1]}</span>
+          <div className="sim-slider-row sim-slider-row--last">
+            <div className="sim-slider-head">
+              <span className="sim-slider-label">{t('sim_horizon')}</span>
+              <span className="sim-slider-value">{years} {t('sim_horizon').split(' ')[1]}</span>
             </div>
-            <input type="range" min="1" max="40" step="1" value={years} onChange={e => setYears(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--signal)' }} />
+            <input type="range" min="1" max="40" step="1" value={years} onChange={e => setYears(Number(e.target.value))} className="sim-slider-input" />
           </div>
 
           {/* Reinvest Dividends Toggle */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: 16 }}>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>{t('sim_reinvest')}</span>
-            <label className="toggle-switch" style={{ position: 'relative', display: 'inline-block', width: 36, height: 20 }}>
-              <input type="checkbox" checked={reinvest} onChange={e => setReinvest(e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
-              <span style={{
-                position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0,
-                backgroundColor: reinvest ? 'var(--signal)' : 'rgba(255,255,255,0.1)',
-                borderRadius: 20, transition: '.2s',
-                border: '1px solid rgba(255,255,255,0.05)'
-              }}>
-                <span style={{
-                  position: 'absolute', content: '""', height: 14, width: 14, left: reinvest ? 19 : 3, bottom: 2,
-                  backgroundColor: 'white', borderRadius: '50%', transition: '.2s'
-                }} />
+          <div className="sim-toggle-row">
+            <span className="sim-toggle-label">{t('sim_reinvest')}</span>
+            <label className="sim-switch">
+              <input type="checkbox" checked={reinvest} onChange={e => setReinvest(e.target.checked)} />
+              <span
+                className="sim-switch__track"
+                style={{ backgroundColor: reinvest ? 'var(--signal)' : 'rgba(255,255,255,0.1)' }}
+              >
+                <span className="sim-switch__thumb" style={{ left: reinvest ? 19 : 3 }} />
               </span>
             </label>
           </div>

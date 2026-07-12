@@ -148,10 +148,10 @@ export default function FeedbackPanel({ open, onClose, settings }) {
   return (
     <>
       <div className={`sheet-backdrop${open ? ' sheet-backdrop--open' : ''}`} onClick={onClose} />
-      <div className={`settings-sheet${open ? ' settings-sheet--open' : ''}`} style={{ zIndex: 2100 }}>
+      <div className={`settings-sheet settings-sheet--elevated${open ? ' settings-sheet--open' : ''}`}>
         <div className="settings-sheet__header">
-          <span className="settings-sheet__title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <MessageSquare size={20} className="pm-pnl__sub--up" style={{ color: 'var(--signal)' }} />
+          <span className="settings-sheet__title settings-sheet__title--icon">
+            <MessageSquare size={20} className="feedback-icon--signal" />
             {text.feedback_title}
           </span>
           <button className="settings-sheet__close" onClick={onClose} aria-label="Close" disabled={sending}><X size={20} /></button>
@@ -159,65 +159,58 @@ export default function FeedbackPanel({ open, onClose, settings }) {
 
         <div className="settings-sheet__body">
           {submitted ? (
-            <div style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-              <div style={{
-                width: 56, height: 56, borderRadius: '50%', background: 'var(--up-soft)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--up)', marginBottom: 8
-              }}>
+            <div className="feedback-success">
+              <div className="feedback-success__icon">
                 <Check size={28} strokeWidth={3} />
               </div>
-              <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+              <h3 className="feedback-success__title">
                 {text.feedback_success}
               </h3>
-              
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+
+              <p className="feedback-success__desc">
                 {isDirect ? text.feedback_direct_success : text.feedback_instructions}
               </p>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', marginTop: 12 }}>
+
+              <div className="feedback-success__actions">
                 {!isDirect && (
-                  <a 
+                  <a
                     href={getMailtoUrl(getEmailBody())}
                     className="cx-btn cx-btn--primary"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none' }}
                   >
                     <Mail size={16} />
                     {text.feedback_open_mail}
                   </a>
                 )}
-                
-                <button 
+
+                <button
                   className={isDirect ? "cx-btn cx-btn--primary" : "cx-btn cx-btn--secondary"}
                   onClick={handleCopyOnly}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 >
                   <Clipboard size={16} />
                   {copied ? text.feedback_copied : text.feedback_copy_raw}
                 </button>
               </div>
 
-              <button 
-                className="cx-btn cx-btn--ghost" 
+              <button
+                className="cx-btn cx-btn--ghost feedback-success__reset"
                 onClick={handleReset}
-                style={{ marginTop: 24, fontSize: 12 }}
               >
                 {lang === 'de' ? 'Weiteres Feedback senden' : lang === 'zh' ? '发送其他反馈' : 'Send other feedback'}
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <form onSubmit={handleSubmit} className="feedback-form">
               {/* Category */}
               <div className="s-section">
-                <div className="s-label-wrap" style={{ marginBottom: 12 }}>
+                <div className="s-label-wrap s-label-wrap--mb">
                   <span className="s-label">{text.feedback_category}</span>
                 </div>
-                <div className="cx-seg" style={{ width: '100%' }}>
+                <div className="cx-seg cx-seg--full">
                   {[['feature', text.feedback_feature], ['bug', text.feedback_bug], ['other', text.feedback_other]].map(([v, l]) => (
                     <button
                       type="button"
                       key={v}
-                      className={`cx-seg__btn${category === v ? ' cx-seg__btn--active' : ''}`}
-                      style={{ flex: 1 }}
+                      className={`cx-seg__btn cx-seg__btn--flex${category === v ? ' cx-seg__btn--active' : ''}`}
                       onClick={() => setCategory(v)}
                       disabled={sending}
                     >
@@ -228,7 +221,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
               </div>
 
               {/* Message */}
-              <div className="s-section" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="s-section feedback-field">
                 <div className="s-label-wrap">
                   <span className="s-label">{text.feedback_message}</span>
                 </div>
@@ -243,7 +236,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
               </div>
 
               {/* Email */}
-              <div className="s-section" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="s-section feedback-field">
                 <div className="s-label-wrap">
                   <span className="s-label">{text.feedback_email}</span>
                 </div>
@@ -260,7 +253,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
               {/* System Meta Toggle */}
               <div className="s-section">
                 <div className="s-row">
-                  <div className="s-label-wrap" style={{ marginRight: 16 }}>
+                  <div className="s-label-wrap s-label-wrap--mr">
                     <span className="s-label">{text.feedback_meta}</span>
                     <span className="s-hint">{text.feedback_meta_hint}</span>
                   </div>
@@ -271,7 +264,6 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                     aria-label={text.feedback_meta}
                     aria-pressed={attachMeta}
                     disabled={sending}
-                    style={{ flexShrink: 0 }}
                   >
                     <div className="cx-switch__thumb" />
                   </button>
@@ -279,16 +271,15 @@ export default function FeedbackPanel({ open, onClose, settings }) {
               </div>
 
               {/* Submit */}
-              <div style={{ padding: '24px 32px 32px' }}>
+              <div className="feedback-submit-wrap">
                 <button
                   type="submit"
                   className="cx-btn cx-btn--primary cx-btn--full"
                   disabled={!message.trim() || sending}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 >
                   {sending ? (
                     <>
-                      <Loader2 size={16} className="cx-spin" style={{ animation: 'spin 1s linear infinite' }} />
+                      <Loader2 size={16} className="cx-spin" />
                       {text.feedback_sending}
                     </>
                   ) : (

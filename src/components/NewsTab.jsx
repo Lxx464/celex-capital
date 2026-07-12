@@ -169,7 +169,7 @@ export default function NewsTab({ holdings }) {
         </div>
 
         {displayTrending.length > 0 && (
-          <div className="news-sidebar-column animate-slide" style={{ animationDelay: '0.1s' }}>
+          <div className="news-sidebar-column animate-slide animate-slide--delay-1">
             <div className="news-feed-header">
               <span className="n-feed-title">{t('trending_news')}</span>
             </div>

@@ -81,31 +81,32 @@ function WeightBar({ holdings, totalValue, T }) {
   }, [holdings, T]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+    <div className="alloc-legend">
       {/* bar */}
-      <div style={{ display: 'flex', height: 5, borderRadius: 999, overflow: 'hidden', gap: 2 }}>
+      <div className="alloc-legend__bar">
         {byType.map(([type, val]) => {
           const ck    = classKey(type, T);
           const color = CLASS_COLOR[ck] || DS_PALETTE[0];
           const flex  = totalValue > 0 ? val / totalValue : 0;
           return (
             <div key={type}
-              style={{ flex, background: color, borderRadius: 999, minWidth: 4, transition: 'flex 600ms cubic-bezier(0.16,1,0.3,1)' }}
+              className="alloc-legend__seg"
+              style={{ flex, background: color }}
               title={`${type}: ${(flex * 100).toFixed(1)}%`}
             />
           );
         })}
       </div>
       {/* labels */}
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+      <div className="alloc-legend__row">
         {byType.map(([type, val]) => {
           const ck  = classKey(type, T);
           const pct = totalValue > 0 ? (val / totalValue) * 100 : 0;
           return (
-            <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 6, height: 6, borderRadius: 2, background: CLASS_COLOR[ck] || DS_PALETTE[0], display: 'inline-block', flexShrink: 0 }} />
-              <span style={{ fontSize: 11, color: 'var(--text-tertiary)', fontFamily: 'var(--font-sans)' }}>{type}</span>
-              <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{pct.toFixed(0)}%</span>
+            <div key={type} className="alloc-legend__item">
+              <span className="alloc-legend__dot" style={{ background: CLASS_COLOR[ck] || DS_PALETTE[0] }} />
+              <span className="alloc-legend__label">{type}</span>
+              <span className="alloc-legend__pct">{pct.toFixed(0)}%</span>
             </div>
           );
         })}
@@ -131,33 +132,29 @@ function ClassTiles({ holdings, totalValue, T, fmt, isPrivacyMode }) {
   }, [holdings, T]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(types.length, 4)}, 1fr)`, gap: 10, marginBottom: 4 }}>
+    <div className="alloc-type-grid" style={{ gridTemplateColumns: `repeat(${Math.min(types.length, 4)}, 1fr)` }}>
       {types.map(([type, d]) => {
         const ck    = classKey(type, T);
         const color = CLASS_COLOR[ck] || DS_PALETTE[0];
         const pct   = totalValue > 0 ? (d.value / totalValue) * 100 : 0;
         const up    = d.gain >= 0;
         return (
-          <div key={type} style={{
-            background: 'var(--surface-card)',
-            border: '1px solid var(--border)',
-            borderRadius: 16, padding: '14px 16px',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.10em', color, fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>{type}</span>
-              <span style={{ fontSize: 10, color: 'var(--text-tertiary)', fontFamily: 'var(--font-sans)' }}>{d.count} pos.</span>
+          <div key={type} className="alloc-type-card">
+            <div className="alloc-type-card__head">
+              <span className="alloc-type-card__label" style={{ color }}>{type}</span>
+              <span className="alloc-type-card__count">{d.count} pos.</span>
             </div>
-            <div style={{ ...maskStyle(isPrivacyMode), fontSize: 18, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', marginBottom: 2 }}>
+            <div className="alloc-type-card__value" style={maskStyle(isPrivacyMode)}>
               {fmt(d.value)}
             </div>
-            <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', marginBottom: 10 }}>
+            <div className="alloc-type-card__pct">
               {pct.toFixed(1)}%
             </div>
             {/* mini weight bar */}
-            <div style={{ height: 2, background: 'var(--border-subtle)', borderRadius: 999, marginBottom: 8 }}>
-              <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 999 }} />
+            <div className="alloc-type-card__track">
+              <div className="alloc-type-card__fill" style={{ width: `${pct}%`, background: color }} />
             </div>
-            <div style={{ ...maskStyle(isPrivacyMode), fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 600, color: up ? 'var(--up)' : 'var(--down)' }}>
+            <div className="alloc-type-card__gain" style={{ ...maskStyle(isPrivacyMode), color: up ? 'var(--up)' : 'var(--down)' }}>
               {up ? '+' : ''}{fmt(d.gain)}
             </div>
           </div>
@@ -189,19 +186,13 @@ function PositionsTable({ holdings, totalValue, T, fmt, isPrivacyMode }) {
 
   const maxVal = Math.max(...holdings.map(h => safe(h.value)), 1);
 
-  const thBase = {
-    padding: '10px 12px', fontSize: 10, fontWeight: 500, letterSpacing: '0.10em',
-    textTransform: 'uppercase', fontFamily: 'var(--font-sans)',
-    borderBottom: '1px solid var(--border)',
-    background: 'var(--glass-1)', whiteSpace: 'nowrap',
-  };
   const SortTH = ({ k, label, right }) => (
-    <th onClick={() => toggle(k)} style={{ ...thBase, textAlign: right ? 'right' : 'left', cursor: 'pointer', userSelect: 'none', color: sort.key === k ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+    <th onClick={() => toggle(k)} className={`alloc-th alloc-th--sortable ${right ? 'alloc-th--r' : ''} ${sort.key === k ? 'alloc-th--active' : ''}`}>
       {label}{sort.key === k ? (sort.dir === -1 ? ' ↓' : ' ↑') : ''}
     </th>
   );
   const StaticTH = ({ label, right }) => (
-    <th style={{ ...thBase, textAlign: right ? 'right' : 'left', color: 'var(--text-secondary)' }}>{label}</th>
+    <th className={`alloc-th ${right ? 'alloc-th--r' : ''}`}>{label}</th>
   );
 
   const totalGain  = holdings.reduce((s, h) => s + safe(h.gainEur), 0);
@@ -209,8 +200,8 @@ function PositionsTable({ holdings, totalValue, T, fmt, isPrivacyMode }) {
   const totalGainPct = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
 
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
+    <div className="alloc-table-wrap">
+      <table className="alloc-table">
         <thead>
           <tr>
             <StaticTH label="Position" />
@@ -235,75 +226,73 @@ function PositionsTable({ holdings, totalValue, T, fmt, isPrivacyMode }) {
             const isLast = idx === rows.length - 1;
 
             return (
-              <tr key={`${h.name}-${idx}`} className="alloc-pos-row" style={{
-                borderBottom: !isLast ? '1px solid var(--border-subtle)' : 'none',
-              }}>
+              <tr key={`${h.name}-${idx}`} className={`alloc-pos-row alloc-row ${isLast ? 'alloc-row--last' : ''}`}>
                 {/* Name */}
-                <td style={{ padding: '12px 12px', minWidth: 160 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', lineHeight: 1.3 }}>{h.name}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-tertiary)', fontFamily: 'var(--font-sans)', marginTop: 1 }}>{h.isin || h.wkn || '—'}</div>
+                <td className="alloc-td alloc-td--name">
+                  <div className="alloc-td__name-main">{h.name}</div>
+                  <div className="alloc-td__name-sub">{h.isin || h.wkn || '—'}</div>
                 </td>
 
                 {/* Type badge */}
-                <td style={{ padding: '12px 12px' }}>
-                  <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 999, background: 'var(--glass-2)', fontSize: 11, fontWeight: 500, color, fontFamily: 'var(--font-sans)' }}>{type}</span>
+                <td className="alloc-td">
+                  <span className="alloc-type-tag" style={{ color }}>{type}</span>
                 </td>
 
                 {/* Qty */}
-                <td style={{ padding: '12px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--text-secondary)' }}>{h.qty}</td>
+                <td className="alloc-td alloc-td--r alloc-td__mono">{h.qty}</td>
 
                 {/* Avg buy */}
-                <td style={{ padding: '12px 12px', textAlign: 'right' }}>
-                  <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--text-secondary)' }}>{fmt(h.buyPrice)}</span>
+                <td className="alloc-td alloc-td--r">
+                  <span className="alloc-td__mono" style={maskStyle(isPrivacyMode)}>{fmt(h.buyPrice)}</span>
                 </td>
 
                 {/* Current price */}
-                <td style={{ padding: '12px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--text-primary)' }}>{fmt(h.price)}</td>
+                <td className="alloc-td alloc-td--r alloc-td__mono alloc-td__mono--primary">{fmt(h.price)}</td>
 
                 {/* Market value */}
-                <td style={{ padding: '12px 12px', textAlign: 'right' }}>
-                  <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{fmt(h.value)}</span>
+                <td className="alloc-td alloc-td--r">
+                  <span className="alloc-td__value" style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span>
                 </td>
 
                 {/* Weight + relative bar */}
-                <td style={{ padding: '12px 12px', textAlign: 'right', minWidth: 110 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{pct.toFixed(1)}%</span>
-                    <div style={{ position: 'relative', height: 3, width: 80, background: 'var(--border)', borderRadius: 999 }}>
-                      <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${barW}%`, background: color, borderRadius: 999 }} />
+                <td className="alloc-td alloc-td--r" style={{ minWidth: 110 }}>
+                  <div className="alloc-weight-wrap">
+                    <span className="alloc-weight-pct">{pct.toFixed(1)}%</span>
+                    <div className="alloc-weight-track">
+                      <div className="alloc-weight-fill" style={{ width: `${barW}%`, background: color }} />
                     </div>
                   </div>
                 </td>
 
                 {/* Unrealized P&L */}
-                <td style={{ padding: '12px 12px', textAlign: 'right' }}>
-                  <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: up ? 'var(--up)' : 'var(--down)' }}>
+                <td className="alloc-td alloc-td--r">
+                  <span className={`alloc-td__gain ${up ? 'up' : 'dn'}`} style={maskStyle(isPrivacyMode)}>
                     {up ? '+' : ''}{fmt(safe(h.gainEur))}
                   </span>
                 </td>
 
                 {/* P&L % */}
-                <td style={{ padding: '12px 12px', textAlign: 'right' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: up ? 'var(--up)' : 'var(--down)' }}>{fmtPct(safe(h.gainPct))}</span>
+                <td className="alloc-td alloc-td--r">
+                  <span className={`alloc-td__pct ${up ? 'up' : 'dn'}`}>{fmtPct(safe(h.gainPct))}</span>
                 </td>
               </tr>
             );
           })}
         </tbody>
         <tfoot>
-          <tr style={{ borderTop: '1px solid var(--border)' }}>
-            <td colSpan={5} style={{ padding: '11px 12px', fontSize: 10, fontWeight: 600, color: 'var(--text-tertiary)', letterSpacing: '0.10em', textTransform: 'uppercase', fontFamily: 'var(--font-sans)' }}>Total</td>
-            <td style={{ padding: '11px 12px', textAlign: 'right' }}>
-              <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{fmt(totalValue)}</span>
+          <tr className="alloc-tfoot-row">
+            <td colSpan={5} className="alloc-tfoot-label">Total</td>
+            <td className="alloc-tfoot-cell">
+              <span className="alloc-tfoot-value alloc-tfoot-value--primary" style={maskStyle(isPrivacyMode)}>{fmt(totalValue)}</span>
             </td>
-            <td style={{ padding: '11px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>100.0%</td>
-            <td style={{ padding: '11px 12px', textAlign: 'right' }}>
-              <span style={{ ...maskStyle(isPrivacyMode), fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: totalGain >= 0 ? 'var(--up)' : 'var(--down)' }}>
+            <td className="alloc-tfoot-pct">100.0%</td>
+            <td className="alloc-tfoot-cell">
+              <span className={`alloc-tfoot-value ${totalGain >= 0 ? 'up' : 'dn'}`} style={maskStyle(isPrivacyMode)}>
                 {totalGain >= 0 ? '+' : ''}{fmt(totalGain)}
               </span>
             </td>
-            <td style={{ padding: '11px 12px', textAlign: 'right' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: totalGainPct >= 0 ? 'var(--up)' : 'var(--down)' }}>{fmtPct(totalGainPct)}</span>
+            <td className="alloc-tfoot-cell">
+              <span className={`alloc-td__pct ${totalGainPct >= 0 ? 'up' : 'dn'}`}>{fmtPct(totalGainPct)}</span>
             </td>
           </tr>
         </tfoot>
@@ -418,7 +407,7 @@ export default function AssetAllocationCard({ holdings, totalValue }) {
   // ── Compact card ────────────────────────────
   return (
     <>
-      <div className="card donut-card" style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className="cx-card cx-card--spaced cx-card--padded alloc-card-flex">
         <div className="card-header-row" style={{ padding: isMobile ? '16px 20px 0' : '24px 24px 0' }}>
           <span className="dash-title" style={{ fontSize: isMobile ? 15 : 16 }}>{T('alloc_lbl')}</span>
           <button
@@ -430,12 +419,12 @@ export default function AssetAllocationCard({ holdings, totalValue }) {
           </button>
         </div>
 
-        <div style={{ padding: isMobile ? '12px 16px 20px' : '12px 24px 28px', flex: 1, display: 'flex', flexDirection: 'column', gap: isMobile ? 16 : 20 }}>
+        <div className="alloc-card-body" style={{ padding: isMobile ? '12px 16px 20px' : '12px 24px 28px', gap: isMobile ? 16 : 20 }}>
           {/* Weight bar — new */}
           <WeightBar holdings={holdings} totalValue={totalValue} T={T} />
 
           {/* Donut */}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="alloc-donut-wrap">
             <DonutChart segments={chartSegments} totalValue={totalValue} size={isMobile ? 200 : 260} />
           </div>
 
@@ -488,7 +477,7 @@ export default function AssetAllocationCard({ holdings, totalValue }) {
           <div className="details-content">
             {activeTab === 'positions' ? (
               /* Sortable positions table */
-              <div style={{ padding: isMobile ? '12px 16px' : '16px 32px', width: '100%', overflowY: 'auto' }}>
+              <div className="alloc-positions-wrap" style={{ padding: isMobile ? '12px 16px' : '16px 32px' }}>
                 <PositionsTable
                   holdings={holdings}
                   totalValue={totalValue}

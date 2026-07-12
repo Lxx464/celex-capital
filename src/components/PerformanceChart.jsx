@@ -197,7 +197,7 @@ export default function PerformanceChart({ holdings }) {
   }
 
   return (
-    <div className="chart-wrap glow-card">
+    <div className="chart-wrap">
       <div className="chart-header">
         <div className="chart-header__left">
           <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
@@ -205,7 +205,7 @@ export default function PerformanceChart({ holdings }) {
             <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
             {isCompareActive && (
               <span className="chart-pct__bench">
-                <span style={{ opacity: 0.5 }}>•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
+                <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
               </span>
             )}
           </div>
@@ -253,7 +253,7 @@ export default function PerformanceChart({ holdings }) {
           </div>
           {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
             <div className="chart-tooltip__row">
-              <span className="chart-tooltip__dot" style={{ background: 'var(--text-secondary)' }} />
+              <span className="chart-tooltip__dot chart-tooltip__dot--neutral" />
               <span className="chart-tooltip__label">
                 {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}:
               </span>

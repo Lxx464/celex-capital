@@ -230,7 +230,7 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
     return (
       <div className="upload-page shell">
         <input ref={fileInputRef} type="file" accept="*/*" aria-label={t('import_csv')}
-          style={{position:'absolute',left:'-9999px',width:'1px',height:'1px',opacity:0}}
+          className="upload-file-input"
           onChange={e => { const f=e.target.files&&e.target.files[0]; if(f) loadFile(f); e.target.value=''; }} />
         <div className={`upload-zone${dragging?' upload-zone--drag':''}`}
           onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)}
@@ -242,83 +242,47 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
           }}>
           
           {dragging && (
-            <div className="upload-drag-overlay" style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(255, 255, 255, 0.05)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 10,
-              border: '2px dashed var(--signal)',
-              borderRadius: 'var(--radius-2xl)',
-              backgroundColor: 'var(--surface-hover)'
-            }}>
-              <FileUp size={48} style={{ color: 'var(--signal)', marginBottom: 16, animation: 'pulse var(--ease-out-soft) 1s infinite' }} />
-              <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>
+            <div className="upload-drag-overlay">
+              <FileUp size={48} className="upload-drag-overlay__icon" />
+              <div className="upload-drag-overlay__title">
                 {t('drop_hint_long')}
               </div>
             </div>
           )}
 
           {uploadState === 'processing' && (
-            <div className="upload-processing-overlay" style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'var(--bg-base)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 15,
-              borderRadius: 'var(--radius-2xl)',
-              padding: '40px'
-            }}>
-              <div className="ins-spinner" style={{ width: 36, height: 36, borderWidth: 3, marginBottom: 24 }} />
-              <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 24 }}>
+            <div className="upload-processing-overlay">
+              <div className="ins-spinner ins-spinner--lg" />
+              <div className="upload-processing-overlay__title">
                 {t('processing_title')}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start', maxWidth: '300px', width: '100%' }}>
+              <div className="upload-steps">
                 {uploadSteps.map((step, idx) => {
                   const isDone = currentStep > idx;
                   const isCurrent = currentStep === idx;
-                  
+
                   return (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: '50%',
-                        border: isDone ? 'none' : isCurrent ? '1.5px solid var(--signal)' : '1.5px solid var(--border-strong)',
-                        background: isDone ? 'var(--up)' : 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        transition: 'all 0.3s ease',
-                        flexShrink: 0
-                      }}>
+                    <div key={idx} className="upload-step">
+                      <div
+                        className="upload-step__circle"
+                        style={{
+                          border: isDone ? 'none' : isCurrent ? '1.5px solid var(--signal)' : '1.5px solid var(--border-strong)',
+                          background: isDone ? 'var(--up)' : 'transparent',
+                        }}
+                      >
                         {isDone ? (
-                          <Check size={11} strokeWidth={4} style={{ color: 'var(--bg-base)' }} />
+                          <Check size={11} strokeWidth={4} className="upload-step__check" />
                         ) : isCurrent ? (
-                          <div style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: '50%',
-                            background: 'var(--signal)',
-                            boxShadow: '0 0 6px var(--signal)',
-                            animation: 'pulse 1.5s infinite'
-                          }} />
+                          <div className="upload-step__pulse" />
                         ) : null}
                       </div>
-                      <span style={{
-                        fontSize: '14px',
-                        fontWeight: isCurrent ? 600 : 500,
-                        color: isDone ? 'var(--text-primary)' : isCurrent ? 'var(--signal)' : 'var(--text-secondary)',
-                        transition: 'all 0.3s ease'
-                      }}>
+                      <span
+                        className="upload-step__label"
+                        style={{
+                          fontWeight: isCurrent ? 600 : 500,
+                          color: isDone ? 'var(--text-primary)' : isCurrent ? 'var(--signal)' : 'var(--text-secondary)',
+                        }}
+                      >
                         {t(step.key)}
                       </span>
                     </div>
@@ -391,10 +355,10 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
         </div>
       )}
       <div className="shell">
-        <div className="dash-controls" style={{ marginTop: 32 }}>
+        <div className="dash-controls dash-controls--top">
           <div className="live-bar">
             <div className={`live-dot ${liveDotClass}`} />
-            <span className="live-txt" style={{textTransform:'uppercase', letterSpacing:'0.05em', fontSize:11}}>
+            <span className="live-txt">
               {liveText}
             </span>
           </div>
@@ -430,20 +394,19 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
 
         <div className="dashboard-grid">
           <div className="overview-left">
-            <div className="card">
-              <h2 className="card__header">{t('port_mgmt')}</h2>
+            <div className="cx-card cx-card--spaced">
+              <h2 className="cx-card__header">{t('port_mgmt')}</h2>
               <PortfolioManagerPanel holdings={sorted} updatedKeys={updatedKeys} />
             </div>
           </div>
 
           <div className="overview-right">
-            <div className="card">
-              <h2 className="card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="cx-card cx-card--spaced">
+              <h2 className="cx-card__header">
                 <span>{t('perf_velocity')}</span>
-                <button 
-                  onClick={toggleChartCollapse} 
-                  className="cx-btn cx-btn--ghost" 
-                  style={{ padding: '3px 8px', fontSize: 11, height: 'auto', textTransform: 'uppercase' }}
+                <button
+                  onClick={toggleChartCollapse}
+                  className="cx-btn cx-btn--ghost cx-btn--chart-toggle"
                 >
                   {chartCollapsed ? (t('lang') === 'de' ? 'Anzeigen' : 'Show') : (t('lang') === 'de' ? 'Ausblenden' : 'Hide')}
                 </button>
@@ -462,8 +425,8 @@ export default function PortfolioTab({ holdings: rawHoldings, setHoldings, synce
         <div className="pg-footer">
           <span>{t('app_name')} Terminal v3.1</span>
           <div className="pg-footer__right">
-            {syncedAt && <span style={{marginRight:24}}>{t('sync_lbl')}: {syncedAt}</span>}
-            <button onClick={clear} style={{color:'var(--red)', background:'none', border:'none', cursor:'pointer', fontWeight:800, fontSize:11, textTransform:'uppercase'}}>{t('flush_data')}</button>
+            {syncedAt && <span className="pg-footer__sync">{t('sync_lbl')}: {syncedAt}</span>}
+            <button onClick={clear} className="pg-footer__flush">{t('flush_data')}</button>
           </div>
         </div>
       </div>

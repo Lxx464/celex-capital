@@ -25,19 +25,19 @@ export default function Copyright({ onOpenLegal, onOpenFeedback, onOpenChangelog
           <a href="/docs" className="pg-footer-new__link" target="_blank" rel="noopener noreferrer">
             {t('docs')}
           </a>
-          <button onClick={onOpenFeedback} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+          <button onClick={onOpenFeedback} className="pg-footer-new__link pg-footer-new__linkbtn">
             {t('feedback')}
           </button>
-          <button onClick={onOpenChangelog} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+          <button onClick={onOpenChangelog} className="pg-footer-new__link pg-footer-new__linkbtn">
             {t('changelog')}
           </button>
-          <button onClick={() => onOpenLegal?.('privacy')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+          <button onClick={() => onOpenLegal?.('privacy')} className="pg-footer-new__link pg-footer-new__linkbtn">
             {t('privacy_policy')}
           </button>
-          <button onClick={() => onOpenLegal?.('terms')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+          <button onClick={() => onOpenLegal?.('terms')} className="pg-footer-new__link pg-footer-new__linkbtn">
             {t('terms_of_service')}
           </button>
-          <button onClick={() => onOpenLegal?.('imprint')} className="pg-footer-new__link" style={{ background: 'none', border: 'none', font: 'inherit', padding: 0, cursor: 'pointer' }}>
+          <button onClick={() => onOpenLegal?.('imprint')} className="pg-footer-new__link pg-footer-new__linkbtn">
             {t('imprint')}
           </button>
         </div>

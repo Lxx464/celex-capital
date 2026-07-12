@@ -180,10 +180,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           </div>
 
           {/* Delete Portfolio */}
-          <div className="s-section" style={{ borderBottom: 'none' }}>
+          <div className="s-section s-section--noborder">
             <div className="s-row">
               <div className="s-label-wrap">
-                <span className="s-label" style={{ color: 'var(--down)' }}>{t('delete_portfolio')}</span>
+                <span className="s-label s-label--danger">{t('delete_portfolio')}</span>
                 <span className="s-hint">{t('delete_data_hint')}</span>
               </div>
               <button
