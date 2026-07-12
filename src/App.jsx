@@ -16,6 +16,7 @@ import NewsTab from './components/NewsTab';
 import SettingsPanel from './components/SettingsPanel';
 import GuidePanel from './components/GuidePanel';
 import LegalModal from './components/LegalModal';
+import ChangelogModal from './components/ChangelogModal';
 import FeedbackPanel from './components/FeedbackPanel';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -30,6 +31,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [legalModal, setLegalModal] = useState(null); // 'privacy' or 'terms'
+  const [changelogOpen, setChangelogOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('portfolio');
   const [isDemo, setIsDemo] = useState(false);
@@ -156,7 +158,8 @@ export default function App() {
           <GuidePanel open={guideOpen} onClose={() => setGuideOpen(false)} />
           <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} settings={settings} />
           <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
-          <Copyright onOpenLegal={setLegalModal} onOpenFeedback={() => setFeedbackOpen(true)} />
+          <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
+          <Copyright onOpenLegal={setLegalModal} onOpenFeedback={() => setFeedbackOpen(true)} onOpenChangelog={() => setChangelogOpen(true)} />
         </div>
       </PrivacyCtx.Provider>
       </CurrencyCtx.Provider>
