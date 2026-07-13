@@ -1,84 +1,46 @@
 # Agent Behavior & Project Rules — Celex Strategy Tracker
 
-This document defines the rules, style guidelines, behavioral constraints, and verification procedures for AI agents (including Antigravity and other pair programmers) working in this workspace.
+## Architecture & Constraints
+- Stack: React 18, functional, no TS.
+- Deploy: Vite -> `/dist`. Nginx (`nginx.conf`). Git push `production` `main`.
+- Privacy: 100% client-side (`localStorage`). No backend DB.
+- Styling: Single `style.css`. No Tailwind, modules, inline styles.
+- Data Privacy: Elements showing values must have `data-private` attr. `<span><span data-private>{val}</span></span>`.
+- i18n: No hardcoded text. Use `src/lib/translations.js`. `mkT` hook.
+- Packages: No new npm packages without approval. Use Radix/Lucide.
+- Edits: Surgical only. Do not reformat unaffected code.
 
----
+## Layout & API
+- `index.html`: Vite entry, SEO.
+- `style.css`: DS v1 tokens (`:root`). `.light` class for light mode.
+- `src/main.jsx`: React root. `App.jsx`: State (`holdings`, `settings`, `activeTab`).
+- `src/lib/market.js`: Yahoo Finance proxy `/yf1/` (query1) and `/yf2/` (query2). Direct YF blocked.
+- `src/lib/csv.js`: CSV parser. `splitCSV()` for commas in quotes. `parseGerman()` for dot-thousands/comma-decimals.
 
-## 🧭 Core Principles
+## CSV Broker Formats
+- Smartbroker+ (new): `MARKTWERT`, `GEWINN ABSOLUT`, comma-delim. Uses `parseGerman`.
+- Smartbroker+ (old) / Baader: `Bezeichnung`, `Bestand`, semicolon.
+- Scalable: `Bezeichnung`, `Einstandskurs`, `Einstandswert`, semicolon.
+- Zero/Comdirect: `Kaufkurs`, `Erfolg [EUR]`, semicolon.
+- Trade Republic: `durchschn`/`avg. buy`, semicolon.
+- IBKR: `Open Positions,Header`, comma.
 
-1. **Surgical Modifications**
-   * Edit only what is necessary to accomplish the task. Do not rewrite, reformat, or restructure code blocks that are unaffected.
-   * Maintain documentation integrity. Do not touch or modify existing code comments or docstrings unless requested or directly invalidated by your change.
+## Design Tokens (style.css)
+- Colors: NEVER hardcode hex. Use variables.
+- Base: `--bg-base`, `--surface-card`.
+- Text: `--ink-1` to `--ink-4`.
+- Glass: `--glass-1/2/3`, `--glass-tint`.
+- Signals: `--up`, `--down`, `--signal`, `--warning`.
+- Fonts: `--font-sans` (Plus Jakarta Sans), `--font-mono` (JetBrains Mono - tabular-nums).
+- Classes: `.cx-btn`, `.cx-card`, `.cx-navitem`, `.cx-iconbtn`, `.cx-input`, `.cx-switch`, `.cx-seg`. No shared badge primitive — badges are component-scoped (e.g. `.pm-ticker-badge`, `.h-card__badge`).
 
-2. **Privacy First (Core Philosophy)**
-   * The Celex Tracker runs entirely client-side. No user data (CSV contents, portfolio holdings, settings) should ever leave the browser or be transmitted to any backend.
-   * Any component showing balance values, stock values, transaction costs, payouts, or gain/loss metrics must use the `data-private` attribute to ensure it is blurred when Privacy Mode is activated.
-     ```jsx
-     <span data-private>{formatCurrency(value)}</span>
-     ```
+## Changelog
+- `src/lib/changelog.js`: user-facing release history, shown in the in-app Changelog modal (footer).
+- For every user-facing feature or fix (not internal refactors/cleanup), add a new entry at the top of `CHANGELOG` with a bumped `version` (`vN`), today's date, and de/en/zh translations — before committing.
 
-3. **No External Libraries**
-   * Do not install or add any new npm packages to `package.json` without explicit confirmation. If a new UI feature or logic is needed, build it natively or use existing dependencies (like `Radix UI` and `Lucide React`).
+## Backend (`server.js`)
+- Express/SMTP feedback API. Docker ENV vars: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `FEEDBACK_TO`, `SMTP_SECURE`, `SMTP_FROM_NAME`.
 
----
-
-## 🎨 Design System & Styling Rules
-
-1. **Single Source of Truth**
-   * All styles must reside in [style.css](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/style.css).
-   * **Do not use TailwindCSS**, CSS Modules, or inline React styles (except for dynamic inline calculations like CSS variables, rotations, or transforms).
-
-2. **Design Tokens & CSS Variables**
-   * Never hardcode hex codes or raw color values in React or CSS files. Use the existing CSS variables declared in `:root` (e.g., `--bg-base`, `--surface-card`, `--signal`, `--up`, `--down`).
-   * Light theme is defined under the `.light` wrapper class override. Ensure components transition cleanly when toggled.
-
-3. **Typography & Layout Alignment**
-   * Financial metrics, quantity numbers, and tickers must use `Geist Mono` or monospace fonts to ensure clean alignment (`font-variant-numeric: tabular-nums`).
-   * UI components must align to the premium, clean iOS-style design with subtle card hover scales (`cx-card--interactive`), background glassmorphism overlays (`backdrop-filter: blur(24px)`), and thin hairline borders.
-
----
-
-## 🌐 Localization & i18n Rules
-
-1. **No Hardcoded Texts**
-   * All user-facing strings must be localized. Never insert plaintext strings directly in JSX files.
-2. **Translation Key Mapping**
-   * Every string must be mapped in [src/lib/translations.js](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/src/lib/translations.js) under both German (`de`) and English (`en`) keys.
-3. **Usage Pattern**
-   * Access translations using the `mkT` hook context helper:
-     ```jsx
-     import { mkT } from '../lib/translations';
-     // ...
-     const t = mkT(lang);
-     return <div>{t('your_translation_key')}</div>;
-     ```
-
----
-
-## 📡 API & Broker CSV Parsing Rules
-
-1. **Yahoo Finance Proxies**
-   * Direct requests to Yahoo Finance are blocked by browser security restrictions. Always query Yahoo Finance via the local proxy endpoints inside [src/lib/market.js](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/src/lib/market.js):
-     * `/yf1/` maps to `query1.finance.yahoo.com`
-     * `/yf2/` maps to `query2.finance.yahoo.com`
-
-2. **Robust CSV Importing**
-   * CSV parser modifications in [src/lib/csv.js](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/src/lib/csv.js) must preserve parsing logic across all supported brokers. Use `splitCSV()` for commas embedded in quotes and `parseGerman()` when parsing comma decimal numbers.
-
----
-
-## 🛠️ Verification & Quality Assurance Checklist
-
-Before declaring any coding task finished:
-1. **Verify Compilation**:
-   ```bash
-   npm run build
-   ```
-   Ensure the production build compiles cleanly without errors or warnings.
-2. **Run Playwright Verification**:
-   ```bash
-   BASE_URL=http://localhost:5173 npx playwright test
-   ```
-   All test cases must pass. Add a new test case if you introduce user-facing interaction flows.
-3. **Markdown Link Formatting**:
-   * Always link modified/referenced files in your responses to the user using the `file://` scheme (e.g., [App.jsx](file:///Users/lucabrandt/Documents/Projekte/aktiv/Celex/celex-release/src/App.jsx)). Do not surround links with backticks.
+## Testing & CLI
+- Dev: `npm run dev`. Prod: `npm run build`. Server: `npm run server`.
+- Test: Playwright. `BASE_URL=http://localhost:5173 npx playwright test`.
