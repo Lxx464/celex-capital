@@ -16,6 +16,7 @@ public/*.ico
 public/*.jpg
 public/*.webp
 public/*.svg
+tests/screenshots/*.png
 
 # Docker / infra
 Dockerfile
@@ -24,3 +25,11 @@ nginx.conf
 # Logs & OS noise
 *.log
 .DS_Store
+
+# Test / agent session artifacts
+.playwright-mcp/
+test-results/
+
+# Completed historical planning docs (not needed for ongoing work)
+docs/superpowers/plans/
+.superpowers/
