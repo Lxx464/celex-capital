@@ -1,0 +1,19 @@
+
+# Accounts & Cloud Sync Foundation — SDD Progress
+
+Plan: docs/superpowers/plans/2026-07-21-accounts-cloud-sync.md
+Worktree: .claude/worktrees/accounts-cloud-sync (branch worktree-accounts-cloud-sync)
+Started: 2026-07-21
+
+## Tasks
+
+- [ ] Task 1: Dependency approval + schema module (dependencies pre-approved by user)
+- [ ] Task 2: docker-compose + nginx wiring
+- [ ] Task 3: Auth module (hashing, JWT, middleware)
+- [ ] Task 4: Auth routes
+- [ ] Task 5: Portfolio sync routes
+- [ ] Task 6: Client API wrapper
+- [ ] Task 7: Translations + changelog entries
+- [ ] Task 8: AccountPanel UI + SettingsPanel wiring
+- [ ] Task 9: Sync confirm modal + App.jsx wiring
+- [ ] Task 10: Playwright coverage
