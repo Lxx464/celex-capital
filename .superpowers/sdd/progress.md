@@ -11,7 +11,7 @@ Started: 2026-07-21
 - [x] Task 2: docker-compose + nginx wiring
 - [x] Task 3: Auth module (hashing, JWT, middleware)
 - [x] Task 4: Auth routes
-- [ ] Task 5: Portfolio sync routes
+- [x] Task 5: Portfolio sync routes
 - [ ] Task 6: Client API wrapper
 - [ ] Task 7: Translations + changelog entries
 - [ ] Task 8: AccountPanel UI + SettingsPanel wiring
@@ -21,3 +21,4 @@ Task 1: complete (commits e78e863..ab56094, review clean after fixing package-lo
 Task 2: complete (commits 7bf6de7..553b0db, review clean)
 Task 3: complete (commits 99377a4..5594436, review clean)
 Task 4: complete (commits 7f0a064..e282846, review approved — noted for final review: GET /session returns 200 {userId:null} not 401 for unauthenticated callers, matches plan's brief verbatim, maintainer decision needed on whether to change)
+Task 5: complete (commits 4d44e9c..ed4dd00, review clean)
