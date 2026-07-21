@@ -2,6 +2,21 @@
 // Add a new entry here each time the "vN" version bump is committed.
 export const CHANGELOG = [
   {
+    version: 'v20',
+    date: '2026-07-21',
+    changes: {
+      de: [
+        'Optionales Konto für geräteübergreifende Synchronisierung deines Portfolios. Lokale Nutzung ohne Konto funktioniert weiterhin unverändert.',
+      ],
+      en: [
+        'Optional account for syncing your portfolio across devices. Local-only usage without an account keeps working exactly as before.',
+      ],
+      zh: [
+        '可选账户，用于跨设备同步投资组合。无账户的本地使用方式保持不变。',
+      ],
+    },
+  },
+  {
     version: 'v19',
     date: '2026-06-23',
     changes: {
