@@ -40,6 +40,7 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'pending' | 'error'
   const [syncConfirmOpen, setSyncConfirmOpen] = useState(false);
+  const [syncEnabled, setSyncEnabled] = useState(false);
   const platform = usePlatformHook();
   const t = mkT(settings.lang || 'de');
 
@@ -107,21 +108,30 @@ export default function App() {
     }
   }, []);
 
+  const handleSessionChange = (newSession) => {
+    setSession(newSession);
+    if (!newSession) {
+      setSyncEnabled(false);
+      return;
+    }
+    if (holdings) {
+      setSyncConfirmOpen(true);
+    } else {
+      setSyncEnabled(true);
+      getRemotePortfolio().then(remote => {
+        if (remote && remote.holdings) {
+          setHoldings(remote.holdings);
+          setSyncStatus('synced');
+        }
+      }).catch(() => setSyncStatus('error'));
+    }
+  };
+
   // Check for an existing session on load; offer to sync if local holdings exist
   useEffect(() => {
     getSession().then(s => {
       if (!s) return;
-      setSession(s);
-      if (holdings) {
-        setSyncConfirmOpen(true);
-      } else {
-        getRemotePortfolio().then(remote => {
-          if (remote && remote.holdings) {
-            setHoldings(remote.holdings);
-            setSyncStatus('synced');
-          }
-        }).catch(() => setSyncStatus('error'));
-      }
+      handleSessionChange(s);
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -131,6 +141,7 @@ export default function App() {
     try {
       await pushPortfolio(holdings, settings.displayCurrency || 'EUR');
       setSyncStatus('synced');
+      setSyncEnabled(true);
     } catch {
       setSyncStatus('error');
     }
@@ -138,9 +149,9 @@ export default function App() {
 
   const dismissSync = () => setSyncConfirmOpen(false);
 
-  // Debounced push-on-edit once a session is active and synced
+  // Debounced push-on-edit once the user has consented to sync
   useEffect(() => {
-    if (!session || !holdings || syncConfirmOpen) return;
+    if (!session || !holdings || !syncEnabled) return;
     setSyncStatus('syncing');
     const timeout = setTimeout(() => {
       pushPortfolio(holdings, settings.displayCurrency || 'EUR')
@@ -148,7 +159,7 @@ export default function App() {
         .catch(() => setSyncStatus('pending'));
     }, 2000);
     return () => clearTimeout(timeout);
-  }, [holdings, session, settings.displayCurrency, syncConfirmOpen]);
+  }, [holdings, session, settings.displayCurrency, syncEnabled]);
 
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
@@ -195,7 +206,7 @@ export default function App() {
             onClearCache={clearCache}
             onClearAll={clearAll}
             session={session}
-            onSessionChange={setSession}
+            onSessionChange={handleSessionChange}
             syncStatus={syncStatus}
           />
           <SyncConfirmModal open={syncConfirmOpen} onConfirm={confirmSync} onDismiss={dismissSync} />
