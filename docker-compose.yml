@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      DATABASE_URL: postgres://celex:${POSTGRES_PASSWORD}@postgres:5432/celex
+      JWT_SECRET: ${JWT_SECRET}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      FEEDBACK_TO: ${FEEDBACK_TO}
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: celex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: celex
+    volumes:
+      - celex_pg_data:/var/lib/postgresql/data
+
+volumes:
+  celex_pg_data:
