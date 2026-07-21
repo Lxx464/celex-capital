@@ -53,10 +53,8 @@ test.describe('Account sync confirm/dismiss flows', () => {
 
     await signUp(page, email, password);
 
-    // The sync-confirm modal is only triggered from App.jsx's mount-time getSession()
-    // check (App.jsx:111-126), not from the interactive signup call — so reload to let
-    // that check find the now-set session cookie alongside the still-present local holdings.
-    await page.reload();
+    // App.jsx's handleSessionChange (App.jsx:111-128) opens the sync-confirm modal
+    // immediately once the local holdings are seen, so no reload is needed here.
     await expect(page.getByText('Sync this portfolio to your account?')).toBeVisible();
 
     const pushResponse = page.waitForResponse((res) => res.url().includes('/api/portfolio') && res.request().method() === 'PUT');
@@ -75,28 +73,18 @@ test.describe('Account sync confirm/dismiss flows', () => {
     await freshPage.locator('form.s-account-form button[type="submit"]').click();
     await expect(freshPage.getByText('Log out')).toBeVisible();
 
-    // Interactive login (like interactive signup) only updates session state — it does not
-    // fetch the remote portfolio (that only happens in App.jsx's mount-time getSession()
-    // else-branch, App.jsx:117-124). Reload so that mount check runs with the session
-    // cookie now set and no local holdings, pulling the synced portfolio down.
-    await freshPage.reload();
+    // This fresh context has no local holdings, so handleSessionChange (App.jsx:111-128)
+    // takes the else-branch and fetches the synced remote portfolio immediately — no
+    // reload needed.
     await expect(freshPage.getByText('Apple Inc.')).toBeVisible();
 
     await freshContext.close();
   });
 
-  // KNOWN RISK (flagged during Task 10 static review, not fixed here — Code
-  // Organization restricts this task to tests/account-sync.spec.js only):
-  // App.jsx's debounced auto-push effect (App.jsx:142-151) fires whenever
-  // `session && holdings && !syncConfirmOpen`, which becomes true immediately after
-  // `signUp()` above (syncConfirmOpen defaults to false — it's only set true by the
-  // mount-time getSession() check, not by the interactive signup path). That means the
-  // portfolio may already be auto-pushed to the server ~2s after signup, independently
-  // of whatever the user does with the sync-confirm modal shown post-reload. If that
-  // race resolves before this test's assertion runs, this test can fail even though the
-  // user explicitly dismissed the modal — that would indicate a real gap in Task 9's
-  // confirm/dismiss wiring (interactive signup should arguably suppress the auto-push
-  // until the confirm decision is made), not a flaw in this test's selectors.
+  // The debounced auto-push effect (App.jsx:152-162) only fires when `syncEnabled` is
+  // true, and `syncEnabled` is only set by confirmSync (App.jsx:138-148) or by the
+  // no-local-holdings branch of handleSessionChange — dismissSync (App.jsx:150) never
+  // sets it. So dismissing the modal here reliably prevents any auto-push.
   test('sync confirm dismissed: holdings stay local-only, no account portfolio created', async ({ page }) => {
     await seedLocalHoldings(page);
     const email = uniqueEmail();
@@ -104,7 +92,6 @@ test.describe('Account sync confirm/dismiss flows', () => {
 
     await signUp(page, email, password);
 
-    await page.reload();
     await expect(page.getByText('Sync this portfolio to your account?')).toBeVisible();
     // t('sync_confirm_no') = 'Not now' (SyncConfirmModal.jsx:13, translations.js:381).
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
