@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { saveSettings } from '../lib/settings';
-import { X, Globe, Sliders, Database } from 'lucide-react';
+import { X, Globe, Sliders, Database, UserCircle } from 'lucide-react';
+import AccountPanel from './AccountPanel';
 
-export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll }) {
+export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, session, onSessionChange, syncStatus }) {
   const t = useLang();
   const set = (key, val) => { const next = { ...settings, [key]: val }; onChange(next); saveSettings(next); };
   
@@ -17,6 +18,13 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         </div>
         
         <div className="settings-sheet__body">
+          {/* GROUP 0: ACCOUNT */}
+          <div className="s-group-header">
+            <UserCircle size={13} strokeWidth={2.5} />
+            <span>{t('account_title')}</span>
+          </div>
+          <AccountPanel session={session} onSessionChange={onSessionChange} syncStatus={syncStatus} />
+
           {/* GROUP 1: PREFERENCES */}
           <div className="s-group-header">
             <Globe size={13} strokeWidth={2.5} />

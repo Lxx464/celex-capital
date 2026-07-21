@@ -838,6 +838,7 @@ h1, h2, h3, h4, h5, h6 {
 .s-row   { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .s-label-wrap--mb { margin-bottom: 12px; }
 .s-label-wrap--mr { margin-right: 16px; }
+.s-account-form { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 12px; }
 .cx-spin { animation: spin 1s linear infinite; }
 
 /* Feedback panel */
