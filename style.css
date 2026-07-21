@@ -777,6 +777,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 .sheet-backdrop--open { opacity: 1; pointer-events: all; }
 
+.sync-confirm-card {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 2200; width: 90%; max-width: 360px; padding: 24px;
+}
+.sync-confirm-card__title { margin: 0 0 8px; font-size: var(--text-h4); font-weight: 700; color: var(--text-primary); }
+.sync-confirm-card__actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
 .settings-sheet {
   position: fixed; right: 0; top: 0; bottom: 0; width: 500px;
   background: var(--surface-glass);

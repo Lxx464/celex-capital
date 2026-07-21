@@ -19,6 +19,8 @@ import LegalModal from './components/LegalModal';
 import ChangelogModal from './components/ChangelogModal';
 import FeedbackPanel from './components/FeedbackPanel';
 import ErrorBoundary from './components/ErrorBoundary';
+import SyncConfirmModal from './components/SyncConfirmModal';
+import { getSession, getRemotePortfolio, pushPortfolio } from './lib/account';
 
 export default function App() {
   const [holdings, setHoldings] = useState(() => {
@@ -35,6 +37,9 @@ export default function App() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('portfolio');
   const [isDemo, setIsDemo] = useState(false);
+  const [session, setSession] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'pending' | 'error'
+  const [syncConfirmOpen, setSyncConfirmOpen] = useState(false);
   const platform = usePlatformHook();
   const t = mkT(settings.lang || 'de');
 
@@ -102,6 +107,49 @@ export default function App() {
     }
   }, []);
 
+  // Check for an existing session on load; offer to sync if local holdings exist
+  useEffect(() => {
+    getSession().then(s => {
+      if (!s) return;
+      setSession(s);
+      if (holdings) {
+        setSyncConfirmOpen(true);
+      } else {
+        getRemotePortfolio().then(remote => {
+          if (remote && remote.holdings) {
+            setHoldings(remote.holdings);
+            setSyncStatus('synced');
+          }
+        }).catch(() => setSyncStatus('error'));
+      }
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const confirmSync = async () => {
+    setSyncConfirmOpen(false);
+    setSyncStatus('syncing');
+    try {
+      await pushPortfolio(holdings, settings.displayCurrency || 'EUR');
+      setSyncStatus('synced');
+    } catch {
+      setSyncStatus('error');
+    }
+  };
+
+  const dismissSync = () => setSyncConfirmOpen(false);
+
+  // Debounced push-on-edit once a session is active and synced
+  useEffect(() => {
+    if (!session || !holdings || syncConfirmOpen) return;
+    setSyncStatus('syncing');
+    const timeout = setTimeout(() => {
+      pushPortfolio(holdings, settings.displayCurrency || 'EUR')
+        .then(() => setSyncStatus('synced'))
+        .catch(() => setSyncStatus('pending'));
+    }, 2000);
+    return () => clearTimeout(timeout);
+  }, [holdings, session, settings.displayCurrency, syncConfirmOpen]);
+
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
@@ -139,7 +187,18 @@ export default function App() {
               </ErrorBoundary>
             </main>
           </div>
-          <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} onClearCache={clearCache} onClearAll={clearAll} />
+          <SettingsPanel
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            settings={settings}
+            onChange={updateSettings}
+            onClearCache={clearCache}
+            onClearAll={clearAll}
+            session={session}
+            onSessionChange={setSession}
+            syncStatus={syncStatus}
+          />
+          <SyncConfirmModal open={syncConfirmOpen} onConfirm={confirmSync} onDismiss={dismissSync} />
           <GuidePanel open={guideOpen} onClose={() => setGuideOpen(false)} />
           <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} settings={settings} />
           <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
