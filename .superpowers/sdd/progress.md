@@ -8,7 +8,7 @@ Started: 2026-07-21
 ## Tasks
 
 - [x] Task 1: Dependency approval + schema module (dependencies pre-approved by user)
-- [ ] Task 2: docker-compose + nginx wiring
+- [x] Task 2: docker-compose + nginx wiring
 - [ ] Task 3: Auth module (hashing, JWT, middleware)
 - [ ] Task 4: Auth routes
 - [ ] Task 5: Portfolio sync routes
@@ -18,3 +18,4 @@ Started: 2026-07-21
 - [ ] Task 9: Sync confirm modal + App.jsx wiring
 - [ ] Task 10: Playwright coverage
 Task 1: complete (commits e78e863..ab56094, review clean after fixing package-lock.json name regression)
+Task 2: complete (commits 7bf6de7..553b0db, review clean)
