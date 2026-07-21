@@ -13,7 +13,7 @@ Started: 2026-07-21
 - [x] Task 4: Auth routes
 - [x] Task 5: Portfolio sync routes
 - [x] Task 6: Client API wrapper
-- [ ] Task 7: Translations + changelog entries
+- [x] Task 7: Translations + changelog entries
 - [ ] Task 8: AccountPanel UI + SettingsPanel wiring
 - [ ] Task 9: Sync confirm modal + App.jsx wiring
 - [ ] Task 10: Playwright coverage
@@ -23,3 +23,4 @@ Task 3: complete (commits 99377a4..5594436, review clean)
 Task 4: complete (commits 7f0a064..e282846, review approved — noted for final review: GET /session returns 200 {userId:null} not 401 for unauthenticated callers, matches plan's brief verbatim, maintainer decision needed on whether to change)
 Task 5: complete (commits 4d44e9c..ed4dd00, review clean)
 Task 6: complete (commits 65df6de..57838f1, review clean)
+Task 7: complete (commits 48a6059..bc1a085, review clean — correctly adapted changelog shape to match actual codebase structure, deviating from plan's incorrect assumption)
