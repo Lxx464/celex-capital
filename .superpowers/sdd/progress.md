@@ -15,7 +15,7 @@ Started: 2026-07-21
 - [x] Task 6: Client API wrapper
 - [x] Task 7: Translations + changelog entries
 - [x] Task 8: AccountPanel UI + SettingsPanel wiring
-- [ ] Task 9: Sync confirm modal + App.jsx wiring
+- [x] Task 9: Sync confirm modal + App.jsx wiring
 - [ ] Task 10: Playwright coverage
 Task 1: complete (commits e78e863..ab56094, review clean after fixing package-lock.json name regression)
 Task 2: complete (commits 7bf6de7..553b0db, review clean)
@@ -25,3 +25,4 @@ Task 5: complete (commits 4d44e9c..ed4dd00, review clean)
 Task 6: complete (commits 65df6de..57838f1, review clean)
 Task 7: complete (commits 48a6059..bc1a085, review clean — correctly adapted changelog shape to match actual codebase structure, deviating from plan's incorrect assumption)
 Task 8: complete (commits 8d71ad8..6002dc7, review clean — correctly replaced brief's inline styles with a real CSS class per project rules)
+Task 9: complete (commits df03daf..1fff400, review clean — critical no-session/local-only guarantee verified by direct code trace, holds. Minor cosmetic nits noted, both pre-existing from plan's own brief text, not implementer-introduced: (1) potential stale-closure edge case for signed-in users landing on /demo, (2) SyncConfirmModal has no fade-in transition unlike LegalModal/ChangelogModal)
