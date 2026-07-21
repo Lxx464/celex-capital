@@ -1,8 +1,16 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
+const cookieParser = require('cookie-parser');
+const { initSchema } = require('./server/db');
+const authRoutes = require('./server/routes/auth');
 
 const app = express();
 app.use(express.json());
+
+app.use(cookieParser());
+app.use('/api/auth', authRoutes);
+
+initSchema().catch(err => console.error('[Server] Schema init failed:', err));
 
 const PORT = process.env.PORT || 3000;
 
