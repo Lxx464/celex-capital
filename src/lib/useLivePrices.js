@@ -1,0 +1,114 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  parallelMap, isinToSymbol, fetchBulkQuotes,
+  setLatestEurUsd, setLatestGbpUsd, convertToEur,
+} from './market';
+
+const KEY_PRICES = 'live_prices_v1';
+const KEY_UPDATED = 'live_updated_at_v1';
+
+const read = (key, fallback) => {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch { return fallback; }
+};
+
+/**
+ * Live quote polling, extracted from PortfolioTab. It lives outside the
+ * view so every screen — and the persistent KPI bar — reads the same
+ * prices from one poller instead of one tab owning them.
+ */
+export function useLivePrices(rawHoldings, refreshInterval = 60) {
+  const [prices, setPrices] = useState(() => read(KEY_PRICES, {}));
+  const [status, setStatus] = useState('idle');
+  const [updatedAt, setUpdatedAt] = useState(() => {
+    try { return localStorage.getItem(KEY_UPDATED) || null; } catch { return null; }
+  });
+  const [updatedKeys, setUpdatedKeys] = useState(() => new Set());
+  const lastRef = useRef(prices);
+
+  const refresh = useCallback(async () => {
+    if (!rawHoldings || !rawHoldings.length) return;
+    setStatus('loading');
+    try {
+      const symbols = await parallelMap(rawHoldings, 10, async h => {
+        let sym = await isinToSymbol(h.isin);
+        if (!sym && h.wkn) sym = await isinToSymbol(h.wkn);
+        if (!sym && h.name) sym = await isinToSymbol(h.name);
+        return sym;
+      });
+
+      const valid = [...new Set(symbols.filter(Boolean))];
+      for (const fx of ['EURUSD=X', 'GBPUSD=X']) if (!valid.includes(fx)) valid.push(fx);
+
+      const quotes = await fetchBulkQuotes(valid);
+      const bySymbol = {};
+      quotes.forEach(q => { bySymbol[q.symbol] = q; });
+
+      if (bySymbol['EURUSD=X']?.price > 0) setLatestEurUsd(bySymbol['EURUSD=X'].price);
+      if (bySymbol['GBPUSD=X']?.price > 0) setLatestGbpUsd(bySymbol['GBPUSD=X'].price);
+
+      const next = {};
+      const changed = new Set();
+      rawHoldings.forEach((h, i) => {
+        const q = symbols[i] ? bySymbol[symbols[i]] : null;
+        if (!q || !q.price) return;
+        const key = h.isin || h.name;
+        const eurPrice = convertToEur(q.price, q.currency);
+        if (!eurPrice) return;
+        next[key] = { price: eurPrice, pct: q.pct, currency: q.currency, symbol: q.symbol };
+        if (Math.abs((lastRef.current[key]?.price || 0) - eurPrice) > 0.0001) changed.add(key);
+      });
+
+      if (changed.size) {
+        setUpdatedKeys(changed);
+        setTimeout(() => setUpdatedKeys(new Set()), 850);
+      }
+
+      lastRef.current = next;
+      setPrices(next);
+      const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      setUpdatedAt(now);
+      setStatus('ok');
+      try {
+        localStorage.setItem(KEY_PRICES, JSON.stringify(next));
+        localStorage.setItem(KEY_UPDATED, now);
+      } catch {}
+    } catch {
+      setStatus(prev => (Object.keys(lastRef.current).length ? 'stale' : 'error'));
+    }
+  }, [rawHoldings]);
+
+  useEffect(() => {
+    if (!rawHoldings || !rawHoldings.length) return;
+    refresh();
+
+    let id;
+    const start = () => {
+      const sec = refreshInterval === undefined ? 60 : refreshInterval;
+      if (sec > 0) id = setInterval(refresh, sec * 1000);
+    };
+    const stop = () => { if (id) clearInterval(id); };
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else { refresh(); start(); }
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [rawHoldings, refresh, refreshInterval]);
+
+  const reset = useCallback(() => {
+    lastRef.current = {};
+    setPrices({});
+    setStatus('idle');
+    setUpdatedAt(null);
+  }, []);
+
+  return { prices, status, updatedAt, updatedKeys, refresh, reset };
+}

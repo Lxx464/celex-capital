@@ -1,0 +1,78 @@
+@layer screens {
+  .s-div__kpis {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .s-div__kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    flex: 1 1 180px;
+    min-height: var(--kpi-h);
+    padding: var(--s-2) var(--panel-gutter);
+    border-right: 1px solid var(--line-soft);
+  }
+  .s-div__kpi:last-child { border-right: 0; }
+
+  /* Monthly bars — anchored to the baseline, 4px rounded data end. */
+  .s-div__bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-1);
+    height: 180px;
+  }
+  .s-div__bar-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+  .s-div__bar-track {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--line);
+  }
+  .s-div__bar-fill {
+    width: 100%;
+    min-height: 2px;
+    background: var(--cat-5);
+    border-radius: var(--r-md) var(--r-md) 0 0;
+    transition: height var(--dur-slow) var(--ease);
+  }
+  .s-div__bar-label {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+  }
+
+  /* Heatmap — sequential single-hue ramp, not opacity stepping. */
+  .s-div__heatmap {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-1);
+  }
+  .s-div__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-2);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-soft);
+    min-height: 48px;
+  }
+  .s-div__cell-month {
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .s-div__cell-value { font-size: var(--text-micro); color: var(--ink-1); }
+
+  @media (max-width: 599px) {
+    .s-div__bars { height: 130px; }
+    .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}

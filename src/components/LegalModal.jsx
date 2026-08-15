@@ -1,5 +1,5 @@
+import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
-import { X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function LegalModal({ type, onClose }) {
@@ -60,17 +60,9 @@ export default function LegalModal({ type, onClose }) {
   const active = content[activeType] || content.privacy;
 
   return (
-    <div className={`legal-modal-overlay ${isOpen ? 'legal-modal-overlay--open' : ''}`} onClick={onClose}>
-      <div className="legal-modal-container" onClick={e => e.stopPropagation()}>
-        <div className="legal-modal-header">
-          <button className="legal-modal-close" onClick={onClose}>
-            <X size={20} strokeWidth={2.5} />
-          </button>
-        </div>
-        <div className="legal-modal-body reader-style">
-          <h1 className="legal-title">{active.title}</h1>
-          <div className="legal-divider" />
-          {active.sections.map((s, i) => (
+    <Dialog open={isOpen} onClose={onClose} title={active.title}>
+        <div className="reader-style">
+                    {active.sections.map((s, i) => (
             <section key={i} className="legal-section">
               <h2 className="legal-heading">{s.h}</h2>
               <p className="legal-text">{s.p}</p>
@@ -78,7 +70,6 @@ export default function LegalModal({ type, onClose }) {
             </section>
           ))}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

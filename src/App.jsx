@@ -1,152 +1,290 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
 import { PrivacyCtx } from './context/PrivacyCtx';
+import { PortfolioCtx } from './context/PortfolioCtx';
+import { BreakpointCtx, BREAKPOINTS } from './context/BreakpointCtx';
 import { mkT } from './lib/translations';
 import { loadSettings, saveSettings } from './lib/settings';
-import NavTabs, { usePlatformHook } from './components/NavTabs';
-import { parsePortfolioCSV } from './lib/csv';
+import { useLivePrices } from './lib/useLivePrices';
+import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
+import { useRoute, SCREENS, pathOf } from './lib/useRoute';
+import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
-import Copyright from './components/Copyright';
+
+import Sidebar from './shell/Sidebar';
+import MobileNav from './shell/MobileNav';
+import KpiBar from './shell/KpiBar';
+import StatusBar from './shell/StatusBar';
+import ContextBar from './shell/ContextBar';
+import MoreSheet from './shell/MoreSheet';
+import ShortcutsDialog from './shell/ShortcutsDialog';
+
 import Ticker from './components/Ticker';
-import PortfolioTab from './components/PortfolioTab';
-import AnalyseTab from './components/AnalyseTab';
-import DividendenTab from './components/DividendenTab';
-import NewsTab from './components/NewsTab';
+import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
 import GuidePanel from './components/GuidePanel';
+import FeedbackPanel from './components/FeedbackPanel';
 import LegalModal from './components/LegalModal';
 import ChangelogModal from './components/ChangelogModal';
-import FeedbackPanel from './components/FeedbackPanel';
-import ErrorBoundary from './components/ErrorBoundary';
+
+import ImportScreen from './screens/ImportScreen';
+import OverviewScreen from './screens/OverviewScreen';
+import PositionsScreen from './screens/PositionsScreen';
+import HistoryScreen from './screens/HistoryScreen';
+import AllocationScreen from './screens/AllocationScreen';
+import DividendsScreen from './screens/DividendsScreen';
+import SimulationScreen from './screens/SimulationScreen';
+import NewsScreen from './screens/NewsScreen';
+
+const SCREEN_COMPONENTS = {
+  overview: OverviewScreen,
+  positions: PositionsScreen,
+  history: HistoryScreen,
+  allocation: AllocationScreen,
+  dividends: DividendsScreen,
+  simulation: SimulationScreen,
+  news: NewsScreen,
+};
+
+function useBreakpointValue() {
+  const measure = () => {
+    const w = window.innerWidth;
+    return w >= BREAKPOINTS.desktop ? 'desktop' : w >= BREAKPOINTS.mobile ? 'tablet' : 'mobile';
+  };
+  const [bp, setBp] = useState(measure);
+  useEffect(() => {
+    const onResize = () => setBp(measure());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return bp;
+}
 
 export default function App() {
-  const [holdings, setHoldings] = useState(() => {
+  const [holdings, setRawHoldings] = useState(() => {
     try { const s = localStorage.getItem('port_v2'); return s ? JSON.parse(s) : null; } catch { return null; }
   });
   const [syncedAt, setSyncedAt] = useState(() => {
     try { return localStorage.getItem('port_synced') || null; } catch { return null; }
   });
   const [settings, setSettings] = useState(loadSettings);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [legalModal, setLegalModal] = useState(null); // 'privacy' or 'terms'
-  const [changelogOpen, setChangelogOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('portfolio');
+  const [screen, navigate] = useRoute();
   const [isDemo, setIsDemo] = useState(false);
-  const platform = usePlatformHook();
+  const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
+  const [legalModal, setLegalModal] = useState(null);
+
+  const breakpoint = useBreakpointValue();
+  const isMobile = breakpoint === 'mobile';
   const t = mkT(settings.lang || 'de');
+  const hasData = !!(holdings && holdings.length);
 
-  const updateSettings = (next) => {
-    const s = typeof next === 'function' ? next(settings) : next;
-    setSettings(s);
-    saveSettings(s);
-  };
+  const live = useLivePrices(holdings, settings.refreshInterval);
+  const enriched = useMemo(() => applyLivePrices(holdings, live.prices), [holdings, live.prices]);
+  const metrics = useMemo(() => portfolioMetrics(enriched), [enriched]);
 
+  const updateSettings = useCallback(next => {
+    setSettings(prev => {
+      const s = typeof next === 'function' ? next(prev) : next;
+      saveSettings(s);
+      return s;
+    });
+  }, []);
+
+  const setHoldings = useCallback((next, stamp) => {
+    setRawHoldings(next);
+    if (stamp !== undefined) setSyncedAt(stamp);
+  }, []);
+
+  // Dark-only: the theme class is gone, density is the only root switch.
   useEffect(() => {
-    const root = document.documentElement;
-    if (settings.theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else if (settings.theme === 'light') {
-      root.classList.add('light');
-      root.classList.remove('dark');
-    } else {
-      // Auto
-      root.classList.remove('dark', 'light');
-    }
-  }, [settings.theme]);
+    document.documentElement.setAttribute('data-density', settings.density || 'comfortable');
+  }, [settings.density]);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang || 'de';
   }, [settings.lang]);
 
   useEffect(() => {
-    const descEl = document.querySelector('meta[name="description"]');
+    const desc = document.querySelector('meta[name="description"]');
     if (isDemo) {
       document.title = t('demo_meta_title');
-      if (descEl) descEl.setAttribute('content', t('demo_meta_desc'));
+      if (desc) desc.setAttribute('content', t('demo_meta_desc'));
     } else {
-      document.title = "Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividends";
-      if (descEl) descEl.setAttribute('content', "Celex Tracker by Celex Strategy – Free Portfolio Tracker & Manager for Stocks, ETFs, and Dividends. Live prices, CSV import, and analytics at a glance. Free, with no registration.");
+      document.title = 'Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividends';
+      if (desc) desc.setAttribute('content', 'Celex Tracker by Celex Strategy – Free Portfolio Tracker & Manager for Stocks, ETFs, and Dividends. Live prices, CSV import, and analytics at a glance. Free, with no registration.');
     }
   }, [isDemo, settings.lang]);
 
-  const clearCache = () => {
-    try { Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
-  };
-  const clearAll = () => {
-    setHoldings(null); setSyncedAt(null); setIsDemo(false);
-    try { ['port_v2','port_synced','live_prices_v1','live_updated_at_v1'].forEach(k=>localStorage.removeItem(k)); Object.keys(localStorage).filter(k=>k.startsWith('isin_')).forEach(k=>localStorage.removeItem(k)); } catch {}
-  };
+  const clearAll = useCallback(() => {
+    setRawHoldings(null);
+    setSyncedAt(null);
+    setIsDemo(false);
+    live.reset();
+    navigate('overview');
+    try {
+      ['port_v2', 'port_synced', 'live_prices_v1', 'live_updated_at_v1'].forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k));
+    } catch {}
+  }, [live, navigate]);
 
-  const loadDemo = () => {
-    setHoldings(DEMO_HOLDINGS);
+  const clearCache = useCallback(() => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k)); } catch {}
+  }, []);
+
+  const loadDemo = useCallback(() => {
+    setRawHoldings(DEMO_HOLDINGS);
     setSyncedAt('demo');
     setIsDemo(true);
     window.history.replaceState(null, '', '/demo');
-  };
+  }, []);
 
-  const exitDemo = () => {
+  const exitDemo = useCallback(() => {
     clearAll();
     window.history.replaceState(null, '', '/');
-  };
+  }, [clearAll]);
 
-  // Load demo when navigating directly to /demo
   useEffect(() => {
     if (window.location.pathname === '/demo') {
-      setHoldings(DEMO_HOLDINGS);
+      setRawHoldings(DEMO_HOLDINGS);
       setSyncedAt('demo');
       setIsDemo(true);
     }
   }, []);
 
+  const toggleDensity = useCallback(() => {
+    updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));
+  }, [updateSettings]);
+
+  const go = useCallback(next => {
+    if (!hasData && next !== 'overview') return;
+    navigate(next);
+    setOverlay(null);
+  }, [hasData, navigate]);
+
+  const hotkeys = useMemo(() => {
+    const map = {
+      p: () => updateSettings(s => ({ ...s, privacyMode: !s.privacyMode })),
+      d: toggleDensity,
+      r: () => live.refresh(),
+      '?': () => setOverlay('shortcuts'),
+      Escape: () => setOverlay(null),
+    };
+    SCREENS.forEach((id, i) => { map[String(i + 1)] = () => go(id); });
+    return map;
+  }, [go, live, toggleDensity, updateSettings]);
+
+  useHotkeys(hotkeys);
+
+  const privacy = useMemo(() => ({
+    isPrivacyMode: settings.privacyMode,
+    setPrivacyMode: val => updateSettings(s => ({ ...s, privacyMode: val })),
+  }), [settings.privacyMode, updateSettings]);
+
+  const portfolio = useMemo(() => ({
+    raw: holdings,
+    holdings: enriched,
+    metrics,
+    hasData,
+    isDemo,
+    syncedAt,
+    setHoldings,
+    clearAll,
+    ...live,
+  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live]);
+
+  const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
+  const showImport = !hasData;
+
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
-      <PrivacyCtx.Provider value={{ 
-        isPrivacyMode: settings.privacyMode, 
-        setPrivacyMode: (val) => updateSettings(s => ({ ...s, privacyMode: val })) 
-      }}>
-        <div className={`app-root app-root--${platform} celex-ambient`}>
-          <div className="app-main">
-            <NavTabs active={activeTab} onChange={setActiveTab} onOpenSettings={() => setSettingsOpen(true)} onBrandClick={isDemo ? exitDemo : () => setActiveTab('portfolio')} />
-            {settings.showTicker && <Ticker />}
-            <main className="app-content">
-              <h1 className="sr-only">Kostenloser Portfolio Tracker – Aktien, ETFs &amp; Dividenden verwalten | Celex Tracker</h1>
-              <ErrorBoundary>
-                {(!holdings || activeTab === 'portfolio') && (
-                  <div className="animate-slide" key={`portfolio-${holdings ? 'data' : 'empty'}-${isDemo}`}>
-                    <PortfolioTab holdings={holdings} setHoldings={setHoldings} syncedAt={syncedAt} setSyncedAt={setSyncedAt} settings={settings} onOpenGuide={() => setGuideOpen(true)} isDemo={isDemo} onLoadDemo={loadDemo} onExitDemo={exitDemo} />
+        <PrivacyCtx.Provider value={privacy}>
+          <BreakpointCtx.Provider value={breakpoint}>
+            <PortfolioCtx.Provider value={portfolio}>
+              <div className={`app-shell${settings.privacyMode ? ' privacy-on' : ''}`}>
+                <div className="app-shell__sidebar">
+                  <Sidebar
+                    screen={screen}
+                    onNavigate={go}
+                    hasData={hasData}
+                    onOpenSettings={() => setOverlay('settings')}
+                    onOpenGuide={() => setOverlay('guide')}
+                    onOpenFeedback={() => setOverlay('feedback')}
+                    onBrandClick={isDemo ? exitDemo : () => go('overview')}
+                  />
+                </div>
+
+                <div className="app-shell__main">
+                  {hasData && <KpiBar />}
+                  {hasData && settings.showTicker && <div className="tickerband"><Ticker /></div>}
+                  <ContextBar
+                    screen={showImport ? 'import' : screen}
+                    isDemo={isDemo}
+                    onExitDemo={exitDemo}
+                    onOpenGuide={() => setOverlay('guide')}
+                  />
+                  <div className="app-shell__scroll">
+                    <div className="app-shell__inner">
+                      <h1 className="sr-only">
+                        Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden
+                      </h1>
+                      <ErrorBoundary>
+                        {showImport
+                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={() => setOverlay('guide')} />
+                          : <Screen onNavigate={go} onOpenLegal={setLegalModal} onOpenChangelog={() => setOverlay('changelog')} />}
+                      </ErrorBoundary>
+                    </div>
                   </div>
+                </div>
+
+                <div className="app-shell__status">
+                  <StatusBar
+                    density={settings.density}
+                    onToggleDensity={toggleDensity}
+                    currency={settings.displayCurrency || 'EUR'}
+                    syncedAt={syncedAt}
+                  />
+                </div>
+
+                {isMobile && (
+                  <MobileNav
+                    screen={screen}
+                    onNavigate={go}
+                    hasData={hasData}
+                    onOpenMore={() => setOverlay('more')}
+                  />
                 )}
-                {holdings && activeTab === 'analyse' && (
-                  <div className="animate-slide">
-                    <AnalyseTab holdings={holdings} />
-                  </div>
-                )}
-                {holdings && activeTab === 'dividenden' && (
-                  <div className="animate-slide">
-                    <DividendenTab holdings={holdings} />
-                  </div>
-                )}
-                {holdings && activeTab === 'news' && (
-                  <div className="animate-slide">
-                    <NewsTab holdings={holdings} />
-                  </div>
-                )}
-              </ErrorBoundary>
-            </main>
-          </div>
-          <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={updateSettings} onClearCache={clearCache} onClearAll={clearAll} />
-          <GuidePanel open={guideOpen} onClose={() => setGuideOpen(false)} />
-          <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} settings={settings} />
-          <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
-          <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
-          <Copyright onOpenLegal={setLegalModal} onOpenFeedback={() => setFeedbackOpen(true)} onOpenChangelog={() => setChangelogOpen(true)} />
-        </div>
-      </PrivacyCtx.Provider>
+              </div>
+
+              <SettingsPanel
+                open={overlay === 'settings'}
+                onClose={() => setOverlay(null)}
+                settings={settings}
+                onChange={updateSettings}
+                onClearCache={clearCache}
+                onClearAll={clearAll}
+                onOpenLegal={setLegalModal}
+                onOpenChangelog={() => setOverlay('changelog')}
+              />
+              <GuidePanel open={overlay === 'guide'} onClose={() => setOverlay(null)} />
+              <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />
+              <MoreSheet
+                open={overlay === 'more'}
+                onClose={() => setOverlay(null)}
+                screen={screen}
+                onNavigate={go}
+                hasData={hasData}
+                onOpenSettings={() => setOverlay('settings')}
+                onOpenGuide={() => setOverlay('guide')}
+                onOpenFeedback={() => setOverlay('feedback')}
+              />
+              <ShortcutsDialog open={overlay === 'shortcuts'} onClose={() => setOverlay(null)} />
+              <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+              <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />
+            </PortfolioCtx.Provider>
+          </BreakpointCtx.Provider>
+        </PrivacyCtx.Provider>
       </CurrencyCtx.Provider>
     </LangCtx.Provider>
   );

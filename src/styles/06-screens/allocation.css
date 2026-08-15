@@ -1,0 +1,20 @@
+@layer screens {
+  .s-alloc__classes {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    flex-wrap: wrap;
+  }
+  .s-alloc__legend { flex-direction: column; gap: var(--s-2); }
+  .s-alloc__bars { padding: 0 var(--panel-gutter); }
+  .s-alloc__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    font-size: var(--text-micro);
+  }
+  @media (max-width: 599px) {
+    .s-alloc__classes { gap: var(--s-4); justify-content: center; }
+  }
+}

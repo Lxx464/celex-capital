@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useContext } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/market';
-import { eur, safe, maskStyle } from '../lib/utils';
+import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1J'],['max','Max']];
@@ -200,7 +200,7 @@ export default function PerformanceChart({ holdings }) {
     <div className="chart-wrap">
       <div className="chart-header">
         <div className="chart-header__left">
-          <div className="chart-val" style={maskStyle(isPrivacyMode)}>{fmt(last)}</div>
+          <div className="chart-val" data-private>{fmt(last)}</div>
           <div className={`chart-pct ${up?'up':'dn'}`}>
             <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
             {isCompareActive && (
@@ -218,7 +218,7 @@ export default function PerformanceChart({ holdings }) {
           </div>
           <div className="chart-compare">
             <span className="chart-compare__lbl">{t('comp_lbl') || 'Compare:'}</span>
-            {loadingBenchmark && <span className="ins-spinner" />}
+            {loadingBenchmark && <span className="cx-spinner" />}
             <div className="chart-pills">
               {BENCHMARKS.map(b => (
                 <button
@@ -247,7 +247,7 @@ export default function PerformanceChart({ holdings }) {
               {isCompareActive ? (
                 `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
               ) : (
-                <span style={maskStyle(isPrivacyMode)}>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
+                <span data-private>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
               )}
             </span>
           </div>
@@ -291,7 +291,7 @@ export default function PerformanceChart({ holdings }) {
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.12" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -300,9 +300,9 @@ export default function PerformanceChart({ holdings }) {
         )}
         <polygon points={areaPts} fill={`url(#${gradId})`} />
         {benchPts && (
-          <polyline points={benchPts} fill="none" stroke="var(--text-secondary)" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" />
+          <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" />
         )}
-        <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         
         {/* Hover vertical line and circles */}
         {hoveredIdx !== null && chartPoints[hoveredIdx] && (
@@ -312,7 +312,7 @@ export default function PerformanceChart({ holdings }) {
               y1={0} 
               x2={x(hoveredIdx).toFixed(1)} 
               y2={H - 16} 
-              stroke="var(--border-strong)" 
+              stroke="var(--line-hard)" 
               strokeWidth="1.2"
               strokeDasharray="4,4" 
             />
@@ -321,7 +321,7 @@ export default function PerformanceChart({ holdings }) {
               cy={y(chartPoints[hoveredIdx].plotVal).toFixed(1)} 
               r="5" 
               fill={color} 
-              stroke="var(--bg-base)" 
+              stroke="var(--bg-void)" 
               strokeWidth="1.5" 
             />
             {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
@@ -329,8 +329,8 @@ export default function PerformanceChart({ holdings }) {
                 cx={x(hoveredIdx).toFixed(1)} 
                 cy={y(benchPoints.find(pt => pt.index === hoveredIdx).plotVal).toFixed(1)} 
                 r="4" 
-                fill="var(--text-secondary)" 
-                stroke="var(--bg-base)" 
+                fill="var(--ink-3)" 
+                stroke="var(--bg-void)" 
                 strokeWidth="1.5" 
               />
             )}

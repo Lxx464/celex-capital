@@ -1,0 +1,10 @@
+@layer screens { .s-shortcuts__key { width: 90px; } }
+@layer screens {
+  .s-set__group { margin-bottom: var(--s-6); }
+  .s-set__group-title {
+    font-size: var(--text-micro); font-weight: 500; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3);
+    padding-bottom: var(--s-2); border-bottom: 1px solid var(--line);
+  }
+  .s-set__labels { gap: 2px; min-width: 0; }
+}

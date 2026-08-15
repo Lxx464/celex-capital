@@ -1,0 +1,116 @@
+@layer screens {
+  /* ── Donut ────────────────────────────────────────── */
+  .chart-donut { position: relative; flex: none; }
+  .chart-donut svg { transform: rotate(-90deg); }
+  .chart-donut__seg {
+    cursor: pointer;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .chart-donut__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+  }
+  .chart-donut__label {
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .chart-donut__value { font-size: var(--text-h3); color: var(--ink-1); }
+
+  /* ── Bar list ─────────────────────────────────────── */
+  .chart-bars { display: flex; flex-direction: column; }
+  .chart-bars__row { border-bottom: 1px solid var(--line-soft); }
+  .chart-bars__row:last-child { border-bottom: 0; }
+  .chart-bars__row.is-dim { opacity: 0.4; }
+
+  .chart-bars__hit {
+    display: grid;
+    grid-template-columns: minmax(90px, 1.1fr) minmax(60px, 2fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    width: 100%;
+    min-height: var(--row-h);
+    padding: 0 var(--s-1);
+    text-align: left;
+  }
+  .chart-bars__hit:hover { background: var(--bg-hover); }
+
+  .chart-bars__label {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--text-data);
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chart-bars__swatch {
+    width: 8px; height: 8px;
+    flex: none;
+    border-radius: var(--r-sm);
+  }
+
+  .chart-bars__track {
+    height: 8px;
+    background: var(--bg-raised);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+  }
+  .chart-bars__fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    transition: width var(--dur-slow) var(--ease);
+  }
+
+  .chart-bars__value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    justify-content: flex-end;
+    font-size: var(--text-data);
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+  .chart-bars__abs { color: var(--ink-3); font-size: var(--text-micro); }
+
+  /* ── Legend ───────────────────────────────────────── */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+  .chart-legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .chart-legend__swatch { width: 8px; height: 8px; border-radius: var(--r-sm); flex: none; }
+  .chart-legend__value { color: var(--ink-3); font-family: var(--font-mono); }
+
+  /* ── Stacked weight bar ───────────────────────────── */
+  .chart-stack {
+    display: flex;
+    gap: 2px;               /* surface gap between segments */
+    height: 10px;
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    background: var(--bg-raised);
+  }
+  .chart-stack__seg { height: 100%; }
+
+  @media (max-width: 599px) {
+    .chart-bars__hit { grid-template-columns: minmax(80px, 1fr) auto; }
+    .chart-bars__track { display: none; }
+  }
+}

@@ -1,0 +1,176 @@
+import { useState, useMemo } from 'react';
+import { Copy, Check } from 'lucide-react';
+import { useLang } from '../context/LangCtx';
+import { useFmt } from '../context/CurrencyCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { useIsMobile } from '../context/BreakpointCtx';
+import { safe } from '../lib/utils';
+import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
+import HoldingCard from '../components/HoldingCard';
+
+function CopySymbol({ text }) {
+  const [copied, setCopied] = useState(false);
+  if (!text || text === '—') return <span className="u-ink-3">—</span>;
+  return (
+    <button
+      className="s-pos__copy"
+      onClick={e => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1200);
+      }}
+      title={text}
+    >
+      <span className="cx-tag">{text}</span>
+      {copied ? <Check size={11} strokeWidth={2.5} /> : <Copy size={11} strokeWidth={2} />}
+    </button>
+  );
+}
+
+/**
+ * One number per cell. The old table stacked value and P&L inside a single
+ * cell, which made sorting by P&L impossible and broke column alignment.
+ */
+const COLUMNS = [
+  { key: 'name',    labelKey: 'col_pos',        num: false },
+  { key: 'symbol',  labelKey: 'col_symbol',     num: false },
+  { key: 'qty',     labelKey: 'col_qty',        num: true },
+  { key: 'price',   labelKey: 'price_col',      num: true },
+  { key: 'value',   labelKey: 'col_value',      num: true },
+  { key: 'weight',  labelKey: 'weight',         num: true },
+  { key: 'gainEur', labelKey: 'gain_loss',      num: true },
+  { key: 'gainPct', labelKey: 'total_return',   num: true },
+  { key: 'day',     labelKey: 'col_day_change', num: true },
+];
+
+export default function PositionsScreen() {
+  const t = useLang();
+  const fmt = useFmt();
+  const isMobile = useIsMobile();
+  const { holdings, metrics, updatedKeys } = usePortfolio();
+
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState({ key: 'value', dir: 'desc' });
+  const [selected, setSelected] = useState(null);
+  const [expanded, setExpanded] = useState(null);
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const base = !q ? holdings : (holdings || []).filter(h =>
+      (h.name || '').toLowerCase().includes(q) ||
+      (h.isin || '').toLowerCase().includes(q) ||
+      (h.wkn || '').toLowerCase().includes(q)
+    );
+    const key = sort.key === 'weight' ? 'value' : sort.key;
+    return sortHoldings(base, key, sort.dir);
+  }, [holdings, search, sort]);
+
+  const toggleSort = key => setSort(s =>
+    s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }
+  );
+
+  const search_ = (
+    <input
+      className="cx-input s-pos__search"
+      type="search"
+      placeholder={t('search_hint')}
+      value={search}
+      onChange={e => setSearch(e.target.value)}
+    />
+  );
+
+  if (isMobile) {
+    return (
+      <section className="cx-panel">
+        <header className="cx-panel__head">
+          <h2 className="cx-panel__title">{t('nav_positions')}</h2>
+          {search_}
+        </header>
+        <div className="cx-panel__body u-stack">
+          {rows.map(h => {
+            const id = h.isin || h.name;
+            return (
+              <HoldingCard
+                key={id}
+                h={h}
+                totalValue={metrics.totalValue}
+                isExpanded={expanded === id}
+                onToggle={() => setExpanded(expanded === id ? null : id)}
+              />
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="cx-panel s-pos">
+      <header className="cx-panel__head">
+        <h2 className="cx-panel__title">{t('nav_positions')} · {rows.length}</h2>
+        {search_}
+      </header>
+
+      <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+        <table className="cx-table s-pos__table">
+          <thead>
+            <tr>
+              {COLUMNS.map(c => (
+                <th
+                  key={c.key}
+                  className={`is-sortable${c.num ? ' is-num' : ''}`}
+                  onClick={() => toggleSort(c.key)}
+                  aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                >
+                  {t(c.labelKey)}
+                  <span className="cx-sort">{sort.key === c.key ? (sort.dir === 'asc' ? '↑' : '↓') : ''}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {rows.map(h => {
+              const id = h.isin || h.name;
+              const flash = updatedKeys.has(id) ? ' cx-flash' : '';
+              return (
+                <tr
+                  key={id}
+                  className={selected === id ? 'is-selected' : ''}
+                  onClick={() => setSelected(selected === id ? null : id)}
+                >
+                  <td>
+                    <span className="cx-table__primary">{h.name}</span>
+                    <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
+                  </td>
+                  <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
+                  <td className={`is-num num${flash}`} data-private>{safe(h.qty).toFixed(2)}</td>
+                  <td className={`is-num num${flash}`} data-private>{fmt(safe(h.price))}</td>
+                  <td className={`is-num num cx-table__primary${flash}`} data-private>{fmt(safe(h.value))}</td>
+                  <td className="is-num num u-ink-3">{weightOf(h, metrics.totalValue).toFixed(1)}%</td>
+                  <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private>{signed(h.gainEur, fmt)}</td>
+                  <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
+                  <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
+                    {h.isLive ? signedPct(h.livePct) : '—'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+
+          <tfoot>
+            <tr>
+              <td colSpan={4}>{t('total_row')}</td>
+              <td className="is-num num" data-private>{fmt(metrics.totalValue)}</td>
+              <td className="is-num num">100,0%</td>
+              <td className={`is-num num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</td>
+              <td className={`is-num num ${dirClass(metrics.totalGainPct)}`}>{signedPct(metrics.totalGainPct)}</td>
+              <td className={`is-num num ${dirClass(metrics.dayChangePct)}`}>{signedPct(metrics.dayChangePct)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  );
+}

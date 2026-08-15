@@ -1,0 +1,19 @@
+@layer screens {
+  .s-pos__search { width: 220px; height: var(--control-h-sm); }
+
+  .s-pos__table { min-width: 900px; }
+  .s-pos__table td:first-child { min-width: 220px; white-space: normal; }
+  .s-pos__isin { display: block; }
+
+  .s-pos__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    color: var(--ink-3);
+  }
+  .s-pos__copy:hover { color: var(--ink-1); }
+
+  @media (max-width: 599px) {
+    .s-pos__search { width: 130px; }
+  }
+}

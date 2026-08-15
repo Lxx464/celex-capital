@@ -1,0 +1,113 @@
+import { safe } from './utils';
+
+/**
+ * Pure portfolio maths. No React, no DOM, no network — so it can be
+ * tested directly. Previously these lived inside PortfolioTab's render,
+ * which is why no other screen could show the same numbers.
+ */
+
+/** Merge live quotes into raw holdings, recomputing value and gain. */
+export function applyLivePrices(rawHoldings, livePrices) {
+  if (!rawHoldings) return rawHoldings;
+  return rawHoldings.map(h => {
+    const live = livePrices[h.isin || h.name];
+    if (!live || !live.price) return h;
+    const price = live.price;
+    const value = safe(h.qty) * price;
+    const gainEur = value - safe(h.buyCost);
+    return {
+      ...h,
+      price,
+      value,
+      gainEur,
+      gainPct: h.buyCost > 0 ? (gainEur / h.buyCost) * 100 : h.gainPct,
+      liveSymbol: live.symbol,
+      liveCurrency: live.currency,
+      livePct: live.pct,
+      isLive: true,
+    };
+  });
+}
+
+/** Headline metrics rendered by the persistent KPI bar. */
+export function portfolioMetrics(holdings) {
+  const empty = {
+    totalValue: 0, totalCost: 0, totalGainEur: 0,
+    totalGainPct: 0, dayChangeEur: 0, dayChangePct: 0, count: 0,
+  };
+  if (!holdings || !holdings.length) return empty;
+
+  const totalValue = holdings.reduce((s, h) => s + safe(h.value), 0);
+  const totalCost = holdings.reduce((s, h) => s + safe(h.buyCost), 0);
+  const totalGainEur = holdings.reduce((s, h) => s + safe(h.gainEur), 0);
+  const dayChangeEur = holdings.reduce(
+    (s, h) => s + (h.isLive && h.livePct ? (safe(h.value) * safe(h.livePct)) / 100 : 0),
+    0
+  );
+
+  return {
+    totalValue,
+    totalCost,
+    totalGainEur,
+    totalGainPct: totalCost > 0 ? (totalGainEur / totalCost) * 100 : 0,
+    dayChangeEur,
+    dayChangePct: totalValue > 0 ? (dayChangeEur / totalValue) * 100 : 0,
+    count: holdings.length,
+  };
+}
+
+/** Share of total value per holding, as a percentage. */
+export function weightOf(holding, totalValue) {
+  return totalValue > 0 ? (safe(holding.value) / totalValue) * 100 : 0;
+}
+
+/**
+ * Direction of a number for colouring. An exact zero is `flat`, never
+ * `up` — the old `>= 0` test painted unchanged positions green.
+ */
+export function direction(n) {
+  const v = safe(n);
+  if (v > 0) return 'up';
+  if (v < 0) return 'down';
+  return 'flat';
+}
+
+export const dirClass = n => `is-${direction(n)}`;
+
+/** Signed number for display: `+`, `−` (true minus), or nothing at zero. */
+export function signed(n, format) {
+  const v = safe(n);
+  const body = format ? format(Math.abs(v)) : Math.abs(v).toFixed(2);
+  if (v > 0) return `+${body}`;
+  if (v < 0) return `−${body}`;
+  return body;
+}
+
+export function signedPct(n, digits = 2) {
+  const v = safe(n);
+  const body = `${Math.abs(v).toFixed(digits)}%`;
+  if (v > 0) return `+${body}`;
+  if (v < 0) return `−${body}`;
+  return body;
+}
+
+/** Sort comparator factory used by the Positions table. */
+export function sortHoldings(holdings, key, dir = 'desc') {
+  const get = {
+    name: h => (h.name || '').toLowerCase(),
+    symbol: h => (h.liveSymbol || h.symbol || h.wkn || '').toLowerCase(),
+    qty: h => safe(h.qty),
+    price: h => safe(h.price),
+    value: h => safe(h.value),
+    gainEur: h => safe(h.gainEur),
+    gainPct: h => safe(h.gainPct),
+    day: h => safe(h.livePct),
+  }[key] || (h => safe(h.value));
+
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...(holdings || [])].sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (typeof x === 'string') return sign * x.localeCompare(y);
+    return sign * (x - y);
+  });
+}

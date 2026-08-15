@@ -79,10 +79,10 @@ export default function Ticker() {
 
   const statusLabel = status === 'live' ? 'ACTIVE' : status === 'stale' ? t('offline').toUpperCase() : 'INIT';
   const row = k => quotes.map((q, i) => (
-    <div className={`ticker__item ${updatedIndices.has(i) ? 'data-flash' : ''}`} key={k + i}>
+    <div className={`ticker__item ${updatedIndices.has(i) ? 'cx-flash' : ''}`} key={k + i}>
       <span className="ticker__label">{q.label}</span>
-      <span style={{ fontWeight: 700 }}>{fmtTkr(q.price, q.kind)}</span>
-      <span className={q.pct >= 0 ? 'up' : 'dn'}>
+      <span className="ticker__price">{fmtTkr(q.price, q.kind)}</span>
+      <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>
         {q.pct >= 0 ? '+' : ''}{fmtPct(q.pct)}
       </span>
     </div>
@@ -93,7 +93,7 @@ export default function Ticker() {
       <div className="ticker__head">
         <div className={`ticker__pip ticker__pip--${status}`} />
         <span>{t('market_watch')}</span>
-        <span style={{ opacity: 0.5, marginLeft: 8 }}>[{statusLabel}]</span>
+        <span className="ticker__status">{statusLabel}</span>
       </div>
       <div className="ticker__track">{row('a')}{row('b')}</div>
     </div>

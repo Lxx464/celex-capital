@@ -1,0 +1,156 @@
+import { useState, useMemo } from 'react';
+import { useLang } from '../context/LangCtx';
+import { useFmt } from '../context/CurrencyCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { safe } from '../lib/utils';
+
+const W = 600, H = 220;
+
+/** Slider plus an exact numeric field — a terminal never hides the number. */
+function Control({ label, value, onChange, min, max, step, suffix }) {
+  return (
+    <div className="s-sim__control">
+      <div className="s-sim__control-head">
+        <span className="row__label">{label}</span>
+        <span className="u-row s-sim__field">
+          <input
+            className="cx-input cx-input--num"
+            type="number"
+            value={value}
+            min={min}
+            max={max}
+            step={step}
+            onChange={e => {
+              const v = Number(e.target.value);
+              if (!Number.isNaN(v)) onChange(Math.min(max, Math.max(min, v)));
+            }}
+          />
+          <span className="u-ink-3 s-sim__suffix">{suffix}</span>
+        </span>
+      </div>
+      <input
+        className="s-sim__slider"
+        type="range"
+        aria-label={label}
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={e => onChange(Number(e.target.value))}
+      />
+    </div>
+  );
+}
+
+export default function SimulationScreen() {
+  const t = useLang();
+  const fmt = useFmt();
+  const { holdings } = usePortfolio();
+
+  const initialValue = useMemo(
+    () => (holdings || []).reduce((s, h) => s + safe(h.value), 0),
+    [holdings]
+  );
+
+  const [monthly, setMonthly] = useState(500);
+  const [divYield, setDivYield] = useState(3.5);
+  const [growth, setGrowth] = useState(6);
+  const [years, setYears] = useState(25);
+  const [reinvest, setReinvest] = useState(true);
+
+  const { points, finalWealth, finalContributions, finalDividends } = useMemo(() => {
+    let value = initialValue;
+    let invested = initialValue;
+    let dividends = 0;
+    const pts = [{ year: 0, wealth: value, contributions: invested }];
+    const rCap = growth / 100;
+    const rDiv = divYield / 100;
+
+    for (let y = 1; y <= years; y++) {
+      for (let m = 0; m < 12; m++) {
+        invested += monthly;
+        value += monthly;
+        value *= 1 + rCap / 12;
+        const payout = value * (rDiv / 12);
+        dividends += payout;
+        if (reinvest) value += payout;
+      }
+      pts.push({ year: y, wealth: value, contributions: invested });
+    }
+    return { points: pts, finalWealth: value, finalContributions: invested, finalDividends: dividends };
+  }, [initialValue, monthly, divYield, growth, years, reinvest]);
+
+  // Both series are euro amounts, so they share one axis.
+  const maxVal = Math.max(...points.map(p => p.wealth), 1);
+  const x = yr => (yr / years) * W;
+  const y = v => H - (v / maxVal) * (H - 16) - 8;
+
+  const wealthLine = points.map(p => `${x(p.year).toFixed(1)},${y(p.wealth).toFixed(1)}`).join(' ');
+  const contribLine = points.map(p => `${x(p.year).toFixed(1)},${y(p.contributions).toFixed(1)}`).join(' ');
+
+  return (
+    <>
+      <section className="cx-panel">
+        <div className="s-div__kpis">
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('sim_wealth')}</span>
+            <span className="kpibar__value" data-private>{fmt(finalWealth)}</span>
+          </div>
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('sim_contributions')}</span>
+            <span className="kpibar__value" data-private>{fmt(finalContributions)}</span>
+          </div>
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('sim_dividends')}</span>
+            <span className="kpibar__value" data-private>{fmt(finalDividends)}</span>
+          </div>
+        </div>
+      </section>
+
+      <div className="u-grid-2 s-sim__grid">
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('perf_title')} · {years} {t('years_short')}</h2>
+          </header>
+          <div className="cx-panel__body">
+            <svg className="s-sim__chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
+              <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              <polyline points={wealthLine} fill="none" stroke="var(--cat-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <ul className="chart-legend s-sim__legend">
+              <li className="chart-legend__item">
+                <span className="chart-legend__swatch s-sim__swatch--wealth" />
+                {t('sim_wealth')}
+              </li>
+              <li className="chart-legend__item">
+                <span className="chart-legend__swatch s-sim__swatch--contrib" />
+                {t('sim_contributions')}
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('settings_nav')}</h2>
+          </header>
+          <div className="cx-panel__body u-stack">
+            <Control label={t('sim_monthly')} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="€" />
+            <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%" />
+            <Control label={t('sim_growth')} value={growth} onChange={setGrowth} min={0} max={15} step={0.1} suffix="%" />
+            <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
+            <div className="row">
+              <span className="row__label">{t('sim_reinvest')}</span>
+              <button
+                className={`cx-switch${reinvest ? ' cx-switch--on' : ''}`}
+                onClick={() => setReinvest(!reinvest)}
+                aria-pressed={reinvest}
+                aria-label={t('sim_reinvest')}
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

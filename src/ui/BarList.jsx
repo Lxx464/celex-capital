@@ -1,0 +1,39 @@
+/**
+ * Sorted horizontal bars — the readable form for many categories.
+ * Every bar carries a direct value label, so identity is never colour-alone.
+ */
+export default function BarList({ segments, onSelect, selectedKey, formatValue }) {
+  const max = segments.reduce((m, s) => Math.max(m, s.pct), 0) || 1;
+
+  return (
+    <ul className="chart-bars">
+      {segments.map(seg => {
+        const dim = selectedKey && selectedKey !== seg.key;
+        return (
+          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}`}>
+            <button
+              className="chart-bars__hit"
+              onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}
+              aria-pressed={selectedKey === seg.key}
+            >
+              <span className="chart-bars__label">
+                <span className="chart-bars__swatch" style={{ background: seg.color }} />
+                {seg.label}
+              </span>
+              <span className="chart-bars__track">
+                <span
+                  className="chart-bars__fill"
+                  style={{ width: `${(seg.pct / max) * 100}%`, background: seg.color }}
+                />
+              </span>
+              <span className="chart-bars__value num">
+                {seg.pct.toFixed(1)}%
+                {formatValue && <span className="chart-bars__abs" data-private>{formatValue(seg.val)}</span>}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

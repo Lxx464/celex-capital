@@ -1,0 +1,229 @@
+@layer primitives {
+  /* ── Button ───────────────────────────────────────── */
+  .cx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: var(--control-h);
+    padding: 0 var(--s-3);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--ink-2);
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    white-space: nowrap;
+    transition: background var(--dur-fast) var(--ease),
+                border-color var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease);
+  }
+  .cx-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--line-hard); color: var(--ink-1); }
+  .cx-btn:active:not(:disabled) { background: var(--bg-active); }
+  .cx-btn:disabled { opacity: 0.4; }
+
+  .cx-btn--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink-on-accent);
+    font-weight: var(--fw-semibold);
+  }
+  .cx-btn--primary:hover:not(:disabled) { background: #FFFFFF; border-color: #FFFFFF; color: var(--ink-on-accent); }
+
+  .cx-btn--ghost { background: transparent; border-color: transparent; color: var(--ink-3); }
+  .cx-btn--ghost:hover:not(:disabled) { background: var(--bg-hover); border-color: transparent; color: var(--ink-1); }
+
+  .cx-btn--danger { color: var(--down); border-color: var(--line); }
+  .cx-btn--danger:hover:not(:disabled) { background: var(--down-soft); border-color: var(--down); color: var(--down); }
+
+  .cx-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    color: var(--ink-3);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .cx-iconbtn:hover { background: var(--bg-hover); color: var(--ink-1); }
+  .cx-iconbtn--on { color: var(--signal); background: var(--signal-soft); }
+
+  /* ── Panel ────────────────────────────────────────── */
+  .cx-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+  }
+  .cx-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    height: var(--contextbar-h);
+    padding: 0 var(--panel-gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  .cx-panel__title {
+    font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .cx-panel__body { padding: var(--panel-gutter); }
+  .cx-panel__body--flush { padding: 0; }
+
+  /* ── Input ────────────────────────────────────────── */
+  .cx-input {
+    height: var(--control-h);
+    width: 100%;
+    padding: 0 var(--s-3);
+    font-size: var(--text-sm);
+    color: var(--ink-1);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+  .cx-input::placeholder { color: var(--ink-3); }
+  .cx-input:focus-visible { border-color: var(--signal); outline: none; }
+  .cx-input--num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ── Segmented control ────────────────────────────── */
+  .cx-seg {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .cx-seg__btn {
+    height: calc(var(--control-h) - 6px);
+    padding: 0 var(--s-3);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--ink-3);
+    border-radius: var(--r-sm);
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .cx-seg__btn:hover { color: var(--ink-1); }
+  .cx-seg__btn--on { background: var(--bg-raised); color: var(--ink-1); }
+
+  /* ── Tag / badge ──────────────────────────────────── */
+  .cx-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    height: 18px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
+    color: var(--ink-2);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    letter-spacing: 0.02em;
+  }
+  .cx-tag--up { color: var(--up); background: var(--up-soft); border-color: transparent; }
+  .cx-tag--down { color: var(--down); background: var(--down-soft); border-color: transparent; }
+  .cx-tag--warn { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
+
+  /* ── Switch ───────────────────────────────────────── */
+  .cx-switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    flex: none;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-full);
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .cx-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    background: var(--ink-3);
+    border-radius: var(--r-full);
+    transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .cx-switch--on { background: var(--signal-soft); border-color: var(--signal); }
+  .cx-switch--on::after { transform: translateX(16px); background: var(--signal); }
+
+  /* ── Table ────────────────────────────────────────── */
+  .cx-table { width: 100%; font-size: var(--text-data); }
+  .cx-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: var(--control-h);
+    padding: 0 var(--cell-pad-x);
+    font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-align: left;
+    white-space: nowrap;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--line);
+  }
+  .cx-table th.is-num, .cx-table td.is-num { text-align: right; }
+  .cx-table th.is-sortable { cursor: pointer; user-select: none; }
+  .cx-table th.is-sortable:hover { color: var(--ink-1); }
+  .cx-table th .cx-sort {
+    display: inline-block;
+    width: 10px;
+    margin-left: 2px;
+    color: var(--signal);
+  }
+  .cx-table tbody td {
+    height: var(--row-h);
+    padding: 0 var(--cell-pad-x);
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--line-soft);
+    white-space: nowrap;
+  }
+  .cx-table tbody tr:hover td { background: var(--bg-hover); }
+  .cx-table tbody tr.is-selected td { background: var(--bg-active); }
+  .cx-table tbody tr.is-selected td:first-child { box-shadow: inset 2px 0 0 var(--signal); }
+  .cx-table tfoot td {
+    height: var(--row-h);
+    padding: 0 var(--cell-pad-x);
+    color: var(--ink-1);
+    font-weight: var(--fw-semibold);
+    background: var(--bg-raised);
+    border-top: 1px solid var(--line-hard);
+  }
+  .cx-table__primary { color: var(--ink-1); font-weight: var(--fw-medium); }
+  .cx-table__sub { color: var(--ink-3); font-size: var(--text-micro); font-family: var(--font-mono); }
+
+  /* Price update flash — the only decorative motion that carries meaning. */
+  @keyframes cx-flash { 0% { background: var(--signal-soft); } 100% { background: transparent; } }
+  .cx-flash { animation: cx-flash 160ms var(--ease); }
+
+  /* ── Spinner ──────────────────────────────────────── */
+  @keyframes cx-spin { to { transform: rotate(360deg); } }
+  .cx-spinner {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--line-hard);
+    border-top-color: var(--signal);
+    border-radius: var(--r-full);
+    animation: cx-spin 700ms linear infinite;
+  }
+
+  /* ── Empty / loading state ────────────────────────── */
+  .cx-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    padding: var(--s-16) var(--s-4);
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+}

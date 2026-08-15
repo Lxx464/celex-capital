@@ -1,0 +1,132 @@
+import { useState, useRef, useCallback } from 'react';
+import { UploadCloud, Play, Check, FileUp } from 'lucide-react';
+import { useLang } from '../context/LangCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { parsePortfolioCSV } from '../lib/csv';
+import FAQSection from '../components/FAQSection';
+
+const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
+
+export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
+  const t = useLang();
+  const { setHoldings } = usePortfolio();
+  const inputRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
+  const [step, setStep] = useState(-1);   // -1 = idle
+
+  /**
+   * Progress reflects real work. The previous implementation advanced the
+   * four steps on fixed 350/750/1150/1500 ms timers regardless of how long
+   * parsing actually took, showing fake progress after the work was done.
+   */
+  const loadFile = useCallback(file => {
+    if (!file) return;
+    setStep(0);
+    const reader = new FileReader();
+
+    reader.onload = e => {
+      setStep(1);
+      let parsed = [];
+      try {
+        parsed = parsePortfolioCSV(e.target.result);
+      } catch (err) {
+        console.error('[Import] parse failed', err);
+      }
+      setStep(2);
+
+      const stamp = new Date().toLocaleString('de-DE', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+
+      try {
+        localStorage.setItem('port_v2', JSON.stringify(parsed));
+        localStorage.setItem('port_synced', stamp);
+      } catch {}
+      setStep(3);
+
+      // One frame so the final step paints before the screen swaps out.
+      requestAnimationFrame(() => {
+        setHoldings(parsed, stamp);
+        setStep(-1);
+      });
+    };
+
+    reader.onerror = () => setStep(-1);
+    reader.readAsText(file, 'utf-8');
+  }, [setHoldings]);
+
+  const busy = step >= 0;
+
+  return (
+    <div className="s-import">
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".csv,text/csv,text/plain,application/vnd.ms-excel"
+        aria-label={t('import_csv')}
+        className="s-import__file"
+        onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
+      />
+
+      <div
+        className={`s-import__zone${dragging ? ' is-dragging' : ''}`}
+        onDragOver={e => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
+        onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
+      >
+        {dragging && (
+          <div className="s-import__overlay">
+            <FileUp size={32} strokeWidth={1.5} />
+            <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
+          </div>
+        )}
+
+        {busy && (
+          <div className="s-import__overlay">
+            <div className="cx-spinner" />
+            <span className="s-import__overlay-title">{t('processing_title')}</span>
+            <ol className="s-import__steps">
+              {STEP_KEYS.map((key, i) => (
+                <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
+                  <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
+                  {t(key)}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
+        <span className="s-import__title">{t('upload_drop_title')}</span>
+        <span className="s-import__hint">
+          <strong>{t('supported_brokers')}</strong> {t('broker_list')}
+        </span>
+      </div>
+
+      <div className="s-import__actions">
+        <button className="cx-btn cx-btn--primary" onClick={e => { e.stopPropagation(); inputRef.current && inputRef.current.click(); }}>
+          <UploadCloud size={14} strokeWidth={2} />
+          {t('import_btn')}
+        </button>
+        <button className="cx-btn" onClick={e => { e.stopPropagation(); onLoadDemo(); }}>
+          <Play size={13} strokeWidth={2} />
+          {t('demo_load')}
+        </button>
+        <button className="cx-btn cx-btn--ghost" onClick={e => { e.stopPropagation(); onOpenGuide(); }}>
+          {t('nav_guide')}
+        </button>
+      </div>
+      <p className="s-import__note">{t('demo_hint')}</p>
+
+      <ul className="s-import__features">
+        {[1, 2, 3, 4, 5, 6].map(n => (
+          <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
+        ))}
+      </ul>
+
+      <FAQSection />
+    </div>
+  );
+}
