@@ -1,5 +1,5 @@
+import { Dialog } from '../ui/Overlay';
 import { useLang, LangCtx } from '../context/LangCtx';
-import { X } from 'lucide-react';
 import { useState, useEffect, useContext } from 'react';
 import { CHANGELOG } from '../lib/changelog';
 
@@ -26,16 +26,8 @@ export default function ChangelogModal({ open, onClose }) {
   const activeLang = CHANGELOG.some(e => e.changes[lang]) ? lang : 'en';
 
   return (
-    <div className={`legal-modal-overlay ${isOpen ? 'legal-modal-overlay--open' : ''}`} onClick={onClose}>
-      <div className="legal-modal-container" onClick={e => e.stopPropagation()}>
-        <div className="legal-modal-header">
-          <button className="legal-modal-close" onClick={onClose}>
-            <X size={20} strokeWidth={2.5} />
-          </button>
-        </div>
-        <div className="legal-modal-body reader-style">
-          <h1 className="legal-title">{t('changelog')}</h1>
-          <div className="legal-divider" />
+    <Dialog open={isOpen} onClose={onClose} title={t('changelog')}>
+        <div className="reader-style">
           {CHANGELOG.map((entry, i) => (
             <section key={entry.version} className="legal-section">
               <h2 className="legal-heading">
@@ -51,7 +43,6 @@ export default function ChangelogModal({ open, onClose }) {
             </section>
           ))}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

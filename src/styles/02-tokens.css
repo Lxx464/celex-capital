@@ -1,0 +1,149 @@
+@layer tokens {
+  :root {
+    /* ── Substrate ───────────────────────────────────── */
+    --bg-void:   #06070B;
+    --bg-panel:  #0A0C12;
+    --bg-raised: #10131B;
+    --bg-sunken: #040508;
+    --bg-hover:  #141824;
+    --bg-active: #1A1F2E;
+
+    --line-soft: #12151D;
+    --line:      #1B1F2A;
+    --line-hard: #2A303F;
+
+    /* ── Ink (all >= 4.5:1 on --bg-void) ─────────────── */
+    --ink-1: #E8E6E1;   /* 16.14:1 */
+    --ink-2: #A2A7B4;   /*  8.36:1 */
+    --ink-3: #767C8B;   /*  4.82:1 */
+    --ink-on-accent: #06070B;
+
+    /* ── Reserved signal colours ─────────────────────── */
+    --up:      #34D88E;  /* 10.89:1 */
+    --down:    #FF5C61;  /*  6.67:1 */
+    --flat:    #8A8F9E;  /*  6.24:1 */
+    --warning: #FFCB57;  /* 13.36:1 */
+    --signal:  #6E8BFF;  /*  6.52:1 */
+
+    --up-soft:      rgba(52, 216, 142, 0.12);
+    --down-soft:    rgba(255, 92, 97, 0.12);
+    --warning-soft: rgba(255, 203, 87, 0.12);
+    --signal-soft:  rgba(110, 139, 255, 0.14);
+
+    /* ── Categorical palette ─────────────────────────────
+       Validated dark / surface #06070B / --pairs all: ALL PASS.
+       Red + green hue ranges excluded so signal colours stay
+       reserved. Series 7+ folds into "Other" — never generated. */
+    --cat-1: #0095FC;  /* azure   */
+    --cat-2: #4F50DE;  /* indigo  */
+    --cat-3: #982F93;  /* magenta */
+    --cat-4: #00998A;  /* teal    */
+    --cat-5: #A28D00;  /* gold    */
+    --cat-6: #9D4700;  /* rust    */
+    --cat-other: #4A5060;
+
+    /* ── Sequential ramp (dividend heatmap), single hue ── */
+    --seq-0: #14161C;
+    --seq-1: #3A3110;
+    --seq-2: #5C4B14;
+    --seq-3: #7E6717;
+    --seq-4: #A28D00;
+    --seq-5: #C9AE1C;
+
+    /* ── Brand ───────────────────────────────────────── */
+    --celex-navy: #141938;
+    --celex-cream: #F1EBDD;
+    --accent: var(--celex-cream);
+
+    /* ── Typography ──────────────────────────────────── */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+
+    --text-display: 32px;
+    --text-h1: 20px;
+    --text-h2: 16px;
+    --text-h3: 14px;
+    --text-body: 13px;
+    --text-sm: 12px;
+    --text-label: 11px;
+    --text-micro: 10px;
+
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+
+    --lh-tight: 1.15;
+    --lh-normal: 1.5;
+    --ls-label: 0.1em;
+    --ls-tight: -0.01em;
+
+    /* ── Spacing (4px grid) ──────────────────────────── */
+    --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+    --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+    --s-12: 48px; --s-16: 64px;
+
+    /* ── Shape ───────────────────────────────────────── */
+    --r-sm: 2px;
+    --r-md: 4px;
+    --r-lg: 6px;
+    --r-full: 999px;
+
+    /* ── Elevation (overlays only) ───────────────────── */
+    --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.6);
+    --scrim: rgba(3, 4, 7, 0.72);
+
+    /* ── Shell metrics ───────────────────────────────── */
+    --sidebar-w: 200px;
+    --statusbar-h: 28px;
+    --kpi-h: 60px;
+    --contextbar-h: 40px;
+    --content-max: 1440px;
+    --drawer-w: 380px;
+
+    /* ── Motion ──────────────────────────────────────── */
+    --dur-fast: 90ms;
+    --dur: 160ms;
+    --dur-slow: 240ms;
+    --ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+    /* ── Density axis — the only four tokens that switch ── */
+    --row-h: 40px;
+    --cell-pad-x: 12px;
+    --text-data: 13px;
+    --panel-gutter: 16px;
+
+    /* derived control sizes */
+    --control-h: 30px;
+    --control-h-sm: 24px;
+  }
+
+  :root[data-density='compact'] {
+    --row-h: 28px;
+    --cell-pad-x: 8px;
+    --text-data: 12px;
+    --panel-gutter: 10px;
+    --control-h: 26px;
+    --control-h-sm: 22px;
+  }
+
+  /* Mobile is always comfortable — the compact grid is not
+     usable at touch target sizes. */
+  @media (max-width: 599px) {
+    :root[data-density='compact'] {
+      --row-h: 40px;
+      --cell-pad-x: 12px;
+      --text-data: 13px;
+      --panel-gutter: 16px;
+      --control-h: 34px;
+      --control-h-sm: 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-fast: 1ms;
+      --dur: 1ms;
+      --dur-slow: 1ms;
+    }
+  }
+}

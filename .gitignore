@@ -21,3 +21,4 @@ npm-debug.log*
 # Playwright screenshots and test results
 tests/*.png
 test-results/
+.claude/worktrees/

@@ -2,7 +2,8 @@ import { useState, useContext } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../lib/brokerGuides';
-import { ChevronRight, X, Copy, Check } from 'lucide-react';
+import { ChevronRight, Copy, Check } from 'lucide-react';
+import { Drawer } from '../ui/Overlay';
 
 const BROKER_DOMAINS = {
   zero: 'finanzen.net',
@@ -132,14 +133,7 @@ export default function GuidePanel({ open, onClose }) {
   const brokers = BROKER_GUIDES.filter(b => b.cat === tab);
 
   return (
-    <>
-      <div className={`sheet-backdrop${open ? ' sheet-backdrop--open' : ''}`} onClick={onClose} />
-      <div className={`settings-sheet guide-panel${open ? ' settings-sheet--open' : ''}`}>
-        <div className="settings-sheet__handle" />
-        <div className="settings-sheet__header">
-          <span className="settings-sheet__title">{t('guide_title')}</span>
-          <button className="settings-sheet__close" onClick={onClose} aria-label="Close"><X size={20} /></button>
-        </div>
+      <Drawer open={open} onClose={onClose} title={t('guide_title')}>
         
         <div className="s-section s-section--flush-bottom">
           <div className="cx-seg cx-seg--full">
@@ -164,7 +158,7 @@ export default function GuidePanel({ open, onClose }) {
           </div>
         </div>
 
-        <Accordion.Root type="single" collapsible className="guide-body settings-sheet__body">
+        <Accordion.Root type="single" collapsible className="guide-body">
           {brokers.map(b => {
             const steps = lang === 'en' ? b.en : b.de;
             const note = lang === 'en' ? b.noteEN : b.noteDE;
@@ -200,7 +194,6 @@ export default function GuidePanel({ open, onClose }) {
             );
           })}
         </Accordion.Root>
-      </div>
-    </>
+      </Drawer>
   );
 }

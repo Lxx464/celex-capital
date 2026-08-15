@@ -1,5 +1,8 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
+/** Newest release version, shown in the status bar. */
+export const APP_VERSION = '19';
+
 export const CHANGELOG = [
   {
     version: 'v19',

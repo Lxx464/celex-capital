@@ -1,0 +1,25 @@
+/* Celex Terminal — stylesheet entry point.
+   Cascade order is declared once here so file order never matters.
+   `legacy` is declared FIRST, which makes it the weakest layer: the
+   pre-redesign stylesheet lives there and loses to every new rule.
+   It shrinks to zero as screens migrate, then the file is deleted. */
+@layer legacy, reset, tokens, base, primitives, layout, screens, utilities;
+
+@import './00-fonts.css';
+@import './01-reset.css';
+@import './02-tokens.css';
+@import './03-base.css';
+@import './04-primitives.css';
+@import './05-layout.css';
+@import './06-screens/import.css';
+@import './06-screens/positions.css';
+@import './06-screens/overview.css';
+@import './06-screens/allocation.css';
+@import './06-screens/charts.css';
+@import './06-screens/dividends.css';
+@import './06-screens/simulation.css';
+@import './06-screens/news.css';
+@import './06-screens/history.css';
+@import './06-screens/shortcuts.css';
+@import './07-utilities.css';
+@import './99-legacy.css';

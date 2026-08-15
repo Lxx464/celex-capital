@@ -1,3 +1,4 @@
+import { Drawer } from '../ui/Overlay';
 import { useState, useContext } from 'react';
 import { LangCtx } from '../context/LangCtx';
 import { X, MessageSquare, Check, Clipboard, Mail, Loader2 } from 'lucide-react';
@@ -146,18 +147,8 @@ export default function FeedbackPanel({ open, onClose, settings }) {
   };
 
   return (
-    <>
-      <div className={`sheet-backdrop${open ? ' sheet-backdrop--open' : ''}`} onClick={onClose} />
-      <div className={`settings-sheet settings-sheet--elevated${open ? ' settings-sheet--open' : ''}`}>
-        <div className="settings-sheet__header">
-          <span className="settings-sheet__title settings-sheet__title--icon">
-            <MessageSquare size={20} className="feedback-icon--signal" />
-            {text.feedback_title}
-          </span>
-          <button className="settings-sheet__close" onClick={onClose} aria-label="Close" disabled={sending}><X size={20} /></button>
-        </div>
-
-        <div className="settings-sheet__body">
+      <Drawer open={open} onClose={onClose} title={text.feedback_title}>
+        <div>
           {submitted ? (
             <div className="feedback-success">
               <div className="feedback-success__icon">
@@ -293,7 +284,6 @@ export default function FeedbackPanel({ open, onClose, settings }) {
             </form>
           )}
         </div>
-      </div>
-    </>
+      </Drawer>
   );
 }

@@ -1,0 +1,114 @@
+import { useState, useEffect, useMemo } from 'react';
+import { fetchHistory, parallelMap, isinToSymbol } from './market';
+import { safe } from './utils';
+
+/**
+ * Dividend history, yields and the projected monthly distribution.
+ * Lifted out of DividendenTab so the screen only renders.
+ */
+export function useDividends(holdings) {
+  const [divData, setDivData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!holdings || !holdings.length) return;
+    let alive = true;
+    setLoading(true);
+    (async () => {
+      const results = await parallelMap(holdings, 3, async h => {
+        // Proactive symbol resolution
+        let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+        if (!sym || sym === '__NONE__') {
+          sym = await isinToSymbol(h.isin || h.wkn || h.name);
+        }
+        if (!sym || sym === '__NONE__') return null;
+
+        const hist = await fetchHistory(sym, '1y').catch(() => null);
+        if (!hist) return null;
+        
+        const qty = safe(h.qty);
+        const annualDiv = safe(hist.annualDiv);
+        const divYield = safe(hist.divYield);
+        const lastDivs = (hist.dividends || []).sort((a,b) => (b.date||0)-(a.date||0));
+        
+        let freq = 'freq_annual';
+        if (lastDivs.length >= 12) freq = 'freq_monthly';
+        else if (lastDivs.length >= 4) freq = 'freq_quarterly';
+        else if (lastDivs.length >= 2) freq = 'freq_semi';
+
+        return { 
+          name: h.name, sym, qty, val: safe(h.value), isin: h.isin,
+          annualDiv, divYield, lastDivs: lastDivs.slice(0, 4), 
+          annualTotal: qty * annualDiv, freq
+        };
+      });
+      if (!alive) return;
+      setDivData(
+        results
+          .filter(r => r && (r.annualTotal > 0 || r.lastDivs.length > 0))
+          .sort((a,b) => b.annualTotal - a.annualTotal)
+      );
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, [holdings]);
+
+  const { totalAnnual, avgYield, monthlyDist, nextPayout, monthCounts } = useMemo(() => {
+    const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0) || 1;
+    const annualTotal = divData.reduce((s, d) => s + d.annualTotal, 0);
+    const weightedYield = divData.reduce((s, d) => s + (d.divYield * (d.val / totalValue)), 0);
+    
+    // Monthly Distribution
+    const dist = new Array(12).fill(0);
+    const counts = new Array(12).fill(0);
+    divData.forEach(d => {
+      d.lastDivs.forEach(div => {
+        const month = new Date(div.date * 1000).getMonth();
+        if (d.freq === 'freq_quarterly') {
+          for(let i=0; i<4; i++) {
+            const m = (month + i*3) % 12;
+            dist[m] += (d.annualTotal / 4);
+            counts[m]++;
+          }
+        } else if (d.freq === 'freq_monthly') {
+          for(let i=0; i<12; i++) {
+            dist[i] += (d.annualTotal / 12);
+            counts[i]++;
+          }
+        } else if (d.freq === 'freq_semi') {
+          for(let i=0; i<2; i++) {
+            const m = (month + i*6) % 12;
+            dist[m] += (d.annualTotal / 2);
+            counts[m]++;
+          }
+        } else {
+          dist[month] += d.annualTotal;
+          counts[month]++;
+        }
+      });
+    });
+
+    // Find next payout (naive)
+    const nowMonth = new Date().getMonth();
+    let nextM = -1, nextAmt = 0;
+    for (let i = 1; i <= 12; i++) {
+      const m = (nowMonth + i) % 12;
+      if (dist[m] > 0) {
+        nextM = m;
+        nextAmt = dist[m];
+        break;
+      }
+    }
+
+    return { 
+      totalAnnual: annualTotal, 
+      avgYield: weightedYield * 100, 
+      monthlyDist: dist,
+      nextPayout: nextM !== -1 ? { month: nextM, amount: nextAmt } : null,
+      monthCounts: counts
+    };
+  }, [divData, holdings]);
+
+
+  return { divData, loading, totalAnnual, avgYield, monthlyDist, nextPayout, monthCounts };
+}

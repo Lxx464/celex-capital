@@ -1,0 +1,152 @@
+import { useState, useMemo } from 'react';
+import { RefreshCw, X } from 'lucide-react';
+import { useLang } from '../context/LangCtx';
+import { useFmt } from '../context/CurrencyCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { useInsights, toSegments } from '../lib/useInsights';
+import { classifyAsset } from '../lib/assetClass';
+import { safe, fmtLabel } from '../lib/utils';
+import Donut from '../ui/Donut';
+import BarList from '../ui/BarList';
+
+export default function AllocationScreen() {
+  const t = useLang();
+  const fmt = useFmt();
+  const { holdings, metrics } = usePortfolio();
+  const { sectors, regions, enriched, loading, refresh } = useInsights(holdings);
+  const [drill, setDrill] = useState(null);   // { type, key }
+
+  const label = key => fmtLabel(key, t);
+
+  const classSegments = useMemo(() => {
+    const map = {};
+    (holdings || []).forEach(h => {
+      const cls = classifyAsset(h);
+      map[cls] = (map[cls] || 0) + safe(h.value);
+    });
+    return toSegments(map, k => t(k));
+  }, [holdings, t]);
+
+  const sectorSegments = useMemo(() => toSegments(sectors, label), [sectors, t]);
+  const regionSegments = useMemo(() => toSegments(regions, label), [regions, t]);
+
+  const drilldown = useMemo(() => {
+    if (!drill) return null;
+    const { type, key } = drill;
+    const list = type === 'class'
+      ? enriched.filter(h => classifyAsset(h) === key)
+      : type === 'sector'
+        ? enriched.filter(h => h.sector === key)
+        : enriched.filter(h => h.regionBreakdown && h.regionBreakdown[key] > 0);
+
+    const rows = list.map(h => ({
+      h,
+      value: type === 'region' ? safe(h.value) * (h.regionBreakdown[key] || 0) : safe(h.value),
+    })).sort((a, b) => b.value - a.value);
+
+    const total = rows.reduce((s, r) => s + r.value, 0) || 1;
+    return { rows, total, type, key };
+  }, [drill, enriched]);
+
+  const select = (type) => (key) => setDrill(key ? { type, key } : null);
+  const selectedFor = type => (drill && drill.type === type ? drill.key : null);
+
+  return (
+    <>
+      <section className="cx-panel">
+        <header className="cx-panel__head">
+          <h2 className="cx-panel__title">{t('asset_alloc')}</h2>
+        </header>
+        <div className="cx-panel__body s-alloc__classes">
+          <Donut
+            segments={classSegments}
+            centerLabel={t('alloc_lbl')}
+            centerValue={fmt(metrics.totalValue)}
+            onSelect={select('class')}
+            selectedKey={selectedFor('class')}
+          />
+          <ul className="chart-legend s-alloc__legend">
+            {classSegments.map(seg => (
+              <li key={seg.key} className="chart-legend__item">
+                <span className="chart-legend__swatch" style={{ background: seg.color }} />
+                {seg.label}
+                <span className="chart-legend__value">{seg.pct.toFixed(1)}%</span>
+                <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="u-grid-2">
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('sectors')}</h2>
+            {loading && <div className="cx-spinner" />}
+          </header>
+          <div className="cx-panel__body cx-panel__body--flush s-alloc__bars">
+            {sectorSegments.length
+              ? <BarList segments={sectorSegments} onSelect={select('sector')} selectedKey={selectedFor('sector')} formatValue={fmt} />
+              : <div className="cx-empty">{t('no_sector_data')}</div>}
+          </div>
+        </section>
+
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('regions')}</h2>
+          </header>
+          <div className="cx-panel__body cx-panel__body--flush s-alloc__bars">
+            {regionSegments.length
+              ? <BarList segments={regionSegments} onSelect={select('region')} selectedKey={selectedFor('region')} formatValue={fmt} />
+              : <div className="cx-empty">{t('no_sector_data')}</div>}
+          </div>
+        </section>
+      </div>
+
+      {drilldown && (
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">
+              {t(drilldown.type === 'sector' ? 'sectors' : drilldown.type === 'region' ? 'regions' : 'asset_alloc')}
+              {' / '}
+              {label(drilldown.key)}
+            </h2>
+            <button className="cx-btn cx-btn--ghost" onClick={() => setDrill(null)}>
+              <X size={12} strokeWidth={2} /> {t('close')}
+            </button>
+          </header>
+          <div className="cx-panel__body cx-panel__body--flush">
+            <table className="cx-table">
+              <thead>
+                <tr>
+                  <th>{t('col_pos')}</th>
+                  <th className="is-num">{t('col_value')}</th>
+                  <th className="is-num">{t('alloc_lbl')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {drilldown.rows.map(({ h, value }) => (
+                  <tr key={h.isin || h.name}>
+                    <td>
+                      <span className="cx-table__primary">{h.name}</span>
+                      <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
+                    </td>
+                    <td className="is-num num" data-private>{fmt(value)}</td>
+                    <td className="is-num num cx-table__primary">{((value / drilldown.total) * 100).toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <div className="s-alloc__foot">
+        <span className="u-ink-3">{t('sec_note')}</span>
+        <button className="cx-btn cx-btn--ghost" onClick={refresh}>
+          <RefreshCw size={12} strokeWidth={2} /> {t('reload_sec')}
+        </button>
+      </div>
+    </>
+  );
+}

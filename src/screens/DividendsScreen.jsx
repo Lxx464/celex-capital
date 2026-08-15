@@ -1,0 +1,135 @@
+import { useLang } from '../context/LangCtx';
+import { useFmt } from '../context/CurrencyCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { useDividends } from '../lib/useDividends';
+import { safe } from '../lib/utils';
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/* Sequential ramp, one hue — never opacity stepping.
+   Dark-end ramp only: the cells carry light text, so the top step must
+   stay dark enough for it. seq-4/5 are reserved for marks, not fills. */
+const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)'];
+
+function seqStep(value, max) {
+  if (!value) return SEQ[0];
+  const idx = Math.min(SEQ.length - 1, Math.max(1, Math.ceil((value / max) * (SEQ.length - 1))));
+  return SEQ[idx];
+}
+
+export default function DividendsScreen() {
+  const t = useLang();
+  const fmt = useFmt();
+  const { holdings } = usePortfolio();
+  const { divData, loading, totalAnnual, avgYield, monthlyDist, nextPayout } = useDividends(holdings);
+
+  if (loading && !divData.length) return <div className="cx-empty"><div className="cx-spinner" />{t('syncing_data')}</div>;
+  if (!divData.length) return <div className="cx-empty">{t('div_empty')}</div>;
+
+  const max = Math.max(...monthlyDist, 1);
+
+  return (
+    <>
+      <section className="cx-panel">
+        <div className="s-div__kpis">
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('annual_dividends')}</span>
+            <span className="kpibar__value" data-private>{fmt(totalAnnual)}</span>
+          </div>
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('avg_yield')}</span>
+            <span className="kpibar__value">{avgYield.toFixed(2)}%</span>
+          </div>
+          <div className="s-div__kpi">
+            <span className="kpibar__label">{t('next_payout')}</span>
+            <span className="kpibar__value">
+              {nextPayout
+                ? <>{t('month_' + MONTHS[nextPayout.month])} <span data-private>{fmt(nextPayout.amount)}</span></>
+                : '—'}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="u-grid-2">
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('history')}</h2>
+          </header>
+          <div className="cx-panel__body">
+            <div className="s-div__bars">
+              {monthlyDist.map((v, i) => (
+                <div key={i} className="s-div__bar-col" title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}>
+                  <span className="s-div__bar-track">
+                    <span className="s-div__bar-fill" style={{ height: `${(v / max) * 100}%` }} />
+                  </span>
+                  <span className="s-div__bar-label">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="cx-panel">
+          <header className="cx-panel__head">
+            <h2 className="cx-panel__title">{t('heatmap_title')}</h2>
+          </header>
+          <div className="cx-panel__body">
+            <div className="s-div__heatmap">
+              {monthlyDist.map((v, i) => (
+                <div
+                  key={i}
+                  className="s-div__cell"
+                  style={{ background: seqStep(v, max) }}
+                  title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                >
+                  <span className="s-div__cell-month">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
+                  <span className="s-div__cell-value num" data-private>{v > 0 ? fmt(v) : '—'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="cx-panel">
+        <header className="cx-panel__head">
+          <h2 className="cx-panel__title">{t('nav_dividends')} · {divData.length}</h2>
+        </header>
+        <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+          <table className="cx-table">
+            <thead>
+              <tr>
+                <th>{t('col_pos')}</th>
+                <th className="is-num">{t('col_freq')}</th>
+                <th className="is-num">{t('yield_lbl')}</th>
+                <th className="is-num">{t('per_share')}</th>
+                <th className="is-num">{t('col_amount')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {divData.map(d => (
+                <tr key={d.isin || d.name}>
+                  <td>
+                    <span className="cx-table__primary">{d.name}</span>
+                    <span className="cx-table__sub s-pos__isin">{d.isin || d.sym || ''}</span>
+                  </td>
+                  <td className="is-num">{t(d.freq)}</td>
+                  <td className="is-num num">{(safe(d.divYield) * 100).toFixed(2)}%</td>
+                  <td className="is-num num" data-private>{fmt(safe(d.annualDiv))}</td>
+                  <td className="is-num num cx-table__primary" data-private>{fmt(safe(d.annualTotal))}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={4}>{t('total_row')}</td>
+                <td className="is-num num" data-private>{fmt(totalAnnual)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

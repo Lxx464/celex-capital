@@ -1,0 +1,19 @@
+@layer utilities {
+  /* Directional value colouring lives in the top layer so it wins over
+     component text colours (e.g. .cx-table td). `.is-flat` is deliberate:
+     an exact 0.00 is neither a gain nor a loss and must not render green. */
+  .is-up   { color: var(--up); }
+  .is-down { color: var(--down); }
+  .is-flat { color: var(--flat); }
+
+  .u-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
+  .u-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+  .u-stack { display: flex; flex-direction: column; gap: var(--s-3); }
+  .u-row { display: flex; align-items: center; gap: var(--s-2); }
+  .u-spacer { flex: 1; }
+  .u-scroll-x { overflow-x: auto; }
+  .u-ink-2 { color: var(--ink-2); }
+  .u-ink-3 { color: var(--ink-3); }
+  .u-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+  @media (max-width: 1023px) { .u-grid-2, .u-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+}

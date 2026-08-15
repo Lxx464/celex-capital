@@ -1,3 +1,4 @@
+@layer legacy {
 /* ── Design System Tokens (Celex Strategy v1) ─────────────────────── */
 
 :root {
@@ -533,8 +534,8 @@ h1, h2, h3, h4, h5, h6 {
 .pm-pnl__sub--up { color: var(--up); }
 .pm-pnl__sub--dn { color: var(--down); }
 
-/* !important: must beat .pm-copy-wrapper:hover .pm-ticker-badge's higher-specificity hover state */
-.pm-ticker-badge--copied { color: var(--up) !important; font-weight: 700 !important; }
+/*: must beat .pm-copy-wrapper:hover .pm-ticker-badge's higher-specificity hover state */
+.pm-ticker-badge--copied { color: var(--up); font-weight: 700; }
 .pm-copy-wrapper { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 0; background: none; border: none; font: inherit; outline: none; text-align: left; color: inherit; }
 .pm-copy-icon   { opacity: 0; color: var(--text-secondary); transition: opacity var(--ease-out-soft) 160ms; }
 .pm-copy-wrapper:hover .pm-copy-icon   { opacity: 0.6; }
@@ -1620,9 +1621,9 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-tertiary); cursor: pointer; transition: color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 .chart-pill:hover { color: var(--text-primary); background: var(--bg-raised); }
-/* !important: must beat .chart-pill:hover's higher-specificity color when an active pill is hovered */
+/*: must beat .chart-pill:hover's higher-specificity color when an active pill is hovered */
 .chart-pill--on {
-  background: var(--text-primary); color: var(--bg-base) !important; border-color: transparent;
+  background: var(--text-primary); color: var(--bg-base); border-color: transparent;
   box-shadow: var(--shadow-sm);
 }
 
@@ -1634,8 +1635,8 @@ h1, h2, h3, h4, h5, h6 {
 .news-breaking-toggle { display: flex; gap: 4px; flex-shrink: 0; }
 .news-filter-pill { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; border: 1px solid transparent; background: var(--bg-raised); color: var(--text-tertiary); cursor: pointer; transition: color 0.15s, background 0.15s; }
 .news-filter-pill:hover { color: var(--text-primary); }
-/* !important: must beat .news-filter-pill:hover's higher-specificity color when an active pill is hovered */
-.news-filter-pill--on { background: var(--text-primary); color: var(--bg-base) !important; box-shadow: var(--shadow-sm); }
+/*: must beat .news-filter-pill:hover's higher-specificity color when an active pill is hovered */
+.news-filter-pill--on { background: var(--text-primary); color: var(--bg-base); box-shadow: var(--shadow-sm); }
 @keyframes chartFadeIn { from { opacity: 0; } to { opacity: 1; } }
 .chart-svg { animation: chartFadeIn 0.28s ease; width: 100%; height: 160px; display: block; cursor: crosshair; }
 .chart-svg--sim { height: 180px; cursor: default; }
@@ -1882,8 +1883,8 @@ h1, h2, h3, h4, h5, h6 {
   cursor: pointer;
 }
 .div-bar-container:hover .div-bar-fill {
-  /* !important: overrides the per-bar inline opacity set from data (isHighest) */
-  opacity: 0.8 !important;
+  /*: overrides the per-bar inline opacity set from data (isHighest) */
+  opacity: 0.8;
 }
 
 .heatmap-cell {
@@ -1900,6 +1901,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 .heatmap-cell:hover {
   transform: scale(1.05);
-  /* !important: overrides the per-cell inline border-color set from data intensity */
-  border-color: var(--signal) !important;
+  /*: overrides the per-cell inline border-color set from data intensity */
+  border-color: var(--signal);
+}
+
 }

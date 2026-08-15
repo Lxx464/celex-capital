@@ -1,5 +1,5 @@
 import { useLang } from '../context/LangCtx';
-import { eur, safe, maskStyle } from '../lib/utils';
+import { eur, safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { ChevronDown } from 'lucide-react';
@@ -22,7 +22,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
           </div>
         </div>
         <div className="h-card__right">
-          <div className="h-card__val"><span style={maskStyle(isPrivacyMode)}>{fmt(h.value)}</span></div>
+          <div className="h-card__val"><span data-private>{fmt(h.value)}</span></div>
           <div className={`h-card__pct ${up ? 'up' : 'dn'}`}>{up ? '+' : ''}{safe(h.gainPct).toFixed(2)}%</div>
         </div>
         <div className="h-card__chev"><ChevronDown size={14} /></div>
@@ -32,11 +32,11 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
       </div>
       <div className="h-detail">
         <div className="h-detail__inner">
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('qty')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{safe(h.qty)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{fmt(h.buyPrice)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{h.isLive ? t('live_price_lbl') : t('csv_price_lbl')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{fmt(h.price)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num"><span style={maskStyle(isPrivacyMode)}>{fmt(h.buyCost)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${up ? 'up' : 'dn'}`}><span style={maskStyle(isPrivacyMode)}>{up ? '+' : ''}{fmt(h.gainEur)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('qty')}</div><div className="h-detail__num"><span data-private>{safe(h.qty)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyPrice)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{h.isLive ? t('live_price_lbl') : t('csv_price_lbl')}</div><div className="h-detail__num"><span data-private>{fmt(h.price)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyCost)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${up ? 'up' : 'dn'}`}><span data-private>{up ? '+' : ''}{fmt(h.gainEur)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
         </div>
