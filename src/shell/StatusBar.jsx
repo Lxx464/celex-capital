@@ -6,7 +6,7 @@ import { APP_VERSION } from '../lib/changelog';
 
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
 
-export default function StatusBar({ density, onToggleDensity, currency, syncedAt }) {
+export default function StatusBar({ density, onToggleDensity, currency, syncedAt, onOpenLegal, onOpenChangelog }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, updatedAt, metrics, refresh, hasData } = usePortfolio();
@@ -55,7 +55,10 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
       </button>
 
       <span className="statusbar__item">{currency}</span>
-      <span className="statusbar__item">v{APP_VERSION}</span>
+
+      <button className="statusbar__btn" onClick={() => onOpenLegal('privacy')}>{t('privacy_policy')}</button>
+      <button className="statusbar__btn" onClick={() => onOpenLegal('imprint')}>{t('imprint')}</button>
+      <button className="statusbar__btn statusbar__version" onClick={onOpenChangelog}>v{APP_VERSION}</button>
     </div>
   );
 }

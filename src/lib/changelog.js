@@ -1,9 +1,42 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '19';
+export const APP_VERSION = '20';
 
 export const CHANGELOG = [
+  {
+    version: 'v20',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Komplettes Redesign: dichtes Terminal-Layout mit Sidebar, dauerhafter Kennzahlenleiste und Statusleiste',
+        'Positionen sind jetzt ein eigener Bildschirm mit sortierbaren Spalten, Suche und Summenzeile',
+        'Umschaltbare Anzeigedichte (komfortabel/kompakt) und Tastenkürzel 1–7, p, d, r, ?',
+        'Sektoren und Regionen als sortierte Balken statt Donut — deutlich besser ablesbar',
+        'Schriften werden selbst ausgeliefert, Broker-Logos lokal gezeichnet: keine Anfragen mehr an Google',
+        'Kursänderung von exakt 0,00 wird nicht länger grün dargestellt',
+        'Heller Modus entfernt; Einstellungen werden automatisch übernommen',
+      ],
+      en: [
+        'Complete redesign: dense terminal layout with a sidebar, a persistent KPI bar and a status bar',
+        'Positions is now its own screen with sortable columns, search and a totals row',
+        'Switchable display density (comfortable/compact) and keyboard shortcuts 1–7, p, d, r, ?',
+        'Sectors and regions render as sorted bars instead of donuts — far easier to read',
+        'Fonts are self-hosted and broker logos drawn locally: no more requests to Google',
+        'A price change of exactly 0.00 no longer renders green',
+        'Light mode removed; existing settings are migrated automatically',
+      ],
+      zh: [
+        '全面重新设计：密集终端布局，含侧边栏、常驻指标栏和状态栏',
+        '“持仓”成为独立页面，支持列排序、搜索与合计行',
+        '可切换显示密度（舒适/紧凑），并支持快捷键 1–7、p、d、r、?',
+        '行业与地区改用排序条形图替代环形图，更易读',
+        '字体自托管、券商图标本地绘制：不再向 Google 发送请求',
+        '涨跌幅恰好为 0.00 时不再显示为绿色',
+        '移除浅色模式；原有设置会自动迁移',
+      ],
+    },
+  },
   {
     version: 'v19',
     date: '2026-06-23',

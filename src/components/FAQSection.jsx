@@ -10,7 +10,7 @@ function FAQItem({ question, answer, index }) {
 
   return (
     <div className={`faq-item${open ? ' faq-item--open' : ''}`}>
-      <h3 style={{ margin: 0, font: 'inherit' }}>
+      <h3 className="faq-heading">
         <button
           id={triggerId}
           type="button"
