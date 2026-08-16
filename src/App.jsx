@@ -238,12 +238,8 @@ export default function App() {
       d: toggleDensity,
       r: () => live.refresh(),
       '?': () => setOverlay('shortcuts'),
-      k: e => {
-        if (e && (e.metaKey || e.ctrlKey)) {
-          e.preventDefault();
-          setOverlay(o => o === 'command' ? null : 'command');
-        }
-      },
+      'cmd+k': () => setOverlay(o => o === 'command' ? null : 'command'),
+      'ctrl+k': () => setOverlay(o => o === 'command' ? null : 'command'),
       Escape: () => setOverlay(null),
     };
     SCREENS.forEach((id, i) => { map[String(i + 1)] = () => go(id); });
