@@ -1,9 +1,24 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '23';
+export const APP_VERSION = '24';
 
 export const CHANGELOG = [
+  {
+    version: 'v24',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Broker-Logos in der Anleitung werden jetzt über den Google Favicon Dienst geladen',
+      ],
+      en: [
+        'Broker icons in the setup guide are now fetched via Google Favicons API',
+      ],
+      zh: [
+        '指南中的券商图标现已通过 Google Favicon 服务加载',
+      ],
+    },
+  },
   {
     version: 'v23',
     date: '2026-08-16',
