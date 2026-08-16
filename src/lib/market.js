@@ -91,10 +91,10 @@ export function convertToEur(price, currency) {
   if (currency === 'USD') return latestEurUsd > 0 ? price / latestEurUsd : null;
   if (currency === 'GBp' || currency === 'GBX') {
     const gbp = price / 100;
-    return (latestEurUsd > 0 && latestGbpUsd > 0) ? gbp / (latestGbpUsd / latestEurUsd) : null;
+    return (latestEurUsd > 0 && latestGbpUsd > 0) ? gbp * (latestGbpUsd / latestEurUsd) : null;
   }
   if (currency === 'GBP') {
-    return (latestEurUsd > 0 && latestGbpUsd > 0) ? price / (latestGbpUsd / latestEurUsd) : null;
+    return (latestEurUsd > 0 && latestGbpUsd > 0) ? price * (latestGbpUsd / latestEurUsd) : null;
   }
   return null;
 }

@@ -62,30 +62,31 @@ export function useDividends(holdings) {
     const dist = new Array(12).fill(0);
     const counts = new Array(12).fill(0);
     divData.forEach(d => {
-      d.lastDivs.forEach(div => {
-        const month = new Date(div.date * 1000).getMonth();
-        if (d.freq === 'freq_quarterly') {
-          for(let i=0; i<4; i++) {
-            const m = (month + i*3) % 12;
-            dist[m] += (d.annualTotal / 4);
-            counts[m]++;
-          }
-        } else if (d.freq === 'freq_monthly') {
-          for(let i=0; i<12; i++) {
-            dist[i] += (d.annualTotal / 12);
-            counts[i]++;
-          }
-        } else if (d.freq === 'freq_semi') {
-          for(let i=0; i<2; i++) {
-            const m = (month + i*6) % 12;
-            dist[m] += (d.annualTotal / 2);
-            counts[m]++;
-          }
-        } else {
-          dist[month] += d.annualTotal;
-          counts[month]++;
+      if (!d.annualTotal || d.annualTotal <= 0) return;
+      const latestDiv = d.lastDivs && d.lastDivs[0];
+      const month = latestDiv ? new Date(latestDiv.date * 1000).getMonth() : 0;
+
+      if (d.freq === 'freq_quarterly') {
+        for (let i = 0; i < 4; i++) {
+          const m = (month + i * 3) % 12;
+          dist[m] += d.annualTotal / 4;
+          counts[m]++;
         }
-      });
+      } else if (d.freq === 'freq_monthly') {
+        for (let i = 0; i < 12; i++) {
+          dist[i] += d.annualTotal / 12;
+          counts[i]++;
+        }
+      } else if (d.freq === 'freq_semi') {
+        for (let i = 0; i < 2; i++) {
+          const m = (month + i * 6) % 12;
+          dist[m] += d.annualTotal / 2;
+          counts[m]++;
+        }
+      } else {
+        dist[month] += d.annualTotal;
+        counts[month]++;
+      }
     });
 
     // Find next payout (naive)
