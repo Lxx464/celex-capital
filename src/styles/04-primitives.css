@@ -227,6 +227,73 @@
   @keyframes cx-flash { 0% { background: var(--signal-soft); } 100% { background: transparent; } }
   .cx-flash { animation: cx-flash 160ms var(--ease); }
 
+  /* ── Apple-style Activity Spinner ──────────────────── */
+  @keyframes cx-apple-fade {
+    0% { opacity: 1; }
+    100% { opacity: 0.15; }
+  }
+
+  .cx-apple-spinner {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .cx-apple-spinner span {
+    position: absolute;
+    top: 35%;
+    left: 42%;
+    width: 16%;
+    height: 30%;
+    background: var(--ink-1);
+    border-radius: var(--r-full);
+    transform-origin: center bottom;
+    animation: cx-apple-fade 0.8s linear infinite;
+  }
+
+  .cx-apple-loader-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cx-apple-loader-text {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .cx-apple-loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .cx-apple-loader-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 36px;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+
+  .cx-apple-loader-title {
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--ink-1);
+    letter-spacing: 0.01em;
+  }
+
   /* ── Spinner ──────────────────────────────────────── */
   @keyframes cx-spin { to { transform: rotate(360deg); } }
   .cx-spinner {

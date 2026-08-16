@@ -5,6 +5,8 @@ import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { APP_VERSION } from '../lib/changelog';
 
+import AppleSpinner from '../ui/AppleSpinner';
+
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
 
 function useRelativeTime(timestamp) {
@@ -44,8 +46,8 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
 
   return (
     <div className="statusbar">
-      <span className="statusbar__item">
-        <span className={`dot ${DOT[status] || ''}`} />
+      <span className="statusbar__item" style={{ gap: '6px' }}>
+        {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${DOT[status] || ''}`} />}
         {label}
       </span>
 

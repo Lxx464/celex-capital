@@ -4,6 +4,8 @@ import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useNews } from '../lib/useNews';
 
+import AppleSpinner from '../ui/AppleSpinner';
+
 export default function NewsScreen() {
   const t = useLang();
   const { holdings } = usePortfolio();
@@ -31,7 +33,7 @@ export default function NewsScreen() {
     return t('ago_days', { n: Math.floor(m / 1440) });
   };
 
-  if (loading && !rows.length) return <div className="cx-empty"><div className="cx-spinner" />{t('syncing_data')}</div>;
+  if (loading && !rows.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
   if (!rows.length) return <div className="cx-empty">{t('news_empty')}</div>;
 
   return (
