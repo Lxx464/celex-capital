@@ -95,6 +95,7 @@ export default function OverviewScreen({ onNavigate }) {
                   <span className="chart-legend__swatch" style={{ background: seg.color }} />
                   {seg.label}
                   <span className="chart-legend__value">{seg.pct.toFixed(1)}%</span>
+                  <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
                 </li>
               ))}
             </ul>

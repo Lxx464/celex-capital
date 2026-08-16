@@ -70,7 +70,7 @@ export default function ChangelogModal({ open, onClose }) {
                         {entry.version}
                       </span>
                       {isLatest && (
-                        <span className="cx-tag" style={{ background: 'var(--signal)', color: '#000', fontWeight: 'bold' }}>
+                        <span className="cx-tag" style={{ background: 'var(--signal)', color: 'var(--ink-4)', fontWeight: 'bold' }}>
                           Neueste
                         </span>
                       )}

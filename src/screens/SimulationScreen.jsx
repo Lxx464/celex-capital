@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
-import { useFmt } from '../context/CurrencyCtx';
+import { useFmt, useCurrency } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
 
@@ -56,6 +56,8 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
 export default function SimulationScreen() {
   const t = useLang();
   const fmt = useFmt();
+  const currency = useCurrency();
+  const currSymbol = currency === 'USD' ? '$' : currency === 'GBP' ? '£' : '€';
   const { holdings } = usePortfolio();
 
   const initialValue = useMemo(
@@ -146,7 +148,7 @@ export default function SimulationScreen() {
             <h2 className="cx-panel__title">{t('settings_nav')}</h2>
           </header>
           <div className="cx-panel__body u-stack">
-            <Control label={t('sim_monthly')} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="€" />
+            <Control label={t('sim_monthly')} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix={currSymbol} />
             <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%" />
             <Control label={t('sim_growth')} value={growth} onChange={setGrowth} min={0} max={15} step={0.1} suffix="%" />
             <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
