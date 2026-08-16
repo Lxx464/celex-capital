@@ -2,6 +2,7 @@ import { useLang } from '../context/LangCtx';
 import { eur, safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
+import { ETF_DOMICILE } from '../lib/market';
 import { ChevronDown } from 'lucide-react';
 
 export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
@@ -10,13 +11,16 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
   const { isPrivacyMode } = usePrivacy();
   const weight = totalValue > 0 ? safe(h.value) / totalValue * 100 : 0;
   const up = safe(h.gainPct) >= 0;
+  const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
+  const typeLabel = isEtf ? 'ETF' : t('tag_stock');
+
   return (
     <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`} onClick={onToggle}>
       <div className="h-card__row">
         <div className="h-card__left">
           <div className="h-card__name">{h.name || '—'}</div>
           <div className="h-card__meta">
-            <span className="h-card__badge">{h.type || '—'}</span>
+            <span className="h-card__badge">{typeLabel}</span>
             {h.isLive && <span className="h-card__live-dot">●</span>}
             <span className="h-card__wt">{weight.toFixed(1)}%</span>
           </div>

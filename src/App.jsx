@@ -12,7 +12,7 @@ import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath } from './lib/useRoute';
 import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
-import { parsePortfolioCSV } from './lib/csv';
+import { parsePortfolioCSV, exportPortfolioCSV } from './lib/csv';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -21,6 +21,7 @@ import StatusBar from './shell/StatusBar';
 import ContextBar from './shell/ContextBar';
 import MoreSheet from './shell/MoreSheet';
 import ShortcutsDialog from './shell/ShortcutsDialog';
+import CommandPaletteModal from './shell/CommandPaletteModal';
 
 import Ticker from './components/Ticker';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -237,6 +238,12 @@ export default function App() {
       d: toggleDensity,
       r: () => live.refresh(),
       '?': () => setOverlay('shortcuts'),
+      k: e => {
+        if (e && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          setOverlay(o => o === 'command' ? null : 'command');
+        }
+      },
       Escape: () => setOverlay(null),
     };
     SCREENS.forEach((id, i) => { map[String(i + 1)] = () => go(id); });
@@ -371,6 +378,17 @@ export default function App() {
                 onOpenFeedback={() => setOverlay('feedback')}
               />
               <ShortcutsDialog open={overlay === 'shortcuts'} onClose={() => setOverlay(null)} />
+              <CommandPaletteModal
+                open={overlay === 'command'}
+                onClose={() => setOverlay(null)}
+                onNavigate={go}
+                onAction={act => {
+                  if (act === 'privacy') updateSettings(s => ({ ...s, privacyMode: !s.privacyMode }));
+                  else if (act === 'refresh') live.refresh();
+                  else if (act === 'density') toggleDensity();
+                  else if (act === 'export') exportPortfolioCSV(enriched);
+                }}
+              />
               <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
               <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />
             </PortfolioCtx.Provider>

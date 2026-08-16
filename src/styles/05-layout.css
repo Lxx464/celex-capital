@@ -285,6 +285,70 @@
     to { transform: translateY(0); opacity: 1; }
   }
 
+  /* ── Command Palette ───────────────────────────────── */
+  .s-cmd {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s-cmd__input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .s-cmd__search-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+  .s-cmd__input {
+    width: 100%;
+    padding-left: 32px !important;
+  }
+  .s-cmd__results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .s-cmd__group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s-cmd__group-title {
+    font-size: var(--text-micro);
+    font-weight: var(--fw-bold);
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 4px;
+  }
+  .s-cmd__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink-1);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .s-cmd__item:hover {
+    background: var(--bg-hover);
+  }
+  .s-cmd__empty {
+    padding: 16px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+
   /* ── Drawer ───────────────────────────────────────── */
   .scrim {
     position: fixed;

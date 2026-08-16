@@ -25,6 +25,9 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
   const [updatedAt, setUpdatedAt] = useState(() => {
     try { return localStorage.getItem(KEY_UPDATED) || null; } catch { return null; }
   });
+  const [updatedTimestamp, setUpdatedTimestamp] = useState(() => {
+    try { const ts = localStorage.getItem('live_updated_ts_v1'); return ts ? Number(ts) : null; } catch { return null; }
+  });
   const [updatedKeys, setUpdatedKeys] = useState(() => new Set());
   const lastRef = useRef(prices);
 
@@ -69,11 +72,14 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
       lastRef.current = next;
       setPrices(next);
       const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      const nowTs = Date.now();
       setUpdatedAt(now);
+      setUpdatedTimestamp(nowTs);
       setStatus('ok');
       try {
         localStorage.setItem(KEY_PRICES, JSON.stringify(next));
         localStorage.setItem(KEY_UPDATED, now);
+        localStorage.setItem('live_updated_ts_v1', String(nowTs));
       } catch {}
     } catch {
       setStatus(prev => (Object.keys(lastRef.current).length ? 'stale' : 'error'));
@@ -108,7 +114,8 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
     setPrices({});
     setStatus('idle');
     setUpdatedAt(null);
+    setUpdatedTimestamp(null);
   }, []);
 
-  return { prices, status, updatedAt, updatedKeys, refresh, reset };
+  return { prices, status, updatedAt, updatedTimestamp, updatedKeys, refresh, reset };
 }

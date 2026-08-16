@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Eye, EyeOff, RefreshCw, Rows3, Rows4, Command } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -6,16 +7,40 @@ import { APP_VERSION } from '../lib/changelog';
 
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
 
+function useRelativeTime(timestamp) {
+  const t = useLang();
+  const [rel, setRel] = useState('');
+
+  useEffect(() => {
+    if (!timestamp) { setRel(''); return; }
+    const calc = () => {
+      const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+      if (diffSec < 5) setRel(t('ago_just_now'));
+      else if (diffSec < 60) setRel(t('ago_sec').replace('{s}', diffSec));
+      else {
+        const min = Math.floor(diffSec / 60);
+        setRel(t('ago_min').replace('{m}', min));
+      }
+    };
+    calc();
+    const id = setInterval(calc, 5000);
+    return () => clearInterval(id);
+  }, [timestamp, t]);
+
+  return rel;
+}
+
 export default function StatusBar({ density, onToggleDensity, currency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
-  const { status, updatedAt, metrics, refresh, hasData } = usePortfolio();
+  const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData } = usePortfolio();
+  const relTime = useRelativeTime(updatedTimestamp);
 
   const label = status === 'loading'
     ? t('syncing_data')
     : status === 'error'
       ? t('offline')
-      : updatedAt || t('csv_snapshot');
+      : relTime ? `${updatedAt || ''} (${relTime})` : updatedAt || t('csv_snapshot');
 
   return (
     <div className="statusbar">

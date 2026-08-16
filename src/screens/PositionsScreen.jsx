@@ -185,6 +185,7 @@ export default function PositionsScreen() {
             {rows.map(h => {
               const id = h.isin || h.name;
               const flash = updatedKeys.has(id) ? ' cx-flash' : '';
+              const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
               return (
                 <tr
                   key={id}
@@ -192,7 +193,10 @@ export default function PositionsScreen() {
                   onClick={() => setSelected(selected === id ? null : id)}
                 >
                   <td>
-                    <span className="cx-table__primary">{h.name}</span>
+                    <div className="u-row" style={{ gap: '6px', alignItems: 'center' }}>
+                      <span className="cx-table__primary">{h.name}</span>
+                      <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{isEtf ? 'ETF' : t('tag_stock')}</span>
+                    </div>
                     <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
