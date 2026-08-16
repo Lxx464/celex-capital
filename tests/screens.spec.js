@@ -93,4 +93,12 @@ test.describe('terminal shell', () => {
     const disallowed = external.filter(h => /google|gstatic|googleapis/.test(h));
     expect(disallowed).toEqual([]);
   });
+
+  test('Control/Meta+K opens command palette', async ({ page }) => {
+    await openDemo(page);
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.dialog[aria-label="Command Palette"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dialog[aria-label="Command Palette"]')).not.toBeVisible();
+  });
 });
