@@ -17,14 +17,19 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
     <Drawer open={open} onClose={onClose} title={t('nav_more')}>
       <div className="sidebar__group">
         {rest.map(id => (
-          <button
+          <div
             key={id}
-            disabled={!hasData}
-            className={`navitem${screen === id ? ' navitem--on' : ''}`}
-            onClick={() => onNavigate(id)}
+            onClick={!hasData ? () => onNavigate(id) : undefined}
+            style={!hasData ? { cursor: 'not-allowed' } : undefined}
           >
-            {t(LABEL_KEY[id])}
-          </button>
+            <button
+              disabled={!hasData}
+              className={`navitem${screen === id ? ' navitem--on' : ''}${!hasData ? ' navitem--locked' : ''}`}
+              onClick={!hasData ? undefined : () => onNavigate(id)}
+            >
+              {t(LABEL_KEY[id])}
+            </button>
+          </div>
         ))}
       </div>
       <div className="sidebar__group">

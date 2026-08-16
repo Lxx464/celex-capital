@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, Download } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
 import { safe } from '../lib/utils';
 import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
+import { exportPortfolioCSV } from '../lib/csv';
+import { ETF_DOMICILE } from '../lib/market';
 import HoldingCard from '../components/HoldingCard';
 
 function CopySymbol({ text }) {
@@ -51,33 +53,78 @@ export default function PositionsScreen() {
   const { holdings, metrics, updatedKeys } = usePortfolio();
 
   const [search, setSearch] = useState('');
+  const [filterChip, setFilterChip] = useState('all');
   const [sort, setSort] = useState({ key: 'value', dir: 'desc' });
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const base = !q ? holdings : (holdings || []).filter(h =>
-      (h.name || '').toLowerCase().includes(q) ||
-      (h.isin || '').toLowerCase().includes(q) ||
-      (h.wkn || '').toLowerCase().includes(q)
-    );
+    let base = (holdings || []);
+    if (q) {
+      base = base.filter(h =>
+        (h.name || '').toLowerCase().includes(q) ||
+        (h.isin || '').toLowerCase().includes(q) ||
+        (h.wkn || '').toLowerCase().includes(q)
+      );
+    }
+
+    if (filterChip === 'gain') {
+      base = base.filter(h => safe(h.gainEur) > 0);
+    } else if (filterChip === 'loss') {
+      base = base.filter(h => safe(h.gainEur) < 0);
+    } else if (filterChip === 'stock') {
+      base = base.filter(h => h.type !== 'ETF' && !(h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())));
+    } else if (filterChip === 'etf') {
+      base = base.filter(h => h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())));
+    }
+
     const key = sort.key === 'weight' ? 'value' : sort.key;
     return sortHoldings(base, key, sort.dir);
-  }, [holdings, search, sort]);
+  }, [holdings, search, filterChip, sort]);
 
   const toggleSort = key => setSort(s =>
     s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }
   );
 
   const search_ = (
-    <input
-      className="cx-input s-pos__search"
-      type="search"
-      placeholder={t('search_hint')}
-      value={search}
-      onChange={e => setSearch(e.target.value)}
-    />
+    <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
+      <input
+        className="cx-input s-pos__search"
+        type="search"
+        placeholder={t('search_hint')}
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+      />
+      <button
+        className="cx-btn"
+        onClick={() => exportPortfolioCSV(holdings)}
+        title={t('export_backup')}
+      >
+        <Download size={13} strokeWidth={2} />
+        {!isMobile && t('export_csv_btn')}
+      </button>
+    </div>
+  );
+
+  const chips_ = (
+    <div className="cx-seg s-pos__chips" style={{ marginBottom: '12px' }}>
+      {[
+        ['all', t('filter_all')],
+        ['gain', t('filter_gain')],
+        ['loss', t('filter_loss')],
+        ['stock', t('filter_stocks')],
+        ['etf', t('filter_etfs')],
+      ].map(([v, l]) => (
+        <button
+          key={v}
+          className={`cx-seg__btn${filterChip === v ? ' cx-seg__btn--on' : ''}`}
+          onClick={() => setFilterChip(v)}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
   );
 
   if (isMobile) {
@@ -88,6 +135,7 @@ export default function PositionsScreen() {
           {search_}
         </header>
         <div className="cx-panel__body u-stack">
+          {chips_}
           {rows.map(h => {
             const id = h.isin || h.name;
             return (
@@ -108,7 +156,10 @@ export default function PositionsScreen() {
   return (
     <section className="cx-panel s-pos">
       <header className="cx-panel__head">
-        <h2 className="cx-panel__title">{t('nav_positions')} · {rows.length}</h2>
+        <div className="u-row" style={{ gap: '12px', alignItems: 'center' }}>
+          <h2 className="cx-panel__title">{t('nav_positions')} · {rows.length}</h2>
+          {chips_}
+        </div>
         {search_}
       </header>
 

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, RefreshCw, Rows3, Rows4 } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, Rows3, Rows4, Command } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -6,7 +6,7 @@ import { APP_VERSION } from '../lib/changelog';
 
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
 
-export default function StatusBar({ density, onToggleDensity, currency, syncedAt, onOpenLegal, onOpenChangelog }) {
+export default function StatusBar({ density, onToggleDensity, currency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, updatedAt, metrics, refresh, hasData } = usePortfolio();
@@ -55,6 +55,13 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
       </button>
 
       <span className="statusbar__item">{currency}</span>
+
+      {onOpenShortcuts && (
+        <button className="statusbar__btn" onClick={onOpenShortcuts} title="?">
+          <Command size={11} strokeWidth={2} />
+          {t('shortcuts_nav')}
+        </button>
+      )}
 
       <button className="statusbar__btn" onClick={() => onOpenLegal('privacy')}>{t('privacy_policy')}</button>
       <button className="statusbar__btn" onClick={() => onOpenLegal('terms')}>{t('terms_of_service')}</button>

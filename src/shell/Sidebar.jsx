@@ -62,19 +62,24 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
           // locked entries tells the user what import unlocks.
           const locked = !hasData && id !== 'overview';
           return (
-            <button
+            <div
               key={id}
-              role="tab"
-              aria-selected={screen === id}
-              disabled={locked}
-              title={locked ? t('locked_hint') : undefined}
-              className={`navitem${screen === id ? ' navitem--on' : ''}`}
-              onClick={() => onNavigate(id)}
+              onClick={locked ? () => onNavigate(id) : undefined}
+              style={locked ? { cursor: 'not-allowed' } : undefined}
             >
-              <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
-              {t(LABEL_KEY[id])}
-              <span className="navitem__key">{i + 1}</span>
-            </button>
+              <button
+                role="tab"
+                aria-selected={screen === id}
+                disabled={locked}
+                title={locked ? t('locked_hint') : undefined}
+                className={`navitem${screen === id ? ' navitem--on' : ''}${locked ? ' navitem--locked' : ''}`}
+                onClick={locked ? undefined : () => onNavigate(id)}
+              >
+                <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
+                {t(LABEL_KEY[id])}
+                <span className="navitem__key">{i + 1}</span>
+              </button>
+            </div>
           );
         })}
       </div>

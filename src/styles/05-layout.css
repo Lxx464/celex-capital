@@ -226,6 +226,65 @@
   .dot--stale { background: var(--warning); }
   @keyframes dot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
+  /* ── Global Drop & Toast ────────────────────────────── */
+  .global-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--scrim);
+    backdrop-filter: blur(8px);
+    color: var(--ink-1);
+    border: 2px dashed var(--signal);
+    pointer-events: none;
+    animation: fade-in var(--dur) var(--ease);
+  }
+  .global-drop-overlay__icon {
+    color: var(--signal);
+    animation: float-pulse 1.2s ease-in-out infinite alternate;
+  }
+  .global-drop-overlay__title {
+    font-size: var(--text-h2);
+    font-weight: var(--fw-bold);
+  }
+  .global-drop-overlay__sub {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  @keyframes float-pulse {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+  }
+
+  .cx-toast {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--text-sm);
+    color: var(--ink-1);
+    animation: slide-down 0.2s var(--ease);
+  }
+  .cx-toast--warning {
+    border-color: var(--warning);
+  }
+  @keyframes slide-down {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
   /* ── Drawer ───────────────────────────────────────── */
   .scrim {
     position: fixed;

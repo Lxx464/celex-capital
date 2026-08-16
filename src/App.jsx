@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { FileUp } from 'lucide-react';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
 import { PrivacyCtx } from './context/PrivacyCtx';
@@ -11,6 +12,7 @@ import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath } from './lib/useRoute';
 import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
+import { parsePortfolioCSV } from './lib/csv';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -153,15 +155,81 @@ export default function App() {
     }
   }, []);
 
+  const [isGlobalDragging, setIsGlobalDragging] = useState(false);
+  const [lockedToast, setLockedToast] = useState(false);
+
   const toggleDensity = useCallback(() => {
     updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));
   }, [updateSettings]);
 
   const go = useCallback(next => {
-    if (!hasData && next !== 'overview') return;
+    if (!hasData && next !== 'overview') {
+      setLockedToast(true);
+      setTimeout(() => setLockedToast(false), 4500);
+      return;
+    }
     navigate(next);
     setOverlay(null);
   }, [hasData, navigate]);
+
+  useEffect(() => {
+    let counter = 0;
+    const onEnter = e => {
+      if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
+        counter++;
+        setIsGlobalDragging(true);
+      }
+    };
+    const onOver = e => e.preventDefault();
+    const onLeave = e => {
+      counter--;
+      if (counter <= 0) {
+        counter = 0;
+        setIsGlobalDragging(false);
+      }
+    };
+    const onDrop = e => {
+      e.preventDefault();
+      counter = 0;
+      setIsGlobalDragging(false);
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) {
+        const file = files[0];
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = parsePortfolioCSV(ev.target.result);
+            if (parsed && parsed.length) {
+              const stamp = new Date().toLocaleString('de-DE', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit',
+              });
+              try {
+                localStorage.setItem('port_v2', JSON.stringify(parsed));
+                localStorage.setItem('port_synced', stamp);
+              } catch {}
+              setHoldings(parsed, stamp);
+              setIsDemo(false);
+              navigate('overview');
+            }
+          } catch (err) {
+            console.error('[Global Drop] parse error', err);
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+    };
+    window.addEventListener('dragenter', onEnter);
+    window.addEventListener('dragover', onOver);
+    window.addEventListener('dragleave', onLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragenter', onEnter);
+      window.removeEventListener('dragover', onOver);
+      window.removeEventListener('dragleave', onLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [navigate, setHoldings]);
 
   const hotkeys = useMemo(() => {
     const map = {
@@ -249,6 +317,7 @@ export default function App() {
                     syncedAt={syncedAt}
                     onOpenLegal={setLegalModal}
                     onOpenChangelog={() => setOverlay('changelog')}
+                    onOpenShortcuts={() => setOverlay('shortcuts')}
                   />
                 </div>
 
@@ -261,6 +330,23 @@ export default function App() {
                   />
                 )}
               </div>
+
+              {isGlobalDragging && (
+                <div className="global-drop-overlay">
+                  <FileUp size={48} strokeWidth={1.5} className="global-drop-overlay__icon" />
+                  <span className="global-drop-overlay__title">{t('global_drop_title')}</span>
+                  <span className="global-drop-overlay__sub">{t('global_drop_sub')}</span>
+                </div>
+              )}
+
+              {lockedToast && (
+                <div className="cx-toast cx-toast--warning">
+                  <span>{t('locked_toast_msg')}</span>
+                  <button className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { loadDemo(); setLockedToast(false); }}>
+                    {t('demo_load')}
+                  </button>
+                </div>
+              )}
 
               <SettingsPanel
                 open={overlay === 'settings'}
