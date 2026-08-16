@@ -230,7 +230,7 @@ The dividend sub-tab of this table (`pmTab === 'dividenden'`, lines 207–253) i
 
 One chart, full width. Range segments (`1W · 1M · 3M · 1Y · Max`) in a row above; benchmark selector on the right.
 
-Portfolio and benchmark are **indexed to 100** and share **one axis**. A dual y-axis ("portfolio in €" vs "S&P 500 in points") is the single most common charting error and must not appear.
+Portfolio and benchmark share **one axis**, both plotted as percentage change from the start of the range. *Correction to the brainstorming note: the existing `PerformanceChart` already normalises this way (`PerformanceChart.jsx:275`) — there is no dual-axis bug to fix, only the rule to preserve.*
 
 Marks: 2px line, portfolio in `--cat-1`, benchmark in `--ink-3` dashed; crosshair with tooltip; the last value is labelled directly at the line end instead of in a legend box. Under privacy mode both the y-axis labels and the tooltip are masked — otherwise the axis reveals exactly what the mode hides.
 
@@ -238,7 +238,7 @@ Marks: 2px line, portfolio in `--cat-1`, benchmark in `--ink-3` dashed; crosshai
 
 **Only asset classes stay a donut** (three segments — ETF/Stock/Crypto). **Sectors and regions become horizontal, descending-sorted bars.** A twelve-segment donut is guesswork; a sorted bar is readable. Donut segments get a 2px ground-coloured gap; bars get direct value labels at the end. The drilldown table stays as today.
 
-**Privacy defect:** `AssetLogo` (`AssetAllocationCard.jsx:78`) loads favicons from `https://www.google.com/s2/favicons?domain=…`, sending one request to Google per held position — leaking exactly the data the product promises never leaves the browser. Logos are dropped in favour of the existing letter tile.
+**Privacy defect:** `AssetLogo` (`AssetAllocationCard.jsx:78`) loads favicons from `https://www.google.com/s2/favicons?domain=…`, sending one request to Google per held position — leaking exactly the data the product promises never leaves the browser. A **second instance** of the same leak sits in `GuidePanel.jsx:78`, which fetches a favicon per broker. Both are removed in favour of locally drawn tiles, and `tests/screens.spec.js` asserts that no request reaches a Google host.
 
 ### 3.6 Dividends
 
@@ -256,7 +256,7 @@ Dense list instead of cards: timestamp (mono, relative) · source · headline ·
 
 The `#app-fallback` block keeps its purpose but loses its ~40 inline `style` attributes in favour of classes from the new stylesheet. The inline theme script is removed (no light mode). Google Fonts links are replaced by self-hosted `@font-face` rules. All meta tags, structured data and fallback copy are preserved verbatim.
 
-There are currently **two H1 elements** — `index.html:217` and an `sr-only` one in `App.jsx:117`. These are consolidated to one.
+`index.html:217` and the `sr-only` heading in `App.jsx` both carry an H1. *Correction: they are not simultaneous — React replaces the `#app-fallback` block on mount, so exactly one exists at a time.* The real defect is that their wording differs, which splits the crawled headline between JS and no-JS renderings. They are aligned to identical copy rather than one being deleted.
 
 ---
 
@@ -349,7 +349,7 @@ Playwright is already configured (`tests/`, reference screenshots in `tests/scre
 
 ## 7. Risks
 
-**SEO.** The site depends on organic traffic (meta tags, `sitemap.xml`, FAQ markup). The duplicate H1 is consolidated; all meta tags, structured data and fallback copy are preserved verbatim.
+**SEO.** The site depends on organic traffic (meta tags, `sitemap.xml`, FAQ markup). The two H1 variants are aligned to identical copy; all meta tags, structured data and fallback copy are preserved verbatim.
 
 **Data loss.** Only `app_settings_v1` is migrated; portfolio keys are untouched. Users who had light mode active land on dark — the deliberate decision from §1.8.
 

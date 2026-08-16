@@ -256,7 +256,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                     aria-pressed={attachMeta}
                     disabled={sending}
                   >
-                    <div className="cx-switch__thumb" />
+                    
                   </button>
                 </div>
               </div>
@@ -270,7 +270,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                 >
                   {sending ? (
                     <>
-                      <Loader2 size={16} className="cx-spin" />
+                      <span className="cx-spinner" />
                       {text.feedback_sending}
                     </>
                   ) : (

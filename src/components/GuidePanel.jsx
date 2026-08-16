@@ -5,41 +5,10 @@ import { BROKER_GUIDES } from '../lib/brokerGuides';
 import { ChevronRight, Copy, Check } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 
-const BROKER_DOMAINS = {
-  zero: 'finanzen.net',
-  scalable: 'scalable.capital',
-  tr: 'traderepublic.com',
-  smartbroker: 'smartbrokerplus.de',
-  flatex: 'flatex.de',
-  degiro: 'degiro.com',
-  comdirect: 'comdirect.de',
-  dkb: 'dkb.de',
-  ing: 'ing.de',
-  consorsbank: 'consorsbank.de',
-  'generic-de': 'google.com',
-  robinhood: 'robinhood.com',
-  fidelity: 'fidelity.com',
-  schwab: 'schwab.com',
-  ibkr: 'interactivebrokers.com',
-  webull: 'webull.com',
-  etrade: 'etrade.com',
-  vanguard: 'vanguard.com',
-  merrill: 'merrilledge.com',
-  'generic-us': 'google.com',
-  revolut: 'revolut.com',
-  trading212: 'trading212.com',
-  etoro: 'etoro.com',
-  lightyear: 'lightyear.com',
-  saxo: 'home.saxo',
-  xtb: 'xtb.com',
-  tiger: 'tigerbrokers.com',
-  futu: 'futunn.com',
-  'generic-intl': 'google.com',
-};
-
+// Brand tiles are rendered locally. An earlier version fetched favicons
+// from google.com/s2/favicons, which leaked the visitor's broker choice to
+// a third party — the exact opposite of the product's privacy promise.
 function BrokerIcon({ id, name }) {
-  const [error, setError] = useState(false);
-  const domain = BROKER_DOMAINS[id];
   
   const brands = {
     zero: { bg: '#FFB000', c: '#1A1A1A', t: 'Z' },
@@ -73,27 +42,11 @@ function BrokerIcon({ id, name }) {
     'generic-intl': { bg: '#86868b', c: '#ffffff', t: 'C' },
   };
 
-  if (!error && domain) {
-    return (
-      <div className="guide-broker__logo-wrap">
-        <img
-          src={`https://www.google.com/s2/favicons?sz=128&domain=${domain}`}
-          alt={name}
-          className="guide-broker__logo"
-          width="32"
-          height="32"
-          loading="lazy"
-          onError={() => setError(true)}
-        />
-      </div>
-    );
-  }
-
   const b = brands[id] || { bg: '#eeeeef', c: '#86868b', t: name.charAt(0) };
   return (
-    <div className="guide-broker__icon" style={{ backgroundColor: b.bg, color: b.c }}>
+    <span className="guide-broker__icon" style={{ backgroundColor: b.bg, color: b.c }}>
       {b.t}
-    </div>
+    </span>
   );
 }
 
@@ -138,19 +91,19 @@ export default function GuidePanel({ open, onClose }) {
         <div className="s-section s-section--flush-bottom">
           <div className="cx-seg cx-seg--full">
             <button
-              className={`cx-seg__btn cx-seg__btn--flex${tab==='de'?' cx-seg__btn--active':''}`}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='de'?' cx-seg__btn--on':''}`}
               onClick={() => setTab('de')}
             >
               {t('guide_tab_de')}
             </button>
             <button
-              className={`cx-seg__btn cx-seg__btn--flex${tab==='us'?' cx-seg__btn--active':''}`}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='us'?' cx-seg__btn--on':''}`}
               onClick={() => setTab('us')}
             >
               {t('guide_tab_us')}
             </button>
             <button
-              className={`cx-seg__btn cx-seg__btn--flex${tab==='intl'?' cx-seg__btn--active':''}`}
+              className={`cx-seg__btn cx-seg__btn--flex${tab==='intl'?' cx-seg__btn--on':''}`}
               onClick={() => setTab('intl')}
             >
               {t('guide_tab_intl')}
@@ -166,12 +119,10 @@ export default function GuidePanel({ open, onClose }) {
               <Accordion.Item key={b.id} value={b.id} className="guide-broker">
                 <Accordion.Header>
                   <Accordion.Trigger className="guide-broker__head">
-                    <div className="guide-broker__head-inner">
+                    <span className="guide-broker__head-inner">
                       <BrokerIcon id={b.id} name={b.name} />
                       <span className="guide-broker__name">{b.name}</span>
-                    </div>
-                    <span className="guide-broker__chevron-icon">
-                      <ChevronRight size={16} strokeWidth={2.5} />
+                      <ChevronRight size={14} strokeWidth={2} className="guide-broker__chevron-icon" />
                     </span>
                   </Accordion.Trigger>
                 </Accordion.Header>

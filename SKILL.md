@@ -1,66 +1,87 @@
 ---
 name: celex-design
-description: Design skill for Celex Strategy. Tokens, colors, type, patterns for dark-mode investment terminal.
+description: Design skill for Celex Terminal. Tokens, colors, type, patterns for a dark-only investment terminal.
 user-invocable: true
 ---
 
-# Celex Design Rules
+# Celex Terminal — Design Rules
 
-## Brand
-- Logo: Geometric X on navy squircle. No recolor.
-- Navy: `#141938`
-- Cream: `#F1EBDD`
-- Void: `#06080F` (app background)
+Source of truth is `src/styles/02-tokens.css`. If this file and the tokens
+disagree, the tokens win — regenerate this document rather than the code.
 
-## Colors
-- `--bg-base`: `#06080F`, `--bg-raised`: `#090C18`
-- Glass: `--glass-1/2/3` (alpha white), `--glass-tint` (alpha navy)
-- Text: `--text-primary/secondary/tertiary/disabled` (alpha cream)
-- Borders: `--border`, `--border-subtle`, `--border-strong`
-- Signals: `--up` (`#34D88E`), `--down` (`#FF5C61`), `--signal` (`#6E8BFF`), `--warning` (`#FFCB57`)
-- Accent: `--accent` (cream), `--accent-ink` (navy)
+## Character
+Dense, rectilinear, dark-only. Opaque surfaces separated by 1px hairlines.
+No frosted glass, no cards with shadows, no decorative motion.
+
+## Substrate
+`--bg-void` `#06070B` · `--bg-panel` `#0A0C12` · `--bg-raised` `#10131B`
+`--bg-sunken` `#040508` · `--bg-hover` `#141824` · `--bg-active` `#1A1F2E`
+Lines: `--line-soft` `#12151D` · `--line` `#1B1F2A` · `--line-hard` `#2A303F`
+
+## Ink (all ≥ 4.5:1 on `--bg-void`)
+`--ink-1` `#E8E6E1` (16.1:1) · `--ink-2` `#A2A7B4` (8.4:1) · `--ink-3` `#767C8B` (4.8:1)
+
+## Reserved direction colours
+`--up` `#34D88E` · `--down` `#FF5C61` · `--flat` `#8A8F9E` · `--warning` `#FFCB57` · `--signal` `#6E8BFF`
+
+`--flat` is mandatory for an exact 0.00 — zero is neither a gain nor a loss.
+Use `dirClass()` from `lib/portfolio.js`; never test `>= 0`.
+**These never appear as categorical series colours.**
+
+## Categorical palette (charts)
+`--cat-1` `#0095FC` · `--cat-2` `#4F50DE` · `--cat-3` `#982F93`
+`--cat-4` `#00998A` · `--cat-5` `#A28D00` · `--cat-6` `#9D4700` · `--cat-other` `#4A5060`
+
+Assigned in fixed order, never cycled. Series 7+ folds into "Other".
+Sequential ramp for magnitude: `--seq-0` … `--seq-3` (one hue, dark end only —
+the cells carry light text). Run `node scripts/validate-palette.mjs` after any
+colour change; it gates the lightness band, chroma floor, all-pairs CVD
+separation, surface contrast and WCAG AA on text.
+
+## Chart rules
+Donut only for ≤ 4 slices; anything larger is a sorted `BarList`.
+One axis, always — comparisons are indexed to a common base, never dual-scaled.
+2px lines, 2px gaps between adjacent fills, direct labels over legends where
+possible, crosshair + tooltip on time series. Axis labels and tooltips carry
+`data-private` so privacy mode masks them too.
 
 ## Typography
-- UI: Geist (sans)
-- Nums: Geist Mono (tabular-nums)
-- Display: 56px / 600 / -0.03em
-- Headings: H1 36px -> H4 18px
-- Body: 15px / 400
-- Eyebrow: 12px / 500 / CAPS / 0.12em / tertiary
+UI: Inter (400/500/600). Numbers, tickers, ISINs, timestamps: JetBrains Mono
+(400/500). Both **self-hosted** in `public/fonts` — never load from a CDN.
+Base 13px · h1 20 · h2 16 · h3 14 · sm 12 · micro 10 (uppercase, 0.1em, `--ink-3`).
+All numerals get `tabular-nums lining-nums` via the `.num` class.
 
-## Spacing & Shape
-- 4px grid (`--space-4/6/8`)
-- Radii: `--radius-md` (16px, controls), `--radius-xl` (24px, cards), `--radius-2xl` (32px, panels), `--radius-full` (999px)
+## Density
+`<html data-density="comfortable|compact">` switches exactly four tokens:
+`--row-h`, `--cell-pad-x`, `--text-data`, `--panel-gutter`. Everything else
+derives. Mobile forces comfortable. There is no second layout.
 
-## Frosted Glass
-```css
-background: rgba(20, 25, 56, 0.55);
-backdrop-filter: blur(24px) saturate(150%);
-border: 1px solid rgba(255, 255, 255, 0.10);
-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-```
+## Shape & motion
+Radii `--r-sm` 2px · `--r-md` 4px · `--r-lg` 6px. One shadow, for overlays only.
+Hover = background step. Active = 2px left accent edge. No lift, no press scale.
+`--dur-fast` 90ms · `--dur` 160ms · `--dur-slow` 240ms. Motion only where it
+carries information; `prefers-reduced-motion` reduces everything to opacity.
 
-## Motion
-- `--dur`: 260ms
-- Buttons scale `0.97` on press. Interactive cards lift `-2px`.
+## Privacy
+`data-private` on every monetary value, quantity and chart axis. An ancestor
+with `.privacy-on` blurs them. Nothing may reach a third-party host: no CDN
+fonts, no favicon lookups, no external logos. `tests/screens.spec.js` asserts it.
 
-## Privacy Mode
-- `.privacy-on` ancestor -> `[data-private]` blurs 9px. Always use for monetary values/chg.
+## Layers
+`@layer legacy, reset, tokens, base, primitives, layout, screens, utilities;`
+declared once in `src/styles/index.css`. Never use `!important` — an important
+declaration inverts layer order and breaks the cascade.
 
-## Component Classes (`style.css`)
-- `cx-btn`, `cx-iconbtn`, `cx-card`, `cx-badge`, `cx-tag`, `cx-switch`, `cx-seg`, `cx-input`, `cx-navitem`, `cx-assetrow`
-- Labels: `cx-stat__label`, `cx-stat__value`
+## Classes
+Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`,
+`cx-switch`, `cx-table`, `cx-spinner`, `cx-empty`.
+Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
+`drawer`, `dialog`, `row`.
+Screen-specific: `s-<screen>__element`. No other prefixes.
 
-## Icons
-- Lucide (stroke 2px). `layout-dashboard`, `eye`, `eye-off`, etc. CDN unpkg.
-
-## Copy Rules
-- Sentence case UI. CAPS eyebrows/tickers.
-- Deltas: `+` or `−` (minus sign).
-- No marketing fluff. No emoji.
-
-## Ambient BG
-- App shell uses `radial-gradient` (navy + signal) over `#06080F`.
+## Copy
+Sentence case in the UI, CAPS for eyebrows and tickers. Deltas use `+` and `−`
+(true minus). No emoji, no marketing fluff.
 
 ---
-Act as expert designer. Output HTML/CSS or React using these tokens exactly.
+Act as an expert designer. Output HTML/CSS or React using these tokens exactly.

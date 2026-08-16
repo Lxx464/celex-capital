@@ -8,7 +8,7 @@ import { mkT } from './lib/translations';
 import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './lib/useLivePrices';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
-import { useRoute, SCREENS, pathOf } from './lib/useRoute';
+import { useRoute, SCREENS, isDemoPath } from './lib/useRoute';
 import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
 
@@ -69,8 +69,8 @@ export default function App() {
     try { return localStorage.getItem('port_synced') || null; } catch { return null; }
   });
   const [settings, setSettings] = useState(loadSettings);
-  const [screen, navigate] = useRoute();
-  const [isDemo, setIsDemo] = useState(false);
+  const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
+  const [screen, navigate] = useRoute(isDemo);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [legalModal, setLegalModal] = useState(null);
 
@@ -144,8 +144,9 @@ export default function App() {
     window.history.replaceState(null, '', '/');
   }, [clearAll]);
 
+  // Entering on any /demo path loads the sample portfolio.
   useEffect(() => {
-    if (window.location.pathname === '/demo') {
+    if (isDemoPath(window.location.pathname)) {
       setRawHoldings(DEMO_HOLDINGS);
       setSyncedAt('demo');
       setIsDemo(true);
@@ -226,6 +227,8 @@ export default function App() {
                   />
                   <div className="app-shell__scroll">
                     <div className="app-shell__inner">
+                      {/* Same wording as the no-JS heading in index.html so
+                          the crawled headline is identical either way. */}
                       <h1 className="sr-only">
                         Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden
                       </h1>
@@ -244,6 +247,8 @@ export default function App() {
                     onToggleDensity={toggleDensity}
                     currency={settings.displayCurrency || 'EUR'}
                     syncedAt={syncedAt}
+                    onOpenLegal={setLegalModal}
+                    onOpenChangelog={() => setOverlay('changelog')}
                   />
                 </div>
 
