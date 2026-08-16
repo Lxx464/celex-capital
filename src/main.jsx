@@ -11,3 +11,14 @@ createRoot(document.getElementById('app')).render(
     </ErrorBoundary>
   </StrictMode>
 );
+
+// Dismiss Apple initial loading splash screen with smooth scale & blur transition
+setTimeout(() => {
+  const splash = document.getElementById('cx-apple-splash');
+  if (splash) {
+    splash.style.opacity = '0';
+    splash.style.transform = 'scale(1.03)';
+    splash.style.filter = 'blur(10px)';
+    setTimeout(() => splash.remove(), 420);
+  }
+}, 120);

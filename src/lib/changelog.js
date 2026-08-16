@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '29';
+export const APP_VERSION = '30';
 
 export const CHANGELOG = [
+  {
+    version: 'v30',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Neuer Apple-Style Initial Lade-Bildschirm (Splash Screen) beim Öffnen der Website',
+        'Leuchtendes Celex-Emblem & Apple Activity Indicator vor dem Rendern',
+        'Seidenweicher Scale- & Blur-Fadeout beim Laden der Anwendung',
+      ],
+      en: [
+        'New Apple-style initial loading splash screen when opening the website',
+        'Glowing Celex emblem & Apple Activity Indicator pre-render state',
+        'Smooth scale & blur fadeout transition into the application',
+      ],
+      zh: [
+        '全新 Apple 风格网站初始加载屏 (Splash Screen)',
+        '渲染前的发光 Celex 标志与 Apple Activity Indicator',
+        '进入应用时平滑的缩放与模糊淡出过渡效果',
+      ],
+    },
+  },
   {
     version: 'v29',
     date: '2026-08-16',
