@@ -160,7 +160,7 @@
   .ticker__pip { width: 5px; height: 5px; border-radius: var(--r-full); background: var(--ink-3); }
   .ticker__pip--live { background: var(--up); }
   .ticker__pip--stale { background: var(--warning); }
-  .ticker__status { color: var(--line-hard); }
+  .ticker__status { color: var(--ink-3); }
 
   .ticker__track {
     display: flex; align-items: center; gap: var(--s-6);
@@ -174,7 +174,7 @@
     .ticker__track { animation: none; overflow-x: auto; }
   }
 
-  .ticker__item { display: flex; align-items: center; gap: var(--s-2); }
+  .ticker__item { display: flex; align-items: baseline; gap: var(--s-2); }
   .ticker__label { color: var(--ink-3); letter-spacing: 0.06em; }
   .ticker__price { color: var(--ink-1); font-weight: var(--fw-medium); }
 }

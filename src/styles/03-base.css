@@ -29,11 +29,18 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
     font-feature-settings: 'tnum' 1, 'lnum' 1;
-    letter-spacing: 0;
+    letter-spacing: var(--ls-mono);
+  }
+
+  /* The UI face carries -0.01em; the mono face must not inherit it or the
+     digits close up and stop reading as a fixed grid. */
+  [class*='num'], .u-mono, .statusbar, .tickerband, .cx-tag {
+    letter-spacing: var(--ls-mono);
   }
 
   .eyebrow {
     font-size: var(--text-micro);
+    line-height: var(--lh-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;

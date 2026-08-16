@@ -57,6 +57,7 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
       <span className="statusbar__item">{currency}</span>
 
       <button className="statusbar__btn" onClick={() => onOpenLegal('privacy')}>{t('privacy_policy')}</button>
+      <button className="statusbar__btn" onClick={() => onOpenLegal('terms')}>{t('terms_of_service')}</button>
       <button className="statusbar__btn" onClick={() => onOpenLegal('imprint')}>{t('imprint')}</button>
       <button className="statusbar__btn statusbar__version" onClick={onOpenChangelog}>v{APP_VERSION}</button>
     </div>

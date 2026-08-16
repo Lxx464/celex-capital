@@ -6,10 +6,12 @@ import { safe } from '../lib/utils';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/* Sequential ramp, one hue — never opacity stepping.
-   Dark-end ramp only: the cells carry light text, so the top step must
-   stay dark enough for it. seq-4/5 are reserved for marks, not fills. */
-const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)'];
+/* Sequential ramp, one hue, light → dark — never opacity stepping, which is
+   not comparable across differing backgrounds.
+   The intensity is painted as a bar, not as a cell fill: type over the bright
+   end of this ramp measured 2.27:1, and no ramp wide enough to read as a
+   heatmap can also carry legible text. */
+const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)', 'var(--seq-4)'];
 
 function seqStep(value, max) {
   if (!value) return SEQ[0];
@@ -79,12 +81,17 @@ export default function DividendsScreen() {
               {monthlyDist.map((v, i) => (
                 <div
                   key={i}
-                  className="s-div__cell"
-                  style={{ background: seqStep(v, max) }}
+                  className={`s-div__cell${v > 0 ? '' : ' is-empty'}`}
                   title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
                 >
                   <span className="s-div__cell-month">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
                   <span className="s-div__cell-value num" data-private>{v > 0 ? fmt(v) : '—'}</span>
+                  <span className="s-div__cell-track">
+                    <span
+                      className="s-div__cell-fill"
+                      style={{ width: `${(v / max) * 100}%`, background: seqStep(v, max) }}
+                    />
+                  </span>
                 </div>
               ))}
             </div>

@@ -33,10 +33,12 @@ Use `dirClass()` from `lib/portfolio.js`; never test `>= 0`.
 `--cat-4` `#00998A` · `--cat-5` `#A28D00` · `--cat-6` `#9D4700` · `--cat-other` `#4A5060`
 
 Assigned in fixed order, never cycled. Series 7+ folds into "Other".
-Sequential ramp for magnitude: `--seq-0` … `--seq-3` (one hue, dark end only —
-the cells carry light text). Run `node scripts/validate-palette.mjs` after any
-colour change; it gates the lightness band, chroma floor, all-pairs CVD
-separation, surface contrast and WCAG AA on text.
+Sequential ramp for magnitude: `--seq-0` … `--seq-4`, one hue, light → dark.
+**Never set type on a ramp step** — at the bright end `--ink-2` measures
+2.27:1. Paint intensity as a bar and keep the text on the panel.
+Run `node scripts/validate-palette.mjs` after any colour change; it gates the
+lightness band, chroma floor, all-pairs CVD separation, surface contrast,
+ramp monotonicity and WCAG AA on text.
 
 ## Chart rules
 Donut only for ≤ 4 slices; anything larger is a sorted `BarList`.
@@ -45,6 +47,18 @@ One axis, always — comparisons are indexed to a common base, never dual-scaled
 possible, crosshair + tooltip on time series. Axis labels and tooltips carry
 `data-private` so privacy mode masks them too.
 
+## Vertical rhythm
+Every 10px eyebrow (`--text-micro`) uses `--lh-label`; never let one inherit
+`--lh-tight` from a heading and another `--lh-normal` from the body.
+Mono text resets tracking to `--ls-mono` — the UI face carries -0.01em, which
+closes up digits and destroys the fixed grid.
+
+## The left rail
+A panel's title, its table headers and its first column must start on one
+vertical line. A flush table (`cx-panel__body--flush`) therefore pads its
+outer cells with `--panel-gutter`, not `--cell-pad-x`, and a list inside a
+panel body owns its horizontal padding instead of nesting another inset.
+
 ## Typography
 UI: Inter (400/500/600). Numbers, tickers, ISINs, timestamps: JetBrains Mono
 (400/500). Both **self-hosted** in `public/fonts` — never load from a CDN.
@@ -52,9 +66,9 @@ Base 13px · h1 20 · h2 16 · h3 14 · sm 12 · micro 10 (uppercase, 0.1em, `--
 All numerals get `tabular-nums lining-nums` via the `.num` class.
 
 ## Density
-`<html data-density="comfortable|compact">` switches exactly four tokens:
-`--row-h`, `--cell-pad-x`, `--text-data`, `--panel-gutter`. Everything else
-derives. Mobile forces comfortable. There is no second layout.
+`<html data-density="comfortable|compact">` switches exactly five tokens:
+`--row-h`, `--cell-pad-x`, `--cell-pad-y`, `--text-data`, `--panel-gutter`.
+Everything else derives. Mobile forces comfortable. There is no second layout.
 
 ## Shape & motion
 Radii `--r-sm` 2px · `--r-md` 4px · `--r-lg` 6px. One shadow, for overlays only.

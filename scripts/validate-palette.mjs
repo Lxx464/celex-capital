@@ -97,6 +97,17 @@ for (const c of CATS) {
 }
 report(worstSig.d >= DE_FLOOR, 'Direction stays reserved', `closest ${worstSig.pair} ΔE ${worstSig.d.toFixed(1)}`);
 
+// ── sequential ramp ─────────────────────────────────────────────
+const SUNKEN = token('bg-sunken');
+const SEQ = Array.from({ length: 5 }, (_, i) => token(`seq-${i}`));
+const monotone = SEQ.every((c, i) => i === 0 || lightness(c) > lightness(SEQ[i - 1]));
+report(monotone, 'Ramp is monotone', SEQ.map(c => lightness(c).toFixed(2)).join(' < '));
+
+// seq-0 is the "no data" base; seq-1 is the faintest step that carries a value
+// and must stay visible against the surface it is painted on.
+const faint = contrast(SEQ[1], SUNKEN);
+report(faint >= 2, 'Ramp faintest step', `${SEQ[1]} ${faint.toFixed(2)}:1 on ${SUNKEN}`);
+
 console.log('');
 for (const [name, hex] of Object.entries({ ...SIGNALS, ...INKS })) {
   const c = contrast(hex, SURFACE);

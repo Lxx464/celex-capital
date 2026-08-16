@@ -42,13 +42,14 @@
     --cat-6: #9D4700;  /* rust    */
     --cat-other: #4A5060;
 
-    /* ── Sequential ramp (dividend heatmap), single hue ── */
-    --seq-0: #14161C;
-    --seq-1: #3A3110;
-    --seq-2: #5C4B14;
-    --seq-3: #7E6717;
+    /* ── Sequential ramp (magnitude), single hue, light → dark ─────
+       Used for intensity marks only. Text never sits on these steps —
+       at the bright end --ink-2 measured 2.27:1 against them. */
+    --seq-0: #1B1F2A;
+    --seq-1: #524513;   /* lightest data step, 2.15:1 on --bg-sunken */
+    --seq-2: #6E5C1A;
+    --seq-3: #8F7620;
     --seq-4: #A28D00;
-    --seq-5: #C9AE1C;
 
     /* ── Brand ───────────────────────────────────────── */
     --celex-navy: #141938;
@@ -74,8 +75,10 @@
 
     --lh-tight: 1.15;
     --lh-normal: 1.5;
+    --lh-label: 1.4;      /* every 10px eyebrow, so they share a rhythm */
     --ls-label: 0.1em;
     --ls-tight: -0.01em;
+    --ls-mono: 0;         /* mono never inherits the UI's negative tracking */
 
     /* ── Spacing (4px grid) ──────────────────────────── */
     --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
@@ -106,9 +109,10 @@
     --dur-slow: 240ms;
     --ease: cubic-bezier(0.2, 0, 0.2, 1);
 
-    /* ── Density axis — the only four tokens that switch ── */
+    /* ── Density axis — the only five tokens that switch ── */
     --row-h: 40px;
     --cell-pad-x: 12px;
+    --cell-pad-y: 8px;
     --text-data: 13px;
     --panel-gutter: 16px;
 
@@ -120,6 +124,7 @@
   :root[data-density='compact'] {
     --row-h: 28px;
     --cell-pad-x: 8px;
+    --cell-pad-y: 2px;
     --text-data: 12px;
     --panel-gutter: 10px;
     --control-h: 26px;
@@ -132,6 +137,7 @@
     :root[data-density='compact'] {
       --row-h: 40px;
       --cell-pad-x: 12px;
+      --cell-pad-y: 8px;
       --text-data: 13px;
       --panel-gutter: 16px;
       --control-h: 34px;
