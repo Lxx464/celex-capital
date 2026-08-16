@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '26';
+export const APP_VERSION = '27';
 
 export const CHANGELOG = [
+  {
+    version: 'v27',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Vollständige Überarbeitung des Änderungsprotokolls (Changelog) als moderne Zeitleiste (Timeline)',
+        'Hervorhebung der neuesten Version mit Live-Indikator',
+        'Integrierte Suchleiste zum schnellen Durchsuchen historischer Updates',
+        'Einklappbares Archiv für ältere Release-Notizen',
+      ],
+      en: [
+        'Complete redesign of the Changelog modal as a modern visual timeline',
+        'Highlighted current version badge with live indicator',
+        'Integrated search bar to filter historic updates',
+        'Collapsible archive for older release notes',
+      ],
+      zh: [
+        '全面优化更新日志页面，升级为现代化的时间轴视图',
+        '高亮显示当前最新版本标识及实时指示器',
+        '新增内置搜索栏，快速筛选历史更新内容',
+        '支持可折叠的归档历史版本列表',
+      ],
+    },
+  },
   {
     version: 'v26',
     date: '2026-08-16',

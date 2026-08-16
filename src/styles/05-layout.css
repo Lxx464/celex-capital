@@ -349,6 +349,128 @@
     font-size: var(--text-sm);
   }
 
+  /* ── Changelog Timeline Modern ─────────────────────── */
+  .cl-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cl-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .cl-hero__badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: var(--fw-bold);
+    font-size: var(--text-sm);
+    color: var(--ink-1);
+  }
+  .cl-hero__pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-full);
+    background: var(--up);
+    box-shadow: 0 0 8px var(--up);
+    animation: dot-pulse 1.2s infinite;
+  }
+  .cl-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-left: 20px;
+  }
+  .cl-timeline::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 7px;
+    width: 2px;
+    background: var(--border);
+  }
+  .cl-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cl-item__node {
+    position: absolute;
+    left: -20px;
+    top: 6px;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-full);
+    background: var(--surface-card);
+    border: 2px solid var(--ink-3);
+    z-index: 2;
+  }
+  .cl-item--latest .cl-item__node {
+    border-color: var(--signal);
+    background: var(--signal);
+    box-shadow: 0 0 8px var(--signal);
+  }
+  .cl-card {
+    padding: 12px 14px;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .cl-item--latest .cl-card {
+    border-color: var(--signal);
+    background: var(--bg-raised);
+  }
+  .cl-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .cl-card__version {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cl-card__date {
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+  }
+  .cl-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cl-card__li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .cl-card__bullet {
+    color: var(--signal);
+    flex: none;
+    margin-top: 3px;
+  }
+  .cl-archive-btn {
+    width: 100%;
+    margin-top: 8px;
+    justify-content: center;
+  }
+
   /* ── Drawer ───────────────────────────────────────── */
   .scrim {
     position: fixed;
