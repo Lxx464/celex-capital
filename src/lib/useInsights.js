@@ -64,8 +64,7 @@ export function useInsights(holdings) {
       const batch = {};
       try {
         const r = await fetchWithTimeout(
-          `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symsStr}&lang=en&region=US`,
-          { credentials: 'include' }
+          `/yf1/v7/finance/quote?symbols=${symsStr}&lang=en&region=US`
         );
         if (r.ok) {
           const j = await r.json();
@@ -79,27 +78,17 @@ export function useInsights(holdings) {
       if (!alive) return;
 
       const sec = {}, cnt = {};
-      symList.forEach(({ sym, isin }) => {
-        const v = symValue[sym] || 0;
-        const d = batch[sym] || {};
-        const h = holdings.find(hh => localStorage.getItem('isin_' + (hh.isin || hh.name)) === sym);
-        const nameSector = h ? sectorFromName(h.name) : '';
-        const isEtf = isin.length >= 2 && ETF_DOMICILE.has(isin.slice(0, 2).toUpperCase());
+      holdings.forEach(h => {
+        const isin = h.isin || '';
+        const sym = localStorage.getItem('isin_' + (isin || h.name)) || '';
+        const v = safe(h.value);
+        const d = sym ? (batch[sym] || {}) : {};
+        const nameSector = sectorFromName(h.name);
+        const isEtf = (isin.length >= 2 && ETF_DOMICILE.has(isin.slice(0, 2).toUpperCase())) || h.type === 'ETF';
         const key = (d.sector && d.sector !== 'N/A' ? d.sector : '') || nameSector
           || (d.quoteType === 'ETF' || isEtf ? 'ETF' : '');
         if (key) sec[key] = (sec[key] || 0) + v;
         const country = countryFromISIN(isin);
-        if (country && !isEtf) cnt[country] = (cnt[country] || 0) + v;
-        else if (isEtf) cnt.r_etf = (cnt.r_etf || 0) + v;
-      });
-
-      holdings.forEach(h => {
-        if (localStorage.getItem('isin_' + (h.isin || h.name))) return;
-        const v = safe(h.value);
-        const isEtf = h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase());
-        const key = sectorFromName(h.name) || (h.type === 'ETF' || isEtf ? 'ETF' : '');
-        if (key) sec[key] = (sec[key] || 0) + v;
-        const country = countryFromISIN(h.isin || '');
         if (country && !isEtf) cnt[country] = (cnt[country] || 0) + v;
         else if (isEtf) cnt.r_etf = (cnt.r_etf || 0) + v;
       });

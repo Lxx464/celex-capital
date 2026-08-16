@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -8,6 +8,12 @@ const W = 600, H = 220;
 
 /** Slider plus an exact numeric field — a terminal never hides the number. */
 function Control({ label, value, onChange, min, max, step, suffix }) {
+  const [str, setStr] = useState(() => String(value));
+
+  useEffect(() => {
+    setStr(String(value));
+  }, [value]);
+
   return (
     <div className="s-sim__control">
       <div className="s-sim__control-head">
@@ -16,14 +22,19 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
           <input
             className="cx-input cx-input--num"
             type="number"
-            value={value}
+            value={str}
             min={min}
             max={max}
             step={step}
             onChange={e => {
-              const v = Number(e.target.value);
-              if (!Number.isNaN(v)) onChange(Math.min(max, Math.max(min, v)));
+              const raw = e.target.value;
+              setStr(raw);
+              const v = Number(raw);
+              if (raw !== '' && !Number.isNaN(v)) {
+                onChange(Math.min(max, Math.max(min, v)));
+              }
             }}
+            onBlur={() => setStr(String(value))}
           />
           <span className="u-ink-3 s-sim__suffix">{suffix}</span>
         </span>

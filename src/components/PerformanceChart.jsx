@@ -11,7 +11,8 @@ async function fetchPortfolioHistory(holdings, range) {
   const toEur = (price, cur) => {
     if (!cur || cur === 'EUR') return price;
     if (cur === 'USD') return latestEurUsd > 0 ? price / latestEurUsd : price;
-    if (cur === 'GBp' || cur === 'GBX') return latestGbpUsd > 0 && latestEurUsd > 0 ? price / 100 / (latestGbpUsd / latestEurUsd) : price;
+    if (cur === 'GBp' || cur === 'GBX') return latestGbpUsd > 0 && latestEurUsd > 0 ? (price / 100) * (latestGbpUsd / latestEurUsd) : price;
+    if (cur === 'GBP') return latestGbpUsd > 0 && latestEurUsd > 0 ? price * (latestGbpUsd / latestEurUsd) : price;
     return price;
   };
   const active = holdings.filter(h => h.qty > 0 && (h.isin || h.name));

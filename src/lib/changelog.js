@@ -1,9 +1,54 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '21';
+export const APP_VERSION = '23';
 
 export const CHANGELOG = [
+  {
+    version: 'v23',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Echte Vektor-Markenicons für alle Broker in der Anleitung integriert (lokal & datenschutzkonform)',
+      ],
+      en: [
+        'Integrated authentic vector SVG brand icons for all brokers in the setup guide (local & privacy-friendly)',
+      ],
+      zh: [
+        '在指南中为所有券商集成了正版矢量 SVG 品牌图标（本地加载，保护隐私）',
+      ],
+    },
+  },
+  {
+    version: 'v22',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Korrektur der GBP/GBp-Währungsumrechnung in Kursen und Performance-Charts',
+        'Behebung des 4-fach-Multiplikationsfehlers in den monatlichen Dividenden-Projektionen',
+        'Korrektur des Proxy-Endpunkts für Yahoo-Finance-Sektordaten (CORS-Fix)',
+        'Behebung der Doppelzählung bei Sektorallokationen gleicher Wertpapiere',
+        'Exakte mathematische Formel für Tagesveränderungen in Euro korrigiert',
+        'Freie Komma- und Dezimaleingabe im Simulationsrechner ermöglicht',
+      ],
+      en: [
+        'Fixed inverted GBP/GBp currency conversion math in price feeds and performance charts',
+        'Fixed 4x multiplication bug in monthly projected dividend distribution',
+        'Fixed CORS proxy endpoint for Yahoo Finance sector data fetching',
+        'Fixed double-counting bug in sector allocation when multiple holdings share a symbol',
+        'Corrected daily portfolio change EUR math formula',
+        'Fixed decimal input locking in the portfolio simulation controls',
+      ],
+      zh: [
+        '修复 GBP/GBp 汇率转换计算错误及收益图表中的货币转换',
+        '修复月度股息预测中的 4 倍重复计算问题',
+        '修复 Yahoo Finance 行业数据的 CORS 代理端点',
+        '修复包含重复股票代码时的行业配置双重计数问题',
+        '修正持仓日涨跌额（欧元）的精确计算公式',
+        '修复模拟计算器中无法自由输入小数的问题',
+      ],
+    },
+  },
   {
     version: 'v21',
     date: '2026-08-16',
