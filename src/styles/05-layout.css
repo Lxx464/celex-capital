@@ -349,6 +349,62 @@
     font-size: var(--text-sm);
   }
 
+  /* ── Shortcuts Dialog DS-v1 ───────────────────────── */
+  .cx-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: var(--fw-bold);
+    color: var(--ink-1);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+
+  .s-shortcuts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .s-shortcuts__group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .s-shortcuts__title {
+    font-size: var(--text-micro);
+    font-weight: var(--fw-bold);
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .s-shortcuts__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+  }
+  .s-shortcuts__label {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .s-shortcuts__keys {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   /* ── Changelog Timeline Modern ─────────────────────── */
   .cl-wrap {
     display: flex;
