@@ -110,7 +110,7 @@ export default function DividendsScreen() {
         <section className="cx-panel" style={{ marginTop: '16px' }}>
           <header className="cx-panel__head">
             <h3 className="cx-panel__title">
-              {t('month_' + MONTHS[activeMonth])} · {fmt(monthlyDist[activeMonth])} ({activeDetails.length})
+              {t('month_' + MONTHS[activeMonth])} · <span data-private>{fmt(monthlyDist[activeMonth])}</span> ({activeDetails.length})
             </h3>
           </header>
           <div className="cx-panel__body">
@@ -124,7 +124,7 @@ export default function DividendsScreen() {
                 ))}
               </div>
             ) : (
-              <span className="u-ink-3">Keine Ausschüttung in diesem Monat.</span>
+              <span className="u-ink-3">{t('no_div_payout')}</span>
             )}
           </div>
         </section>

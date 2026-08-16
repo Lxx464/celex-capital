@@ -16,10 +16,10 @@ function useRelativeTime(timestamp) {
     const calc = () => {
       const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
       if (diffSec < 5) setRel(t('ago_just_now'));
-      else if (diffSec < 60) setRel(t('ago_sec').replace('{s}', diffSec));
+      else if (diffSec < 60) setRel(t('ago_sec', { s: diffSec, n: diffSec }));
       else {
         const min = Math.floor(diffSec / 60);
-        setRel(t('ago_min').replace('{m}', min));
+        setRel(t('ago_min', { m: min, n: min }));
       }
     };
     calc();
