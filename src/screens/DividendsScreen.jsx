@@ -5,6 +5,8 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { useDividends } from '../lib/useDividends';
 import { safe } from '../lib/utils';
 
+import AppleSpinner from '../ui/AppleSpinner';
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)', 'var(--seq-4)'];
@@ -23,7 +25,7 @@ export default function DividendsScreen() {
 
   const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
 
-  if (loading && !divData.length) return <div className="cx-empty"><div className="cx-spinner" />{t('syncing_data')}</div>;
+  if (loading && !divData.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
   if (!divData.length) return <div className="cx-empty">{t('div_empty')}</div>;
 
   const max = Math.max(...monthlyDist, 1);

@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '28';
+export const APP_VERSION = '29';
 
 export const CHANGELOG = [
+  {
+    version: 'v29',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Neue Apple-Style Aktivitäts-Ladeanimation (8-Blade Activity Indicator)',
+        'Elegante Ladeanzeigen in Statusleiste, Dividenden, News & Allokation',
+        'Seidenweiche Übergänge und Frostglas-Optik bei der Datensynchronisierung',
+      ],
+      en: [
+        'New Apple-style Activity Indicator animation (8-blade radial spinner)',
+        'Elegant loading states in Status Bar, Dividends, News & Allocation screens',
+        'Smooth transitions and frosted glass aesthetics during data sync',
+      ],
+      zh: [
+        '全新 Apple 风格活动加载动画 (8 刃径向旋转指示器)',
+        '状态栏、股息、新闻及资产配置页面优雅的加载状态',
+        '数据同步期间极其顺滑的过渡与磨砂玻璃视觉体验',
+      ],
+    },
+  },
   {
     version: 'v28',
     date: '2026-08-16',

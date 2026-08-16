@@ -8,6 +8,7 @@ import { classifyAsset } from '../lib/assetClass';
 import { safe, fmtLabel } from '../lib/utils';
 import Donut from '../ui/Donut';
 import BarList from '../ui/BarList';
+import AppleSpinner from '../ui/AppleSpinner';
 
 export default function AllocationScreen() {
   const t = useLang();
@@ -82,7 +83,7 @@ export default function AllocationScreen() {
         <section className="cx-panel">
           <header className="cx-panel__head">
             <h2 className="cx-panel__title">{t('sectors')}</h2>
-            {loading && <div className="cx-spinner" />}
+            {loading && <AppleSpinner size={14} />}
           </header>
           <div className="cx-panel__body cx-panel__body--flush s-alloc__bars">
             {sectorSegments.length
