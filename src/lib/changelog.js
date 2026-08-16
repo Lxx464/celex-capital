@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '25';
+export const APP_VERSION = '26';
 
 export const CHANGELOG = [
+  {
+    version: 'v26',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Globales Befehlsmenü / Command Palette (Cmd + K / Ctrl + K)',
+        'Asset-Klassen Badges ([Aktie], [ETF]) in der Positionstabelle & Cards',
+        'Relativer Live-Zeitstempel (z.B. "14:32 (vor 12s)") in der Statusleiste',
+        'Interaktive Legenden-Filterung auf dem Allokations-Bildschirm',
+      ],
+      en: [
+        'Global Command Palette (Cmd + K / Ctrl + K)',
+        'Asset class badges ([Stock], [ETF]) in Positions table & cards',
+        'Relative live price timestamp (e.g. "14:32 (12s ago)") in status bar',
+        'Interactive legend filtering on Allocation screen',
+      ],
+      zh: [
+        '全局命令面板 (Cmd + K / Ctrl + K)',
+        '持仓列表与卡片增加资产类别标识 ([股票], [ETF])',
+        '状态栏新增相对实时价格时间戳 (例如 "14:32 (12秒前)")',
+        '资产配置页面支持点击图例筛选持仓',
+      ],
+    },
+  },
   {
     version: 'v25',
     date: '2026-08-16',
