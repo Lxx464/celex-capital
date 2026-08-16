@@ -299,6 +299,7 @@ export default function App() {
                     isDemo={isDemo}
                     onExitDemo={exitDemo}
                     onOpenGuide={() => setOverlay('guide')}
+                    onOpenCommand={() => setOverlay('command')}
                   />
                   <div className="app-shell__scroll">
                     <div className="app-shell__inner">

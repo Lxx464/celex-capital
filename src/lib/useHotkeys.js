@@ -10,6 +10,15 @@ const isTyping = el =>
 export function useHotkeys(map) {
   useEffect(() => {
     const onKey = e => {
+      const keyLower = (e.key || '').toLowerCase();
+      if (e.metaKey || e.ctrlKey) {
+        const comboKey = `cmd+${keyLower}`;
+        if (map[comboKey]) {
+          e.preventDefault();
+          map[comboKey](e);
+          return;
+        }
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTyping(document.activeElement) && e.key !== 'Escape') return;
       const fn = map[e.key];
