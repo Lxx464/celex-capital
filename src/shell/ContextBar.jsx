@@ -1,4 +1,4 @@
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight, Play, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 
 const TITLE_KEY = {
@@ -17,13 +17,18 @@ const TITLE_KEY = {
  * controls (sort, range, filter) live inside each screen's own panel head,
  * so this row never changes height.
  */
-export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide }) {
+export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
 
   return (
     <div className="contextbar">
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
       <div className="contextbar__actions">
+        {onOpenCommand && (
+          <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K">
+            <Search size={12} strokeWidth={2} /> ⌘K
+          </button>
+        )}
         {isDemo && (
           <>
             <span className="cx-tag cx-tag--warn"><Play size={9} strokeWidth={2.5} /> DEMO</span>
