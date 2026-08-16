@@ -39,7 +39,7 @@ function Seg({ options, value, onChange }) {
   );
 }
 
-export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll }) {
+export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onOpenLegal }) {
   const t = useLang();
   const isMobile = useIsMobile();
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
@@ -111,6 +111,26 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           </button>
         </Row>
       </Group>
+
+      {onOpenLegal && (
+        <Group title={de ? 'Rechtliches' : 'Legal'}>
+          <Row label={t('privacy_policy')}>
+            <button className="cx-btn" onClick={() => { onOpenLegal('privacy'); onClose(); }}>
+              {t('privacy_policy')}
+            </button>
+          </Row>
+          <Row label={t('terms_of_service')}>
+            <button className="cx-btn" onClick={() => { onOpenLegal('terms'); onClose(); }}>
+              {t('terms_of_service')}
+            </button>
+          </Row>
+          <Row label={t('imprint')}>
+            <button className="cx-btn" onClick={() => { onOpenLegal('imprint'); onClose(); }}>
+              {t('imprint')}
+            </button>
+          </Row>
+        </Group>
+      )}
     </Drawer>
   );
 }

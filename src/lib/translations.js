@@ -172,7 +172,7 @@ export const TRANSLATIONS = {
     privacy_s7_p: 'Wir behalten uns vor, diese Datenschutzerklärung bei technischen oder rechtlichen Änderungen anzupassen. Die jeweils aktuelle Version ist unter celexstrategy.com abrufbar. Stand: Mai 2026.',
     terms_h: '1. Allgemeines & Nutzung',
     terms_p: 'Celex Tracker ist ein kostenloses Werkzeug zur persönlichen Portfolio-Verwaltung und richtet sich an volljährige Personen. Die Nutzung ist kostenlos und erfordert keine Registrierung. Wir behalten uns vor, den Dienst jederzeit zu ändern, einzuschränken oder einzustellen.',
-    terms_s2_h: '2. Kein Anlageberatung',
+    terms_s2_h: '2. Keine Anlageberatung',
     terms_s2_p: 'Alle auf celexstrategy.com angezeigten Daten, Kurse, Dividendeninformationen und Analysen dienen ausschließlich zu Informationszwecken. Sie stellen keine Anlageberatung, Empfehlung oder Aufforderung zum Kauf oder Verkauf von Wertpapieren dar. Investitionsentscheidungen treffen Sie eigenverantwortlich und auf eigenes Risiko.',
     terms_s3_h: '3. Haftungsausschluss',
     terms_s3_p: 'Kurs-, Dividenden- und Nachrichtendaten werden über öffentliche Schnittstellen (Yahoo Finance) bezogen und können unvollständig, veraltet oder fehlerhaft sein. Wir übernehmen keine Gewähr für die Richtigkeit, Vollständigkeit oder Aktualität der angezeigten Informationen und haften nicht für Verluste, die aus der Nutzung dieser Daten entstehen.',

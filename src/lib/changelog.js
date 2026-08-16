@@ -1,9 +1,24 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '20';
+export const APP_VERSION = '21';
 
 export const CHANGELOG = [
+  {
+    version: 'v21',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Nutzungsbedingungen (Terms of Service) in der Statusleiste und den Einstellungen hinzugefügt',
+      ],
+      en: [
+        'Added Terms of Service link and modal to status bar and settings drawer',
+      ],
+      zh: [
+        '在状态栏和设置面板中新增服务条款（Terms of Service）',
+      ],
+    },
+  },
   {
     version: 'v20',
     date: '2026-08-16',

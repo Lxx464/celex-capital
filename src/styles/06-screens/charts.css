@@ -32,12 +32,12 @@
 
   .chart-bars__hit {
     display: grid;
-    grid-template-columns: minmax(90px, 1.1fr) minmax(60px, 2fr) auto;
+    grid-template-columns: minmax(0, 14em) minmax(60px, 1fr) auto;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-4);
     width: 100%;
     min-height: var(--row-h);
-    padding: 0 var(--s-1);
+    padding: var(--s-1) var(--panel-gutter);
     text-align: left;
   }
   .chart-bars__hit:hover { background: var(--bg-hover); }
@@ -74,7 +74,8 @@
   .chart-bars__value {
     display: flex;
     align-items: baseline;
-    gap: var(--s-2);
+    gap: var(--s-3);
+    min-width: 11ch;
     justify-content: flex-end;
     font-size: var(--text-data);
     color: var(--ink-1);
@@ -110,7 +111,7 @@
   .chart-stack__seg { height: 100%; }
 
   @media (max-width: 599px) {
-    .chart-bars__hit { grid-template-columns: minmax(80px, 1fr) auto; }
+    .chart-bars__hit { grid-template-columns: minmax(80px, 1fr) auto; gap: var(--s-3); }
     .chart-bars__track { display: none; }
   }
 }

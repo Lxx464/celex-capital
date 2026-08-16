@@ -83,7 +83,7 @@ export default function Ticker() {
       <span className="ticker__label">{q.label}</span>
       <span className="ticker__price">{fmtTkr(q.price, q.kind)}</span>
       <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>
-        {q.pct >= 0 ? '+' : ''}{fmtPct(q.pct)}
+        {fmtPct(q.pct)}
       </span>
     </div>
   ));
