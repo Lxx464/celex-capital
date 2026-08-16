@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '27';
+export const APP_VERSION = '28';
 
 export const CHANGELOG = [
+  {
+    version: 'v28',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Vollständige Überarbeitung des Designs für Tastenkürzel- & Changelog-Dialoge im Celex DS-v1 Stil',
+        'Kategorisierte KBD-Tastaturbadges im Shortcuts-Dialog',
+        'Perfekt abgestimmte Karten- & Timeline-Ästhetik für das Änderungsprotokoll',
+      ],
+      en: [
+        'Complete design alignment for Shortcuts and Changelog dialogs in Celex DS-v1 style',
+        'Categorized KBD key badges in Shortcuts dialog',
+        'Harmonized card and timeline aesthetics for the Changelog modal',
+      ],
+      zh: [
+        '全面优化快捷键与更新日志对话框样式，完美融入 Celex DS-v1 设计语言',
+        '快捷键对话框新增分类卡片与 KBD 键盘按键标识',
+        '统一更新日志的卡片与时间轴设计风格',
+      ],
+    },
+  },
   {
     version: 'v27',
     date: '2026-08-16',
