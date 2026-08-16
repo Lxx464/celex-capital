@@ -1,9 +1,39 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '24';
+export const APP_VERSION = '25';
 
 export const CHANGELOG = [
+  {
+    version: 'v25',
+    date: '2026-08-16',
+    changes: {
+      de: [
+        'Globales Drag & Drop für CSV-Uploads auf jedem Bildschirm',
+        'Schnell-Filterchips in den Positionen (Alle, Im Plus, Im Minus, Aktien, ETFs)',
+        'Interaktive Monatsaufschlüsselung der Dividenden per Klick auf die Balken',
+        'Neuer Tastenkürzel-Button [ ? Kürzel ] in der Statusleiste',
+        'Portfolio CSV-Export & Backup in Positionen und Einstellungen',
+        'Sanfter Toast-Hinweis mit Direkt-Demo-Button beim Klick auf gesperrte Reiter',
+      ],
+      en: [
+        'Global Drag & Drop for CSV uploads anywhere on the app',
+        'Quick filter chips in Positions (All, In Gain, In Loss, Stocks, ETFs)',
+        'Interactive monthly dividend breakdown by clicking chart bars',
+        'New shortcuts button [ ? Shortcuts ] in status bar',
+        'Portfolio CSV export & backup in Positions and Settings',
+        'Smooth guidance toast with Demo Load button when clicking locked tabs',
+      ],
+      zh: [
+        '支持在任意页面进行全局 CSV 拖放上传',
+        '持仓页面新增快速筛选标签（全部、盈利、亏损、股票、ETF）',
+        '点击股息图表柱状图可查看月度详细派息清单',
+        '状态栏新增 [ ? 快捷键 ] 按钮',
+        '持仓与设置中增加投资组合 CSV 导出与备份功能',
+        '点击锁定页面时提供带有一键加载演示数据按钮的温馨提示',
+      ],
+    },
+  },
   {
     version: 'v24',
     date: '2026-08-16',

@@ -312,3 +312,36 @@ export function parsePortfolioCSV(text) {
     return null;
   }).filter(Boolean);
 }
+
+export function exportPortfolioCSV(holdings) {
+  if (!holdings || !holdings.length) return;
+  const headers = ['Name', 'ISIN', 'WKN', 'Anzahl', 'Kaufkurs', 'Kaufwert', 'Kurs', 'Kurswert', 'Gewinn/Verlust (EUR)', 'Gewinn/Verlust (%)'];
+  const lines = [headers.join(',')];
+
+  holdings.forEach(h => {
+    const row = [
+      `"${(h.name || '').replace(/"/g, '""')}"`,
+      h.isin || '',
+      h.wkn || h.symbol || '',
+      (h.qty || 0).toFixed(4),
+      (h.buyPrice || 0).toFixed(2),
+      (h.buyCost || 0).toFixed(2),
+      (h.price || 0).toFixed(2),
+      (h.value || 0).toFixed(2),
+      (h.gainEur || 0).toFixed(2),
+      (h.gainPct || 0).toFixed(2),
+    ];
+    lines.push(row.join(','));
+  });
+
+  const content = lines.join('\n');
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

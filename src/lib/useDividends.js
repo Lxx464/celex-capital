@@ -53,41 +53,45 @@ export function useDividends(holdings) {
     return () => { alive = false; };
   }, [holdings]);
 
-  const { totalAnnual, avgYield, monthlyDist, nextPayout, monthCounts } = useMemo(() => {
+  const { totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts } = useMemo(() => {
     const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0) || 1;
     const annualTotal = divData.reduce((s, d) => s + d.annualTotal, 0);
     const weightedYield = divData.reduce((s, d) => s + (d.divYield * (d.val / totalValue)), 0);
     
-    // Monthly Distribution
+    // Monthly Distribution & Breakdown
     const dist = new Array(12).fill(0);
     const counts = new Array(12).fill(0);
+    const details = Array.from({ length: 12 }, () => []);
+
     divData.forEach(d => {
       if (!d.annualTotal || d.annualTotal <= 0) return;
       const latestDiv = d.lastDivs && d.lastDivs[0];
       const month = latestDiv ? new Date(latestDiv.date * 1000).getMonth() : 0;
 
+      const addDetail = (m, amount) => {
+        dist[m] += amount;
+        counts[m]++;
+        details[m].push({ name: d.name, amount });
+      };
+
       if (d.freq === 'freq_quarterly') {
         for (let i = 0; i < 4; i++) {
-          const m = (month + i * 3) % 12;
-          dist[m] += d.annualTotal / 4;
-          counts[m]++;
+          addDetail((month + i * 3) % 12, d.annualTotal / 4);
         }
       } else if (d.freq === 'freq_monthly') {
         for (let i = 0; i < 12; i++) {
-          dist[i] += d.annualTotal / 12;
-          counts[i]++;
+          addDetail(i, d.annualTotal / 12);
         }
       } else if (d.freq === 'freq_semi') {
         for (let i = 0; i < 2; i++) {
-          const m = (month + i * 6) % 12;
-          dist[m] += d.annualTotal / 2;
-          counts[m]++;
+          addDetail((month + i * 6) % 12, d.annualTotal / 2);
         }
       } else {
-        dist[month] += d.annualTotal;
-        counts[month]++;
+        addDetail(month, d.annualTotal);
       }
     });
+
+    details.forEach(list => list.sort((a, b) => b.amount - a.amount));
 
     // Find next payout (naive)
     const nowMonth = new Date().getMonth();
@@ -105,11 +109,11 @@ export function useDividends(holdings) {
       totalAnnual: annualTotal, 
       avgYield: weightedYield * 100, 
       monthlyDist: dist,
+      monthlyDetails: details,
       nextPayout: nextM !== -1 ? { month: nextM, amount: nextAmt } : null,
       monthCounts: counts
     };
   }, [divData, holdings]);
 
-
-  return { divData, loading, totalAnnual, avgYield, monthlyDist, nextPayout, monthCounts };
+  return { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts };
 }

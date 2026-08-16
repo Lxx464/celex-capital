@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -6,11 +7,6 @@ import { safe } from '../lib/utils';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/* Sequential ramp, one hue, light → dark — never opacity stepping, which is
-   not comparable across differing backgrounds.
-   The intensity is painted as a bar, not as a cell fill: type over the bright
-   end of this ramp measured 2.27:1, and no ramp wide enough to read as a
-   heatmap can also carry legible text. */
 const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)', 'var(--seq-4)'];
 
 function seqStep(value, max) {
@@ -23,12 +19,15 @@ export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
   const { holdings } = usePortfolio();
-  const { divData, loading, totalAnnual, avgYield, monthlyDist, nextPayout } = useDividends(holdings);
+  const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
+
+  const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
 
   if (loading && !divData.length) return <div className="cx-empty"><div className="cx-spinner" />{t('syncing_data')}</div>;
   if (!divData.length) return <div className="cx-empty">{t('div_empty')}</div>;
 
   const max = Math.max(...monthlyDist, 1);
+  const activeDetails = activeMonth !== null ? (monthlyDetails[activeMonth] || []) : [];
 
   return (
     <>
@@ -61,7 +60,13 @@ export default function DividendsScreen() {
           <div className="cx-panel__body">
             <div className="s-div__bars">
               {monthlyDist.map((v, i) => (
-                <div key={i} className="s-div__bar-col" title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}>
+                <div
+                  key={i}
+                  className={`s-div__bar-col${activeMonth === i ? ' is-active' : ''}`}
+                  onClick={() => setActiveMonth(i)}
+                  title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  style={{ cursor: 'pointer' }}
+                >
                   <span className="s-div__bar-track">
                     <span className="s-div__bar-fill" style={{ height: `${(v / max) * 100}%` }} />
                   </span>
@@ -81,8 +86,10 @@ export default function DividendsScreen() {
               {monthlyDist.map((v, i) => (
                 <div
                   key={i}
-                  className={`s-div__cell${v > 0 ? '' : ' is-empty'}`}
+                  className={`s-div__cell${v > 0 ? '' : ' is-empty'}${activeMonth === i ? ' is-active' : ''}`}
+                  onClick={() => setActiveMonth(i)}
                   title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  style={{ cursor: 'pointer' }}
                 >
                   <span className="s-div__cell-month">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
                   <span className="s-div__cell-value num" data-private>{v > 0 ? fmt(v) : '—'}</span>
@@ -98,6 +105,30 @@ export default function DividendsScreen() {
           </div>
         </section>
       </div>
+
+      {activeMonth !== null && (
+        <section className="cx-panel" style={{ marginTop: '16px' }}>
+          <header className="cx-panel__head">
+            <h3 className="cx-panel__title">
+              {t('month_' + MONTHS[activeMonth])} · {fmt(monthlyDist[activeMonth])} ({activeDetails.length})
+            </h3>
+          </header>
+          <div className="cx-panel__body">
+            {activeDetails.length > 0 ? (
+              <div className="u-stack" style={{ gap: '8px' }}>
+                {activeDetails.map((item, idx) => (
+                  <div key={idx} className="u-row" style={{ justifyContent: 'space-between', padding: '6px 12px', background: 'var(--bg-base)', borderRadius: 'var(--r-sm)' }}>
+                    <span>{item.name}</span>
+                    <span className="num" data-private style={{ fontWeight: 'var(--fw-bold)' }}>{fmt(item.amount)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <span className="u-ink-3">Keine Ausschüttung in diesem Monat.</span>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="cx-panel">
         <header className="cx-panel__head">

@@ -1,6 +1,9 @@
 import { useLang } from '../context/LangCtx';
 import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { exportPortfolioCSV } from '../lib/csv';
+import { Download } from 'lucide-react';
 
 function Group({ title, children }) {
   return (
@@ -42,6 +45,7 @@ function Seg({ options, value, onChange }) {
 export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onOpenLegal }) {
   const t = useLang();
   const isMobile = useIsMobile();
+  const { holdings } = usePortfolio();
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
   const de = t('lang') === 'de';
 
@@ -100,6 +104,12 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
       </Group>
 
       <Group title={de ? 'Daten & Speicher' : 'Data & cache'}>
+        <Row label={t('export_backup')} hint={de ? 'Exportiert deine Bestände als CSV-Datei.' : 'Export your holdings as a CSV file.'}>
+          <button className="cx-btn" onClick={() => exportPortfolioCSV(holdings)}>
+            <Download size={13} strokeWidth={2} />
+            {t('export_csv_btn')}
+          </button>
+        </Row>
         <Row label={t('isin_cache')} hint={t('isin_cache_hint')}>
           <button className="cx-btn" onClick={() => { onClearCache(); onClose(); }}>
             {t('clear_cache')}
