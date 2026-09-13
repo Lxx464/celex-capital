@@ -301,9 +301,9 @@ export default function PerformanceChart({ holdings }) {
         )}
         <polygon points={areaPts} fill={`url(#${gradId})`} />
         {benchPts && (
-          <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" />
+          <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         )}
-        <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         
         {/* Hover vertical line and circles */}
         {hoveredIdx !== null && chartPoints[hoveredIdx] && (
@@ -314,7 +314,8 @@ export default function PerformanceChart({ holdings }) {
               x2={x(hoveredIdx).toFixed(1)} 
               y2={H - 16} 
               stroke="var(--line-hard)" 
-              strokeWidth="1.2"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
               strokeDasharray="4,4" 
             />
             <circle 
@@ -323,7 +324,8 @@ export default function PerformanceChart({ holdings }) {
               r="5" 
               fill={color} 
               stroke="var(--bg-void)" 
-              strokeWidth="1.5" 
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
             />
             {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
               <circle 
@@ -332,7 +334,8 @@ export default function PerformanceChart({ holdings }) {
                 r="4" 
                 fill="var(--ink-3)" 
                 stroke="var(--bg-void)" 
-                strokeWidth="1.5" 
+                strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
               />
             )}
           </>
