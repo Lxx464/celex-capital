@@ -1,34 +1,34 @@
 @layer tokens {
   :root {
     /* ── Substrate ───────────────────────────────────── */
-    --bg-void:   #06070B;
-    --bg-panel:  #0A0C12;
-    --bg-raised: #10131B;
-    --bg-sunken: #040508;
-    --bg-hover:  #141824;
-    --bg-active: #1A1F2E;
+    --bg-void:   #0A0A09;
+    --bg-panel:  #0F0F0E;
+    --bg-raised: #161615;
+    --bg-sunken: #060605;
+    --bg-hover:  #1C1C1A;
+    --bg-active: #232321;
 
-    --line-soft: #12151D;
-    --line:      #1B1F2A;
-    --line-hard: #2A303F;
+    --line-soft: #1A1A18;
+    --line:      #262524;
+    --line-hard: #363533;
 
     /* ── Ink (all >= 4.5:1 on --bg-void) ─────────────── */
-    --ink-1: #E8E6E1;   /* 16.14:1 */
-    --ink-2: #A2A7B4;   /*  8.36:1 */
-    --ink-3: #767C8B;   /*  4.82:1 */
-    --ink-on-accent: #06070B;
+    --ink-1: #F9F5EF;   /* 18.24:1 */
+    --ink-2: #A9A49C;   /*  8.00:1 */
+    --ink-3: #8A857E;   /*  5.41:1 */
+    --ink-on-accent: #0C0C0B;
 
     /* ── Reserved signal colours ─────────────────────── */
-    --up:      #34D88E;  /* 10.89:1 */
-    --down:    #FF5C61;  /*  6.67:1 */
-    --flat:    #8A8F9E;  /*  6.24:1 */
+    --up:      #85EDA5;  /* 13.82:1 */
+    --down:    #F87171;  /*  7.16:1 */
+    --flat:    #8F8A84;  /*  5.79:1 */
     --warning: #FFCB57;  /* 13.36:1 */
-    --signal:  #6E8BFF;  /*  6.52:1 */
+    --signal:  #A78BFA;  /*  7.28:1 */
 
-    --up-soft:      rgba(52, 216, 142, 0.12);
-    --down-soft:    rgba(255, 92, 97, 0.12);
+    --up-soft:      rgba(133, 237, 165, 0.12);
+    --down-soft:    rgba(248, 113, 113, 0.12);
     --warning-soft: rgba(255, 203, 87, 0.12);
-    --signal-soft:  rgba(110, 139, 255, 0.14);
+    --signal-soft:  rgba(167, 139, 250, 0.14);
 
     /* ── Categorical palette ─────────────────────────────
        Validated dark / surface #06070B / --pairs all: ALL PASS.
@@ -36,7 +36,7 @@
        reserved. Series 7+ folds into "Other" — never generated. */
     --cat-1: #0095FC;  /* azure   */
     --cat-2: #4F50DE;  /* indigo  */
-    --cat-3: #982F93;  /* magenta */
+    --cat-3: #A0339B;  /* magenta */
     --cat-4: #00998A;  /* teal    */
     --cat-5: #A28D00;  /* gold    */
     --cat-6: #9D4700;  /* rust    */
@@ -45,7 +45,7 @@
     /* ── Sequential ramp (magnitude), single hue, light → dark ─────
        Used for intensity marks only. Text never sits on these steps —
        at the bright end --ink-2 measured 2.27:1 against them. */
-    --seq-0: #1B1F2A;
+    --seq-0: #262524;
     --seq-1: #524513;   /* lightest data step, 2.15:1 on --bg-sunken */
     --seq-2: #6E5C1A;
     --seq-3: #8F7620;
@@ -57,12 +57,14 @@
     --accent: var(--celex-cream);
 
     /* ── Typography ──────────────────────────────────── */
+    --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
     --font-display: 'Instrument Serif', 'Times New Roman', serif;
 
+    --text-hero:    40px;
     --text-display: 32px;
-    --text-h1: 20px;
+    --text-h1: 24px;
     --text-h2: 16px;
     --text-h3: 14px;
     --text-body: 13px;
@@ -77,7 +79,9 @@
     --lh-tight: 1.15;
     --lh-normal: 1.5;
     --lh-label: 1.4;      /* every 10px eyebrow, so they share a rhythm */
-    --ls-label: 0.1em;
+    --ls-label: 0.06em;
+    --ls-micro: 0.08em;
+    --ls-display: -0.02em;
     --ls-tight: -0.01em;
     --ls-mono: 0;         /* mono never inherits the UI's negative tracking */
 
@@ -91,10 +95,17 @@
     --r-md: 4px;
     --r-lg: 6px;
     --r-full: 999px;
+    --r-pill: 999px;
 
     /* ── Elevation (overlays only) ───────────────────── */
     --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.6);
-    --scrim: rgba(3, 4, 7, 0.72);
+    /* aliases kept for older dialog rules — resolve to the same tokens */
+    --surface-card: var(--bg-raised);
+    --border: var(--line);
+    --shadow-lg: var(--shadow-overlay);
+    --shadow-sm: none;
+    --fw-bold: var(--fw-semibold);
+    --scrim: rgba(6, 6, 5, 0.72);
 
     /* ── Shell metrics ───────────────────────────────── */
     --sidebar-w: 200px;
