@@ -76,8 +76,14 @@ export default function App() {
   const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
   const [screen, navigate] = useRoute(isDemo);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
+  const [guideBroker, setGuideBroker] = useState(null);
   const [legalModal, setLegalModal] = useState(null);
   const [pendingTickerSearch, setPendingTickerSearch] = useState(null);
+
+  const openGuide = useCallback((brokerId = null) => {
+    setGuideBroker(brokerId);
+    setOverlay('guide');
+  }, []);
 
   const breakpoint = useBreakpointValue();
   const isMobile = breakpoint === 'mobile';
@@ -153,12 +159,15 @@ export default function App() {
     try { Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k)); } catch {}
   }, []);
 
-  const loadDemo = useCallback(() => {
+  const loadDemo = useCallback((targetScreen = 'overview') => {
     setRawHoldings(DEMO_HOLDINGS);
     setSyncedAt('demo');
     setIsDemo(true);
-    window.history.replaceState(null, '', '/demo');
-  }, []);
+    const path = pathOf(targetScreen, true);
+    window.history.replaceState(null, '', path);
+    navigate(targetScreen);
+    setOverlay(null);
+  }, [navigate]);
 
   const exitDemo = useCallback(() => {
     clearAll();
@@ -191,6 +200,34 @@ export default function App() {
     setOverlay(null);
   }, [hasData, navigate]);
 
+  const handleImportFile = useCallback(file => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = parsePortfolioCSV(ev.target.result);
+        if (parsed && parsed.length) {
+          const stamp = new Date().toLocaleString('de-DE', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit',
+          });
+          try {
+            localStorage.setItem('port_v2', JSON.stringify(parsed));
+            localStorage.setItem('port_synced', stamp);
+          } catch {}
+          setHoldings(parsed, stamp);
+          setIsDemo(false);
+          setOverlay(null);
+          setGuideBroker(null);
+          navigate('overview');
+        }
+      } catch (err) {
+        console.error('[Import] file error', err);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }, [navigate, setHoldings]);
+
   useEffect(() => {
     let counter = 0;
     const onEnter = e => {
@@ -213,29 +250,7 @@ export default function App() {
       setIsGlobalDragging(false);
       const files = e.dataTransfer && e.dataTransfer.files;
       if (files && files[0]) {
-        const file = files[0];
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const parsed = parsePortfolioCSV(ev.target.result);
-            if (parsed && parsed.length) {
-              const stamp = new Date().toLocaleString('de-DE', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit',
-              });
-              try {
-                localStorage.setItem('port_v2', JSON.stringify(parsed));
-                localStorage.setItem('port_synced', stamp);
-              } catch {}
-              setHoldings(parsed, stamp);
-              setIsDemo(false);
-              navigate('overview');
-            }
-          } catch (err) {
-            console.error('[Global Drop] parse error', err);
-          }
-        };
-        reader.readAsText(file, 'utf-8');
+        handleImportFile(files[0]);
       }
     };
     window.addEventListener('dragenter', onEnter);
@@ -299,7 +314,7 @@ export default function App() {
                     onNavigate={go}
                     hasData={hasData}
                     onOpenSettings={() => setOverlay('settings')}
-                    onOpenGuide={() => setOverlay('guide')}
+                    onOpenGuide={openGuide}
                     onOpenFeedback={() => setOverlay('feedback')}
                     onBrandClick={isDemo ? exitDemo : () => go('overview')}
                   />
@@ -312,7 +327,7 @@ export default function App() {
                     screen={showImport ? 'import' : screen}
                     isDemo={isDemo}
                     onExitDemo={exitDemo}
-                    onOpenGuide={() => setOverlay('guide')}
+                    onOpenGuide={openGuide}
                     onOpenCommand={() => setOverlay('command')}
                   />
                   <div className="app-shell__scroll">
@@ -324,7 +339,7 @@ export default function App() {
                       </h1>
                       <ErrorBoundary>
                         {showImport
-                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={() => setOverlay('guide')} />
+                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} />
                           : <Screen
                               onNavigate={go}
                               onOpenLegal={setLegalModal}
@@ -339,7 +354,8 @@ export default function App() {
                       hasData={hasData}
                       onNavigate={go}
                       onOpenLegal={setLegalModal}
-                      onOpenGuide={() => setOverlay('guide')}
+                      onOpenGuide={openGuide}
+                      onOpenSettings={() => setOverlay('settings')}
                       onOpenChangelog={() => setOverlay('changelog')}
                       onOpenFeedback={() => setOverlay('feedback')}
                       onOpenShortcuts={() => setOverlay('shortcuts')}
@@ -398,7 +414,12 @@ export default function App() {
                 onOpenLegal={setLegalModal}
                 onOpenChangelog={() => setOverlay('changelog')}
               />
-              <GuidePanel open={overlay === 'guide'} onClose={() => setOverlay(null)} />
+              <GuidePanel
+                open={overlay === 'guide'}
+                initialBroker={guideBroker}
+                onClose={() => { setOverlay(null); setGuideBroker(null); }}
+                onImportFile={handleImportFile}
+              />
               <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />
               <MoreSheet
                 open={overlay === 'more'}
@@ -407,7 +428,7 @@ export default function App() {
                 onNavigate={go}
                 hasData={hasData}
                 onOpenSettings={() => setOverlay('settings')}
-                onOpenGuide={() => setOverlay('guide')}
+                onOpenGuide={openGuide}
                 onOpenFeedback={() => setOverlay('feedback')}
               />
               <ShortcutsDialog open={overlay === 'shortcuts'} onClose={() => setOverlay(null)} />

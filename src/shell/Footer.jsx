@@ -15,6 +15,7 @@ export default function Footer({
   onNavigate,
   onOpenLegal,
   onOpenGuide,
+  onOpenSettings,
   onOpenChangelog,
   onOpenFeedback,
   onOpenShortcuts,
@@ -23,15 +24,28 @@ export default function Footer({
 }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
-  const { status } = usePortfolio();
+  const { status, refresh } = usePortfolio();
 
   const scrollToTop = () => {
     const scrollContainer = document.querySelector('.app-shell__scroll');
     if (scrollContainer) {
       scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleProductNav = (screenId) => {
+    if (!hasData) {
+      onLoadDemo?.(screenId);
+    } else {
+      onNavigate?.(screenId);
+    }
+    scrollToTop();
+  };
+
+  const handleDemoClick = () => {
+    onLoadDemo?.('overview');
+    scrollToTop();
   };
 
   const productScreens = useMemo(() => [
@@ -45,14 +59,14 @@ export default function Footer({
   ], [t]);
 
   const brokerList = useMemo(() => [
-    'Trade Republic',
-    'Scalable Capital',
-    'Smartbroker+',
-    'ING DiBa',
-    'Comdirect',
-    'Flatex',
-    'Interactive Brokers',
-    'Robinhood & Schwab',
+    { id: 'tr', name: 'Trade Republic' },
+    { id: 'scalable', name: 'Scalable Capital' },
+    { id: 'smartbroker', name: 'SMARTBROKER+' },
+    { id: 'ing', name: 'ING DiBa' },
+    { id: 'comdirect', name: 'Comdirect' },
+    { id: 'flatex', name: 'Flatex' },
+    { id: 'ibkr', name: 'Interactive Brokers' },
+    { id: 'robinhood', name: 'Robinhood & Schwab' },
   ], []);
 
   const currentYear = new Date().getFullYear();
@@ -79,7 +93,7 @@ export default function Footer({
             <button
               type="button"
               className="cx-btn cx-btn--primary cx-footer__cta-btn"
-              onClick={onLoadDemo}
+              onClick={handleDemoClick}
             >
               <Sparkles size={14} strokeWidth={2} />
               <span>{t('footer_cta_demo')}</span>
@@ -97,18 +111,33 @@ export default function Footer({
 
         {/* Agiloft Inspired: Trust & Live Status Strip */}
         <div className="cx-footer__trust-strip">
-          <div className="cx-footer__trust-badge">
+          <button
+            type="button"
+            className="cx-footer__trust-badge"
+            onClick={() => refresh?.()}
+            title={t('refresh')}
+          >
             <span className={`cx-footer__dot-pulse ${status === 'error' ? 'cx-footer__dot-pulse--error' : ''}`} />
             <span>{t('footer_badge_quotes')}</span>
-          </div>
-          <div className="cx-footer__trust-badge">
+          </button>
+          <button
+            type="button"
+            className="cx-footer__trust-badge"
+            onClick={() => onOpenLegal?.('privacy')}
+            title={t('privacy_policy')}
+          >
             <ShieldCheck size={14} strokeWidth={2} className="cx-footer__trust-icon" />
             <span>{t('footer_badge_privacy')}</span>
-          </div>
-          <div className="cx-footer__trust-badge">
+          </button>
+          <button
+            type="button"
+            className="cx-footer__trust-badge"
+            onClick={() => onOpenLegal?.('privacy')}
+            title={t('privacy_policy')}
+          >
             <Lock size={13} strokeWidth={2} className="cx-footer__trust-icon" />
             <span>{t('footer_badge_gdpr')}</span>
-          </div>
+          </button>
         </div>
 
         {/* Taito Inspired: 4-Column Structured Link Grid */}
@@ -122,7 +151,7 @@ export default function Footer({
                   <button
                     type="button"
                     className={`cx-footer__link ${currentScreen === screen.id ? 'cx-footer__link--active' : ''}`}
-                    onClick={() => onNavigate(screen.id)}
+                    onClick={() => handleProductNav(screen.id)}
                   >
                     {screen.label}
                   </button>
@@ -135,14 +164,14 @@ export default function Footer({
           <div className="cx-footer__col">
             <h3 className="cx-footer__col-title">{t('footer_col_brokers')}</h3>
             <ul className="cx-footer__list">
-              {brokerList.map(name => (
-                <li key={name}>
+              {brokerList.map(b => (
+                <li key={b.id}>
                   <button
                     type="button"
                     className="cx-footer__link"
-                    onClick={() => onOpenGuide?.()}
+                    onClick={() => onOpenGuide?.(b.id)}
                   >
-                    {name}
+                    {b.name}
                   </button>
                 </li>
               ))}
@@ -154,13 +183,18 @@ export default function Footer({
             <h3 className="cx-footer__col-title">{t('footer_col_resources')}</h3>
             <ul className="cx-footer__list">
               <li>
-                <button type="button" className="cx-footer__link" onClick={onLoadDemo}>
+                <button type="button" className="cx-footer__link" onClick={handleDemoClick}>
                   {t('demo_load')}
                 </button>
               </li>
               <li>
                 <button type="button" className="cx-footer__link" onClick={() => onOpenGuide?.()}>
                   {t('guide_title')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenSettings?.()}>
+                  {t('settings')}
                 </button>
               </li>
               <li>
@@ -206,9 +240,13 @@ export default function Footer({
                 </button>
               </li>
               <li>
-                <span className="cx-footer__static-item">
+                <button
+                  type="button"
+                  className="cx-footer__link"
+                  onClick={() => onOpenSettings?.()}
+                >
                   {t('footer_local_storage')}
-                </span>
+                </button>
               </li>
               <li>
                 <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('privacy')}>
@@ -236,14 +274,19 @@ export default function Footer({
 
         {/* Bottom Metadata & Quick Nav Row */}
         <div className="cx-footer__bottom">
-          <div className="cx-footer__brand-area">
+          <button
+            type="button"
+            className="cx-footer__brand-area"
+            onClick={() => { onNavigate?.('overview'); scrollToTop(); }}
+            title="Celex Strategy"
+          >
             <CelexMark size={18} />
             <span className="cx-footer__brand-name">Celex Strategy</span>
             <span className="cx-footer__dot-sep">·</span>
             <span className="cx-footer__copyright">
               © {currentYear} Celex Strategy. {t('footer_copyright')}
             </span>
-          </div>
+          </button>
 
           <div className="cx-footer__bottom-nav">
             <button

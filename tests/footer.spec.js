@@ -30,7 +30,7 @@ test.describe('footer component', () => {
 
     // Bottom metadata bar & version
     await expect(page.locator('.cx-footer__bottom')).toBeVisible();
-    await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v33/);
+    await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v34/);
     await expect(page.locator('.cx-footer__back-to-top')).toBeVisible();
   });
 
@@ -56,5 +56,43 @@ test.describe('footer component', () => {
     await guideBtn.scrollIntoViewIfNeeded();
     await guideBtn.click();
     await expect(page.locator('.guide-body')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('clicking specific German broker in footer expands that broker in guide panel', async ({ page }) => {
+    await openDemo(page);
+    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Trade Republic' });
+    await brokerBtn.scrollIntoViewIfNeeded();
+    await brokerBtn.click();
+    await expect(page.locator('#guide-broker-tr')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#guide-broker-tr[data-state="open"]')).toBeVisible();
+    await expect(page.locator('#guide-broker-tr .guide-format')).toBeVisible();
+  });
+
+  test('clicking US broker in footer switches tab and expands broker in guide panel', async ({ page }) => {
+    await openDemo(page);
+    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Interactive Brokers' });
+    await brokerBtn.scrollIntoViewIfNeeded();
+    await brokerBtn.click();
+    await expect(page.locator('#guide-broker-ibkr')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#guide-broker-ibkr[data-state="open"]')).toBeVisible();
+    await expect(page.locator('#guide-broker-ibkr .guide-format')).toBeVisible();
+  });
+
+  test('clicking product screen in footer on empty state loads demo and navigates to screen', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(500);
+    const divLink = page.locator('.cx-footer__col button.cx-footer__link', { hasText: /Dividenden|Dividends/i });
+    await divLink.scrollIntoViewIfNeeded();
+    await divLink.click();
+    await expect(page.locator('.kpibar')).toBeVisible({ timeout: 5000 });
+    await expect(page).toHaveURL(/dividenden|dividends/);
+  });
+
+  test('clicking settings in footer opens settings panel', async ({ page }) => {
+    await openDemo(page);
+    const settingsLink = page.locator('.cx-footer__col button.cx-footer__link', { hasText: /Einstellungen|Settings/i }).first();
+    await settingsLink.scrollIntoViewIfNeeded();
+    await settingsLink.click();
+    await expect(page.locator('.s-set__group').first()).toBeVisible({ timeout: 5000 });
   });
 });
