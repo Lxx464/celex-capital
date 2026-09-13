@@ -1,5 +1,13 @@
 @layer screens {
-  .s-sim__chart { width: 100%; height: 220px; }
+  .s-sim__chart {
+    display: block;
+    width: 100%;
+    height: 220px;
+    background: var(--bg-sunken);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    cursor: crosshair;
+  }
 
   .s-sim__legend { margin-top: var(--s-3); }
   .s-sim__swatch--wealth { background: var(--cat-1); }
