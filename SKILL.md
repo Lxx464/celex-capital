@@ -1,101 +1,254 @@
 ---
 name: celex-design
-description: Design skill for Celex Terminal. Tokens, colors, type, patterns for a dark-only investment terminal.
+description: Celex DS-v2 — the design language for Celex Terminal. Warm-black substrate, serif display + grotesk UI + mono labels, dense financial data patterns. Use for every UI, component, screen, asset or prototype in this project.
 user-invocable: true
 ---
 
-# Celex Terminal — Design Rules
+# Celex DS-v2 — Design Language
 
-Source of truth is `src/styles/02-tokens.css`. If this file and the tokens
-disagree, the tokens win — regenerate this document rather than the code.
+Derived 2026-09-13 from two references and merged into one system:
 
-## Character
-Dense, rectilinear, dark-only. Opaque surfaces separated by 1px hairlines.
-No frosted glass, no cards with shadows, no decorative motion.
+| Source | What we took |
+|---|---|
+| **griffin.com** | Warm near-black substrate, cream ink, light-weight serif display, mono ALL-CAPS labels for nav/buttons/eyebrows, pill buttons, hairline + dashed dividers, numbered section indices with ring-dot markers, mint/violet/red as the only chromatic accents, line-art (never photos). |
+| **getquin.com** | Pure product density: net-worth hero numeral with small unit suffix + live dot, grouped account lists with header rows and sums, `↗ 14,42 %` deltas, masked identifiers `•••• 0302`, stacked opaque surfaces separated by 1px lines, small radii on data containers, white-on-black high contrast, floating bordered nav bar. |
 
-## Substrate
-`--bg-void` `#06070B` · `--bg-panel` `#0A0C12` · `--bg-raised` `#10131B`
-`--bg-sunken` `#040508` · `--bg-hover` `#141824` · `--bg-active` `#1A1F2E`
-Lines: `--line-soft` `#12151D` · `--line` `#1B1F2A` · `--line-hard` `#2A303F`
+Source of truth for values is `src/styles/02-tokens.css`. If this document and the
+tokens disagree, the tokens win — update this document, not the code.
+Everything below is dark-only. There is no light theme.
 
-## Ink (all ≥ 4.5:1 on `--bg-void`)
-`--ink-1` `#E8E6E1` (16.1:1) · `--ink-2` `#A2A7B4` (8.4:1) · `--ink-3` `#767C8B` (4.8:1)
+## 1. Character
 
-## Reserved direction colours
-`--up` `#34D88E` · `--down` `#FF5C61` · `--flat` `#8A8F9E` · `--warning` `#FFCB57` · `--signal` `#6E8BFF`
+Quiet, warm, editorial on the outside — dense and exact on the inside.
+Think "private bank annual report rendered as a terminal". Opaque surfaces,
+hairlines, no glass, no glow, no gradients, no drop shadows on cards, no photos.
+Decoration is allowed only as line-art, ASCII texture or dashed rules, and only
+in empty states, onboarding and marketing surfaces — never inside data tables.
 
-`--flat` is mandatory for an exact 0.00 — zero is neither a gain nor a loss.
-Use `dirClass()` from `lib/portfolio.js`; never test `>= 0`.
-**These never appear as categorical series colours.**
+## 2. Color
 
-## Categorical palette (charts)
-`--cat-1` `#0095FC` · `--cat-2` `#4F50DE` · `--cat-3` `#982F93`
-`--cat-4` `#00998A` · `--cat-5` `#A28D00` · `--cat-6` `#9D4700` · `--cat-other` `#4A5060`
+All hex values are warm-neutral (a hint of yellow, never blue). Contrast is
+measured against `--bg-void`.
 
-Assigned in fixed order, never cycled. Series 7+ folds into "Other".
-Sequential ramp for magnitude: `--seq-0` … `--seq-4`, one hue, light → dark.
-**Never set type on a ramp step** — at the bright end `--ink-2` measures
-2.27:1. Paint intensity as a bar and keep the text on the panel.
-Run `node scripts/validate-palette.mjs` after any colour change; it gates the
-lightness band, chroma floor, all-pairs CVD separation, surface contrast,
-ramp monotonicity and WCAG AA on text.
+```css
+/* Substrate — stacked, opaque, warm black */
+--bg-void:   #0A0A09;   /* app background */
+--bg-panel:  #0F0F0E;   /* sidebar, bars, panels */
+--bg-raised: #161615;   /* cards, rows, popovers */
+--bg-sunken: #060605;   /* inputs, code, wells */
+--bg-hover:  #1C1C1A;
+--bg-active: #232321;
 
-## Chart rules
-Donut only for ≤ 4 slices; anything larger is a sorted `BarList`.
-One axis, always — comparisons are indexed to a common base, never dual-scaled.
-2px lines, 2px gaps between adjacent fills, direct labels over legends where
-possible, crosshair + tooltip on time series. Axis labels and tooltips carry
-`data-private` so privacy mode masks them too.
+/* Lines — the only way surfaces are separated */
+--line-soft: #1A1A18;
+--line:      #262524;
+--line-hard: #363533;   /* dashed dividers use this colour, 1px dashed */
 
-## Vertical rhythm
-Every 10px eyebrow (`--text-micro`) uses `--lh-label`; never let one inherit
-`--lh-tight` from a heading and another `--lh-normal` from the body.
-Mono text resets tracking to `--ls-mono` — the UI face carries -0.01em, which
-closes up digits and destroys the fixed grid.
+/* Ink — cream, never pure white; all ≥ 4.5:1 on --bg-void */
+--ink-1: #F9F5EF;   /* 18.2:1  primary */
+--ink-2: #A9A49C;   /*  8.0:1  secondary */
+--ink-3: #8A857E;   /*  5.4:1  tertiary, eyebrows, placeholders */
+--ink-on-accent: #0C0C0B;
 
-## The left rail
-A panel's title, its table headers and its first column must start on one
-vertical line. A flush table (`cx-panel__body--flush`) therefore pads its
-outer cells with `--panel-gutter`, not `--cell-pad-x`, and a list inside a
-panel body owns its horizontal padding instead of nesting another inset.
+/* Direction — reserved, never used as categorical series colours */
+--up:      #85EDA5;   /* mint   13.8:1 */
+--down:    #F87171;   /* coral   7.2:1 */
+--flat:    #8F8A84;   /* exact 0.00 is neither gain nor loss — mandatory */
+--warning: #FFCB57;
+--signal:  #A78BFA;   /* violet, selection / focus / "live" */
 
-## Typography
-UI: Inter (400/500/600). Numbers, tickers, ISINs, timestamps: JetBrains Mono
-(400/500). Both **self-hosted** in `public/fonts` — never load from a CDN.
-Base 13px · h1 20 · h2 16 · h3 14 · sm 12 · micro 10 (uppercase, 0.1em, `--ink-3`).
-All numerals get `tabular-nums lining-nums` via the `.num` class.
+--up-soft:      rgba(133, 237, 165, 0.12);
+--down-soft:    rgba(248, 113, 113, 0.12);
+--warning-soft: rgba(255, 203, 87, 0.12);
+--signal-soft:  rgba(167, 139, 250, 0.14);
 
-## Density
-`<html data-density="comfortable|compact">` switches exactly five tokens:
-`--row-h`, `--cell-pad-x`, `--cell-pad-y`, `--text-data`, `--panel-gutter`.
-Everything else derives. Mobile forces comfortable. There is no second layout.
+/* Brand + accent */
+--celex-navy:  #141938;   /* logo field only — never a surface colour */
+--celex-cream: #F1EBDD;
+--accent: var(--celex-cream);   /* primary button fill, active edge */
+```
 
-## Shape & motion
-Radii `--r-sm` 2px · `--r-md` 4px · `--r-lg` 6px. One shadow, for overlays only.
-Hover = background step. Active = 2px left accent edge. No lift, no press scale.
-`--dur-fast` 90ms · `--dur` 160ms · `--dur-slow` 240ms. Motion only where it
-carries information; `prefers-reduced-motion` reduces everything to opacity.
+Rules
+- One accent: cream. Chromatic colour appears only as `--up`, `--down`,
+  `--signal`, `--warning` and the chart categorical palette.
+- Categorical chart palette (`--cat-1…6`, `--cat-other`) and sequential ramp
+  (`--seq-0…4`) carry over from DS-v1 (`--cat-3` lifted to `#A0339B` for the
+  lighter ground) and are validated by `node scripts/validate-palette.mjs`.
+  Run it after any colour edit.
+- Never place type on a `--seq-*` step. Never test direction with `>= 0`;
+  use `dirClass()` from `lib/portfolio.js`.
 
-## Privacy
-`data-private` on every monetary value, quantity and chart axis. An ancestor
-with `.privacy-on` blurs them. Nothing may reach a third-party host: no CDN
-fonts, no favicon lookups, no external logos. `tests/screens.spec.js` asserts it.
+## 3. Typography
 
-## Layers
+Three faces, three jobs. All self-hosted in `public/fonts` — no CDN, ever.
+
+| Role | Face | Weights | Used for |
+|---|---|---|---|
+| Display | **Instrument Serif** (Cambon substitute) | 400, italic | Screen titles, hero net-worth label, empty-state headlines, onboarding, marketing. Never for data. |
+| UI | **Inter** (Sohne / Unica77 substitute) | 400, 500, 600 | Body, controls, table text, dialog copy. |
+| Mono | **JetBrains Mono** | 400, 500 | All numerals, tickers, ISINs, timestamps, **and** every eyebrow, nav item, button label and tag in ALL CAPS. |
+
+```css
+--font-display: 'Instrument Serif', 'Times New Roman', serif;
+--font-sans:    'Inter', -apple-system, system-ui, sans-serif;
+--font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+/* Scale */
+--text-hero:    40px;  /* serif 400, ls -0.02em, lh 1.05 — one per screen max */
+--text-display: 32px;  /* mono 500 for the hero numeral, tabular-nums */
+--text-h1:      24px;  /* serif 400, ls -0.01em */
+--text-h2:      16px;  /* sans 600, ls -0.01em */
+--text-h3:      14px;  /* sans 600 */
+--text-body:    13px;  /* sans 400, lh 1.5 */
+--text-sm:      12px;
+--text-label:   11px;  /* mono 500, uppercase, ls 0.06em, --ink-3 */
+--text-micro:   10px;  /* mono 500, uppercase, ls 0.08em, --lh-label */
+```
+
+Rules
+- Mono labels: `text-transform: uppercase; letter-spacing: 0.06em` at 11–12px.
+  This is the Griffin signature and replaces sans eyebrows everywhere.
+- Serif headings are light and tight; never bold a serif.
+- Every numeral: `.num` → `font-variant-numeric: tabular-nums lining-nums`,
+  `letter-spacing: 0` (`--ls-mono`). Mono never inherits UI tracking.
+- Currency unit renders as a small mono suffix, `--ink-2`, 0.55em, baseline
+  aligned: `100.174,34 €` with the `€` visually smaller (getquin).
+- Deltas: `↗ +14,42 %` / `↘ −2,10 %` — arrow glyph, true minus, thin space
+  before `%`.
+
+## 4. Shape
+
+```css
+--r-sm:   2px;   /* tags inside tables, focus rings */
+--r-md:   4px;   /* inputs, table cells, menu items */
+--r-lg:   6px;   /* panels, cards, dialogs, popovers */
+--r-pill: 999px; /* buttons, segmented controls, chips, nav pill */
+```
+
+Data containers are square-ish (getquin); actions are pills (Griffin).
+Never mix: a pill never holds data, a card never has a pill radius.
+
+## 5. Spacing & layout
+
+4px grid: `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-6` 24 ·
+`--s-8` 32 · `--s-12` 48 · `--s-16` 64.
+
+- Shell: `--sidebar-w` 200 · `--statusbar-h` 28 · `--kpi-h` 60 ·
+  `--contextbar-h` 40 · `--content-max` 1440 · `--drawer-w` 380.
+- **Left rail:** a panel's title, its table header and its first column start on
+  one vertical line. Flush bodies pad with `--panel-gutter`, not `--cell-pad-x`.
+- **Section index:** long screens number their sections `01 OVERVIEW`,
+  `02 POSITIONS` in `--text-label` mono with a 6px ring-dot marker; active
+  section fills the dot with `--ink-1`.
+- **Dividers:** 1px solid `--line` between rows; 1px dashed `--line-hard`
+  between groups; never a double line, never a shadow as separator.
+- **Grid strips** (logo walls, KPI tiles): every cell has a full 1px border,
+  cells share edges (collapse), no gap.
+- Density: `<html data-density="comfortable|compact">` switches exactly
+  `--row-h`, `--cell-pad-x`, `--cell-pad-y`, `--text-data`, `--panel-gutter`.
+  Mobile forces comfortable.
+
+## 6. Components
+
+**Button**
+- Primary: cream fill `--accent`, ink `--ink-on-accent`, pill, mono label
+  11px uppercase 0.06em, padding 8px 14px, height `--control-h`. Optional
+  trailing `→`.
+- Secondary: transparent, 1px `--line-hard` border, `--ink-1`, pill.
+- Ghost: transparent, `--ink-2`, pill; hover → `--bg-hover`.
+- Danger: `--down-soft` fill, `--down` ink, 1px `--down` at 30%.
+- No press scale, no lift. Hover is a background step; focus is a 2px
+  `--signal` ring at `--r-pill`.
+
+**Nav** (sidebar): mono uppercase 11px, `--ink-2`; active → `--ink-1`,
+`--bg-active`, 2px left edge in `--accent`.
+
+**Floating nav bar** (marketing / onboarding only): pill container,
+`--bg-panel`, 1px `--line`, 40px tall, logo left, mono links centre, primary
++ secondary pill buttons right.
+
+**Panel / card**: `--bg-raised`, 1px `--line`, `--r-lg`. Header row 40px:
+title `--text-h2` left, mono meta right, 1px `--line` below.
+
+**Hero stat** (net worth): eyebrow mono label → numeral `--text-display` mono
+500 with small unit suffix → delta pill; a 6px `--up` dot with a slow 2s
+opacity pulse indicates live data. The only animated decoration in the app.
+
+**Account group** (getquin pattern): group header row = name `--ink-2` left,
+delta + sum + `›` right; child rows 48px = 28px mark glyph, name `--ink-1`,
+masked id `•••• 0302` in mono `--ink-3` beneath; right column delta + amount.
+Groups separated by `--s-3`, not by lines.
+
+**Table**: `cx-table`; header mono uppercase `--ink-3`; numeric columns right,
+mono; row hover `--bg-hover`; selected row 2px left `--accent`.
+
+**Tag / chip**: pill, `--bg-sunken`, 1px `--line`, mono 10px uppercase.
+Direction tags use `--up-soft`/`--down-soft` fill with `--up`/`--down` ink.
+
+**Input**: `--bg-sunken`, 1px `--line`, `--r-md`, sans 13px; focus →
+1px `--line-hard` + 2px `--signal-soft` ring. Mono variant for figures.
+
+**Segmented control**: pill track `--bg-sunken`, 1px `--line`; active segment
+`--bg-active` with `--ink-1`; labels mono 11px uppercase.
+
+**Switch**: pill, thumb cream, track `--line-hard` → `--up` when on.
+
+**Dialog / drawer**: `--bg-panel`, 1px `--line-hard`, `--r-lg`,
+`--shadow-overlay` — the one shadow in the system. Scrim `--scrim`.
+
+**Empty state**: serif headline `--text-h1`, one sentence `--ink-2`, one
+primary pill. May carry a line-art or ASCII texture in `--line-hard`.
+
+## 7. Charts
+
+Donut only for ≤ 4 slices; larger → sorted `BarList`. One axis, always;
+comparisons indexed to a common base. 2px lines, 2px gaps between adjacent
+fills, direct labels over legends, crosshair + tooltip on time series.
+Axis labels and tooltips carry `data-private`. Line colour for a single
+series is `--ink-1`, filled area `--ink-1` at 6% — never green by default;
+green/red appear only in deltas and direction tags.
+
+## 8. Motion
+
+`--dur-fast` 90ms · `--dur` 160ms · `--dur-slow` 240ms ·
+`--ease: cubic-bezier(0.2, 0, 0.2, 1)`.
+Motion only where it carries information (state change, reveal). Hover =
+colour step. No lift, no scale, no spring. `prefers-reduced-motion` reduces
+everything to opacity. Exception: the live dot pulse (2s, opacity only).
+
+## 9. Privacy
+
+`data-private` on every monetary value, quantity, masked id and chart axis.
+An ancestor with `.privacy-on` blurs them (9px). Nothing reaches a third-party
+host: no CDN fonts, no favicon lookups, no external logos.
+`tests/screens.spec.js` asserts it.
+
+## 10. Copy
+
+Sentence case in prose and controls. ALL CAPS only via mono labels (nav,
+eyebrows, buttons, tags, tickers). Deltas use `+` and `−` (true minus).
+Privacy copy is understated: *"Nothing leaves this browser."*
+No emoji, no exclamation marks, no marketing fluff inside the terminal.
+
+## 11. Layers & classes
+
 `@layer legacy, reset, tokens, base, primitives, layout, screens, utilities;`
-declared once in `src/styles/index.css`. Never use `!important` — an important
-declaration inverts layer order and breaks the cascade.
+declared once in `src/styles/index.css`. Never `!important`.
 
-## Classes
 Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`,
-`cx-switch`, `cx-table`, `cx-spinner`, `cx-empty`.
+`cx-switch`, `cx-table`, `cx-spinner`, `cx-empty`, `cx-stat`, `cx-group`.
 Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
-`drawer`, `dialog`, `row`.
-Screen-specific: `s-<screen>__element`. No other prefixes.
+`drawer`, `dialog`, `row`. Screen-specific: `s-<screen>__element`.
 
-## Copy
-Sentence case in the UI, CAPS for eyebrows and tickers. Deltas use `+` and `−`
-(true minus). No emoji, no marketing fluff.
+## 12. Never
+
+- Blue-tinted blacks, pure `#000`, pure `#FFF`.
+- Glass, blur backgrounds, gradients, glows, card shadows.
+- Bold serif, sans eyebrows, tracked-out sans caps.
+- Pill-shaped data containers or square buttons.
+- Green as a "positive" decoration outside deltas.
+- Photos, illustrations with fill, emoji.
 
 ---
-Act as an expert designer. Output HTML/CSS or React using these tokens exactly.
+Act as an expert designer. Output HTML/CSS or React using these tokens and
+patterns exactly. When a value is missing here, read `src/styles/02-tokens.css`.

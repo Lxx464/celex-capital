@@ -84,9 +84,12 @@
     width: 100%;
     height: 30px;
     padding: 0 var(--s-2);
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
     font-weight: var(--fw-medium);
-    color: var(--ink-3);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-2);
     border-radius: var(--r-md);
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
@@ -97,16 +100,16 @@
     position: absolute;
     left: 0; top: 6px; bottom: 6px;
     width: 2px;
-    background: var(--signal);
+    background: var(--accent);
     border-radius: var(--r-full);
   }
-  .navitem:disabled { color: #3D4353; cursor: default; }
+  .navitem:disabled { color: var(--ink-3); cursor: default; }
   .navitem__icon { display: flex; flex: none; width: 16px; }
   .navitem__key {
     margin-left: auto;
     font-family: var(--font-mono);
     font-size: var(--text-micro);
-    color: #3D4353;
+    color: var(--ink-3);
   }
 
   /* ── KPI bar ──────────────────────────────────────── */
@@ -130,6 +133,7 @@
   }
   .kpibar__cell:last-child { border-right: 0; }
   .kpibar__label {
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
     line-height: var(--lh-label);
     font-weight: var(--fw-medium);
@@ -175,6 +179,7 @@
     border-bottom: 1px solid var(--line);
   }
   .contextbar__title {
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
     line-height: var(--lh-label);
     font-weight: var(--fw-medium);
@@ -237,7 +242,6 @@
     justify-content: center;
     gap: 16px;
     background: var(--scrim);
-    backdrop-filter: blur(8px);
     color: var(--ink-1);
     border: 2px dashed var(--signal);
     pointer-events: none;
@@ -365,7 +369,6 @@
     border: 1px solid var(--border);
     border-bottom: 2px solid var(--border);
     border-radius: var(--r-sm);
-    box-shadow: var(--shadow-sm);
     white-space: nowrap;
   }
 
@@ -380,6 +383,7 @@
     gap: 6px;
   }
   .s-shortcuts__title {
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
     font-weight: var(--fw-bold);
     color: var(--ink-3);
@@ -433,7 +437,6 @@
     height: 8px;
     border-radius: var(--r-full);
     background: var(--up);
-    box-shadow: 0 0 8px var(--up);
     animation: dot-pulse 1.2s infinite;
   }
   .cl-timeline {
@@ -473,7 +476,6 @@
   .cl-item--latest .cl-item__node {
     border-color: var(--signal);
     background: var(--signal);
-    box-shadow: 0 0 8px var(--signal);
   }
   .cl-card {
     padding: 12px 14px;
