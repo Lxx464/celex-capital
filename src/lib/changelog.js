@@ -9,16 +9,19 @@ export const CHANGELOG = [
     date: '2026-09-13',
     changes: {
       de: [
+        'UI-Feinschliff: Button-Textumbrüche und Überläufe in Einstellungs-Segmenten und Filter-Chips vollständig behoben',
         'Mobile Optimierungen: Akkordeon-Aufklappung bei Holdings-Karten repariert & Layout-Überlauf in Tabellen behoben',
         'Vollständige Lokalisierung: Einstellungen, Tastenkürzel, Changelog-Modal und Navigationsleiste auf Deutsch, Englisch und Chinesisch synchronisiert',
         'Erweiterter Datenschutz: Tooltip-Werte im Dividendenkalender werden im Privacy Mode zuverlässig maskiert',
       ],
       en: [
+        'UI Polish: Completely resolved button text wrapping and clipping in segmented controls and filter chips',
         'Mobile optimizations: Fixed accordion expansion on holding cards & resolved table layout overflows',
         'Complete localization: Synchronized Settings, Shortcuts dialog, Changelog modal, and Navigation in German, English, and Chinese',
         'Enhanced privacy: Tooltip amounts in the dividend calendar are now properly masked in Privacy Mode',
       ],
       zh: [
+        'UI精细优化：彻底解决设置分段控件与过滤标签中的文字折行与边框溢出问题',
         '移动端优化：修复持仓卡片折叠展开交互并解决表格水平溢出问题',
         '多语言全面同步：完善设置、快捷键、更新日志及侧边栏的德/英/中三语本地化支持',
         '隐私保护增强：在隐私模式下严格遮蔽分红日历提示框中的具体金额',
