@@ -22,6 +22,7 @@ import ContextBar from './shell/ContextBar';
 import MoreSheet from './shell/MoreSheet';
 import ShortcutsDialog from './shell/ShortcutsDialog';
 import CommandPaletteModal from './shell/CommandPaletteModal';
+import Footer from './shell/Footer';
 
 import Ticker from './components/Ticker';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -333,6 +334,18 @@ export default function App() {
                             />}
                       </ErrorBoundary>
                     </div>
+                    <Footer
+                      currentScreen={showImport ? 'import' : screen}
+                      hasData={hasData}
+                      onNavigate={go}
+                      onOpenLegal={setLegalModal}
+                      onOpenGuide={() => setOverlay('guide')}
+                      onOpenChangelog={() => setOverlay('changelog')}
+                      onOpenFeedback={() => setOverlay('feedback')}
+                      onOpenShortcuts={() => setOverlay('shortcuts')}
+                      onOpenCommand={() => setOverlay('command')}
+                      onLoadDemo={loadDemo}
+                    />
                   </div>
                 </div>
 
