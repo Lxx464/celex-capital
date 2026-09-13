@@ -1,6 +1,14 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
 
+let stitchClientPromise;
+function getStitch() {
+  if (!stitchClientPromise) {
+    stitchClientPromise = import('@google/stitch-sdk').then(({ stitch }) => stitch);
+  }
+  return stitchClientPromise;
+}
+
 const app = express();
 app.use(express.json());
 
@@ -57,6 +65,31 @@ app.post('/api/feedback', async (req, res) => {
   } catch (error) {
     console.error('[Feedback Server] Error sending email:', error);
     return res.status(500).json({ error: 'Failed to send feedback email: ' + error.message });
+  }
+});
+
+app.post('/api/stitch/generate', async (req, res) => {
+  const { prompt, projectName } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: 'prompt is required' });
+  }
+
+  if (!process.env.STITCH_API_KEY) {
+    console.error('[Stitch] Cannot generate: STITCH_API_KEY is missing.');
+    return res.status(503).json({ error: 'Stitch integration is not configured on the server.' });
+  }
+
+  try {
+    const stitch = await getStitch();
+    const project = await stitch.createProject(projectName || 'Celex UI');
+    const screen = await project.generate(prompt);
+    const [html, imageUrl] = await Promise.all([screen.getHtml(), screen.getImage()]);
+
+    return res.status(200).json({ html, imageUrl });
+  } catch (error) {
+    console.error('[Stitch] Error generating screen:', error);
+    return res.status(500).json({ error: 'Failed to generate Stitch screen: ' + error.message });
   }
 });
 

@@ -76,6 +76,7 @@ export default function App() {
   const [screen, navigate] = useRoute(isDemo);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [legalModal, setLegalModal] = useState(null);
+  const [pendingTickerSearch, setPendingTickerSearch] = useState(null);
 
   const breakpoint = useBreakpointValue();
   const isMobile = breakpoint === 'mobile';
@@ -307,7 +308,13 @@ export default function App() {
                       <ErrorBoundary>
                         {showImport
                           ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={() => setOverlay('guide')} />
-                          : <Screen onNavigate={go} onOpenLegal={setLegalModal} onOpenChangelog={() => setOverlay('changelog')} />}
+                          : <Screen
+                              onNavigate={go}
+                              onOpenLegal={setLegalModal}
+                              onOpenChangelog={() => setOverlay('changelog')}
+                              pendingSearch={pendingTickerSearch}
+                              onConsumeSearch={() => setPendingTickerSearch(null)}
+                            />}
                       </ErrorBoundary>
                     </div>
                   </div>
@@ -379,11 +386,12 @@ export default function App() {
                 open={overlay === 'command'}
                 onClose={() => setOverlay(null)}
                 onNavigate={go}
-                onAction={act => {
+                onAction={(act, payload) => {
                   if (act === 'privacy') updateSettings(s => ({ ...s, privacyMode: !s.privacyMode }));
                   else if (act === 'refresh') live.refresh();
                   else if (act === 'density') toggleDensity();
                   else if (act === 'export') exportPortfolioCSV(enriched);
+                  else if (act === 'searchTicker') setPendingTickerSearch(payload);
                 }}
               />
               <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />

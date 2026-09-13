@@ -85,6 +85,31 @@ export async function isinToSymbol(query) {
   } catch { return null; }
 }
 
+const tickerSearchCache = new Map();
+
+export async function searchTickers(query) {
+  const term = (query || '').trim();
+  if (term.length < 2) return [];
+  if (tickerSearchCache.has(term)) return tickerSearchCache.get(term);
+  try {
+    const ts = Date.now();
+    const r = await fetchWithTimeout(
+      `/yf1/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=8&newsCount=0&_=${ts}`
+    );
+    if (!r.ok) return [];
+    const d = await r.json();
+    const results = (d.quotes || [])
+      .filter(q => q && q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF'))
+      .map(q => ({
+        symbol: q.symbol,
+        name: q.shortname || q.longname || q.symbol,
+        exchange: q.exchDisp || q.exchange || '',
+      }));
+    tickerSearchCache.set(term, results);
+    return results;
+  } catch { return []; }
+}
+
 export function convertToEur(price, currency) {
   if (!price) return null;
   if (currency === 'EUR' || currency === 'EURc') return price;
