@@ -95,4 +95,37 @@ test.describe('GUI Bug Fixes Verification', () => {
     await expect(page.locator('text=常规偏好设置').first()).toBeVisible();
     await expect(page.locator('text=用户界面语言。').first()).toBeVisible();
   });
+
+  test('Buttons and segmented controls do not have text overflowing button bounds', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openDemo(page);
+
+    // Open settings drawer
+    const moreBtn = page.locator('.mobilenav__item').filter({ hasText: /Mehr|More|更多/ }).first();
+    await moreBtn.click();
+    const setBtn = page.locator('.drawer button').filter({ hasText: /Einstellungen|Settings|设置/ }).first();
+    await setBtn.click();
+    await page.waitForTimeout(300);
+
+    // Check all buttons in drawer
+    const overflows = await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('.drawer button, .drawer .cx-seg__btn'));
+      return btns.filter(b => b.scrollHeight > Math.ceil(b.clientHeight) + 1 || b.scrollWidth > Math.ceil(b.clientWidth) + 1)
+                 .map(b => b.innerText.trim());
+    });
+    expect(overflows).toEqual([]);
+
+    // Check position filter chips
+    await page.keyboard.press('Escape');
+    const posTab = page.locator('.mobilenav__item').nth(1);
+    await posTab.click();
+    await page.waitForTimeout(300);
+
+    const chipOverflows = await page.evaluate(() => {
+      const chips = Array.from(document.querySelectorAll('.s-pos__chips button'));
+      return chips.filter(b => b.scrollHeight > Math.ceil(b.clientHeight) + 1)
+                  .map(b => b.innerText.trim());
+    });
+    expect(chipOverflows).toEqual([]);
+  });
 });

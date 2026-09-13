@@ -125,17 +125,17 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         <Group title={t('group_legal')}>
           <Row label={t('privacy_policy')}>
             <button className="cx-btn" onClick={() => { onOpenLegal('privacy'); onClose(); }}>
-              {t('privacy_policy')}
+              {t('open')}
             </button>
           </Row>
           <Row label={t('terms_of_service')}>
             <button className="cx-btn" onClick={() => { onOpenLegal('terms'); onClose(); }}>
-              {t('terms_of_service')}
+              {t('open')}
             </button>
           </Row>
           <Row label={t('imprint')}>
             <button className="cx-btn" onClick={() => { onOpenLegal('imprint'); onClose(); }}>
-              {t('imprint')}
+              {t('open')}
             </button>
           </Row>
         </Group>

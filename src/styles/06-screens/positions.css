@@ -13,6 +13,14 @@
   }
   .s-pos__copy:hover { color: var(--ink-1); }
 
+  .s-pos__chips {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .s-pos__chips::-webkit-scrollbar { display: none; }
+
   @media (max-width: 599px) {
     .s-pos__search { width: 130px; }
   }

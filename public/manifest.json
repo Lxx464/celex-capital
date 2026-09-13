@@ -13,22 +13,22 @@
   "categories": ["finance", "productivity", "business"],
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "/icon.png?v=32",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "/icon-48.png",
+      "src": "/icon-48.png?v=32",
       "sizes": "48x48",
       "type": "image/png"
     },
     {
-      "src": "/apple-touch-icon.png",
+      "src": "/apple-touch-icon.png?v=32",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512.png?v=32",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
