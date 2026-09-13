@@ -70,6 +70,7 @@ export default function SimulationScreen() {
   const [growth, setGrowth] = useState(6);
   const [years, setYears] = useState(25);
   const [reinvest, setReinvest] = useState(true);
+  const [hoverYear, setHoverYear] = useState(null);
 
   const { points, finalWealth, finalContributions, finalDividends } = useMemo(() => {
     let value = initialValue;
@@ -126,10 +127,54 @@ export default function SimulationScreen() {
             <h2 className="cx-panel__title">{t('perf_title')} · {years} {t('years_short')}</h2>
           </header>
           <div className="cx-panel__body">
-            <svg className="s-sim__chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
-              <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-              <polyline points={wealthLine} fill="none" stroke="var(--cat-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            </svg>
+            <div className="chart-plot">
+              <svg
+                className="s-sim__chart"
+                viewBox={`0 0 ${W} ${H}`}
+                preserveAspectRatio="none"
+                role="img"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const yr = Math.round(((e.clientX - rect.left) / rect.width) * years);
+                  setHoverYear(Math.max(0, Math.min(years, yr)));
+                }}
+                onMouseLeave={() => setHoverYear(null)}
+                onTouchMove={(e) => {
+                  if (!e.touches?.[0]) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const yr = Math.round(((e.touches[0].clientX - rect.left) / rect.width) * years);
+                  setHoverYear(Math.max(0, Math.min(years, yr)));
+                }}
+                onTouchEnd={() => setHoverYear(null)}
+              >
+                <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                <polyline points={wealthLine} fill="none" stroke="var(--cat-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              </svg>
+              {hoverYear !== null && points[hoverYear] && (() => {
+                const pt = points[hoverYear];
+                const px = `${(x(pt.year) / W * 100).toFixed(3)}%`;
+                return (
+                  <>
+                    <div className="chart-crosshair" style={{ left: px }} />
+                    <div className="chart-marker chart-marker--bench" style={{ left: px, top: `${(y(pt.contributions) / H * 100).toFixed(3)}%` }} />
+                    <div className="chart-marker" style={{ left: px, top: `${(y(pt.wealth) / H * 100).toFixed(3)}%`, '--marker': 'var(--cat-1)' }} />
+                    <div className={`chart-tooltip${pt.year > years / 2 ? ' chart-tooltip--left' : ''}`} style={{ left: px }}>
+                      <span className="chart-tooltip__date">{pt.year} {t('years_short')}</span>
+                      <div className="chart-tooltip__row">
+                        <span className="chart-tooltip__dot s-sim__swatch--wealth" />
+                        <span className="chart-tooltip__label">{t('sim_wealth')}</span>
+                        <span className="chart-tooltip__val" data-private>{fmt(pt.wealth)}</span>
+                      </div>
+                      <div className="chart-tooltip__row">
+                        <span className="chart-tooltip__dot chart-tooltip__dot--neutral" />
+                        <span className="chart-tooltip__label">{t('sim_contributions')}</span>
+                        <span className="chart-tooltip__val" data-private>{fmt(pt.contributions)}</span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
             <ul className="chart-legend s-sim__legend">
               <li className="chart-legend__item">
                 <span className="chart-legend__swatch s-sim__swatch--wealth" />
