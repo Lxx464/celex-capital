@@ -35,6 +35,7 @@
     margin: 0 auto;
     width: 100%;
     flex: 1 0 auto;
+    min-height: calc(100% - var(--footer-teaser-h));
     padding: var(--s-5) var(--s-5) var(--s-4);
     display: flex;
     flex-direction: column;
