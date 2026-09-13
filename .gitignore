@@ -26,3 +26,4 @@ npm-debug.log*
 tests/*.png
 test-results/
 .claude/worktrees/
+.npmrc

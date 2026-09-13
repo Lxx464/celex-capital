@@ -49,9 +49,9 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
 
   return (
     <nav className="sidebar" aria-label={t('nav_overview')}>
-      <button className="sidebar__brand" onClick={onBrandClick} aria-label="Celex">
+      <button className="sidebar__brand" onClick={onBrandClick} aria-label="Celex Strategy">
         <CelexMark />
-        <span className="sidebar__name">Celex</span>
+        <span className="sidebar__name">Celex Strategy</span>
       </button>
 
       <div className="sidebar__group" role="tablist">
