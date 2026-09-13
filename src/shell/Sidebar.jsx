@@ -28,19 +28,18 @@ const LABEL_KEY = {
 export function CelexMark({ size = 20 }) {
   return (
     <svg className="sidebar__logo" width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-mark-g" x1="72" y1="448" x2="440" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6E8BFF" />
-          <stop offset="52%" stopColor="#A855F7" />
-          <stop offset="100%" stopColor="#E000FF" />
-        </linearGradient>
-        <mask id="cx-mark-m">
-          <rect width="512" height="512" fill="white" />
-          <path d="M 72 448 C 160 448 380 72 440 60" stroke="black" strokeWidth="54" strokeLinecap="round" fill="none" />
-        </mask>
-      </defs>
-      <path d="M 72 64 L 440 448" stroke="#A1A1AA" strokeOpacity="0.72" strokeWidth="30" strokeLinecap="round" mask="url(#cx-mark-m)" />
-      <path d="M 72 448 C 160 448 380 72 440 60" stroke="url(#cx-mark-g)" strokeWidth="30" strokeLinecap="round" />
+      <rect width="512" height="512" rx="112" fill="#141938" />
+      <g fill="#F1EBDD">
+        <rect x="104" y="104" width="48" height="48" rx="8" />
+        <rect x="168" y="168" width="48" height="48" rx="8" />
+        <rect x="232" y="232" width="48" height="48" rx="8" />
+        <rect x="296" y="296" width="48" height="48" rx="8" />
+        <rect x="360" y="360" width="48" height="48" rx="8" />
+        <rect x="360" y="104" width="48" height="48" rx="8" />
+        <rect x="296" y="168" width="48" height="48" rx="8" />
+        <rect x="168" y="296" width="48" height="48" rx="8" />
+        <rect x="104" y="360" width="48" height="48" rx="8" />
+      </g>
     </svg>
   );
 }
