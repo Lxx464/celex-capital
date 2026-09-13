@@ -138,6 +138,7 @@
   .cx-tag--up { color: var(--up); background: var(--up-soft); border-color: transparent; }
   .cx-tag--down { color: var(--down); background: var(--down-soft); border-color: transparent; }
   .cx-tag--warn { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
+  .cx-tag--signal { color: var(--ink-4); background: var(--signal); border-color: transparent; font-weight: var(--fw-bold); }
 
   /* ── Switch ───────────────────────────────────────── */
   .cx-switch {

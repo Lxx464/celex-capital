@@ -94,7 +94,7 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
         </button>
         <button className="navitem" onClick={onOpenFeedback}>
           <span className="navitem__icon"><MessageSquare size={14} strokeWidth={1.9} /></span>
-          Feedback
+          {t('feedback')}
         </button>
       </div>
     </nav>

@@ -47,19 +47,18 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
   const isMobile = useIsMobile();
   const { holdings } = usePortfolio();
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
-  const de = t('lang') === 'de';
 
   return (
     <Drawer open={open} onClose={onClose} title={t('settings')}>
-      <Group title={de ? 'Allgemeine Präferenzen' : 'General preferences'}>
-        <Row label={t('lang_label')} hint={de ? 'Sprache der Benutzeroberfläche.' : 'Interface language.'}>
+      <Group title={t('general_prefs')}>
+        <Row label={t('lang_label')} hint={t('lang_hint')}>
           <Seg
             options={[['de', t('lang_de')], ['en', t('lang_en')], ['zh', t('lang_zh')]]}
             value={settings.lang}
             onChange={v => set('lang', v)}
           />
         </Row>
-        <Row label={t('currency_label')} hint={de ? 'Live-Umrechnung von Fremdwährungen.' : 'Live conversion of foreign assets.'}>
+        <Row label={t('currency_label')} hint={t('currency_hint')}>
           <Seg
             options={[['EUR', 'EUR €'], ['USD', 'USD $']]}
             value={settings.displayCurrency || 'EUR'}
@@ -68,7 +67,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         </Row>
         {/* Density replaces the old theme row. The terminal is dark-only. */}
         {!isMobile && (
-          <Row label={t('density')} hint={de ? 'Zeilenhöhe und Textgröße der Tabellen.' : 'Row height and text size in tables.'}>
+          <Row label={t('density')} hint={t('density_hint')}>
             <Seg
               options={[['comfortable', t('density_comfortable')], ['compact', t('density_compact')]]}
               value={settings.density || 'comfortable'}
@@ -78,15 +77,15 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         )}
       </Group>
 
-      <Group title={de ? 'Anzeige' : 'Display'}>
-        <Row label={t('default_sort')} hint={de ? 'Standardreihung deiner Bestände.' : 'Initial ordering of position rows.'}>
+      <Group title={t('group_display')}>
+        <Row label={t('default_sort')} hint={t('default_sort_hint')}>
           <Seg
             options={[['value', t('sort_value')], ['return', t('sort_return')], ['gain', t('sort_gain')]]}
             value={settings.defaultSort}
             onChange={v => set('defaultSort', v)}
           />
         </Row>
-        <Row label={t('ticker_bar')} hint={de ? 'Laufende Marktleiste über dem Inhalt.' : 'Running market band above the content.'}>
+        <Row label={t('ticker_bar')} hint={t('ticker_bar_hint')}>
           <button
             className={`cx-switch${settings.showTicker ? ' cx-switch--on' : ''}`}
             onClick={() => set('showTicker', !settings.showTicker)}
@@ -94,7 +93,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             aria-pressed={!!settings.showTicker}
           />
         </Row>
-        <Row label={t('auto_refresh')} hint={de ? 'Aktualisierungsrate für Kurse.' : 'Background sync interval for prices.'}>
+        <Row label={t('auto_refresh')} hint={t('auto_refresh_hint')}>
           <Seg
             options={[[0, t('s_off')], [30, '30s'], [60, '60s'], [120, '2m']]}
             value={settings.refreshInterval}
@@ -103,8 +102,8 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         </Row>
       </Group>
 
-      <Group title={de ? 'Daten & Speicher' : 'Data & cache'}>
-        <Row label={t('export_backup')} hint={de ? 'Exportiert deine Bestände als CSV-Datei.' : 'Export your holdings as a CSV file.'}>
+      <Group title={t('data_cache')}>
+        <Row label={t('export_backup')} hint={t('export_backup_hint')}>
           <button className="cx-btn" onClick={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />
             {t('export_csv_btn')}
@@ -123,7 +122,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
       </Group>
 
       {onOpenLegal && (
-        <Group title={de ? 'Rechtliches' : 'Legal'}>
+        <Group title={t('group_legal')}>
           <Row label={t('privacy_policy')}>
             <button className="cx-btn" onClick={() => { onOpenLegal('privacy'); onClose(); }}>
               {t('privacy_policy')}

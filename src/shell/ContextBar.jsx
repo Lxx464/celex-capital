@@ -1,5 +1,6 @@
 import { ArrowRight, Play, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
+import { useIsMobile } from '../context/BreakpointCtx';
 
 const TITLE_KEY = {
   import: 'import_csv',
@@ -19,12 +20,13 @@ const TITLE_KEY = {
  */
 export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
+  const isMobile = useIsMobile();
 
   return (
     <div className="contextbar">
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
       <div className="contextbar__actions">
-        {onOpenCommand && (
+        {!isMobile && onOpenCommand && (
           <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K">
             <Search size={12} strokeWidth={2} /> ⌘K
           </button>
@@ -35,9 +37,11 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
             <button className="cx-btn cx-btn--ghost" onClick={onExitDemo}>{t('demo_exit')}</button>
           </>
         )}
-        <button className="cx-btn cx-btn--ghost" onClick={onOpenGuide}>
-          {t('nav_guide')} <ArrowRight size={12} strokeWidth={2} />
-        </button>
+        {!isMobile && (
+          <button className="cx-btn cx-btn--ghost" onClick={onOpenGuide}>
+            {t('nav_guide')} <ArrowRight size={12} strokeWidth={2} />
+          </button>
+        )}
       </div>
     </div>
   );

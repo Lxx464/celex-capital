@@ -61,6 +61,8 @@
     grid-template-rows: 0fr;
     transition: grid-template-rows var(--dur-slow) var(--ease);
   }
+  .h-card--exp .h-detail { grid-template-rows: 1fr; }
+  .h-card--exp .h-card__chev { transform: rotate(180deg); }
   .h-detail__inner { overflow: hidden; }
   .h-detail__cell {
     display: flex;

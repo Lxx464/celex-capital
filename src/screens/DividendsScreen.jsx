@@ -3,6 +3,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useDividends } from '../lib/useDividends';
+import { usePrivacy } from '../context/PrivacyCtx';
 import { safe } from '../lib/utils';
 
 import AppleSpinner from '../ui/AppleSpinner';
@@ -20,6 +21,7 @@ function seqStep(value, max) {
 export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
+  const { isPrivacyMode } = usePrivacy();
   const { holdings } = usePortfolio();
   const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
 
@@ -66,7 +68,7 @@ export default function DividendsScreen() {
                   key={i}
                   className={`s-div__bar-col${activeMonth === i ? ' is-active' : ''}`}
                   onClick={() => setActiveMonth(i)}
-                  title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${fmt(v)}`}
                   style={{ cursor: 'pointer' }}
                 >
                   <span className="s-div__bar-track">
@@ -90,7 +92,7 @@ export default function DividendsScreen() {
                   key={i}
                   className={`s-div__cell${v > 0 ? '' : ' is-empty'}${activeMonth === i ? ' is-active' : ''}`}
                   onClick={() => setActiveMonth(i)}
-                  title={`${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${fmt(v)}`}
                   style={{ cursor: 'pointer' }}
                 >
                   <span className="s-div__cell-month">{t('month_' + MONTHS[i]).slice(0, 3)}</span>

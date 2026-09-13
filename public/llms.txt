@@ -1,32 +1,43 @@
-# Celex Tracker
+# Celex Strategy – Portfolio Tracker & Manager
 
-> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – ohne Registrierung, ohne Datenweitergabe.
+> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – 100% lokal, ohne Registrierung, ohne Datenweitergabe.
+> Free, privacy-first portfolio tracker for stocks, ETFs, and dividends – no account required, all data stays in the browser.
 
-Celex Tracker ist eine kostenlose Web-App zur Verwaltung von Wertpapierdepots. Alle Daten werden lokal im Browser gespeichert (localStorage). Es werden keine persönlichen Daten oder Portfoliodaten an Server übertragen.
+Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. All personal portfolio holdings, transactions, and values are stored exclusively in the user's browser via localStorage / IndexedDB. No portfolio data is ever sent to external databases or servers.
 
-## Funktionen
+## Key Features / Kernfunktionen
 
-- Echtzeit-Aktienkurse via Yahoo Finance
-- Automatische Dividendenberechnung und Jahresübersicht
-- Asset-Allokation Donut-Chart
-- Performance-Chart (historische Entwicklung)
-- CSV-Import aus allen gängigen deutschen Brokern
-- EUR/USD Währungsumrechnung
-- Datenschutz-Modus (Zahlen ausblenden)
-- Kostenlos und werbefrei
+- **Echtzeit-Kurse / Live Market Data**: Real-time stock, ETF, and crypto quotes via Yahoo Finance.
+- **CSV-Import (30+ Broker)**: Instant import without manual retyping from Trade Republic, Scalable Capital, Smartbroker+, ING, Comdirect, Flatex, DKB, Consorsbank, DEGIRO, Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Interactive Brokers, Webull, Revolut, Trading 212, and others.
+- **Dividenden-Tracker**: Automatic dividend income calculation, payout calendar, and monthly cashflow projections.
+- **Asset-Allokation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
+- **Performance & Verlauf**: Total return, unrealized P&L, day change, and historical chart visualization.
+- **Sparplan-Simulation**: Compound interest and recurring savings plan projection tool.
+- **Finanznachrichten / News**: Live market news curated for the user's holdings.
+- **100% Datenschutz / Privacy**: Zero backend storage, zero analytics tracking of portfolio content, Privacy Mode to blur numbers in public.
 
-## Unterstützte Broker (CSV-Import)
+## Supported Brokers / Unterstützte Broker (CSV)
 
-Comdirect, ING, Trade Republic, Scalable Capital, Flatex, Consorsbank und weitere.
+- **Deutschland / DACH**: Trade Republic, Scalable Capital, Smartbroker+, Baader Bank, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero, Onvista.
+- **USA**: Robinhood, Charles Schwab, Fidelity, Vanguard, E*TRADE, Merrill Edge, Interactive Brokers, Webull.
+- **International**: DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, XTB, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛).
 
-## Technologie
+## Technical Architecture
 
-- React 18, Vite, Nginx, Docker
-- Keine Backend-Datenbank, keine Nutzerkonten
-- DSGVO-konform
+- Frontend: React 18, Vite, CSS Design System DS-v1, Lucide icons.
+- Storage: 100% client-side (browser localStorage).
+- Deployment: Nginx, Docker.
+- Privacy: GDPR compliant, no cookies, Umami cookieless analytics.
 
-## Links
+## Canonical URLs / Application Screens
 
-- App: https://celexstrategy.com/
-- Demo: https://celexstrategy.com/demo
+- Home / Overview: https://celexstrategy.com/
+- Interactive Demo: https://celexstrategy.com/demo
+- Positions & Holdings: https://celexstrategy.com/positionen
+- Dividend Tracker: https://celexstrategy.com/dividenden
+- Asset Allocation: https://celexstrategy.com/allokation
+- History & Performance: https://celexstrategy.com/verlauf
+- Savings Plan Simulation: https://celexstrategy.com/simulation
+- Market News: https://celexstrategy.com/news
 - Sitemap: https://celexstrategy.com/sitemap.xml
+

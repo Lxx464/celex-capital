@@ -42,7 +42,7 @@ export default function ChangelogModal({ open, onClose }) {
             <span>CELEX v{APP_VERSION}</span>
           </div>
           <span className="u-ink-3" style={{ fontSize: 'var(--text-micro)' }}>
-            {filtered.length} Release-Updates
+            {t('cl_release_updates', { n: filtered.length })}
           </span>
         </div>
 
@@ -51,7 +51,7 @@ export default function ChangelogModal({ open, onClose }) {
             className="cx-input"
             style={{ width: '100%' }}
             type="search"
-            placeholder={activeLang === 'de' ? 'Changelog durchsuchen…' : 'Search changelog…'}
+            placeholder={t('cl_search_placeholder')}
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -70,8 +70,8 @@ export default function ChangelogModal({ open, onClose }) {
                         {entry.version}
                       </span>
                       {isLatest && (
-                        <span className="cx-tag" style={{ background: 'var(--signal)', color: 'var(--ink-4)', fontWeight: 'bold' }}>
-                          Neueste
+                        <span className="cx-tag cx-tag--signal">
+                          {t('cl_latest')}
                         </span>
                       )}
                     </div>
@@ -97,9 +97,7 @@ export default function ChangelogModal({ open, onClose }) {
             onClick={() => setShowAll(true)}
           >
             <ChevronDown size={14} />
-            {activeLang === 'de'
-              ? `Ältere Versionen anzeigen (${filtered.length - 6} weitere)`
-              : `Show older releases (${filtered.length - 6} more)`}
+            {t('cl_show_older', { n: filtered.length - 6 })}
           </button>
         )}
 
@@ -109,7 +107,7 @@ export default function ChangelogModal({ open, onClose }) {
             onClick={() => setShowAll(false)}
           >
             <ChevronUp size={14} />
-            {activeLang === 'de' ? 'Weniger anzeigen' : 'Show less'}
+            {t('cl_show_less')}
           </button>
         )}
       </div>

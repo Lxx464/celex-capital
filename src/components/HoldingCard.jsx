@@ -1,7 +1,8 @@
 import { useLang } from '../context/LangCtx';
-import { eur, safe } from '../lib/utils';
+import { safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
+import { dirClass, signed, signedPct } from '../lib/portfolio';
 import { ETF_DOMICILE } from '../lib/market';
 import { ChevronDown } from 'lucide-react';
 
@@ -10,7 +11,6 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
   const weight = totalValue > 0 ? safe(h.value) / totalValue * 100 : 0;
-  const up = safe(h.gainPct) >= 0;
   const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
   const typeLabel = isEtf ? 'ETF' : t('tag_stock');
 
@@ -27,7 +27,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
         </div>
         <div className="h-card__right">
           <div className="h-card__val"><span data-private>{fmt(h.value)}</span></div>
-          <div className={`h-card__pct ${up ? 'up' : 'dn'}`}>{up ? '+' : ''}{safe(h.gainPct).toFixed(2)}%</div>
+          <div className={`h-card__pct ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</div>
         </div>
         <div className="h-card__chev"><ChevronDown size={14} /></div>
       </div>
@@ -40,7 +40,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyPrice)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{h.isLive ? t('live_price_lbl') : t('csv_price_lbl')}</div><div className="h-detail__num"><span data-private>{fmt(h.price)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyCost)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${up ? 'up' : 'dn'}`}><span data-private>{up ? '+' : ''}{fmt(h.gainEur)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${dirClass(h.gainEur)}`}><span data-private>{signed(h.gainEur, fmt)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
         </div>

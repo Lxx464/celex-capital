@@ -1,9 +1,51 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '30';
+export const APP_VERSION = '32';
 
 export const CHANGELOG = [
+  {
+    version: 'v32',
+    date: '2026-09-13',
+    changes: {
+      de: [
+        'Mobile Optimierungen: Akkordeon-Aufklappung bei Holdings-Karten repariert & Layout-Überlauf in Tabellen behoben',
+        'Vollständige Lokalisierung: Einstellungen, Tastenkürzel, Changelog-Modal und Navigationsleiste auf Deutsch, Englisch und Chinesisch synchronisiert',
+        'Erweiterter Datenschutz: Tooltip-Werte im Dividendenkalender werden im Privacy Mode zuverlässig maskiert',
+      ],
+      en: [
+        'Mobile optimizations: Fixed accordion expansion on holding cards & resolved table layout overflows',
+        'Complete localization: Synchronized Settings, Shortcuts dialog, Changelog modal, and Navigation in German, English, and Chinese',
+        'Enhanced privacy: Tooltip amounts in the dividend calendar are now properly masked in Privacy Mode',
+      ],
+      zh: [
+        '移动端优化：修复持仓卡片折叠展开交互并解决表格水平溢出问题',
+        '多语言全面同步：完善设置、快捷键、更新日志及侧边栏的德/英/中三语本地化支持',
+        '隐私保护增强：在隐私模式下严格遮蔽分红日历提示框中的具体金额',
+      ],
+    },
+  },
+  {
+    version: 'v31',
+    date: '2026-09-13',
+    changes: {
+      de: [
+        'Vollständige SEO- & Metadaten-Optimierung mit dynamischer URL- und Titel-Synchronisierung für alle Bereiche',
+        'Erweitertes Schema.org JSON-LD (Organisation, WebSite, Breadcrumbs, Hauptnavigation & FAQ)',
+        'Umfassende Sitemap-, Robots.txt- und LLMs-Dokumentation für Suchmaschinen und KI-Agenten',
+      ],
+      en: [
+        'Complete SEO & metadata optimization with dynamic URL and title synchronization for all screens',
+        'Enhanced Schema.org JSON-LD structured data (Organization, WebSite, Breadcrumbs, Navigation & FAQ)',
+        'Comprehensive Sitemap, Robots.txt, and LLMs documentation for search engines and AI agents',
+      ],
+      zh: [
+        '全面的 SEO 与元数据优化，支持所有功能页面的动态 URL 与标题同步',
+        '升级 Schema.org JSON-LD 结构化数据（机构、站点、面包屑、导航与 FAQ）',
+        '完善针对搜索引擎与 AI 代理的 Sitemap、Robots.txt 与 LLMs 规范文档',
+      ],
+    },
+  },
   {
     version: 'v30',
     date: '2026-08-16',
