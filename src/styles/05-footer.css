@@ -1,3 +1,13 @@
+:root {
+  --footer-teaser-h: 84px;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --footer-teaser-h: 124px;
+  }
+}
+
 @layer layout {
   /* ── Dedicated Footer Component (Compact Taito & Agiloft Fusion) ── */
   .cx-footer {
