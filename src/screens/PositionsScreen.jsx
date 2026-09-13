@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Copy, Check, Download } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
@@ -46,7 +46,7 @@ const COLUMNS = [
   { key: 'day',     labelKey: 'col_day_change', num: true },
 ];
 
-export default function PositionsScreen() {
+export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const t = useLang();
   const fmt = useFmt();
   const isMobile = useIsMobile();
@@ -57,6 +57,13 @@ export default function PositionsScreen() {
   const [sort, setSort] = useState({ key: 'value', dir: 'desc' });
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
+
+  useEffect(() => {
+    if (pendingSearch) {
+      setSearch(pendingSearch);
+      onConsumeSearch?.();
+    }
+  }, [pendingSearch, onConsumeSearch]);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();

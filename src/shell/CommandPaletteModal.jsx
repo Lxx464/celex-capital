@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, Compass, PieChart, Eye, RefreshCw, Rows3, Download } from 'lucide-react';
+import { Search, Compass, PieChart, Eye, RefreshCw, Rows3, Download, TrendingUp } from 'lucide-react';
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { SCREENS } from '../lib/useRoute';
+import { searchTickers } from '../lib/market';
 
 const LABEL_KEY = {
   overview: 'nav_overview', positions: 'nav_positions', history: 'nav_history',
@@ -14,16 +15,38 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
   const t = useLang();
   const { holdings } = usePortfolio();
   const [query, setQuery] = useState('');
+  const [tickerResults, setTickerResults] = useState([]);
+  const [tickerLoading, setTickerLoading] = useState(false);
   const inputRef = useRef(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     if (open) {
       setQuery('');
+      setTickerResults([]);
       setTimeout(() => inputRef.current && inputRef.current.focus(), 50);
     }
   }, [open]);
 
   const q = query.trim().toLowerCase();
+
+  useEffect(() => {
+    if (!open || query.trim().length < 2) {
+      setTickerResults([]);
+      setTickerLoading(false);
+      return;
+    }
+    const requestId = ++requestIdRef.current;
+    setTickerLoading(true);
+    const handle = setTimeout(async () => {
+      const results = await searchTickers(query);
+      if (requestIdRef.current === requestId) {
+        setTickerResults(results);
+        setTickerLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [query, open]);
 
   const screens = useMemo(() => {
     return SCREENS.map(id => ({ id, title: t(LABEL_KEY[id]) })).filter(s =>
@@ -50,6 +73,11 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
       (h.symbol || '').toLowerCase().includes(q)
     ).slice(0, 5);
   }, [holdings, q]);
+
+  const tickerMatches = useMemo(() => {
+    const ownedSymbols = new Set(positionMatches.map(h => (h.symbol || '').toUpperCase()));
+    return tickerResults.filter(r => !ownedSymbols.has(r.symbol.toUpperCase())).slice(0, 5);
+  }, [tickerResults, positionMatches]);
 
   if (!open) return null;
 
@@ -121,7 +149,24 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
             </div>
           )}
 
-          {screens.length === 0 && actions.length === 0 && positionMatches.length === 0 && (
+          {tickerMatches.length > 0 && (
+            <div className="s-cmd__group">
+              <span className="s-cmd__group-title">{t('cmd_tickers')}</span>
+              {tickerMatches.map(r => (
+                <button
+                  key={r.symbol}
+                  className="s-cmd__item"
+                  onClick={() => { onAction('searchTicker', r.symbol); onNavigate('positions'); onClose(); }}
+                >
+                  <TrendingUp size={14} />
+                  <span>{r.name}</span>
+                  <span className="cx-tag">{r.symbol}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {screens.length === 0 && actions.length === 0 && positionMatches.length === 0 && tickerMatches.length === 0 && !tickerLoading && (
             <div className="s-cmd__empty">{t('cmd_no_results')}</div>
           )}
         </div>
