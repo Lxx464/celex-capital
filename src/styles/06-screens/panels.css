@@ -228,6 +228,23 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .guide-format__actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
+  .guide-format__upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 var(--s-2);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--r-sm);
+    color: var(--ink-on-accent);
+    font-size: var(--text-micro);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .guide-format__upload-btn:hover { opacity: 0.88; }
   .guide-format__copy-btn { color: var(--ink-3); flex: none; }
   .guide-format__copy-btn:hover { color: var(--ink-1); }
   .guide-format__copied { color: var(--up); }

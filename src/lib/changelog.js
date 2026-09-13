@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '33';
+export const APP_VERSION = '34';
 
 export const CHANGELOG = [
+  {
+    version: 'v34',
+    date: '2026-09-13',
+    changes: {
+      de: [
+        'Präzise Broker-Direktverlinkung im Footer: Klick auf Trade Republic, Scalable, IBKR etc. öffnet direkt den passenden Tab und klappt die Anleitung mit CSV-Vorlage aus',
+        'Direkter CSV-Upload aus dem Broker-Guide: Dateien können nun sofort im Guide hochgeladen und eingelesen werden',
+        'Intelligente Footer-Produktnavigation: Klick auf Produktbereiche führt direkt zum Zielbildschirm (im Leerzustand inkl. sofortigem Demo-Start) mit sanftem Scroll nach oben',
+        'Interaktive Footer-Elemente: Klickbare Trust-Badges (Kurs-Refresh, Datenschutz), Einstellungs-Shortcut für Cache/Speicher und klickbares Brand-Logo',
+      ],
+      en: [
+        'Direct broker links in footer: Clicking Trade Republic, Scalable, IBKR etc. instantly opens the matching tab and expands the broker guide with CSV template',
+        'Direct CSV upload from broker guide: Import portfolio CSV files directly within the expanded broker instructions',
+        'Smart footer product navigation: Clicking feature links now routes directly to the target view (auto-loading demo on empty state) and scrolls smoothly to top',
+        'Interactive footer elements: Clickable trust badges (quote refresh, privacy), settings shortcut for cache/storage, and clickable brand logo',
+      ],
+      zh: [
+        '页脚券商精准直达：点击 Trade Republic、Scalable、IBKR 等直接切换至对应分类并展开指南与 CSV 模版',
+        '券商指南内置直接上传：支持在展开的券商说明中直接选择并导入投资组合 CSV 文件',
+        '智能页脚产品导航：点击功能链接直接跳转目标页面（空状态下自动加载演示数据）并平滑滚动至顶部',
+        '全面交互式页脚：可点击的信任徽章（刷新行情、查看隐私）、本地存储设置入口以及可点击品牌主页',
+      ],
+    },
+  },
   {
     version: 'v33',
     date: '2026-09-13',

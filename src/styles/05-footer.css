@@ -124,11 +124,25 @@
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--ink-2);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .cx-footer__trust-badge:hover {
+    color: var(--ink-1);
+  }
+
+  .cx-footer__trust-badge:hover .cx-footer__trust-icon {
+    color: var(--signal);
   }
 
   .cx-footer__trust-icon {
     color: var(--ink-3);
     flex-shrink: 0;
+    transition: color var(--dur-fast) var(--ease);
   }
 
   .cx-footer__dot-pulse {
@@ -302,6 +316,15 @@
     font-family: var(--font-sans);
     font-size: var(--text-micro);
     color: var(--ink-3);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .cx-footer__brand-area:hover .cx-footer__brand-name {
+    color: var(--signal);
   }
 
   .cx-footer__brand-name {
@@ -309,6 +332,7 @@
     font-size: 14px;
     color: var(--ink-1);
     letter-spacing: -0.01em;
+    transition: color var(--dur-fast) var(--ease);
   }
 
   .cx-footer__dot-sep {

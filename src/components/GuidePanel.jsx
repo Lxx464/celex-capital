@@ -1,8 +1,8 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect, useRef } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../lib/brokerGuides';
-import { ChevronRight, Copy, Check } from 'lucide-react';
+import { ChevronRight, Copy, Check, UploadCloud } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 
 // Brand tiles are rendered locally. An earlier version fetched favicons
@@ -97,44 +97,100 @@ function CopyTemplate({ template, t }) {
   );
 }
 
-export default function GuidePanel({ open, onClose }) {
+export default function GuidePanel({ open, onClose, initialBroker, onImportFile }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const [tab, setTab] = useState('de');
+  const [expandedBroker, setExpandedBroker] = useState(null);
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (open && initialBroker) {
+      const b = BROKER_GUIDES.find(item => item.id === initialBroker);
+      if (b) {
+        setTab(b.cat);
+        setExpandedBroker(b.id);
+        const timer = setTimeout(() => {
+          const el = document.getElementById(`guide-broker-${b.id}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+        return () => clearTimeout(timer);
+      }
+    } else if (!open) {
+      setExpandedBroker(null);
+    }
+  }, [open, initialBroker]);
+
   const brokers = BROKER_GUIDES.filter(b => b.cat === tab);
+
+  const handleTabChange = (nextTab) => {
+    setTab(nextTab);
+    setExpandedBroker(null);
+  };
 
   return (
       <Drawer open={open} onClose={onClose} title={t('guide_title')}>
         
+        {onImportFile && (
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv,text/plain,application/vnd.ms-excel"
+            aria-label={t('import_csv')}
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const f = e.target.files && e.target.files[0];
+              if (f) {
+                onImportFile(f);
+                onClose();
+              }
+              e.target.value = '';
+            }}
+          />
+        )}
+
         <div className="s-section s-section--flush-bottom">
           <div className="cx-seg cx-seg--full">
             <button
               className={`cx-seg__btn cx-seg__btn--flex${tab==='de'?' cx-seg__btn--on':''}`}
-              onClick={() => setTab('de')}
+              onClick={() => handleTabChange('de')}
             >
               {t('guide_tab_de')}
             </button>
             <button
               className={`cx-seg__btn cx-seg__btn--flex${tab==='us'?' cx-seg__btn--on':''}`}
-              onClick={() => setTab('us')}
+              onClick={() => handleTabChange('us')}
             >
               {t('guide_tab_us')}
             </button>
             <button
               className={`cx-seg__btn cx-seg__btn--flex${tab==='intl'?' cx-seg__btn--on':''}`}
-              onClick={() => setTab('intl')}
+              onClick={() => handleTabChange('intl')}
             >
               {t('guide_tab_intl')}
             </button>
           </div>
         </div>
 
-        <Accordion.Root type="single" collapsible className="guide-body">
+        <Accordion.Root
+          type="single"
+          collapsible
+          value={expandedBroker || ''}
+          onValueChange={val => setExpandedBroker(val || null)}
+          className="guide-body"
+        >
           {brokers.map(b => {
             const steps = lang === 'en' ? b.en : b.de;
             const note = lang === 'en' ? b.noteEN : b.noteDE;
             return (
-              <Accordion.Item key={b.id} value={b.id} className="guide-broker">
+              <Accordion.Item
+                key={b.id}
+                value={b.id}
+                id={`guide-broker-${b.id}`}
+                className="guide-broker"
+              >
                 <Accordion.Header>
                   <Accordion.Trigger className="guide-broker__head">
                     <span className="guide-broker__head-inner">
@@ -154,7 +210,23 @@ export default function GuidePanel({ open, onClose }) {
                         <span className="guide-format__label">{t('guide_format_lbl')}</span>
                         <span className="guide-format__val">{b.fmt}</span>
                       </div>
-                      {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
+                      <div className="guide-format__actions">
+                        {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
+                        {onImportFile && (
+                          <button
+                            type="button"
+                            className="guide-format__upload-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              fileInputRef.current?.click();
+                            }}
+                            title={t('import_csv')}
+                          >
+                            <UploadCloud size={12} strokeWidth={2.5} />
+                            <span>{t('import_csv')}</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                     {note && <div className="guide-note">{note}</div>}
                   </div>
