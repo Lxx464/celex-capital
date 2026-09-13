@@ -30,7 +30,7 @@ test.describe('footer component', () => {
 
     // Bottom metadata bar & version
     await expect(page.locator('.cx-footer__bottom')).toBeVisible();
-    await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v34/);
+    await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v35/);
     await expect(page.locator('.cx-footer__back-to-top')).toBeVisible();
   });
 
