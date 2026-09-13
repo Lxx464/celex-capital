@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '32';
+export const APP_VERSION = '33';
 
 export const CHANGELOG = [
+  {
+    version: 'v33',
+    date: '2026-09-13',
+    changes: {
+      de: [
+        'Neuer High-End Footer inspiriert von Taito & Agiloft im Celex DS-v2 Design',
+        'Top Teaser CTA Strip („Dein Portfolio auf Autopilot“) mit Direktzugriff auf Demo & Broker-Anleitung',
+        'Live Trust & Status Strip mit pulsierendem Yahoo Finance Indikator, 100% Client-Side & DSGVO-Garantie',
+        '4-spaltiges Navigations-Grid für Produkt, 20+ Broker-Exporte, Entwickler-Ressourcen und Datenschutz/Recht',
+        'Dezentes Celex Strategy Display-Wasserzeichen und Back-to-Top Navigation mit Smooth-Scroll',
+      ],
+      en: [
+        'New high-end design footer inspired by Taito & Agiloft in Celex DS-v2 aesthetics',
+        'Top teaser CTA strip ("Your portfolio on autopilot") with one-click interactive demo & CSV export guide',
+        'Live Trust & Status strip featuring pulsing Yahoo Finance indicator, 100% client-side & GDPR privacy assurance',
+        '4-column navigation grid for product features, 20+ broker exports, developer resources, and legal terms',
+        'Atmospheric Celex Strategy display watermark and smooth back-to-top scroll navigation',
+      ],
+      zh: [
+        '全新高端页脚设计，融合 Taito 与 Agiloft 风格，采用 Celex DS-v2 视觉系统',
+        '顶部 CTA 引导条（“让您的投资组合进入自动驾驶”）支持一键开启交互式演示与券商指南',
+        '实时状态与安全信任指示条，展示 Yahoo Finance 实时行情、100% 客户端运行与 GDPR 隐私认证',
+        '4列结构化导航网格，涵盖核心功能、20+ 券商导出、实用资源以及隐私条款',
+        '大气质感的 Celex Strategy 衬线艺术水印与平滑返回顶部快捷功能',
+      ],
+    },
+  },
   {
     version: 'v32',
     date: '2026-09-13',

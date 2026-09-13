@@ -1,0 +1,286 @@
+import { useMemo } from 'react';
+import {
+  Sparkles, BookOpen, ArrowUp, ShieldCheck, Lock,
+  Eye, EyeOff,
+} from 'lucide-react';
+import { useLang } from '../context/LangCtx';
+import { usePrivacy } from '../context/PrivacyCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { CelexMark } from './Sidebar';
+import { APP_VERSION } from '../lib/changelog';
+
+export default function Footer({
+  currentScreen,
+  hasData,
+  onNavigate,
+  onOpenLegal,
+  onOpenGuide,
+  onOpenChangelog,
+  onOpenFeedback,
+  onOpenShortcuts,
+  onOpenCommand,
+  onLoadDemo,
+}) {
+  const t = useLang();
+  const { isPrivacyMode, setPrivacyMode } = usePrivacy();
+  const { status } = usePortfolio();
+
+  const scrollToTop = () => {
+    const scrollContainer = document.querySelector('.app-shell__scroll');
+    if (scrollContainer) {
+      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const productScreens = useMemo(() => [
+    { id: 'overview', label: t('nav_overview') },
+    { id: 'positions', label: t('nav_positions') },
+    { id: 'history', label: t('nav_history') },
+    { id: 'allocation', label: t('nav_allocation') },
+    { id: 'dividends', label: t('nav_dividends') },
+    { id: 'simulation', label: t('nav_simulation') },
+    { id: 'news', label: t('nav_news') },
+  ], [t]);
+
+  const brokerList = useMemo(() => [
+    'Trade Republic',
+    'Scalable Capital',
+    'Smartbroker+',
+    'ING DiBa',
+    'Comdirect',
+    'Flatex',
+    'Interactive Brokers',
+    'Robinhood & Schwab',
+  ], []);
+
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="cx-footer" role="contentinfo" aria-label="Footer">
+      <div className="cx-footer__inner">
+        
+        {/* Taito Inspired: Top Hero CTA Teaser Strip */}
+        <div className="cx-footer__hero">
+          <div className="cx-footer__hero-content">
+            <span className="cx-footer__eyebrow">
+              {t('footer_tagline_eyebrow')}
+            </span>
+            <h2 className="cx-footer__hero-title">
+              {t('footer_tagline_title')}
+            </h2>
+            <p className="cx-footer__hero-desc">
+              {t('footer_tagline_desc')}
+            </p>
+          </div>
+
+          <div className="cx-footer__hero-actions">
+            <button
+              type="button"
+              className="cx-btn cx-btn--primary cx-footer__cta-btn"
+              onClick={onLoadDemo}
+            >
+              <Sparkles size={14} strokeWidth={2} />
+              <span>{t('footer_cta_demo')}</span>
+            </button>
+            <button
+              type="button"
+              className="cx-btn cx-footer__guide-btn"
+              onClick={() => onOpenGuide?.()}
+            >
+              <BookOpen size={14} strokeWidth={2} />
+              <span>{t('footer_cta_guide')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Agiloft Inspired: Trust & Live Status Strip */}
+        <div className="cx-footer__trust-strip">
+          <div className="cx-footer__trust-badge">
+            <span className={`cx-footer__dot-pulse ${status === 'error' ? 'cx-footer__dot-pulse--error' : ''}`} />
+            <span>{t('footer_badge_quotes')}</span>
+          </div>
+          <div className="cx-footer__trust-badge">
+            <ShieldCheck size={14} strokeWidth={2} className="cx-footer__trust-icon" />
+            <span>{t('footer_badge_privacy')}</span>
+          </div>
+          <div className="cx-footer__trust-badge">
+            <Lock size={13} strokeWidth={2} className="cx-footer__trust-icon" />
+            <span>{t('footer_badge_gdpr')}</span>
+          </div>
+        </div>
+
+        {/* Taito Inspired: 4-Column Structured Link Grid */}
+        <div className="cx-footer__grid">
+          {/* Column 1: Produkt */}
+          <div className="cx-footer__col">
+            <h3 className="cx-footer__col-title">{t('footer_col_product')}</h3>
+            <ul className="cx-footer__list">
+              {productScreens.map(screen => (
+                <li key={screen.id}>
+                  <button
+                    type="button"
+                    className={`cx-footer__link ${currentScreen === screen.id ? 'cx-footer__link--active' : ''}`}
+                    onClick={() => onNavigate(screen.id)}
+                  >
+                    {screen.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 2: Broker Import */}
+          <div className="cx-footer__col">
+            <h3 className="cx-footer__col-title">{t('footer_col_brokers')}</h3>
+            <ul className="cx-footer__list">
+              {brokerList.map(name => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    className="cx-footer__link"
+                    onClick={() => onOpenGuide?.()}
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Ressourcen */}
+          <div className="cx-footer__col">
+            <h3 className="cx-footer__col-title">{t('footer_col_resources')}</h3>
+            <ul className="cx-footer__list">
+              <li>
+                <button type="button" className="cx-footer__link" onClick={onLoadDemo}>
+                  {t('demo_load')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenGuide?.()}>
+                  {t('guide_title')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenCommand?.()}>
+                  {t('footer_open_command')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenShortcuts?.()}>
+                  {t('shortcuts')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenChangelog?.()}>
+                  Changelog (v{APP_VERSION})
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenFeedback?.()}>
+                  {t('feedback')}
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Sicherheit & Recht */}
+          <div className="cx-footer__col">
+            <h3 className="cx-footer__col-title">{t('footer_col_legal')}</h3>
+            <ul className="cx-footer__list">
+              <li>
+                <button
+                  type="button"
+                  className="cx-footer__link cx-footer__link--toggle"
+                  onClick={() => setPrivacyMode(!isPrivacyMode)}
+                >
+                  <span className="cx-footer__link-flex">
+                    {isPrivacyMode ? <EyeOff size={13} strokeWidth={2} /> : <Eye size={13} strokeWidth={2} />}
+                    {t('privacy_mode')}
+                  </span>
+                  <span className={`cx-footer__pill-state ${isPrivacyMode ? 'cx-footer__pill-state--on' : ''}`}>
+                    {isPrivacyMode ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              </li>
+              <li>
+                <span className="cx-footer__static-item">
+                  {t('footer_local_storage')}
+                </span>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('privacy')}>
+                  {t('privacy_policy')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('terms')}>
+                  {t('terms_of_service')}
+                </button>
+              </li>
+              <li>
+                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('imprint')}>
+                  {t('imprint')}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Agiloft Inspired: Atmospheric Ghost Typography Watermark */}
+        <div className="cx-footer__watermark-wrap" aria-hidden="true">
+          <span className="cx-footer__watermark">CELEX STRATEGY</span>
+        </div>
+
+        {/* Bottom Metadata & Quick Nav Row */}
+        <div className="cx-footer__bottom">
+          <div className="cx-footer__brand-area">
+            <CelexMark size={18} />
+            <span className="cx-footer__brand-name">Celex Strategy</span>
+            <span className="cx-footer__dot-sep">·</span>
+            <span className="cx-footer__copyright">
+              © {currentYear} Celex Strategy. {t('footer_copyright')}
+            </span>
+          </div>
+
+          <div className="cx-footer__bottom-nav">
+            <button
+              type="button"
+              className="cx-footer__meta-btn"
+              onClick={() => onOpenLegal?.('privacy')}
+            >
+              {t('privacy_policy')}
+            </button>
+            <button
+              type="button"
+              className="cx-footer__meta-btn"
+              onClick={() => onOpenLegal?.('imprint')}
+            >
+              {t('imprint')}
+            </button>
+            <button
+              type="button"
+              className="cx-footer__version-tag"
+              onClick={() => onOpenChangelog?.()}
+            >
+              v{APP_VERSION}
+            </button>
+            <button
+              type="button"
+              className="cx-footer__back-to-top"
+              onClick={scrollToTop}
+              title={t('footer_back_to_top')}
+              aria-label={t('footer_back_to_top')}
+            >
+              <span>{t('footer_back_to_top')}</span>
+              <ArrowUp size={12} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+  );
+}
