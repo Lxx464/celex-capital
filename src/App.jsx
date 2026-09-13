@@ -9,7 +9,7 @@ import { mkT } from './lib/translations';
 import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './lib/useLivePrices';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
-import { useRoute, SCREENS, isDemoPath } from './lib/useRoute';
+import { useRoute, SCREENS, isDemoPath, pathOf } from './lib/useRoute';
 import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
 import { parsePortfolioCSV, exportPortfolioCSV } from './lib/csv';
@@ -106,19 +106,35 @@ export default function App() {
   }, [settings.density]);
 
   useEffect(() => {
-    document.documentElement.lang = settings.lang || 'de';
-  }, [settings.lang]);
+    const lang = settings.lang || 'de';
+    document.documentElement.lang = lang;
 
-  useEffect(() => {
-    const desc = document.querySelector('meta[name="description"]');
-    if (isDemo) {
-      document.title = t('demo_meta_title');
-      if (desc) desc.setAttribute('content', t('demo_meta_desc'));
-    } else {
-      document.title = 'Celex Tracker – Celex Strategy | Free Portfolio Tracker & Manager for Stocks, ETFs & Dividends';
-      if (desc) desc.setAttribute('content', 'Celex Tracker by Celex Strategy – Free Portfolio Tracker & Manager for Stocks, ETFs, and Dividends. Live prices, CSV import, and analytics at a glance. Free, with no registration.');
-    }
-  }, [isDemo, settings.lang]);
+    const currentPath = pathOf(screen, isDemo);
+    const fullUrl = `https://celexstrategy.com${currentPath === '/' ? '/' : currentPath}`;
+
+    const titleText = isDemo
+      ? (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
+      : (t('seo_title_' + screen) || t('seo_title_overview'));
+
+    const descText = isDemo
+      ? t('demo_meta_desc')
+      : (t('seo_desc_' + screen) || t('seo_desc_overview'));
+
+    document.title = titleText;
+
+    const setAttr = (selector, attr, val) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, val);
+    };
+
+    setAttr('meta[name="description"]', 'content', descText);
+    setAttr('link[rel="canonical"]', 'href', fullUrl);
+    setAttr('meta[property="og:title"]', 'content', titleText);
+    setAttr('meta[property="og:description"]', 'content', descText);
+    setAttr('meta[property="og:url"]', 'content', fullUrl);
+    setAttr('meta[name="twitter:title"]', 'content', titleText);
+    setAttr('meta[name="twitter:description"]', 'content', descText);
+  }, [screen, isDemo, settings.lang, t]);
 
   const clearAll = useCallback(() => {
     setRawHoldings(null);

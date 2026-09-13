@@ -1,10 +1,35 @@
+# Celex Strategy - Robots.txt
 User-agent: *
+Allow: /
+Disallow: /yf1/
+Disallow: /yf2/
+Disallow: /api/
+
+# Search Engine Crawlers
+User-agent: Googlebot
 Allow: /
 
 User-agent: Googlebot-Image
-Allow: /favicon.ico
-Allow: /icon.png
-Allow: /icon-48.png
-Allow: /apple-touch-icon.png
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# AI Search & Answer Bots
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
 
 Sitemap: https://celexstrategy.com/sitemap.xml
+

@@ -47,7 +47,7 @@ export default function OverviewScreen({ onNavigate }) {
               {t('show_all')} <ArrowRight size={12} strokeWidth={2} />
             </button>
           </header>
-          <div className="cx-panel__body cx-panel__body--flush">
+          <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
             <table className="cx-table">
               <thead>
                 <tr>

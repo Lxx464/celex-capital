@@ -1,17 +1,25 @@
 {
+  "id": "/",
   "name": "Celex Strategy – Portfolio Tracker",
   "short_name": "Celex Strategy",
   "description": "Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden. Echtzeit-Kurse, CSV-Import und Dividendenanalyse.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#141938",
-  "theme_color": "#141938",
+  "orientation": "any",
+  "background_color": "#0A0A09",
+  "theme_color": "#0A0A09",
   "lang": "de",
-  "categories": ["finance", "productivity"],
+  "categories": ["finance", "productivity", "business"],
   "icons": [
     {
       "src": "/icon.png",
       "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-48.png",
+      "sizes": "48x48",
       "type": "image/png"
     },
     {
@@ -24,6 +32,41 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Portfolio Übersicht",
+      "short_name": "Übersicht",
+      "url": "/",
+      "icons": [{ "src": "/icon-48.png", "sizes": "48x48" }]
+    },
+    {
+      "name": "Interaktive Demo",
+      "short_name": "Demo",
+      "url": "/demo",
+      "icons": [{ "src": "/icon-48.png", "sizes": "48x48" }]
+    },
+    {
+      "name": "Dividenden Tracker",
+      "short_name": "Dividenden",
+      "url": "/dividenden",
+      "icons": [{ "src": "/icon-48.png", "sizes": "48x48" }]
+    },
+    {
+      "name": "Depot Positionen",
+      "short_name": "Positionen",
+      "url": "/positionen",
+      "icons": [{ "src": "/icon-48.png", "sizes": "48x48" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Celex Strategy Portfolio Tracker"
     }
   ]
 }

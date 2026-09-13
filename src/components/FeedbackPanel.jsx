@@ -201,7 +201,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                     <button
                       type="button"
                       key={v}
-                      className={`cx-seg__btn cx-seg__btn--flex${category === v ? ' cx-seg__btn--active' : ''}`}
+                      className={`cx-seg__btn cx-seg__btn--flex${category === v ? ' cx-seg__btn--on' : ''}`}
                       onClick={() => setCategory(v)}
                       disabled={sending}
                     >

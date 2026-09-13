@@ -35,7 +35,7 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
       <div className="sidebar__group">
         <button className="navitem" onClick={onOpenSettings}>{t('settings_nav')}</button>
         <button className="navitem" onClick={onOpenGuide}>{t('nav_guide')}</button>
-        <button className="navitem" onClick={onOpenFeedback}>Feedback</button>
+        <button className="navitem" onClick={onOpenFeedback}>{t('feedback')}</button>
       </div>
     </Drawer>
   );

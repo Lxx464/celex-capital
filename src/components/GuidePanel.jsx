@@ -57,6 +57,10 @@ function BrokerIcon({ id, name }) {
       <img
         src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
         alt={name}
+        width="24"
+        height="24"
+        loading="lazy"
+        decoding="async"
         className="guide-broker__logo"
         onError={() => setFailed(true)}
       />
@@ -81,12 +85,12 @@ function CopyTemplate({ template, t }) {
       {copied ? (
         <>
           <Check size={11} strokeWidth={3} className="guide-format__copied" />
-          <span className="guide-format__copied-label">{t('lang') === 'de' ? 'Kopiert!' : 'Copied!'}</span>
+          <span className="guide-format__copied-label">{t('copied')}</span>
         </>
       ) : (
         <>
           <Copy size={11} strokeWidth={2.5} />
-          <span>{t('lang') === 'de' ? 'Kopieren' : 'Copy'}</span>
+          <span>{t('copy')}</span>
         </>
       )}
     </button>

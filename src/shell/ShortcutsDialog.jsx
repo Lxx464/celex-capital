@@ -3,23 +3,22 @@ import { useLang } from '../context/LangCtx';
 
 export default function ShortcutsDialog({ open, onClose }) {
   const t = useLang();
-  const de = t('lang') === 'de';
 
   const groups = [
     {
-      title: de ? 'Suche & Befehle' : 'Search & Commands',
+      title: t('sc_search_cmds'),
       items: [
-        { label: de ? 'Command Palette öffnen' : 'Open Command Palette', keys: ['⌘ / Ctrl', 'K'] },
+        { label: t('sc_open_cmd'), keys: ['⌘ / Ctrl', 'K'] },
       ],
     },
     {
-      title: de ? 'Bereiche wechseln' : 'Switch Screens',
+      title: t('sc_switch_screens'),
       items: [
-        { label: de ? 'Reiter 1 bis 7 anspringen' : 'Jump to screen 1–7', keys: ['1', '–', '7'] },
+        { label: t('sc_jump_screens'), keys: ['1', '–', '7'] },
       ],
     },
     {
-      title: de ? 'Schnellsteuerung' : 'Quick Actions',
+      title: t('sc_quick_actions'),
       items: [
         { label: t('privacy_mode'), keys: ['P'] },
         { label: t('density'), keys: ['D'] },
@@ -27,9 +26,9 @@ export default function ShortcutsDialog({ open, onClose }) {
       ],
     },
     {
-      title: de ? 'Hilfe & Dialoge' : 'Dialogs & Help',
+      title: t('sc_dialogs_help'),
       items: [
-        { label: de ? 'Dieses Tastenkürzel-Fenster' : 'Shortcuts Dialog', keys: ['?'] },
+        { label: t('sc_this_dialog'), keys: ['?'] },
         { label: t('close'), keys: ['Esc'] },
       ],
     },

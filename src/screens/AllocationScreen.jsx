@@ -117,7 +117,7 @@ export default function AllocationScreen() {
               <X size={12} strokeWidth={2} /> {t('close')}
             </button>
           </header>
-          <div className="cx-panel__body cx-panel__body--flush">
+          <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
             <table className="cx-table">
               <thead>
                 <tr>
