@@ -93,30 +93,63 @@
     color: var(--ink-3);
   }
 
+  /* Plot area: the SVG stretches (preserveAspectRatio="none"), so every
+     hover element is HTML positioned in %, never an SVG shape — that keeps
+     the crosshair 1px and the marker a true circle at any panel size. */
+  .chart-plot { position: relative; }
+  .chart-crosshair {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--line-hard);
+    transform: translateX(-0.5px);
+    pointer-events: none;
+  }
+  .chart-marker {
+    position: absolute;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--marker, var(--ink-1));
+    border: 2px solid var(--bg-sunken);
+    box-shadow: 0 0 0 1px var(--marker, var(--ink-1));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .chart-marker--bench {
+    width: 7px; height: 7px;
+    background: var(--ink-3);
+    box-shadow: 0 0 0 1px var(--ink-3);
+  }
+
   .chart-tooltip {
     position: absolute;
-    top: 64px;
-    right: var(--s-4);
+    top: var(--s-3);
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: var(--s-1);
+    gap: 6px;
+    min-width: 168px;
     padding: var(--s-2) var(--s-3);
     background: var(--bg-raised);
     border: 1px solid var(--line-hard);
     border-radius: var(--r-md);
     box-shadow: var(--shadow-overlay);
+    transform: translateX(var(--s-3));
     pointer-events: none;
     font-size: var(--text-sm);
   }
-  .chart-tooltip--left { right: auto; left: var(--s-4); }
+  .chart-tooltip--left { transform: translateX(calc(-100% - var(--s-3))); }
   .chart-tooltip__date {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
+    letter-spacing: var(--ls-micro);
+    text-transform: uppercase;
     color: var(--ink-3);
   }
   .chart-tooltip__row { display: flex; align-items: center; gap: var(--s-2); }
-  .chart-tooltip__dot { width: 8px; height: 8px; border-radius: var(--r-full); flex: none; }
+  .chart-tooltip__dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
   .chart-tooltip__dot--neutral { background: var(--ink-3); }
   .chart-tooltip__label { color: var(--ink-3); }
   .chart-tooltip__val {

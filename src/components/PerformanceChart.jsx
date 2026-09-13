@@ -235,37 +235,7 @@ export default function PerformanceChart({ holdings }) {
         </div>
       </div>
       
-      {/* Floating Tooltip Box */}
-      {hoveredIdx !== null && chartPoints[hoveredIdx] && (
-        <div className={`chart-tooltip${x(hoveredIdx) > W / 2 ? ' chart-tooltip--left' : ''}`}>
-          <span className="chart-tooltip__date">
-            {fmtDate(chartPoints[hoveredIdx].ts)}
-          </span>
-          <div className="chart-tooltip__row">
-            <span className="chart-tooltip__dot" style={{ background: color }} />
-            <span className="chart-tooltip__label">Portfolio:</span>
-            <span className="chart-tooltip__val">
-              {isCompareActive ? (
-                `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
-              ) : (
-                <span data-private>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
-              )}
-            </span>
-          </div>
-          {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
-            <div className="chart-tooltip__row">
-              <span className="chart-tooltip__dot chart-tooltip__dot--neutral" />
-              <span className="chart-tooltip__label">
-                {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}:
-              </span>
-              <span className="chart-tooltip__val">
-                {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${benchPoints.find(pt => pt.index === hoveredIdx).plotVal.toFixed(2)}%`}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
+      <div className="chart-plot">
       <svg 
         key={range} 
         viewBox={`0 0 ${W} ${H}`} 
@@ -305,43 +275,55 @@ export default function PerformanceChart({ holdings }) {
         )}
         <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         
-        {/* Hover vertical line and circles */}
-        {hoveredIdx !== null && chartPoints[hoveredIdx] && (
-          <>
-            <line 
-              x1={x(hoveredIdx).toFixed(1)} 
-              y1={0} 
-              x2={x(hoveredIdx).toFixed(1)} 
-              y2={H - 16} 
-              stroke="var(--line-hard)" 
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              strokeDasharray="4,4" 
-            />
-            <circle 
-              cx={x(hoveredIdx).toFixed(1)} 
-              cy={y(chartPoints[hoveredIdx].plotVal).toFixed(1)} 
-              r="5" 
-              fill={color} 
-              stroke="var(--bg-void)" 
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-            />
-            {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
-              <circle 
-                cx={x(hoveredIdx).toFixed(1)} 
-                cy={y(benchPoints.find(pt => pt.index === hoveredIdx).plotVal).toFixed(1)} 
-                r="4" 
-                fill="var(--ink-3)" 
-                stroke="var(--bg-void)" 
-                strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-              />
-            )}
-          </>
-        )}
-
       </svg>
+        {hoveredIdx !== null && chartPoints[hoveredIdx] && (() => {
+          const px = `${(x(hoveredIdx) / W * 100).toFixed(3)}%`;
+          const py = `${(y(chartPoints[hoveredIdx].plotVal) / H * 100).toFixed(3)}%`;
+          const bench = isCompareActive ? benchPoints.find(pt => pt.index === hoveredIdx) : null;
+          return (
+            <>
+              <div className="chart-crosshair" style={{ left: px }} />
+              {bench && (
+                <div className="chart-marker chart-marker--bench" style={{ left: px, top: `${(y(bench.plotVal) / H * 100).toFixed(3)}%` }} />
+              )}
+              <div className="chart-marker" style={{ left: px, top: py, '--marker': color }} />
+            </>
+          );
+        })()}
+      {/* Floating Tooltip Box */}
+        {hoveredIdx !== null && chartPoints[hoveredIdx] && (
+          <div
+            className={`chart-tooltip${x(hoveredIdx) > W / 2 ? ' chart-tooltip--left' : ''}`}
+            style={{ left: `${(x(hoveredIdx) / W * 100).toFixed(3)}%` }}
+          >
+            <span className="chart-tooltip__date">
+              {fmtDate(chartPoints[hoveredIdx].ts)}
+            </span>
+            <div className="chart-tooltip__row">
+              <span className="chart-tooltip__dot" style={{ background: color }} />
+              <span className="chart-tooltip__label">Portfolio</span>
+              <span className="chart-tooltip__val">
+                {isCompareActive ? (
+                  `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
+                ) : (
+                  <span data-private>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
+                )}
+              </span>
+            </div>
+            {isCompareActive && benchPoints.find(pt => pt.index === hoveredIdx) && (
+              <div className="chart-tooltip__row">
+                <span className="chart-tooltip__dot chart-tooltip__dot--neutral" />
+                <span className="chart-tooltip__label">
+                  {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}
+                </span>
+                <span className="chart-tooltip__val">
+                  {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${benchPoints.find(pt => pt.index === hoveredIdx).plotVal.toFixed(2)}%`}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <div className="chart-dates">
         <span className="chart-date">{fmtDate(data[0].ts)}</span>
         <span className="chart-date">{fmtDate(data[data.length-1].ts)}</span>
