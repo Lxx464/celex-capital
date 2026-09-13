@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '34';
+export const APP_VERSION = '35';
 
 export const CHANGELOG = [
+  {
+    version: 'v35',
+    date: '2026-09-13',
+    changes: {
+      de: [
+        'Großzügiges, luftiges Footer-Design: Typografie, Abstände, Pill-Buttons (38px) und 4-Spalten-Grid entzerrt für souveräne Lesbarkeit ohne Quetschung',
+        'Perfektionierte Teaser-Ausrichtung: Nur der Teaser-Bereich bis zur horizontalen Trennlinie ist im Ruhezustand sichtbar – Status-Badges und Link-Grid werden erst beim Scrollen enthüllt',
+        'Dynamische Höhenkalibrierung: Automatische Anpassung an Textumbrüche, Bildschirmauflösungen und Sprachen via ResizeObserver',
+      ],
+      en: [
+        'Spacious, breathable footer design: Typography, spacing, pill buttons (38px), and 4-column grid expanded for clear readability without crowding',
+        'Perfected teaser alignment: Only the teaser section down to the separator line is visible at rest – trust badges and link grid are revealed upon scrolling',
+        'Dynamic height calibration: Automatic adaptation to text wrapping, display sizes, and languages via ResizeObserver',
+      ],
+      zh: [
+        '更宽敞大气的页脚设计：提升文字尺寸、优化间距、加大 38px 胶囊按钮并展开四列网格，布局清晰舒展不再紧绷',
+        '完美分割线贴合：静止时仅展示到分割线为止的引导栏，信任徽章与链接导航仅在向下滚动时展示',
+        '动态视口自适应：通过 ResizeObserver 实时感知文字换行、屏幕分辨率与多语言变化并精准对齐',
+      ],
+    },
+  },
   {
     version: 'v34',
     date: '2026-09-13',

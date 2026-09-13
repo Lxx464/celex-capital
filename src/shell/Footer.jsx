@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles, BookOpen, ArrowUp, ShieldCheck, Lock,
   Eye, EyeOff,
@@ -25,6 +25,35 @@ export default function Footer({
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, refresh } = usePortfolio();
+
+  const footerRef = useRef(null);
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    const updateTeaserHeight = () => {
+      if (!footerRef.current || !heroRef.current) return;
+      const fRect = footerRef.current.getBoundingClientRect();
+      const hRect = heroRef.current.getBoundingClientRect();
+      const teaserH = Math.round(hRect.bottom - fRect.top);
+      if (teaserH > 50) {
+        document.documentElement.style.setProperty('--footer-teaser-h', `${teaserH}px`);
+      }
+    };
+
+    updateTeaserHeight();
+
+    let ro;
+    if (typeof ResizeObserver !== 'undefined' && heroRef.current) {
+      ro = new ResizeObserver(updateTeaserHeight);
+      ro.observe(heroRef.current);
+    }
+    window.addEventListener('resize', updateTeaserHeight);
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', updateTeaserHeight);
+    };
+  }, []);
 
   const scrollToTop = () => {
     const scrollContainer = document.querySelector('.app-shell__scroll');
@@ -72,11 +101,11 @@ export default function Footer({
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="cx-footer" role="contentinfo" aria-label="Footer">
+    <footer ref={footerRef} className="cx-footer" role="contentinfo" aria-label="Footer">
       <div className="cx-footer__inner">
         
         {/* Taito Inspired: Top Hero CTA Teaser Strip */}
-        <div className="cx-footer__hero">
+        <div ref={heroRef} className="cx-footer__hero">
           <div className="cx-footer__hero-content">
             <span className="cx-footer__eyebrow">
               {t('footer_tagline_eyebrow')}
