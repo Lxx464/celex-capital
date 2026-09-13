@@ -63,6 +63,7 @@ export default function AllocationScreen() {
             segments={classSegments}
             centerLabel={t('alloc_lbl')}
             centerValue={fmt(metrics.totalValue)}
+            formatValue={fmt}
             onSelect={select('class')}
             selectedKey={selectedFor('class')}
           />

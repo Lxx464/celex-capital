@@ -17,12 +17,14 @@
     pointer-events: none;
   }
   .chart-donut__label {
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--ink-3);
   }
   .chart-donut__value { font-size: var(--text-h3); color: var(--ink-1); }
+  .chart-donut__sub { font-size: var(--text-micro); color: var(--ink-2); }
 
   /* ── Bar list ─────────────────────────────────────── */
   .chart-bars { display: flex; flex-direction: column; }

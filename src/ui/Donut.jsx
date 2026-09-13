@@ -5,8 +5,9 @@ import { useState } from 'react';
  * handful of categories belongs in BarList — a twelve-segment donut is
  * guesswork. A 2px ground-coloured gap separates adjacent segments.
  */
-export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, onSelect, selectedKey }) {
+export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, formatValue, onSelect, selectedKey }) {
   const [hover, setHover] = useState(null);
+  const hovered = hover ? segments.find(s => s.key === hover) : null;
   const r = (size - thickness) / 2;
   const c = 2 * Math.PI * r;
   const gap = 2;
@@ -14,7 +15,11 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
   let offset = 0;
 
   return (
-    <div className="chart-donut" style={{ width: size, height: size }}>
+    <div
+      className="chart-donut"
+      style={{ width: size, height: size }}
+      onMouseLeave={() => setHover(null)}
+    >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img">
         <circle
           cx={size / 2} cy={size / 2} r={r}
@@ -40,15 +45,18 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
               onMouseEnter={() => setHover(seg.key)}
               onMouseLeave={() => setHover(null)}
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}
-            >
-              <title>{`${seg.label}: ${seg.pct.toFixed(1)}%`}</title>
-            </circle>
+            />
           );
         })}
       </svg>
       <div className="chart-donut__center">
-        <span className="chart-donut__label">{centerLabel}</span>
-        <span className="chart-donut__value num" data-private>{centerValue}</span>
+        <span className="chart-donut__label">{hovered ? hovered.label : centerLabel}</span>
+        {hovered
+          ? <span className="chart-donut__value num">{hovered.pct.toFixed(1)}%</span>
+          : <span className="chart-donut__value num" data-private>{centerValue}</span>}
+        {hovered && formatValue && (
+          <span className="chart-donut__sub num" data-private>{formatValue(hovered.val)}</span>
+        )}
       </div>
     </div>
   );
