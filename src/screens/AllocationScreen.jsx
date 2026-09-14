@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { PieChart, RefreshCw, X } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -7,6 +7,7 @@ import { useInsights, toSegments } from '../lib/useInsights';
 import { classifyAsset } from '../lib/assetClass';
 import { safe, fmtLabel } from '../lib/utils';
 import Donut from '../ui/Donut';
+import EmptyState from '../ui/EmptyState';
 import BarList from '../ui/BarList';
 import AppleSpinner from '../ui/AppleSpinner';
 
@@ -89,7 +90,7 @@ export default function AllocationScreen() {
           <div className="cx-panel__body cx-panel__body--flush s-alloc__bars">
             {sectorSegments.length
               ? <BarList segments={sectorSegments} onSelect={select('sector')} selectedKey={selectedFor('sector')} formatValue={fmt} />
-              : <div className="cx-empty">{t('no_sector_data')}</div>}
+              : <EmptyState compact icon={PieChart} title={t('empty_alloc_title')} hint={t('empty_alloc_hint')} actionLabel={t('empty_action_refresh')} onAction={refresh} />}
           </div>
         </section>
 
@@ -100,7 +101,7 @@ export default function AllocationScreen() {
           <div className="cx-panel__body cx-panel__body--flush s-alloc__bars">
             {regionSegments.length
               ? <BarList segments={regionSegments} onSelect={select('region')} selectedKey={selectedFor('region')} formatValue={fmt} />
-              : <div className="cx-empty">{t('no_sector_data')}</div>}
+              : <EmptyState compact icon={PieChart} title={t('empty_alloc_title')} hint={t('empty_alloc_hint')} actionLabel={t('empty_action_refresh')} onAction={refresh} />}
           </div>
         </section>
       </div>

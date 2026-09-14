@@ -1,3 +1,4 @@
+import { Coins } from 'lucide-react';
 import { useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
@@ -6,6 +7,7 @@ import { useDividends } from '../lib/useDividends';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { safe } from '../lib/utils';
 
+import EmptyState from '../ui/EmptyState';
 import AppleSpinner from '../ui/AppleSpinner';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -22,13 +24,23 @@ export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
-  const { holdings } = usePortfolio();
+  const { holdings, refresh } = usePortfolio();
   const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
 
   const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
 
   if (loading && !divData.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
-  if (!divData.length) return <div className="cx-empty">{t('div_empty')}</div>;
+  if (!divData.length) {
+    return (
+      <EmptyState
+        icon={Coins}
+        title={t('empty_div_title')}
+        hint={t('empty_div_hint')}
+        actionLabel={t('empty_action_refresh')}
+        onAction={refresh}
+      />
+    );
+  }
 
   const max = Math.max(...monthlyDist, 1);
   const activeDetails = activeMonth !== null ? (monthlyDetails[activeMonth] || []) : [];
