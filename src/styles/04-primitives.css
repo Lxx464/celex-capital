@@ -146,6 +146,7 @@
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
   }
+  .cx-tag--delta { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
   .cx-tag--up { color: var(--up); background: var(--up-soft); border-color: transparent; }
   .cx-tag--down { color: var(--down); background: var(--down-soft); border-color: transparent; }
   .cx-tag--warn { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
@@ -333,5 +334,35 @@
     padding: var(--s-16) var(--s-4);
     color: var(--ink-3);
     font-size: var(--text-sm);
+    text-align: center;
   }
+  .cx-empty--compact { padding: var(--s-8) var(--s-4); gap: var(--s-2); }
+  .cx-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border: 1px dashed var(--line-hard);
+    border-radius: var(--r-full);
+    color: var(--ink-3);
+  }
+  .cx-empty--compact .cx-empty__icon { width: 34px; height: 34px; }
+  .cx-empty__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--fw-regular);
+    font-size: var(--text-h1);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--ink-1);
+  }
+  .cx-empty--compact .cx-empty__title { font-size: 18px; }
+  .cx-empty__hint {
+    margin: 0;
+    max-width: 36ch;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .cx-empty > .cx-btn { margin-top: var(--s-1); }
 }

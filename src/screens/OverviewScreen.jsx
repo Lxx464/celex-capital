@@ -1,18 +1,36 @@
-import { useMemo } from 'react';
+import { useMemo, useContext } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useLang } from '../context/LangCtx';
+import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { classifyAsset } from '../lib/assetClass';
 import { toSegments } from '../lib/useInsights';
-import { sortHoldings, dirClass, signedPct, weightOf } from '../lib/portfolio';
+import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
+import Donut from '../ui/Donut';
+import { DeltaTag } from '../shell/KpiBar';
+
+const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
+
+function greetingKey(hour) {
+  if (hour < 5) return 'greet_night';
+  if (hour < 12) return 'greet_morning';
+  if (hour < 18) return 'greet_day';
+  if (hour < 23) return 'greet_evening';
+  return 'greet_night';
+}
 
 export default function OverviewScreen({ onNavigate }) {
   const t = useLang();
+  const lang = useContext(LangCtx);
   const fmt = useFmt();
-  const { holdings, metrics } = usePortfolio();
+  const { holdings, metrics, status, syncedAt, isDemo } = usePortfolio();
+
+  const today = useMemo(() => new Date().toLocaleDateString(LOCALE[lang] || 'de-DE', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }), [lang]);
+  const greeting = t(greetingKey(new Date().getHours()));
 
   const top = useMemo(() => sortHoldings(holdings, 'value', 'desc').slice(0, 5), [holdings]);
 
@@ -25,8 +43,54 @@ export default function OverviewScreen({ onNavigate }) {
     return toSegments(map, k => t(k));
   }, [holdings, t]);
 
+  const donutSegments = classSegments.length <= 4 ? classSegments : null;
+
   return (
     <>
+      <header className="s-overview__greet">
+        <div>
+          <h2 className="s-overview__hello">{greeting}</h2>
+          <p className="s-overview__date">
+            <span>{today}</span>
+            {syncedAt && !isDemo && <span className="s-overview__sync">{t('last_sync')} {syncedAt}</span>}
+          </p>
+        </div>
+      </header>
+
+      <section className="cx-panel s-overview__hero">
+        <div className="s-overview__hero-main">
+          <span className="s-overview__eyebrow">
+            {t('net_worth_lbl')}
+            {status === 'ok' && <span className="s-overview__live"><span className="s-overview__live-dot" />{t('live_lbl')}</span>}
+          </span>
+          <span className="s-overview__numeral num" data-private>{fmt(metrics.totalValue)}</span>
+          <div className="s-overview__deltas">
+            <span className="s-overview__delta">
+              <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private>{signed(metrics.dayChangeEur, fmt)}</span>
+              <DeltaTag value={metrics.dayChangePct} />
+              <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
+            </span>
+            <span className="s-overview__delta">
+              <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</span>
+              <DeltaTag value={metrics.totalGainPct} />
+              <span className="s-overview__delta-lbl">{t('since_cost')}</span>
+            </span>
+          </div>
+        </div>
+        {donutSegments && donutSegments.length > 0 && (
+          <div className="s-overview__hero-side">
+            <Donut
+              segments={donutSegments}
+              size={128}
+              thickness={12}
+              centerLabel={t('positions_lbl')}
+              centerValue={metrics.count}
+              formatValue={fmt}
+            />
+          </div>
+        )}
+      </section>
+
       <section className="cx-panel">
         <header className="cx-panel__head">
           <h2 className="cx-panel__title">{t('perf_title')}</h2>

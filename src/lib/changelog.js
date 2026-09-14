@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '35';
+export const APP_VERSION = '36';
 
 export const CHANGELOG = [
+  {
+    version: 'v36',
+    date: '2026-09-14',
+    changes: {
+      de: [
+        'Persönliche Übersicht: Begrüßung nach Tageszeit, Datum und Nettovermögen-Karte mit Live-Indikator, Tages- und Gesamt-Delta sowie Donut der Asset-Klassen',
+        'Kennzahlen mit Kontext: Unrealisierter Gewinn und 24h-Änderung tragen ihre prozentuale Veränderung als Richtungs-Tag direkt neben dem Betrag',
+        'Leere Zustände mit klarer nächster Aktion: Dividenden, News und Allokation zeigen Icon, Überschrift, Erklärung und einen „Jetzt aktualisieren"-Button statt nur einem Hinweistext',
+        'Import-Fortschritt auf einen Blick: Datei-Karte mit Name, Größe, Prozent und Fortschrittsbalken während des CSV-Imports',
+      ],
+      en: [
+        'Personal overview: time-of-day greeting, date and a net-worth card with live indicator, daily and total delta, plus an asset-class donut',
+        'Numbers with context: unrealized gain and 24h change carry their percentage change as a direction tag right next to the amount',
+        'Empty states with a clear next action: dividends, news and allocation show an icon, headline, explanation and a "Refresh now" button instead of a bare hint',
+        'Import progress at a glance: file card with name, size, percent and a progress bar while the CSV is being imported',
+      ],
+      zh: [
+        '个性化概览：按时段问候、日期，以及带实时指示、当日与累计涨跌和资产类别环图的净资产卡片',
+        '数字自带上下文：未实现收益与 24 小时变化在金额旁直接显示百分比方向标签',
+        '空状态带明确下一步：股息、新闻和配置页面显示图标、标题、说明和"立即刷新"按钮，而非仅一行提示',
+        '导入进度一目了然：CSV 导入期间显示文件卡片，包含名称、大小、百分比和进度条',
+      ],
+    },
+  },
   {
     version: 'v35',
     date: '2026-09-13',

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { UploadCloud, Play, Check, FileUp } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV } from '../lib/csv';
@@ -13,6 +13,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState(-1);   // -1 = idle
+  const [file, setFile] = useState(null);  // { name, size } of the file being parsed
 
   /**
    * Progress reflects real work. The previous implementation advanced the
@@ -21,6 +22,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
    */
   const loadFile = useCallback(file => {
     if (!file) return;
+    setFile({ name: file.name, size: file.size });
     setStep(0);
     const reader = new FileReader();
 
@@ -57,6 +59,10 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   }, [setHoldings]);
 
   const busy = step >= 0;
+  const progress = busy ? Math.round(((step + 1) / STEP_KEYS.length) * 100) : 0;
+  const sizeLabel = file ? (file.size >= 1024 * 1024
+    ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(file.size / 1024))} KB`) : '';
 
   return (
     <div className="s-import">
@@ -70,7 +76,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       />
 
       <div
-        className={`s-import__zone${dragging ? ' is-dragging' : ''}`}
+        className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
@@ -85,8 +91,17 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
         {busy && (
           <div className="s-import__overlay">
-            <div className="cx-spinner" />
             <span className="s-import__overlay-title">{t('processing_title')}</span>
+            {file && (
+              <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
+                <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
+                <div className="s-import__filecard-body">
+                  <span className="s-import__filecard-name">{file.name}</span>
+                  <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
+                  <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
+                </div>
+              </div>
+            )}
             <ol className="s-import__steps">
               {STEP_KEYS.map((key, i) => (
                 <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>

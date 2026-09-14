@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
-import { ExternalLink, RefreshCw } from 'lucide-react';
+import { Newspaper, ExternalLink, RefreshCw } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useNews } from '../lib/useNews';
 
+import EmptyState from '../ui/EmptyState';
 import AppleSpinner from '../ui/AppleSpinner';
 
 export default function NewsScreen() {
@@ -34,7 +35,17 @@ export default function NewsScreen() {
   };
 
   if (loading && !rows.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
-  if (!rows.length) return <div className="cx-empty">{t('news_empty')}</div>;
+  if (!rows.length) {
+    return (
+      <EmptyState
+        icon={Newspaper}
+        title={t('empty_news_title')}
+        hint={t('empty_news_hint')}
+        actionLabel={t('empty_action_refresh')}
+        onAction={refresh}
+      />
+    );
+  }
 
   return (
     <section className="cx-panel">
