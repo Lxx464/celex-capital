@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '41';
+export const APP_VERSION = '43';
 
 export const CHANGELOG = [
+  {
+    version: 'v43',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'CSV-Import abgesichert: Dateien über 5 MB und Nicht-Textdateien werden vor dem Lesen abgewiesen, maximal 2000 Positionen, Steuerzeichen entfernt, Felder gekürzt, keine NaN/Infinity-Werte im Speicher',
+        'Verständliche Import-Fehler: Hinweis unter der Drop-Zone bzw. Toast beim globalen Drag & Drop statt stillem Abbruch',
+        'CSV-Export gegen Formel-Injection: Zellen, die mit =, +, − oder @ beginnen, werden neutralisiert, damit Tabellenkalkulationen sie nicht ausführen',
+        'Feedback-Endpunkt: 32 KB Body-Limit, 5 Einsendungen pro 10 Minuten und IP, Kategorie-Whitelist, E-Mail-Prüfung, keine SMTP-Interna in Fehlermeldungen',
+      ],
+      en: [
+        'CSV import hardened: files over 5 MB and non-text files are refused before reading, 2000 positions maximum, control characters stripped, fields capped, no NaN/Infinity reaches storage',
+        'Clear import errors: a notice under the drop zone or a toast on global drag & drop instead of a silent abort',
+        'CSV export protected against formula injection: cells starting with =, +, − or @ are neutralised so spreadsheets never evaluate them',
+        'Feedback endpoint: 32 KB body limit, 5 submissions per 10 minutes per IP, category whitelist, email validation, no SMTP internals in error responses',
+      ],
+      zh: [
+        'CSV 导入加固：超过 5 MB 的文件和非文本文件在读取前被拒绝，最多 2000 条持仓，去除控制字符，字段截断，存储中不会出现 NaN/Infinity',
+        '清晰的导入错误提示：拖放区下方显示提示，全局拖放时显示 Toast，而非静默中止',
+        'CSV 导出防公式注入：以 =、+、− 或 @ 开头的单元格会被中和，电子表格不会执行它们',
+        '反馈接口：32 KB 请求体上限，每 IP 每 10 分钟 5 次提交，类别白名单，邮箱校验，错误响应不泄露 SMTP 内部信息',
+      ],
+    },
+  },
   {
     version: 'v41',
     date: '2026-09-15',

@@ -12,7 +12,7 @@ import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath, pathOf } from './lib/useRoute';
 import { useHotkeys } from './lib/useHotkeys';
 import { DEMO_HOLDINGS } from './lib/demoData';
-import { parsePortfolioCSV, exportPortfolioCSV } from './lib/csv';
+import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile } from './lib/csv';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -207,6 +207,11 @@ export default function App() {
 
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
+  const [importError, setImportError] = useState(null);   // translation key
+  const showImportError = useCallback(key => {
+    setImportError(key);
+    setTimeout(() => setImportError(null), 5000);
+  }, []);
 
   const toggleDensity = useCallback(() => {
     updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));
@@ -223,11 +228,14 @@ export default function App() {
   }, [hasData, navigate]);
 
   const handleImportFile = useCallback(file => {
-    if (!file) return;
+    const problem = validateImportFile(file);
+    if (problem) { showImportError(problem); return; }
     const reader = new FileReader();
+    reader.onerror = () => showImportError('import_err_file');
     reader.onload = ev => {
       try {
         const parsed = parsePortfolioCSV(ev.target.result);
+        if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
         if (parsed && parsed.length) {
           const stamp = new Date().toLocaleString('de-DE', {
             day: '2-digit', month: '2-digit', year: 'numeric',
@@ -245,10 +253,11 @@ export default function App() {
         }
       } catch (err) {
         console.error('[Import] file error', err);
+        showImportError('import_err_parse');
       }
     };
     reader.readAsText(file, 'utf-8');
-  }, [navigate, setHoldings]);
+  }, [navigate, setHoldings, showImportError]);
 
   useEffect(() => {
     let counter = 0;
@@ -414,6 +423,12 @@ export default function App() {
                   <FileUp size={48} strokeWidth={1.5} className="global-drop-overlay__icon" />
                   <span className="global-drop-overlay__title">{t('global_drop_title')}</span>
                   <span className="global-drop-overlay__sub">{t('global_drop_sub')}</span>
+                </div>
+              )}
+
+              {importError && (
+                <div className="cx-toast cx-toast--warning" role="alert">
+                  <span>{t(importError)}</span>
                 </div>
               )}
 
