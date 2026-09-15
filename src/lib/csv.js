@@ -1,3 +1,59 @@
+/**
+ * Import limits. Everything runs in the browser, so the threats are a
+ * frozen tab (huge file, millions of rows), poisoned strings reaching
+ * localStorage or the UI, and formula injection when the portfolio is
+ * exported and opened in a spreadsheet.
+ */
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_ROWS = 2000;
+const MAX_FIELD = 200;
+const ALLOWED_EXT = /\.(csv|txt|tsv)$/i;
+const ALLOWED_TYPES = /^(text\/.*|application\/vnd\.ms-excel|application\/csv)$/i;
+
+/**
+ * Returns a translation key when the file must not be read, else null.
+ * Checked before FileReader touches the file.
+ */
+export function validateImportFile(file) {
+  if (!file) return 'import_err_file';
+  if (file.size > MAX_FILE_BYTES) return 'import_err_size';
+  const extOk = ALLOWED_EXT.test(file.name || '');
+  const typeOk = !file.type || ALLOWED_TYPES.test(file.type);
+  if (!extOk && !typeOk) return 'import_err_type';
+  return null;
+}
+
+// Control characters and stray whitespace never belong in a name.
+const CONTROL = /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g;
+
+function cleanText(v, max = MAX_FIELD) {
+  if (typeof v !== 'string') return '';
+  return v.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+const finite = n => (Number.isFinite(n) ? n : 0);
+
+/** One holding as the app is allowed to store it. */
+function sanitizeHolding(h) {
+  if (!h) return null;
+  const name = cleanText(h.name);
+  if (!name) return null;
+  return {
+    name,
+    isin: cleanText(h.isin, 20).toUpperCase().replace(/[^A-Z0-9]/g, ''),
+    wkn: cleanText(h.wkn, 24),
+    type: cleanText(h.type, 40) || 'Asset',
+    qty: finite(h.qty),
+    buyPrice: finite(h.buyPrice),
+    buyCost: finite(h.buyCost),
+    price: finite(h.price),
+    priceDate: cleanText(h.priceDate, 40),
+    value: finite(h.value),
+    gainEur: finite(h.gainEur),
+    gainPct: finite(h.gainPct),
+  };
+}
+
 function parseDE(s) {
   if (!s || !s.trim() || ['-','N/A','--','n/a'].includes(s.trim())) return 0;
   let clean = s.trim().replace(/[$€£¥%+]/g, '');
@@ -35,6 +91,14 @@ function splitCSV(line, delimiter) {
 }
 
 export function parsePortfolioCSV(text) {
+  if (typeof text !== 'string') return [];
+  // A file past the size cap is refused by validateImportFile; this
+  // guards direct callers and pasted text.
+  if (text.length > MAX_FILE_BYTES) text = text.slice(0, MAX_FILE_BYTES);
+  return parseRows(text).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
+}
+
+function parseRows(text) {
   const rawLines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (rawLines.length < 2) return [];
 
@@ -313,6 +377,17 @@ export function parsePortfolioCSV(text) {
   }).filter(Boolean);
 }
 
+/**
+ * Spreadsheet-safe cell: quoted, and a leading = + - @ or tab/CR is
+ * neutralised with a quote prefix so Excel/Sheets never evaluate a
+ * holding name as a formula (CSV injection).
+ */
+function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 export function exportPortfolioCSV(holdings) {
   if (!holdings || !holdings.length) return;
   const headers = ['Name', 'ISIN', 'WKN', 'Anzahl', 'Kaufkurs', 'Kaufwert', 'Kurs', 'Kurswert', 'Gewinn/Verlust (EUR)', 'Gewinn/Verlust (%)'];
@@ -320,9 +395,9 @@ export function exportPortfolioCSV(holdings) {
 
   holdings.forEach(h => {
     const row = [
-      `"${(h.name || '').replace(/"/g, '""')}"`,
-      h.isin || '',
-      h.wkn || h.symbol || '',
+      csvCell(h.name),
+      csvCell(h.isin),
+      csvCell(h.wkn || h.symbol),
       (h.qty || 0).toFixed(4),
       (h.buyPrice || 0).toFixed(2),
       (h.buyCost || 0).toFixed(2),

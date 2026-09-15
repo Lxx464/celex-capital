@@ -138,6 +138,18 @@
     justify-content: center;
     gap: var(--s-2);
   }
+  .s-import__error {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: var(--s-3) 0 0;
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--text-sm);
+    color: var(--warning);
+    background: var(--warning-soft);
+    border: 1px solid rgba(255, 203, 87, 0.3);
+    border-radius: var(--r-md);
+  }
   .s-import__note {
     text-align: center;
     font-size: var(--text-micro);

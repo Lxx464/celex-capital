@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { parsePortfolioCSV } from '../lib/csv';
+import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
 import FAQSection from '../components/FAQSection';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
@@ -14,6 +14,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState(-1);   // -1 = idle
   const [file, setFile] = useState(null);  // { name, size } of the file being parsed
+  const [error, setError] = useState(null); // translation key, shown under the drop zone
 
   /**
    * Progress reflects real work. The previous implementation advanced the
@@ -21,7 +22,9 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
    * parsing actually took, showing fake progress after the work was done.
    */
   const loadFile = useCallback(file => {
-    if (!file) return;
+    const problem = validateImportFile(file);
+    if (problem) { setError(problem); return; }
+    setError(null);
     setFile({ name: file.name, size: file.size });
     setStep(0);
     const reader = new FileReader();
@@ -33,6 +36,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         parsed = parsePortfolioCSV(e.target.result);
       } catch (err) {
         console.error('[Import] parse failed', err);
+      }
+      if (!parsed.length) {
+        setStep(-1);
+        setError('import_err_empty');
+        return;
       }
       setStep(2);
 
@@ -54,7 +62,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       });
     };
 
-    reader.onerror = () => setStep(-1);
+    reader.onerror = () => { setStep(-1); setError('import_err_file'); };
     reader.readAsText(file, 'utf-8');
   }, [setHoldings]);
 
@@ -133,6 +141,12 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           {t('nav_guide')}
         </button>
       </div>
+      {error && (
+        <p className="s-import__error" role="alert">
+          <AlertTriangle size={13} strokeWidth={2} />
+          {t(error)}
+        </p>
+      )}
       <p className="s-import__note">{t('demo_hint')}</p>
 
       <ul className="s-import__features">

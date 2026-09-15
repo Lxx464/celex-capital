@@ -10,7 +10,30 @@ function getStitch() {
 }
 
 const app = express();
-app.use(express.json());
+// The only client payload is a short feedback form; 32 KB is generous.
+app.use(express.json({ limit: '32kb' }));
+
+/**
+ * Feedback goes out as email, so a flood costs real inbox space and
+ * SMTP reputation. Per-IP sliding window, in memory — this is a single
+ * container behind nginx, so that is enough.
+ */
+const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 5 };
+const feedbackHits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const hits = (feedbackHits.get(ip) || []).filter(t => now - t < RATE_LIMIT.windowMs);
+  if (hits.length >= RATE_LIMIT.max) { feedbackHits.set(ip, hits); return true; }
+  hits.push(now);
+  feedbackHits.set(ip, hits);
+  if (feedbackHits.size > 10000) feedbackHits.clear();   // never grow unbounded
+  return false;
+}
+
+const CATEGORIES = new Set(['bug', 'feature', 'question', 'other']);
+const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+// Strip control characters (keeps \n and \t for the message body), cap length.
+const clip = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').slice(0, max) : '');
 
 const PORT = process.env.PORT || 3000;
 
@@ -23,10 +46,24 @@ if (!hasSmtpConfig) {
 }
 
 app.post('/api/feedback', async (req, res) => {
-  const { category, email, message, systemInfo, rawBody } = req.body;
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+  if (rateLimited(ip)) {
+    return res.status(429).json({ error: 'Too many submissions. Please try again later.' });
+  }
 
-  if (!message || !category) {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const category = clip(body.category, 32).toLowerCase();
+  const message = clip(body.message, 5000).trim();
+  const email = clip(body.email, 254).trim();
+  const rawBody = clip(body.rawBody, 8000);
+  const systemInfo = body.systemInfo && typeof body.systemInfo === 'object'
+    ? JSON.stringify(body.systemInfo, null, 2).slice(0, 2000) : '';
+
+  if (!message || !CATEGORIES.has(category)) {
     return res.status(400).json({ error: 'Message and category are required' });
+  }
+  if (email && email !== 'Not provided' && !EMAIL_RE.test(email)) {
+    return res.status(400).json({ error: 'Invalid email address' });
   }
 
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.FEEDBACK_TO) {
@@ -55,7 +92,7 @@ app.post('/api/feedback', async (req, res) => {
       to: process.env.FEEDBACK_TO,
       replyTo: email && email !== 'Not provided' ? email : undefined,
       subject: `[Celex Feedback] [${category.toUpperCase()}]`,
-      text: rawBody || `Category: ${category}\nEmail: ${email}\n\nMessage:\n${message}\n\nSystem Info:\n${JSON.stringify(systemInfo, null, 2)}`
+      text: rawBody || `Category: ${category}\nEmail: ${email}\n\nMessage:\n${message}\n\nSystem Info:\n${systemInfo}`
     };
 
     const info = await transporter.sendMail(mailOptions);
@@ -64,7 +101,8 @@ app.post('/api/feedback', async (req, res) => {
     return res.status(200).json({ success: true, messageId: info.messageId });
   } catch (error) {
     console.error('[Feedback Server] Error sending email:', error);
-    return res.status(500).json({ error: 'Failed to send feedback email: ' + error.message });
+    // Never echo SMTP internals to the client.
+    return res.status(500).json({ error: 'Failed to send feedback email.' });
   }
 });
 
