@@ -118,7 +118,7 @@ export default function OverviewScreen({ onNavigate }) {
           </button>
         </header>
         <div className="cx-panel__body">
-          <PerformanceChart holdings={holdings} />
+          <PerformanceChart holdings={holdings} embedded />
         </div>
       </section>
 
@@ -134,7 +134,7 @@ export default function OverviewScreen({ onNavigate }) {
             <table className="cx-table">
               <thead>
                 <tr>
-                  <th>{t('col_pos')}</th>
+                  <th>{t('col_pos_short')}</th>
                   <th className="is-num">{t('col_value')}</th>
                   <th className="is-num">{t('weight')}</th>
                   <th className="is-num">{t('total_return')}</th>

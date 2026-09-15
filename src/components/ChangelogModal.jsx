@@ -2,7 +2,7 @@ import { useState, useMemo, useContext } from 'react';
 import { Dialog } from '../ui/Overlay';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { CHANGELOG, APP_VERSION } from '../lib/changelog';
-import { Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function ChangelogModal({ open, onClose }) {
   const t = useLang();
@@ -80,7 +80,7 @@ export default function ChangelogModal({ open, onClose }) {
                   <ul className="cl-card__list">
                     {entry.lines.map((line, j) => (
                       <li key={j} className="cl-card__li">
-                        <Sparkles size={13} className="cl-card__bullet" />
+                        <span className="cl-card__bullet" aria-hidden="true" />
                         <span>{line}</span>
                       </li>
                     ))}

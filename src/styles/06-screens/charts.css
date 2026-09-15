@@ -31,6 +31,7 @@
   .chart-bars__row { border-bottom: 1px solid var(--line-soft); }
   .chart-bars__row:last-child { border-bottom: 0; }
   .chart-bars__row.is-dim { opacity: 0.4; }
+  .chart-bars__row.is-selected .chart-bars__hit { background: var(--bg-active); box-shadow: inset 2px 0 0 var(--accent); }
 
   .chart-bars__hit {
     display: grid;

@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '46';
+export const APP_VERSION = '47';
 
 export const CHANGELOG = [
+  {
+    version: 'v47',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Charts nach DS-v2: Verlaufs- und Projektionskurve in Ink statt Grün/Blau, Dividendenbalken in Ink mit Cream für den gewählten Monat, Slider-Griffe in Cream — Richtung zeigt weiterhin das Delta',
+        'Übersicht: Verlaufs-Panel wiederholt das Nettovermögen nicht mehr (der Wert wich vom Live-Wert ab, weil die Historie beim letzten Schluss endet); Bereichslabel „1J"/„1Y" je nach Sprache',
+        'Simulation heißt jetzt „Projektion" statt „Portfolio-Verlauf"; Tabellenköpfe vertikal zentriert; gewählte Sektor-/Regionszeile mit Cream-Kante',
+        'Übersetzungen: Ticker-Status („Aktiv"), Statusleiste ohne Portfolio („Kein Portfolio"), „Generische CSV" im Guide, „Position" statt „Position / ISIN" in der Übersicht',
+        'Tastenkürzel-Dialog listet j / k / Enter / Esc für den News-Feed; Changelog mit Ring-Punkten statt Funkel-Icons; drei nie definierte CSS-Tokens ersetzt; Phone-KPI-Labels zweizeilig statt abgeschnitten',
+      ],
+      en: [
+        'Charts per DS-v2: history and projection lines in ink instead of green/blue, dividend bars in ink with cream for the selected month, slider thumbs in cream — direction still lives in the delta',
+        'Overview: the history panel no longer repeats the net worth (it differed from the live figure because history ends at the last close); range label "1J"/"1Y" follows the language',
+        'Simulation panel is titled "Projection" instead of "Portfolio history"; table headers vertically centred; selected sector/region row carries the cream edge',
+        'Translations: ticker status ("Active"), status bar without a portfolio ("No portfolio"), "Generic CSV" in the guide, "Position" instead of "Position / ISIN" on the overview',
+        'Shortcuts dialog lists j / k / Enter / Esc for the news feed; changelog with ring dots instead of sparkle icons; three never-defined CSS tokens replaced; phone KPI labels wrap instead of truncating',
+      ],
+      zh: [
+        '图表遵循 DS-v2：历史与预测曲线改为墨色而非绿/蓝，股息柱状图为墨色、选中月份为奶油色，滑块为奶油色 — 涨跌方向仍由 delta 表示',
+        '概览：历史面板不再重复显示净资产（该值与实时值不一致，因历史止于上一收盘）；区间标签「1J」/「1Y」随语言变化',
+        '模拟面板标题改为「预测」而非「投资组合历史」；表头垂直居中；选中的行业/地区行带奶油色边线',
+        '翻译：行情状态（「活跃」）、无投资组合时的状态栏（「无投资组合」）、指南中的「通用 CSV」、概览中的「持仓」替代「持仓 / ISIN」',
+        '快捷键对话框列出新闻页的 j / k / Enter / Esc；更新日志使用环形圆点替代闪光图标；替换三个未定义的 CSS 令牌；手机端 KPI 标签换行而非截断',
+      ],
+    },
+  },
   {
     version: 'v46',
     date: '2026-09-15',

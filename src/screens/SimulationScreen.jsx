@@ -125,7 +125,7 @@ export default function SimulationScreen() {
       <div className="u-grid-2 s-sim__grid">
         <section className="cx-panel">
           <header className="cx-panel__head">
-            <h2 className="cx-panel__title">{t('perf_title')} · {years} {t('years_short')}</h2>
+            <h2 className="cx-panel__title">{t('sim_projection')} · {years} {t('years_short')}</h2>
           </header>
           <div className="cx-panel__body">
             <div className="chart-plot">
@@ -149,7 +149,7 @@ export default function SimulationScreen() {
                 onTouchEnd={() => setHoverYear(null)}
               >
                 <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-                <polyline points={wealthLine} fill="none" stroke="var(--cat-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                <polyline points={wealthLine} fill="none" stroke="var(--ink-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               </svg>
               {hoverYear !== null && points[hoverYear] && (() => {
                 const pt = points[hoverYear];
@@ -158,7 +158,7 @@ export default function SimulationScreen() {
                   <>
                     <div className="chart-crosshair" style={{ left: px }} />
                     <div className="chart-marker chart-marker--bench" style={{ left: px, top: `${(y(pt.contributions) / H * 100).toFixed(3)}%` }} />
-                    <div className="chart-marker" style={{ left: px, top: `${(y(pt.wealth) / H * 100).toFixed(3)}%`, '--marker': 'var(--cat-1)' }} />
+                    <div className="chart-marker" style={{ left: px, top: `${(y(pt.wealth) / H * 100).toFixed(3)}%`, '--marker': 'var(--ink-1)' }} />
                     <div className={`chart-tooltip${pt.year > years / 2 ? ' chart-tooltip--left' : ''}`} style={{ left: px }}>
                       <span className="chart-tooltip__date">{pt.year} {t('years_short')}</span>
                       <div className="chart-tooltip__row">

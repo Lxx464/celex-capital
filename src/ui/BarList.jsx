@@ -10,7 +10,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
       {segments.map(seg => {
         const dim = (selectedKey && selectedKey !== seg.key) || (hoverKey && hoverKey !== seg.key);
         return (
-          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}`}>
+          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
             <button
               className="chart-bars__hit"
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}

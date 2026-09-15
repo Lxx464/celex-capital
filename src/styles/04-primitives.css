@@ -152,7 +152,7 @@
   .cx-tag--up { color: var(--up); background: var(--up-soft); border-color: transparent; }
   .cx-tag--down { color: var(--down); background: var(--down-soft); border-color: transparent; }
   .cx-tag--warn { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
-  .cx-tag--signal { color: var(--ink-4); background: var(--signal); border-color: transparent; font-weight: var(--fw-bold); }
+  .cx-tag--signal { color: var(--ink-on-accent); background: var(--signal); border-color: transparent; font-weight: var(--fw-bold); }
 
   /* ── Switch ───────────────────────────────────────── */
   .cx-switch {
@@ -202,6 +202,7 @@
     text-transform: uppercase;
     color: var(--ink-3);
     text-align: left;
+    vertical-align: middle;
     white-space: nowrap;
     background: var(--bg-raised);
     border-bottom: 1px solid var(--line);

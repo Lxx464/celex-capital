@@ -35,6 +35,7 @@
   .s-div__bars:hover .s-div__bar-col:not(.is-hover) .s-div__bar-fill { opacity: 0.45; }
   .s-div__bar-col.is-hover .s-div__bar-label { color: var(--ink-1); }
   .s-div__bar-col.is-active .s-div__bar-track { border-bottom-color: var(--accent); }
+  .s-div__bar-col.is-active .s-div__bar-fill { background: var(--accent); }
   .s-div__bar-col.is-active .s-div__bar-label { color: var(--ink-1); }
   .s-div__tip {
     position: absolute;
@@ -68,10 +69,12 @@
     align-items: flex-end;
     border-bottom: 1px solid var(--line);
   }
+  /* One series → ink, not a categorical colour (DS §7). The selected
+     month carries the accent. */
   .s-div__bar-fill {
     width: 100%;
     min-height: 2px;
-    background: var(--cat-5);
+    background: var(--ink-2);
     border-radius: var(--r-md) var(--r-md) 0 0;
     transition: height var(--dur-slow) var(--ease);
   }

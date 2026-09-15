@@ -84,7 +84,7 @@
   /* Privacy mode: any element carrying data-private is blurred while
      an ancestor has .privacy-on. Applies to chart axes and tooltips too. */
   .privacy-on [data-private] {
-    filter: blur(7px);
+    filter: blur(9px);
     user-select: none;
     pointer-events: none;
   }

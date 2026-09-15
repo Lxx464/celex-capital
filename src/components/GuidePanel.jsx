@@ -143,8 +143,8 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
                 <Accordion.Header>
                   <Accordion.Trigger className="guide-broker__head">
                     <span className="guide-broker__head-inner">
-                      <BrokerIcon id={b.id} name={b.name} />
-                      <span className="guide-broker__name">{b.name}</span>
+                      <BrokerIcon id={b.id} name={b.nameKey ? t(b.nameKey) : b.name} />
+                      <span className="guide-broker__name">{b.nameKey ? t(b.nameKey) : b.name}</span>
                       <ChevronRight size={14} strokeWidth={2} className="guide-broker__chevron-icon" />
                     </span>
                   </Accordion.Trigger>

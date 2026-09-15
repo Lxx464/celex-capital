@@ -139,7 +139,7 @@ export default function DividendsScreen() {
             {activeDetails.length > 0 ? (
               <div className="u-stack" style={{ gap: '8px' }}>
                 {activeDetails.map((item, idx) => (
-                  <div key={idx} className="u-row" style={{ justifyContent: 'space-between', padding: '6px 12px', background: 'var(--bg-base)', borderRadius: 'var(--r-sm)' }}>
+                  <div key={idx} className="u-row" style={{ justifyContent: 'space-between', padding: '6px 12px', background: 'var(--bg-sunken)', borderRadius: 'var(--r-sm)' }}>
                     <span>{item.name}</span>
                     <span className="num" data-private style={{ fontWeight: 'var(--fw-bold)' }}>{fmt(item.amount)}</span>
                   </div>
