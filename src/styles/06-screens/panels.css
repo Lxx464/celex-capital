@@ -171,6 +171,13 @@
     font-weight: var(--fw-semibold);
     border-radius: var(--r-sm);
   }
+  .guide-broker__mono {
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+  }
   .guide-broker__name { flex: 1; font-size: var(--text-sm); color: var(--ink-1); }
   .guide-broker__chevron-icon { color: var(--ink-3); transition: transform var(--dur) var(--ease); }
   .guide-broker[data-state='open'] .guide-broker__chevron-icon { transform: rotate(90deg); }
