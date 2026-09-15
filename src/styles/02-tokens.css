@@ -59,7 +59,8 @@
     /* ── Typography ──────────────────────────────────── */
     --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
     --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+    --font-mono: 'Martian Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+    --mono-width: 87.5%;   /* Martian Mono width axis; only the mono has one */
     --font-display: 'Instrument Serif', 'Times New Roman', serif;
 
     --text-hero:    40px;

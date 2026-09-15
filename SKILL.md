@@ -86,12 +86,12 @@ Three faces, three jobs. All self-hosted in `public/fonts` — no CDN, ever.
 |---|---|---|---|
 | Display | **Instrument Serif** (Cambon substitute) | 400, italic | Screen titles, hero net-worth label, empty-state headlines, onboarding, marketing. Never for data. |
 | UI | **Instrument Sans** (variable 400–600; Sohne / Unica77 substitute, same foundry as the serif) | 400, 500, 600 | Body, controls, table text, dialog copy. |
-| Mono | **JetBrains Mono** | 400, 500 | All numerals, tickers, ISINs, timestamps, **and** every eyebrow, nav item, button label and tag in ALL CAPS. |
+| Mono | **Martian Mono** (variable; width axis at 87.5 % via `--mono-width`) | 400, 500 | All numerals, tickers, ISINs, timestamps, **and** every eyebrow, nav item, button label and tag in ALL CAPS. |
 
 ```css
 --font-display: 'Instrument Serif', 'Times New Roman', serif;
 --font-sans:    'Instrument Sans', -apple-system, system-ui, sans-serif;
---font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+--font-mono:    'Martian Mono', ui-monospace, 'SF Mono', monospace;
 
 /* Scale */
 --text-hero:    40px;  /* serif 400, ls -0.02em, lh 1.05 — one per screen max */
