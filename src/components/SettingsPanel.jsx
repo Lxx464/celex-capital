@@ -4,7 +4,7 @@ import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { exportPortfolioCSV } from '../lib/csv';
-import { Download } from 'lucide-react';
+import { Download, RotateCcw } from 'lucide-react';
 
 function Group({ title, children, groupRef, focus }) {
   return (
@@ -43,11 +43,13 @@ function Seg({ options, value, onChange }) {
   );
 }
 
-export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onOpenLegal, section }) {
+export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onRestoreSnapshot, onOpenLegal, section }) {
   const t = useLang();
   const isMobile = useIsMobile();
   const { holdings } = usePortfolio();
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
+  const hasSnapshot = typeof window !== 'undefined' && !!localStorage.getItem('port_snapshot_backup');
+  const snapshotStamp = typeof window !== 'undefined' ? (localStorage.getItem('port_snapshot_stamp') || '') : '';
 
   // Deep link: a caller may open the panel on one group (footer →
   // "data"). Scroll it into view once the drawer is mounted.
@@ -113,6 +115,14 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
       </Group>
 
       <Group title={t('data_cache')} groupRef={dataRef} focus={open && section === 'data'}>
+        {hasSnapshot && onRestoreSnapshot && (
+          <Row label={t('restore_snapshot')} hint={t('restore_snapshot_hint', { stamp: snapshotStamp })}>
+            <button className="cx-btn" onClick={() => { onRestoreSnapshot(); onClose(); }}>
+              <RotateCcw size={13} strokeWidth={2} />
+              {t('restore_btn')}
+            </button>
+          </Row>
+        )}
         <Row label={t('export_backup')} hint={t('export_backup_hint')}>
           <button className="cx-btn" onClick={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />

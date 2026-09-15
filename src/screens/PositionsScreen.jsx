@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers } from 'lucide-react';
 import { flashClass } from '../lib/motion';
 import TweenNum from '../ui/TweenNum';
@@ -11,6 +11,9 @@ import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/port
 import { exportPortfolioCSV } from '../lib/csv';
 import { ETF_DOMICILE } from '../lib/market';
 import HoldingCard from '../components/HoldingCard';
+
+const isTyping = el =>
+  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 
 function CopySymbol({ text }) {
   const [copied, setCopied] = useState(false);
@@ -29,6 +32,29 @@ function CopySymbol({ text }) {
       <span className="cx-tag">{text}</span>
       {copied ? <Check size={11} strokeWidth={2.5} /> : <Copy size={11} strokeWidth={2} />}
     </button>
+  );
+}
+
+function IsinCopy({ isin }) {
+  const [copied, setCopied] = useState(false);
+  if (!isin) return null;
+  return (
+    <span
+      role="button"
+      tabIndex={-1}
+      className="cx-table__sub s-pos__isin"
+      style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+      onClick={e => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(isin);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
+      }}
+      title={`${isin} (Kopieren)`}
+    >
+      {isin}
+      {copied ? <Check size={10} strokeWidth={2.5} style={{ color: 'var(--up)' }} /> : <Copy size={9} strokeWidth={1.8} style={{ opacity: 0.5 }} />}
+    </span>
   );
 }
 
@@ -59,6 +85,8 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const [sort, setSort] = useState({ key: 'value', dir: 'desc' });
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
+  const [cursor, setCursor] = useState(-1);
+  const searchRef = useRef(null);
 
   useEffect(() => {
     if (pendingSearch) {
@@ -66,6 +94,19 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       onConsumeSearch?.();
     }
   }, [pendingSearch, onConsumeSearch]);
+
+  // Press "/" to focus search input instantly
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === '/' && !isTyping(document.activeElement)) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -78,7 +119,11 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       );
     }
 
-    if (filterChip === 'gain') {
+    if (filterChip === 'gain_day') {
+      base = base.filter(h => safe(h.livePct) > 0);
+    } else if (filterChip === 'loss_day') {
+      base = base.filter(h => safe(h.livePct) < 0);
+    } else if (filterChip === 'gain') {
       base = base.filter(h => safe(h.gainEur) > 0);
     } else if (filterChip === 'loss') {
       base = base.filter(h => safe(h.gainEur) < 0);
@@ -92,6 +137,34 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     return sortHoldings(base, key, sort.dir);
   }, [holdings, search, filterChip, sort]);
 
+  // j / k keyboard navigation, Enter opens Yahoo Finance, c copies ISIN
+  useEffect(() => {
+    const onKey = e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTyping(document.activeElement)) return;
+      if (!rows.length) return;
+      if (e.key === 'j') {
+        e.preventDefault();
+        setCursor(c => Math.min(rows.length - 1, c + 1));
+      } else if (e.key === 'k') {
+        e.preventDefault();
+        setCursor(c => Math.max(0, c - 1));
+      } else if (e.key === 'Enter' && cursor >= 0 && rows[cursor]) {
+        e.preventDefault();
+        const sym = rows[cursor].liveSymbol || rows[cursor].symbol || rows[cursor].isin;
+        if (sym) window.open(`https://finance.yahoo.com/quote/${sym}`, '_blank', 'noopener,noreferrer');
+      } else if (e.key === 'c' && cursor >= 0 && rows[cursor]) {
+        e.preventDefault();
+        const isin = rows[cursor].isin;
+        if (isin) navigator.clipboard.writeText(isin);
+      } else if (e.key === 'Escape') {
+        setCursor(-1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rows, cursor]);
+
   const toggleSort = key => setSort(s =>
     s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }
   );
@@ -99,9 +172,10 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const search_ = (
     <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
       <input
+        ref={searchRef}
         className="cx-input s-pos__search"
         type="search"
-        placeholder={t('search_hint')}
+        placeholder={`${t('search_hint')} ( / )`}
         value={search}
         onChange={e => setSearch(e.target.value)}
       />
@@ -120,6 +194,8 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     <div className="cx-seg s-pos__chips" style={{ marginBottom: '12px' }}>
       {[
         ['all', t('filter_all'), null],
+        ['gain_day', t('filter_gain_day'), TrendingUp],
+        ['loss_day', t('filter_loss_day'), TrendingDown],
         ['gain', t('filter_gain'), TrendingUp],
         ['loss', t('filter_loss'), TrendingDown],
         ['stock', t('filter_stocks'), Building2],
@@ -128,7 +204,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         <button
           key={v}
           className={`cx-seg__btn${filterChip === v ? ' cx-seg__btn--on' : ''}`}
-          onClick={() => setFilterChip(v)}
+          onClick={() => { setFilterChip(v); setCursor(-1); }}
         >
           {Icon && <Icon size={12} strokeWidth={1.9} aria-hidden="true" />}
           {l}
@@ -192,22 +268,23 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           </thead>
 
           <tbody>
-            {rows.map(h => {
+            {rows.map((h, i) => {
               const id = h.isin || h.name;
               const flash = flashClass(updatedKeys.get(id));
               const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
               return (
                 <tr
                   key={id}
-                  className={selected === id ? 'is-selected' : ''}
+                  className={`${selected === id ? 'is-selected' : ''}${cursor === i ? ' is-selected is-cursor' : ''}`}
                   onClick={() => setSelected(selected === id ? null : id)}
+                  onMouseEnter={() => setCursor(i)}
                 >
                   <td>
                     <div className="u-row" style={{ gap: '6px', alignItems: 'center' }}>
                       <span className="cx-table__primary">{h.name}</span>
                       <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{isEtf ? 'ETF' : t('tag_stock')}</span>
                     </div>
-                    <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
+                    <IsinCopy isin={h.isin} />
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
                   <td className={`is-num num${flash}`} data-private>{safe(h.qty).toFixed(2)}</td>

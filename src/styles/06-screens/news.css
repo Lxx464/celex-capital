@@ -78,7 +78,7 @@
 
   .s-news__link {
     display: grid;
-    grid-template-columns: 64px 130px minmax(0, 1fr) auto auto;
+    grid-template-columns: 80px 130px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--s-3);
     min-height: var(--row-h);
@@ -122,7 +122,7 @@
      glyph adds nothing on touch and goes. */
   @media (max-width: 1023px) {
     .s-news__link {
-      grid-template-columns: 52px minmax(0, 1fr) auto;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
       grid-template-areas: 'age title title' 'age source tag';
       row-gap: var(--s-1);
       align-items: start;

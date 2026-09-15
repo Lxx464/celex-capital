@@ -213,6 +213,18 @@ export default function App() {
     setTimeout(() => setImportError(null), 5000);
   }, []);
 
+  const restoreSnapshot = useCallback(() => {
+    try {
+      const backup = localStorage.getItem('port_snapshot_backup');
+      const stamp = localStorage.getItem('port_snapshot_stamp') || null;
+      if (!backup) return;
+      const parsed = JSON.parse(backup);
+      localStorage.setItem('port_v2', backup);
+      if (stamp) localStorage.setItem('port_synced', stamp);
+      setHoldings(parsed, stamp);
+    } catch {}
+  }, [setHoldings]);
+
   const toggleDensity = useCallback(() => {
     updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));
   }, [updateSettings]);
@@ -242,6 +254,11 @@ export default function App() {
             hour: '2-digit', minute: '2-digit',
           });
           try {
+            const prev = localStorage.getItem('port_v2');
+            if (prev) {
+              localStorage.setItem('port_snapshot_backup', prev);
+              localStorage.setItem('port_snapshot_stamp', localStorage.getItem('port_synced') || stamp);
+            }
             localStorage.setItem('port_v2', JSON.stringify(parsed));
             localStorage.setItem('port_synced', stamp);
           } catch {}
@@ -401,6 +418,7 @@ export default function App() {
                     density={settings.density}
                     onToggleDensity={toggleDensity}
                     currency={settings.displayCurrency || 'EUR'}
+                    onCycleCurrency={() => updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }))}
                     syncedAt={syncedAt}
                     onOpenLegal={setLegalModal}
                     onOpenChangelog={() => setOverlay('changelog')}
@@ -449,6 +467,7 @@ export default function App() {
                 onChange={updateSettings}
                 onClearCache={clearCache}
                 onClearAll={clearAll}
+                onRestoreSnapshot={restoreSnapshot}
                 onOpenLegal={setLegalModal}
                 onOpenChangelog={() => setOverlay('changelog')}
               />
@@ -480,6 +499,12 @@ export default function App() {
                   else if (act === 'density') toggleDensity();
                   else if (act === 'export') exportPortfolioCSV(enriched);
                   else if (act === 'searchTicker') setPendingTickerSearch(payload);
+                  else if (act === 'settings') setOverlay('settings');
+                  else if (act === 'shortcuts') setOverlay('shortcuts');
+                  else if (act === 'changelog') setOverlay('changelog');
+                  else if (act === 'feedback') setOverlay('feedback');
+                  else if (act === 'guide') openGuide();
+                  else if (act === 'currency') updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }));
                 }}
               />
               <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />

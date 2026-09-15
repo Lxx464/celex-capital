@@ -45,6 +45,12 @@ export default function DividendsScreen() {
   const max = Math.max(...monthlyDist, 1);
   const activeDetails = activeMonth !== null ? (monthlyDetails[activeMonth] || []) : [];
 
+  const displayedDivData = useMemo(() => {
+    if (activeMonth === null) return divData;
+    const names = new Set(activeDetails.map(d => d.name));
+    return divData.filter(d => names.has(d.name));
+  }, [divData, activeMonth, activeDetails]);
+
   return (
     <>
       <section className="cx-panel">
@@ -79,7 +85,7 @@ export default function DividendsScreen() {
                 <div
                   key={i}
                   className={`s-div__bar-col${monthState(i)}`}
-                  onClick={() => setActiveMonth(i)}
+                  onClick={() => setActiveMonth(m => m === i ? null : i)}
                   onMouseEnter={() => setHoverMonth(i)}
                   style={{ cursor: 'pointer' }}
                 >
@@ -109,7 +115,7 @@ export default function DividendsScreen() {
                 <div
                   key={i}
                   className={`s-div__cell${v > 0 ? '' : ' is-empty'}${monthState(i)}`}
-                  onClick={() => setActiveMonth(i)}
+                  onClick={() => setActiveMonth(m => m === i ? null : i)}
                   onMouseEnter={() => setHoverMonth(i)}
                   style={{ cursor: 'pointer' }}
                 >
@@ -134,6 +140,9 @@ export default function DividendsScreen() {
             <h3 className="cx-panel__title">
               {t('month_' + MONTHS[activeMonth])} · <span data-private>{fmt(monthlyDist[activeMonth])}</span> ({activeDetails.length})
             </h3>
+            <button className="cx-btn" onClick={() => setActiveMonth(null)}>
+              {t('alloc_clear_filter')}
+            </button>
           </header>
           <div className="cx-panel__body">
             {activeDetails.length > 0 ? (
@@ -154,7 +163,19 @@ export default function DividendsScreen() {
 
       <section className="cx-panel">
         <header className="cx-panel__head">
-          <h2 className="cx-panel__title">{t('nav_dividends')} · {divData.length}</h2>
+          <div className="u-row" style={{ gap: '10px', alignItems: 'center' }}>
+            <h2 className="cx-panel__title">{t('nav_dividends')} · {displayedDivData.length}</h2>
+            {activeMonth !== null && (
+              <span className="cx-tag cx-tag--signal">
+                {t('month_' + MONTHS[activeMonth])}
+              </span>
+            )}
+          </div>
+          {activeMonth !== null && (
+            <button className="cx-btn" onClick={() => setActiveMonth(null)}>
+              {t('alloc_clear_filter')}
+            </button>
+          )}
         </header>
         <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
           <table className="cx-table">
@@ -168,7 +189,7 @@ export default function DividendsScreen() {
               </tr>
             </thead>
             <tbody>
-              {divData.map(d => (
+              {displayedDivData.map(d => (
                 <tr key={d.isin || d.name}>
                   <td>
                     <span className="cx-table__primary">{d.name}</span>

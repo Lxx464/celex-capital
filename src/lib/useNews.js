@@ -74,7 +74,7 @@ export function useNews(holdings) {
           title: n.title || '',
           url: n.link || n.url || '#',
           source: n.publisher || '',
-          ts: n.providerPublishTime || 0,
+          ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           tag: s.display,
         }));
       });
@@ -92,7 +92,7 @@ export function useNews(holdings) {
             title: n.title || '',
             url: n.link || n.url || '#',
             source: n.publisher || '',
-            ts: n.providerPublishTime || 0,
+            ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           }));
         }
       } catch {}

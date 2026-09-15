@@ -9,11 +9,31 @@ import { useRelativeTime } from '../lib/motion';
 
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
 
-export default function StatusBar({ density, onToggleDensity, currency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
+function getMarketStatus(lang) {
+  const now = new Date();
+  const day = now.getUTCDay(); // 0 = Sun, 6 = Sat
+  if (day === 0 || day === 6) {
+    return { isOpen: false, text: lang === 'de' ? 'Wochenende' : 'Weekend' };
+  }
+  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
+  // XETRA: 07:00 - 15:30 UTC (09:00 - 17:30 CET)
+  const xetra = m >= 420 && m < 930;
+  // NYSE: 13:30 - 20:00 UTC (15:30 - 22:00 CET)
+  const nyse = m >= 810 && m < 1200;
+
+  if (xetra && nyse) return { isOpen: true, text: 'XETRA & US' };
+  if (xetra) return { isOpen: true, text: 'XETRA' };
+  if (nyse) return { isOpen: true, text: 'NYSE' };
+  if (m >= 720 && m < 810) return { isOpen: false, isPre: true, text: 'US Pre' };
+  return { isOpen: false, text: lang === 'de' ? 'Börsen zu' : 'Closed' };
+}
+
+export default function StatusBar({ density, onToggleDensity, currency, onCycleCurrency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData } = usePortfolio();
   const relTime = useRelativeTime(updatedTimestamp);
+  const market = getMarketStatus(t('lang') || 'de');
 
   const label = status === 'loading'
     ? t('syncing_data')
@@ -26,6 +46,15 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
       <span className="statusbar__item" style={{ gap: '6px' }}>
         {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${DOT[status] || ''}`} />}
         {label}
+      </span>
+
+      <span
+        className="statusbar__item"
+        style={{ gap: '5px' }}
+        title="XETRA: 09:00–17:30 CET · NYSE: 15:30–22:00 CET"
+      >
+        <span className={`dot ${market.isOpen ? 'dot--ok' : market.isPre ? 'dot--stale' : ''}`} />
+        {market.text}
       </span>
 
       {hasData && (
@@ -58,7 +87,18 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
         {isPrivacyMode ? 'ON' : 'OFF'}
       </button>
 
-      <span className="statusbar__item">{currency}</span>
+      {onCycleCurrency ? (
+        <button
+          className="statusbar__btn"
+          onClick={onCycleCurrency}
+          title={t('currency_hint')}
+          style={{ fontWeight: 'var(--fw-semibold)' }}
+        >
+          {currency}
+        </button>
+      ) : (
+        <span className="statusbar__item">{currency}</span>
+      )}
 
       {onOpenShortcuts && (
         <button className="statusbar__btn statusbar__shortcuts" onClick={onOpenShortcuts} title="?">
