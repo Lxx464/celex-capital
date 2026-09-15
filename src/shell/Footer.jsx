@@ -299,21 +299,6 @@ export default function Footer({
                   </span>
                 </button>
               </li>
-              <li>
-                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('privacy')}>
-                  {t('privacy_policy')}
-                </button>
-              </li>
-              <li>
-                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('terms')}>
-                  {t('terms_of_service')}
-                </button>
-              </li>
-              <li>
-                <button type="button" className="cx-footer__link" onClick={() => onOpenLegal?.('imprint')}>
-                  {t('imprint')}
-                </button>
-              </li>
             </ul>
           </div>
         </div>
@@ -346,6 +331,13 @@ export default function Footer({
               onClick={() => onOpenLegal?.('privacy')}
             >
               {t('privacy_policy')}
+            </button>
+            <button
+              type="button"
+              className="cx-footer__meta-btn"
+              onClick={() => onOpenLegal?.('terms')}
+            >
+              {t('terms_of_service')}
             </button>
             <button
               type="button"
