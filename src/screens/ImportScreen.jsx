@@ -50,6 +50,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       });
 
       try {
+        const prev = localStorage.getItem('port_v2');
+        if (prev) {
+          localStorage.setItem('port_snapshot_backup', prev);
+          localStorage.setItem('port_snapshot_stamp', localStorage.getItem('port_synced') || stamp);
+        }
         localStorage.setItem('port_v2', JSON.stringify(parsed));
         localStorage.setItem('port_synced', stamp);
       } catch {}

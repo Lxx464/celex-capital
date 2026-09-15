@@ -94,16 +94,18 @@ export async function searchTickers(query) {
   try {
     const ts = Date.now();
     const r = await fetchWithTimeout(
-      `/yf1/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=8&newsCount=0&_=${ts}`
+      `/yf1/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=10&newsCount=0&_=${ts}`
     );
     if (!r.ok) return [];
     const d = await r.json();
     const results = (d.quotes || [])
-      .filter(q => q && q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF'))
+      .filter(q => q && q.symbol && (q.shortname || q.longname || q.symbol) && q.quoteType !== 'OPTION')
       .map(q => ({
         symbol: q.symbol,
         name: q.shortname || q.longname || q.symbol,
         exchange: q.exchDisp || q.exchange || '',
+        quoteType: q.quoteType || 'EQUITY',
+        typeDisp: q.typeDisp || (q.quoteType === 'ETF' ? 'ETF' : 'Aktie'),
       }));
     tickerSearchCache.set(term, results);
     return results;

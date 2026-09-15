@@ -14,9 +14,19 @@ const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
 const isTyping = el =>
   !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 
+/** Normalize timestamp to seconds (handles ms timestamps and numeric strings). */
+function toSec(ts) {
+  if (!ts) return 0;
+  const num = typeof ts === 'string' ? Number(ts) : ts;
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return num > 1e11 ? Math.floor(num / 1000) : Math.floor(num);
+}
+
 /** Calendar day of a unix timestamp, YYYY-MM-DD in local time. */
 function dayKey(ts) {
-  const d = new Date(ts * 1000);
+  const s = toSec(ts);
+  if (!s) return '';
+  const d = new Date(s * 1000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -79,14 +89,23 @@ export default function NewsScreen() {
   // Flat row order for the keyboard cursor, matching render order.
   const flat = useMemo(() => groups.flatMap(g => g.rows), [groups]);
 
+  // Re-evaluate relative time every 30 s so elapsed timestamps update live.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick(n => n + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+
   // Day label above the first row of each calendar day inside a group.
   const todayKey = dayKey(Date.now() / 1000);
   const yesterdayKey = dayKey(Date.now() / 1000 - 86400);
   const dayLabel = ts => {
     const k = dayKey(ts);
+    if (!k) return '';
     if (k === todayKey) return t('today_lbl');
     if (k === yesterdayKey) return t('yesterday_lbl');
-    return new Date(ts * 1000).toLocaleDateString(LOCALE[lang] || 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+    const s = toSec(ts);
+    return new Date(s * 1000).toLocaleDateString(LOCALE[lang] || 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
   };
 
   const openRow = n => { markRead(n.url); window.open(n.url, '_blank', 'noopener,noreferrer'); };
@@ -119,12 +138,17 @@ export default function NewsScreen() {
   }, [cursor]);
 
   const age = ts => {
-    if (!ts) return '';
-    const m = Math.floor((Date.now() / 1000 - ts) / 60);
-    if (m < 1) return t('ago_just_now');
-    if (m < 60) return t('ago_min', { n: m });
-    if (m < 1440) return t('ago_hr', { n: Math.floor(m / 60) });
-    return t('ago_days', { n: Math.floor(m / 1440) });
+    const s = toSec(ts);
+    if (!s) return '';
+    const diffSec = Math.floor(Date.now() / 1000 - s);
+    if (diffSec < 60) return t('ago_just_now');
+    const m = Math.floor(diffSec / 60);
+    if (m < 60) return t('ago_min', { n: m, m });
+    const h = Math.floor(m / 60);
+    if (h < 24) return t('ago_hr', { n: h, h });
+    const d = Math.floor(h / 24);
+    if (d === 1) return t('ago_day_one') || t('ago_days', { n: 1, d: 1 });
+    return t('ago_days', { n: d, d });
   };
 
   if (loading && !total) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;

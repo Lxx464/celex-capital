@@ -1,9 +1,60 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '47';
+export const APP_VERSION = '49';
 
 export const CHANGELOG = [
+  {
+    version: 'v49',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Universelle Command Palette (Strg+K / ⌘K): Vollständige globale Suche nach beliebigen Aktien, ETFs, Indizes und Krypto (auch außerhalb des Portfolios via Yahoo Finance)',
+        'Live-Kursvorschau: Automatische Kurs- und Prozentanzeige für weltweite Suchergebnisse mit Direktlink zu Yahoo Finance Quotes & Charts',
+        'Tastatur-Navigation im Suchfeld: Pfeiltasten (↑/↓) zur schnellen Auswahl, Enter zur Ausführung und flüssiges Auto-Scrolling',
+        'Erweiterte Befehle & News: Schneller Zugriff auf alle Bereiche, Einstellungen, Shortcuts, Changelog, Feedback und passende Nachrichten-Schlagzeilen',
+      ],
+      en: [
+        'Universal Command Palette (Ctrl+K / ⌘K): Full global search across any stock, ETF, index, or crypto (including instruments outside your portfolio via Yahoo Finance)',
+        'Live quote preview: Automatic price and 24h percentage badges for global market search results with direct Yahoo Finance quote links',
+        'Keyboard navigation: Arrow keys (↑/↓) to cycle through results, Enter to execute, and smooth active item scrolling',
+        'Extended actions & news: Instant access to all app screens, settings, shortcuts, changelog, feedback, and matching cached news headlines',
+      ],
+      zh: [
+        '全局命令面板 (Ctrl+K / ⌘K)：支持全网股票、ETF、指数与加密货币搜索（包括未在投资组合中的标的，接入 Yahoo Finance）',
+        '实时行情预览：全球搜索结果自动展示最新股价与当日涨跌幅，并支持一键打开 Yahoo Finance 详情',
+        '键盘快速导航：支持方向键 (↑/↓) 切换、Enter 确认选择，并带平滑自动滚动',
+        '拓展操作与新闻：秒级直达所有功能页面、设置项、快捷键、更新日志、反馈以及相关新闻头条',
+      ],
+    },
+  },
+  {
+    version: 'v48',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Power-User & Tastatur-Steuerung: Schnellsuch-Fokus über „/" in den Positionen sowie Zeilennavigation mit j / k, Enter für Detailaufruf und c für ISIN-Kopieren',
+        'Börsen-Status & Währungs-Schnellwechsler: Live-Indikator für XETRA- und US-Handelszeiten in der Statusleiste sowie direkter Währungswechsel per Klick auf die Währung',
+        'Tagesperformance-Filter: Neue Filterchips „Heute +" und „Heute -" in den Positionen für schnelle Tagesgewinner/-verlierer-Analysen',
+        'Automatischer Snapshot-Rollback: Lokale Sicherung des Portfolios vor jedem CSV-Import mit bequemer Wiederherstellung in den Einstellungen',
+        'Interaktiver Dividenden-Monatsfilter: Klick auf Monatsbalken filtert Tabelle und Ausschüttungsdetails auf den gewählten Monat',
+      ],
+      en: [
+        'Power user keyboard controls: instant search focus with "/" in positions, row navigation via j / k, Enter to open quote and c to copy ISIN',
+        'Market status & quick currency toggle: real-time indicator for XETRA and US market hours in status bar, one-click currency cycling',
+        'Daily performance filters: new "Today +" and "Today -" filter chips in positions for fast daily mover tracking',
+        'Automatic snapshot rollback: local portfolio backup before every CSV import with one-click restore in Settings',
+        'Interactive dividend month filter: clicking a month bar filters both payout details and table to the selected month',
+      ],
+      zh: [
+        '高效键盘控制：在持仓页按“/”快速聚焦搜索，j / k 键导航行，Enter 打开详情，c 键复制 ISIN',
+        '市场开盘状态与币种快切：状态栏实时显示 XETRA 与美股交易状态，点击币种一键切换',
+        '日内涨跌筛选：持仓页新增“今日上涨”与“今日下跌”标签，秒查当日强势与弱势股',
+        '导入前自动备份：每次导入 CSV 前自动保存上一版本快照，可在设置中一键恢复',
+        '股息月份交互筛选：点击月份柱状图联动筛选派息详情与下方明细表',
+      ],
+    },
+  },
   {
     version: 'v47',
     date: '2026-09-15',
