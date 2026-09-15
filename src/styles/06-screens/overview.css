@@ -55,6 +55,8 @@
     color: var(--ink-3);
   }
   .s-overview__live { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  .s-overview__ago { color: var(--ink-3); text-transform: none; letter-spacing: 0; }
+  .s-overview__ago::before { content: '·'; margin-right: 6px; }
   .s-overview__live-dot {
     width: 6px; height: 6px;
     border-radius: var(--r-full);

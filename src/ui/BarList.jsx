@@ -2,18 +2,20 @@
  * Sorted horizontal bars — the readable form for many categories.
  * Every bar carries a direct value label, so identity is never colour-alone.
  */
-export default function BarList({ segments, onSelect, selectedKey, formatValue }) {
+export default function BarList({ segments, onSelect, selectedKey, formatValue, hoverKey, onHover }) {
   const max = segments.reduce((m, s) => Math.max(m, s.pct), 0) || 1;
 
   return (
     <ul className="chart-bars">
       {segments.map(seg => {
-        const dim = selectedKey && selectedKey !== seg.key;
+        const dim = (selectedKey && selectedKey !== seg.key) || (hoverKey && hoverKey !== seg.key);
         return (
-          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}`}>
+          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}`}>
             <button
               className="chart-bars__hit"
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}
+              onMouseEnter={() => onHover && onHover(seg.key)}
+              onMouseLeave={() => onHover && onHover(null)}
               aria-pressed={selectedKey === seg.key}
             >
               <span className="chart-bars__label">

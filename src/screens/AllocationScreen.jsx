@@ -17,6 +17,7 @@ export default function AllocationScreen() {
   const { holdings, metrics } = usePortfolio();
   const { sectors, regions, enriched, loading, refresh } = useInsights(holdings);
   const [drill, setDrill] = useState(null);   // { type, key }
+  const [hoverClass, setHoverClass] = useState(null);   // donut ↔ legend
 
   const label = key => fmtLabel(key, t);
 
@@ -67,10 +68,17 @@ export default function AllocationScreen() {
             formatValue={fmt}
             onSelect={select('class')}
             selectedKey={selectedFor('class')}
+            hoverKey={hoverClass}
+            onHover={setHoverClass}
           />
-          <ul className="chart-legend s-alloc__legend">
+          <ul className="chart-legend s-alloc__legend" onMouseLeave={() => setHoverClass(null)}>
             {classSegments.map(seg => (
-              <li key={seg.key} className="chart-legend__item">
+              <li
+                key={seg.key}
+                className={`chart-legend__item chart-legend__item--link${hoverClass === seg.key ? ' is-hover' : ''}${hoverClass && hoverClass !== seg.key ? ' is-dim' : ''}`}
+                onMouseEnter={() => setHoverClass(seg.key)}
+                onClick={() => select('class')(selectedFor('class') === seg.key ? null : seg.key)}
+              >
                 <span className="chart-legend__swatch" style={{ background: seg.color }} />
                 {seg.label}
                 <span className="chart-legend__value">{seg.pct.toFixed(1)}%</span>

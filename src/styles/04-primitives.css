@@ -246,9 +246,29 @@
     letter-spacing: var(--ls-mono);
   }
 
-  /* Price update flash — the only decorative motion that carries meaning. */
+  /* Price update flash — motion that carries meaning. The tint says
+     which way the price moved; the neutral variant is the fallback
+     when direction is unknown. Long enough to be seen (700ms), short
+     enough not to become decoration. */
   @keyframes cx-flash { 0% { background: var(--signal-soft); } 100% { background: transparent; } }
-  .cx-flash { animation: cx-flash 160ms var(--ease); }
+  @keyframes cx-flash-up { 0% { background: var(--up-soft); } 100% { background: transparent; } }
+  @keyframes cx-flash-down { 0% { background: var(--down-soft); } 100% { background: transparent; } }
+  .cx-flash { animation: cx-flash 700ms var(--ease); border-radius: var(--r-sm); }
+  .cx-flash--up { animation-name: cx-flash-up; }
+  .cx-flash--down { animation-name: cx-flash-down; }
+  @media (prefers-reduced-motion: reduce) {
+    .cx-flash { animation-duration: 1ms; }
+  }
+
+  /* Reveal — sections of a freshly loaded screen fade in, staggered
+     60ms apart. Opacity only: no translation, no scale. */
+  @keyframes cx-reveal { from { opacity: 0; } to { opacity: 1; } }
+  .cx-reveal { animation: cx-reveal var(--dur-slow) var(--ease) both; }
+  .cx-reveal:nth-child(2) { animation-delay: 60ms; }
+  .cx-reveal:nth-child(3) { animation-delay: 120ms; }
+  .cx-reveal:nth-child(4) { animation-delay: 180ms; }
+  .cx-reveal:nth-child(5) { animation-delay: 240ms; }
+  @media (prefers-reduced-motion: reduce) { .cx-reveal { animation: none; } }
 
   /* ── Apple-style Activity Spinner ──────────────────── */
   @keyframes cx-apple-fade {
@@ -327,6 +347,7 @@
 
   /* ── Empty / loading state ────────────────────────── */
   .cx-empty {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -337,6 +358,23 @@
     font-size: var(--text-sm);
     text-align: center;
   }
+  /* Dot-grid texture in --line-hard behind the full-size empty state —
+     the one place DS-v2 allows decoration. Fades out toward the edges
+     so it reads as paper grain, not a pattern. Loading and compact
+     states stay bare. */
+  .cx-empty--textured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(var(--line-hard) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+    background-position: center;
+    mask-image: radial-gradient(ellipse 60% 70% at center, #000 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at center, #000 20%, transparent 100%);
+    pointer-events: none;
+  }
+  .cx-empty--textured > * { position: relative; z-index: 1; }
   .cx-empty--compact { padding: var(--s-8) var(--s-4); gap: var(--s-2); }
   .cx-empty__icon {
     display: flex;

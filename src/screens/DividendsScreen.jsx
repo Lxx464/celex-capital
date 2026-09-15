@@ -4,7 +4,6 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useDividends } from '../lib/useDividends';
-import { usePrivacy } from '../context/PrivacyCtx';
 import { safe } from '../lib/utils';
 
 import EmptyState from '../ui/EmptyState';
@@ -23,11 +22,12 @@ function seqStep(value, max) {
 export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
-  const { isPrivacyMode } = usePrivacy();
   const { holdings, refresh } = usePortfolio();
   const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
 
   const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
+  const [hoverMonth, setHoverMonth] = useState(null);   // bars ↔ calendar
+  const monthState = i => `${activeMonth === i ? ' is-active' : ''}${hoverMonth === i ? ' is-hover' : ''}`;
 
   if (loading && !divData.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
   if (!divData.length) {
@@ -74,15 +74,21 @@ export default function DividendsScreen() {
             <h2 className="cx-panel__title">{t('history')}</h2>
           </header>
           <div className="cx-panel__body">
-            <div className="s-div__bars">
+            <div className="s-div__bars" onMouseLeave={() => setHoverMonth(null)}>
               {monthlyDist.map((v, i) => (
                 <div
                   key={i}
-                  className={`s-div__bar-col${activeMonth === i ? ' is-active' : ''}`}
+                  className={`s-div__bar-col${monthState(i)}`}
                   onClick={() => setActiveMonth(i)}
-                  title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  onMouseEnter={() => setHoverMonth(i)}
                   style={{ cursor: 'pointer' }}
                 >
+                  {hoverMonth === i && (
+                    <span className={`s-div__tip${i >= 8 ? ' s-div__tip--left' : ''}`} role="tooltip">
+                      <span className="s-div__tip-month">{t('month_' + MONTHS[i])}</span>
+                      <span className="s-div__tip-val num" data-private>{v > 0 ? fmt(v) : '—'}</span>
+                    </span>
+                  )}
                   <span className="s-div__bar-track">
                     <span className="s-div__bar-fill" style={{ height: `${(v / max) * 100}%` }} />
                   </span>
@@ -98,13 +104,13 @@ export default function DividendsScreen() {
             <h2 className="cx-panel__title">{t('heatmap_title')}</h2>
           </header>
           <div className="cx-panel__body">
-            <div className="s-div__heatmap">
+            <div className="s-div__heatmap" onMouseLeave={() => setHoverMonth(null)}>
               {monthlyDist.map((v, i) => (
                 <div
                   key={i}
-                  className={`s-div__cell${v > 0 ? '' : ' is-empty'}${activeMonth === i ? ' is-active' : ''}`}
+                  className={`s-div__cell${v > 0 ? '' : ' is-empty'}${monthState(i)}`}
                   onClick={() => setActiveMonth(i)}
-                  title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${fmt(v)}`}
+                  onMouseEnter={() => setHoverMonth(i)}
                   style={{ cursor: 'pointer' }}
                 >
                   <span className="s-div__cell-month">{t('month_' + MONTHS[i]).slice(0, 3)}</span>

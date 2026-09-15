@@ -3,6 +3,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt, useCurrency } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
+import TweenNum from '../ui/TweenNum';
 
 const W = 600, H = 220;
 
@@ -108,15 +109,15 @@ export default function SimulationScreen() {
         <div className="s-div__kpis">
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('sim_wealth')}</span>
-            <span className="kpibar__value" data-private>{fmt(finalWealth)}</span>
+            <span className="kpibar__value" data-private><TweenNum value={finalWealth} render={fmt} duration={240} /></span>
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('sim_contributions')}</span>
-            <span className="kpibar__value" data-private>{fmt(finalContributions)}</span>
+            <span className="kpibar__value" data-private><TweenNum value={finalContributions} render={fmt} duration={240} /></span>
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('sim_dividends')}</span>
-            <span className="kpibar__value" data-private>{fmt(finalDividends)}</span>
+            <span className="kpibar__value" data-private><TweenNum value={finalDividends} render={fmt} duration={240} /></span>
           </div>
         </div>
       </section>

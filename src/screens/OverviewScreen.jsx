@@ -1,4 +1,4 @@
-import { useMemo, useContext } from 'react';
+import { useMemo, useContext, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
@@ -9,9 +9,13 @@ import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/port
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
 import Donut from '../ui/Donut';
+import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
+import { useTween, useChangeFlash, useRelativeTime, flashClass } from '../lib/motion';
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
+
+let revealedKey = null;   // which portfolio the hero has already counted up for
 
 function greetingKey(hour) {
   if (hour < 5) return 'greet_night';
@@ -25,7 +29,17 @@ export default function OverviewScreen({ onNavigate }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
-  const { holdings, metrics, status, syncedAt, isDemo } = usePortfolio();
+  const { holdings, metrics, status, syncedAt, isDemo, updatedTimestamp } = usePortfolio();
+  // The hero numeral counts up from zero the first time a portfolio
+  // appears (import or demo) and ticks on every later price update.
+  // Switching screens and back must not replay the count-up, so the
+  // reveal is remembered per portfolio for the life of the page.
+  const revealKey = `${isDemo ? 'demo' : 'own'}:${metrics.count}`;
+  const fromZero = revealedKey !== revealKey;
+  useEffect(() => { revealedKey = revealKey; }, [revealKey]);
+  const netWorth = useTween(metrics.totalValue, 720, { fromZero });
+  const netDir = useChangeFlash(metrics.totalValue);
+  const ago = useRelativeTime(updatedTimestamp);
 
   const today = useMemo(() => new Date().toLocaleDateString(LOCALE[lang] || 'de-DE', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -47,7 +61,7 @@ export default function OverviewScreen({ onNavigate }) {
 
   return (
     <>
-      <header className="s-overview__greet">
+      <header className="s-overview__greet cx-reveal">
         <div>
           <h2 className="s-overview__hello">{greeting}</h2>
           <p className="s-overview__date">
@@ -57,21 +71,26 @@ export default function OverviewScreen({ onNavigate }) {
         </div>
       </header>
 
-      <section className="cx-panel s-overview__hero">
+      <section className="cx-panel s-overview__hero cx-reveal">
         <div className="s-overview__hero-main">
           <span className="s-overview__eyebrow">
             {t('net_worth_lbl')}
-            {status === 'ok' && <span className="s-overview__live"><span className="s-overview__live-dot" />{t('live_lbl')}</span>}
+            {status === 'ok' && (
+              <span className="s-overview__live">
+                <span className="s-overview__live-dot" />{t('live_lbl')}
+                {ago && <span className="s-overview__ago">{ago}</span>}
+              </span>
+            )}
           </span>
-          <span className="s-overview__numeral num" data-private>{fmt(metrics.totalValue)}</span>
+          <span className={`s-overview__numeral num${flashClass(netDir)}`} data-private>{fmt(netWorth)}</span>
           <div className="s-overview__deltas">
             <span className="s-overview__delta">
-              <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private>{signed(metrics.dayChangeEur, fmt)}</span>
+              <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>
               <DeltaTag value={metrics.dayChangePct} />
               <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
             </span>
             <span className="s-overview__delta">
-              <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</span>
+              <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>
               <DeltaTag value={metrics.totalGainPct} />
               <span className="s-overview__delta-lbl">{t('since_cost')}</span>
             </span>
@@ -91,7 +110,7 @@ export default function OverviewScreen({ onNavigate }) {
         )}
       </section>
 
-      <section className="cx-panel">
+      <section className="cx-panel cx-reveal">
         <header className="cx-panel__head">
           <h2 className="cx-panel__title">{t('perf_title')}</h2>
           <button className="cx-btn cx-btn--ghost" onClick={() => onNavigate('history')}>
@@ -103,7 +122,7 @@ export default function OverviewScreen({ onNavigate }) {
         </div>
       </section>
 
-      <div className="u-grid-2">
+      <div className="u-grid-2 cx-reveal">
         <section className="cx-panel">
           <header className="cx-panel__head">
             <h2 className="cx-panel__title">{t('top_positions')}</h2>
