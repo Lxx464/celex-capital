@@ -1,5 +1,22 @@
 @layer screens {
-  .s-news__filters { flex-wrap: wrap; justify-content: flex-end; }
+  .s-news__filters { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .s-news__filters .cx-seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .s-news__filters .cx-seg::-webkit-scrollbar { display: none; }
+  @media (max-width: 899px) {
+    .s-news .cx-panel__head {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: var(--contextbar-h);
+      padding-block: var(--s-2);
+    }
+    .s-news__filters { flex-basis: 100%; justify-content: flex-start; }
+    .s-news__filters .cx-seg { flex: 1 1 auto; }
+  }
 
   .s-news__unread {
     margin-left: var(--s-2);
@@ -100,16 +117,24 @@
   .cx-iconbtn.is-busy svg { animation: cx-spin 700ms linear infinite; }
   .s-news__ext { color: var(--ink-3); flex: none; }
 
+  /* Narrow: the headline gets the full width; source and ticker tag
+     share the second line. The row is the link, so the external-link
+     glyph adds nothing on touch and goes. */
   @media (max-width: 1023px) {
     .s-news__link {
-      grid-template-columns: 56px minmax(0, 1fr) auto;
-      grid-template-areas: 'age title tag' 'age source ext';
-      row-gap: 2px;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      grid-template-areas: 'age title title' 'age source tag';
+      row-gap: var(--s-1);
+      align-items: start;
     }
-    .s-news__age { grid-area: age; }
+    .s-news__age { grid-area: age; padding-top: 2px; }
     .s-news__title { grid-area: title; white-space: normal; }
-    .s-news__source { grid-area: source; }
-    .s-news__tag { grid-area: tag; }
-    .s-news__ext { grid-area: ext; }
+    .s-news__source { grid-area: source; align-self: center; }
+    .s-news__tag { grid-area: tag; justify-self: end; }
+    .s-news__ext { display: none; }
+  }
+  @media (max-width: 599px) {
+    .s-news__filters { flex-wrap: nowrap; }
+    .s-news__filters .cx-seg { flex: 1 1 0; min-width: 0; }
   }
 }

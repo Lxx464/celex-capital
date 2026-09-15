@@ -25,5 +25,7 @@
   .u-ink-2 { color: var(--ink-2); }
   .u-ink-3 { color: var(--ink-3); }
   .u-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
-  @media (max-width: 1023px) { .u-grid-2, .u-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+  /* Two panels side by side need ~460px each for a four-column table;
+     below 1200px the content column cannot give them that. */
+  @media (max-width: 1199px) { .u-grid-2, .u-grid-3 { grid-template-columns: minmax(0, 1fr); } }
 }
