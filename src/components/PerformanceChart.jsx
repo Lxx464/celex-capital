@@ -172,6 +172,7 @@ export default function PerformanceChart({ holdings }) {
   const up = pct >= 0;
   const color = up ? 'var(--up)' : 'var(--down)';
   const gradId = 'cg' + range;
+  const clipId = 'cc' + range;
   
   // Format dates appropriately based on chart scope & locale
   const fmtDate = ts => {
@@ -265,15 +266,24 @@ export default function PerformanceChart({ holdings }) {
             <stop offset="0%" stopColor={color} stopOpacity="0.12" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
+          {/* The series draws in left to right when a range first
+              renders: the clip rect scales open. A clip survives
+              preserveAspectRatio="none", which a stroke-dashoffset
+              trick would not. */}
+          <clipPath id={clipId}>
+            <rect className="chart-wipe" x="0" y="0" width={W} height={H} />
+          </clipPath>
         </defs>
         {isCompareActive && (
           <line className="chart-zero-line" x1="0" y1={y(0).toFixed(1)} x2={W} y2={y(0).toFixed(1)} />
         )}
-        <polygon points={areaPts} fill={`url(#${gradId})`} />
-        {benchPts && (
-          <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        )}
-        <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <g clipPath={`url(#${clipId})`}>
+          <polygon points={areaPts} fill={`url(#${gradId})`} />
+          {benchPts && (
+            <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          )}
+          <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>
         
       </svg>
         {hoveredIdx !== null && chartPoints[hoveredIdx] && (() => {

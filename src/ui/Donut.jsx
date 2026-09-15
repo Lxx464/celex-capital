@@ -5,8 +5,12 @@ import { useState } from 'react';
  * handful of categories belongs in BarList — a twelve-segment donut is
  * guesswork. A 2px ground-coloured gap separates adjacent segments.
  */
-export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, formatValue, onSelect, selectedKey }) {
-  const [hover, setHover] = useState(null);
+export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, formatValue, onSelect, selectedKey, hoverKey, onHover }) {
+  // Hover is local unless the parent links it to a legend or list
+  // (`hoverKey` + `onHover`), so both sides highlight the same slice.
+  const [localHover, setLocalHover] = useState(null);
+  const hover = hoverKey !== undefined ? hoverKey : localHover;
+  const setHover = key => { setLocalHover(key); if (onHover) onHover(key); };
   const hovered = hover ? segments.find(s => s.key === hover) : null;
   const r = (size - thickness) / 2;
   const c = 2 * Math.PI * r;

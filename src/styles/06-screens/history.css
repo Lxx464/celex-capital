@@ -97,6 +97,12 @@
      hover element is HTML positioned in %, never an SVG shape — that keeps
      the crosshair 1px and the marker a true circle at any panel size. */
   .chart-plot { position: relative; }
+  /* Draw-in: the clip rect over the series opens left to right once
+     per mount. Transform only, so it costs nothing on the line itself. */
+  @keyframes chart-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .chart-wipe { transform-origin: 0 0; animation: chart-wipe 600ms var(--ease) both; }
+  @media (prefers-reduced-motion: reduce) { .chart-wipe { animation: none; } }
+
   .chart-crosshair {
     position: absolute;
     top: 0; bottom: 0;

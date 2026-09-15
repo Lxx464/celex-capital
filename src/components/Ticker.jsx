@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLang } from '../context/LangCtx';
 import { TICKER_SYMBOLS, fetchBulkQuotes, setLatestEurUsd, setLatestGbpUsd } from '../lib/market';
 import { fmtTkr, fmtPct } from '../lib/utils';
+import { flashClass } from '../lib/motion';
 
 export default function Ticker() {
   const t = useLang();
@@ -9,7 +10,7 @@ export default function Ticker() {
     TICKER_SYMBOLS.map(([, label, kind, p, pct]) => ({ label, kind, price: p, pct }))
   );
   const [status, setStatus] = useState('seed');
-  const [updatedIndices, setUpdatedKeys] = useState(new Set());
+  const [updatedIndices, setUpdatedKeys] = useState(() => new Map());
 
   const refresh = useCallback(async () => {
     const symbols = TICKER_SYMBOLS.map(([s]) => s);
@@ -25,14 +26,15 @@ export default function Ticker() {
     const resultMap = {};
     results.forEach(r => { resultMap[r.symbol] = r; });
 
-    const newUpdatedIndices = new Set();
+    const newUpdatedIndices = new Map();
     
     setQuotes(prev => {
       const next = TICKER_SYMBOLS.map(([sym, label, kind], i) => {
         const n = resultMap[sym];
         if (n && n.price) { 
-          if (Math.abs((prev[i]?.price || 0) - n.price) > 0.00001) {
-            newUpdatedIndices.add(i);
+          const before = prev[i]?.price || 0;
+          if (Math.abs(before - n.price) > 0.00001) {
+            newUpdatedIndices.set(i, n.price > before ? 'up' : 'down');
           }
           return { label, kind, price: n.price, pct: n.pct }; 
         } 
@@ -41,7 +43,7 @@ export default function Ticker() {
       
       if (newUpdatedIndices.size > 0) {
         setUpdatedKeys(newUpdatedIndices);
-        setTimeout(() => setUpdatedKeys(new Set()), 850);
+        setTimeout(() => setUpdatedKeys(new Map()), 850);
       }
       return next;
     });
@@ -79,7 +81,7 @@ export default function Ticker() {
 
   const statusLabel = status === 'live' ? 'ACTIVE' : status === 'stale' ? t('offline').toUpperCase() : 'INIT';
   const row = k => quotes.map((q, i) => (
-    <div className={`ticker__item ${updatedIndices.has(i) ? 'cx-flash' : ''}`} key={k + i}>
+    <div className={`ticker__item${flashClass(updatedIndices.get(i))}`} key={k + i}>
       <span className="ticker__label">{q.label}</span>
       <span className="ticker__price">{fmtTkr(q.price, q.kind)}</span>
       <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>

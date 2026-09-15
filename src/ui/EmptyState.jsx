@@ -7,7 +7,7 @@ import { RefreshCw } from 'lucide-react';
  */
 export default function EmptyState({ icon: Icon, title, hint, actionLabel, onAction, actionIcon: ActionIcon = RefreshCw, compact = false }) {
   return (
-    <div className={`cx-empty${compact ? ' cx-empty--compact' : ''}`}>
+    <div className={`cx-empty${compact ? ' cx-empty--compact' : ' cx-empty--textured'}`}>
       {Icon && (
         <span className="cx-empty__icon" aria-hidden="true">
           <Icon size={compact ? 18 : 24} strokeWidth={1.4} />

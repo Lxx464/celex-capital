@@ -29,7 +29,7 @@ export default function NewsScreen() {
   const age = ts => {
     if (!ts) return '';
     const m = Math.floor((Date.now() / 1000 - ts) / 60);
-    if (m < 60) return t('ago_min', { n: m });
+    if (m < 60) return t('ago_min', { n: m, m });
     if (m < 1440) return t('ago_hr', { n: Math.floor(m / 60) });
     return t('ago_days', { n: Math.floor(m / 1440) });
   };

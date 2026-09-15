@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers } from 'lucide-react';
+import { flashClass } from '../lib/motion';
+import TweenNum from '../ui/TweenNum';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -192,7 +194,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           <tbody>
             {rows.map(h => {
               const id = h.isin || h.name;
-              const flash = updatedKeys.has(id) ? ' cx-flash' : '';
+              const flash = flashClass(updatedKeys.get(id));
               const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
               return (
                 <tr
@@ -209,10 +211,10 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
                   <td className={`is-num num${flash}`} data-private>{safe(h.qty).toFixed(2)}</td>
-                  <td className={`is-num num${flash}`} data-private>{fmt(safe(h.price))}</td>
-                  <td className={`is-num num cx-table__primary${flash}`} data-private>{fmt(safe(h.value))}</td>
+                  <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
+                  <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
                   <td className="is-num num u-ink-3">{weightOf(h, metrics.totalValue).toFixed(1)}%</td>
-                  <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private>{signed(h.gainEur, fmt)}</td>
+                  <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
                   <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
                   <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
                     {h.isLive ? signedPct(h.livePct) : '—'}

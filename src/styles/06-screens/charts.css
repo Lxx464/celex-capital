@@ -98,6 +98,16 @@
     font-size: var(--text-sm);
     color: var(--ink-2);
   }
+  .chart-legend__item--link {
+    cursor: pointer;
+    padding: 2px var(--s-2);
+    margin: 0 calc(-1 * var(--s-2));
+    border-radius: var(--r-md);
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), opacity var(--dur) var(--ease);
+  }
+  .chart-legend__item--link.is-hover { background: var(--bg-hover); color: var(--ink-1); }
+  .chart-legend__item--link.is-dim { opacity: 0.45; }
+  .chart-bars__row.is-hover .chart-bars__hit { background: var(--bg-hover); }
   .chart-legend__swatch { width: 8px; height: 8px; border-radius: var(--r-sm); flex: none; }
   .chart-legend__value { color: var(--ink-3); font-family: var(--font-mono); }
 

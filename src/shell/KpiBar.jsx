@@ -2,6 +2,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { direction, dirClass, signed, signedPct } from '../lib/portfolio';
+import { useTween, useChangeFlash, flashClass } from '../lib/motion';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 
@@ -16,16 +17,21 @@ export function DeltaTag({ value, digits = 2 }) {
   );
 }
 
-function Cell({ label, value, tone, flash, priv = true, delta }) {
+/** `raw` is the number; `render` formats it. The cell tweens the number
+ *  so the figure ticks to its new value and flashes in the direction
+ *  it moved. */
+function Cell({ label, raw, render, tone, priv = true, delta }) {
+  const shown = useTween(raw);
+  const dir = useChangeFlash(raw);
   return (
     <div className="kpibar__cell">
       <span className="kpibar__label">{label}</span>
       <span className="kpibar__row">
         <span
-          className={`kpibar__value${tone ? ' ' + tone : ''}${flash ? ' cx-flash' : ''}`}
+          className={`kpibar__value${tone ? ' ' + tone : ''}${flashClass(dir)}`}
           {...(priv ? { 'data-private': '' } : {})}
         >
-          {value}
+          {render(shown)}
         </span>
         {delta !== undefined && <DeltaTag value={delta} />}
       </span>
@@ -42,24 +48,23 @@ function Cell({ label, value, tone, flash, priv = true, delta }) {
 export default function KpiBar() {
   const t = useLang();
   const fmt = useFmt();
-  const { metrics, updatedKeys } = usePortfolio();
-  const flash = updatedKeys.size > 0;
+  const { metrics } = usePortfolio();
 
   return (
     <div className="kpibar" role="status" aria-live="polite">
-      <Cell label={t('net_value')} value={fmt(metrics.totalValue)} flash={flash} />
+      <Cell label={t('net_value')} raw={metrics.totalValue} render={fmt} />
       <Cell
         label={t('unrealized_pnl')}
-        value={signed(metrics.totalGainEur, fmt)}
+        raw={metrics.totalGainEur}
+        render={v => signed(v, fmt)}
         tone={dirClass(metrics.totalGainEur)}
-        flash={flash}
         delta={metrics.totalGainPct}
       />
       <Cell
         label={t('day_change')}
-        value={signed(metrics.dayChangeEur, fmt)}
+        raw={metrics.dayChangeEur}
+        render={v => signed(v, fmt)}
         tone={dirClass(metrics.dayChangeEur)}
-        flash={flash}
         delta={metrics.dayChangePct}
       />
       <div className="kpibar__cell kpibar__spacer" />

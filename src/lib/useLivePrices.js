@@ -28,7 +28,9 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
   const [updatedTimestamp, setUpdatedTimestamp] = useState(() => {
     try { const ts = localStorage.getItem('live_updated_ts_v1'); return ts ? Number(ts) : null; } catch { return null; }
   });
-  const [updatedKeys, setUpdatedKeys] = useState(() => new Set());
+  // key → 'up' | 'down'. A Map keeps `.has()` / `.size` for existing
+  // callers and adds the direction the flash needs.
+  const [updatedKeys, setUpdatedKeys] = useState(() => new Map());
   const lastRef = useRef(prices);
 
   const refresh = useCallback(async () => {
@@ -53,7 +55,7 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
       if (bySymbol['GBPUSD=X']?.price > 0) setLatestGbpUsd(bySymbol['GBPUSD=X'].price);
 
       const next = {};
-      const changed = new Set();
+      const changed = new Map();
       rawHoldings.forEach((h, i) => {
         const q = symbols[i] ? bySymbol[symbols[i]] : null;
         if (!q || !q.price) return;
@@ -61,12 +63,13 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
         const eurPrice = convertToEur(q.price, q.currency);
         if (!eurPrice) return;
         next[key] = { price: eurPrice, pct: q.pct, currency: q.currency, symbol: q.symbol };
-        if (Math.abs((lastRef.current[key]?.price || 0) - eurPrice) > 0.0001) changed.add(key);
+        const prev = lastRef.current[key]?.price || 0;
+        if (Math.abs(prev - eurPrice) > 0.0001) changed.set(key, eurPrice > prev ? 'up' : 'down');
       });
 
       if (changed.size) {
         setUpdatedKeys(changed);
-        setTimeout(() => setUpdatedKeys(new Set()), 850);
+        setTimeout(() => setUpdatedKeys(new Map()), 850);
       }
 
       lastRef.current = next;
