@@ -58,7 +58,7 @@
 
     /* ── Typography ──────────────────────────────────── */
     --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
     --font-display: 'Instrument Serif', 'Times New Roman', serif;
 
