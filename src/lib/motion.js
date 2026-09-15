@@ -30,7 +30,7 @@ export function useTween(value, duration = 480, { fromZero = false } = {}) {
   const raf = useRef(0);
 
   useEffect(() => {
-    const from = shownRef.current;
+    const from = fromZero ? 0 : shownRef.current;
     if (REDUCED_MOTION || duration <= 0 || from === target) {
       shownRef.current = target;
       setShown(target);
@@ -48,7 +48,7 @@ export function useTween(value, duration = 480, { fromZero = false } = {}) {
     // On cleanup the tween resumes from wherever it was, so a value
     // that changes mid-flight (or a StrictMode re-run) never snaps.
     return () => cancelAnimationFrame(raf.current);
-  }, [target, duration]);
+  }, [target, duration, fromZero]);
 
   return shown;
 }
@@ -66,7 +66,7 @@ export function useRelativeTime(timestamp) {
       else if (diffSec < 60) setRel(t('ago_sec', { s: diffSec, n: diffSec }));
       else {
         const min = Math.floor(diffSec / 60);
-        setRel(t('ago_min', { m: min, n: min }));
+        setRel(t('ago_min_short', { m: min, n: min }));
       }
     };
     calc();

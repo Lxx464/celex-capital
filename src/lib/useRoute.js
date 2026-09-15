@@ -50,9 +50,10 @@ export function useRoute(demo = false) {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((next) => {
+  const navigate = useCallback((next, demoOverride) => {
     setScreen(next);
-    const path = pathOf(next, demo);
+    const d = demoOverride !== undefined ? demoOverride : demo;
+    const path = pathOf(next, d);
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
   }, [demo]);
 

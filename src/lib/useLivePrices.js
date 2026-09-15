@@ -61,10 +61,11 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
         if (!q || !q.price) return;
         const key = h.isin || h.name;
         const eurPrice = convertToEur(q.price, q.currency);
-        if (!eurPrice) return;
         next[key] = { price: eurPrice, pct: q.pct, currency: q.currency, symbol: q.symbol };
-        const prev = lastRef.current[key]?.price || 0;
-        if (Math.abs(prev - eurPrice) > 0.0001) changed.set(key, eurPrice > prev ? 'up' : 'down');
+        const prev = lastRef.current[key]?.price;
+        if (prev != null && Math.abs(prev - eurPrice) > 0.0001) {
+          changed.set(key, eurPrice > prev ? 'up' : 'down');
+        }
       });
 
       if (changed.size) {
