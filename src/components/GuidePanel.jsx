@@ -8,64 +8,13 @@ import { Drawer } from '../ui/Overlay';
 // Brand tiles are rendered locally. An earlier version fetched favicons
 // from google.com/s2/favicons, which leaked the visitor's broker choice to
 // a third party — the exact opposite of the product's privacy promise.
-const BROKER_DOMAINS = {
-  zero: 'finanzen.net-zero.net',
-  scalable: 'scalable.capital',
-  tr: 'traderepublic.com',
-  smartbroker: 'smartbrokerplus.de',
-  flatex: 'flatex.de',
-  degiro: 'degiro.com',
-  comdirect: 'comdirect.de',
-  dkb: 'dkb.de',
-  ing: 'ing.de',
-  consorsbank: 'consorsbank.de',
-  robinhood: 'robinhood.com',
-  fidelity: 'fidelity.com',
-  schwab: 'schwab.com',
-  ibkr: 'interactivebrokers.com',
-  webull: 'webull.com',
-  etrade: 'etrade.com',
-  vanguard: 'vanguard.com',
-  merrill: 'merrilledge.com',
-  revolut: 'revolut.com',
-  trading212: 'trading212.com',
-  etoro: 'etoro.com',
-  lightyear: 'lightyear.com',
-  saxo: 'home.saxo',
-  xtb: 'xtb.com',
-  tiger: 'tigerbrokers.com',
-  futu: 'futunn.com',
-};
-
-function BrokerIcon({ id, name }) {
-  const [failed, setFailed] = useState(false);
-  const domain = BROKER_DOMAINS[id];
-
-  if (!domain || failed) {
-    return (
-      <span className="guide-broker__icon">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-        </svg>
-      </span>
-    );
-  }
-
-  return (
-    <span className="guide-broker__icon">
-      <img
-        src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
-        alt={name}
-        width="24"
-        height="24"
-        loading="lazy"
-        decoding="async"
-        className="guide-broker__logo"
-        onError={() => setFailed(true)}
-      />
-    </span>
-  );
+/**
+ * Broker mark: a mono monogram. DS-v2 §9 forbids favicon lookups — nothing
+ * may reach a third-party host — so no external logo is ever fetched.
+ */
+function BrokerIcon({ name }) {
+  const initials = (name || '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·';
+  return <span className="guide-broker__icon guide-broker__mono" aria-hidden="true">{initials}</span>;
 }
 
 function CopyTemplate({ template, t }) {
