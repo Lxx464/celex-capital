@@ -5,7 +5,9 @@ import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/ma
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 
-const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1J'],['max','Max']];
+// The one-year label is the only one that differs by language.
+const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
+const rangeLabel = (r, l, lang) => (r === '1y' && lang === 'de' ? '1J' : l);
 
 async function fetchPortfolioHistory(holdings, range) {
   const toEur = (price, cur) => {
@@ -41,7 +43,7 @@ async function fetchPortfolioHistory(holdings, range) {
   }).filter(Boolean);
 }
 
-export default function PerformanceChart({ holdings }) {
+export default function PerformanceChart({ holdings, embedded = false }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
@@ -170,7 +172,8 @@ export default function PerformanceChart({ holdings }) {
   const lastPlot = plotVals[plotVals.length-1];
   const pct = isCompareActive ? lastPlot : ((lastOriginal - firstPortVal) / firstPortVal) * 100;
   const up = pct >= 0;
-  const color = up ? 'var(--up)' : 'var(--down)';
+  // DS §7: a single series is drawn in ink; direction lives in the delta.
+  const color = 'var(--ink-1)';
   const gradId = 'cg' + range;
   const clipId = 'cc' + range;
   
@@ -202,9 +205,12 @@ export default function PerformanceChart({ holdings }) {
     <div className="chart-wrap">
       <div className="chart-header">
         <div className="chart-header__left">
-          <div className="chart-val" data-private>{fmt(last)}</div>
+          {/* Embedded under the hero the figure would repeat the net worth
+              one panel above — and differ from it, because history ends
+              at the last close. The history screen keeps it. */}
+          {!embedded && <div className="chart-val" data-private>{fmt(last)}</div>}
           <div className={`chart-pct ${up?'up':'dn'}`}>
-            <span>{up?'+':''}{pct.toFixed(2)}% ({range})</span>
+            <span>{up?'+':''}{pct.toFixed(2)}% ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
             {isCompareActive && (
               <span className="chart-pct__bench">
                 <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
@@ -215,7 +221,7 @@ export default function PerformanceChart({ holdings }) {
         <div className="chart-header__right">
           <div className="chart-pills">
             {RANGES.map(([r,l]) => (
-              <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{l}</button>
+              <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{rangeLabel(r, l, lang)}</button>
             ))}
           </div>
           <div className="chart-compare">
@@ -263,7 +269,7 @@ export default function PerformanceChart({ holdings }) {
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.12" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.06" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
           {/* The series draws in left to right when a range first

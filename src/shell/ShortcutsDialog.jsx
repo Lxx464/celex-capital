@@ -26,6 +26,14 @@ export default function ShortcutsDialog({ open, onClose }) {
       ],
     },
     {
+      title: t('sc_news'),
+      items: [
+        { label: t('sc_news_move'), keys: ['J', 'K'] },
+        { label: t('sc_news_open'), keys: ['Enter'] },
+        { label: t('sc_news_clear'), keys: ['Esc'] },
+      ],
+    },
+    {
       title: t('sc_dialogs_help'),
       items: [
         { label: t('sc_this_dialog'), keys: ['?'] },

@@ -82,7 +82,7 @@ export default function Ticker() {
     };
   }, [refresh]);
 
-  const statusLabel = status === 'live' ? 'ACTIVE' : status === 'stale' ? t('offline').toUpperCase() : 'INIT';
+  const statusLabel = (status === 'live' ? t('ticker_active') : status === 'stale' ? t('offline') : t('ticker_init')).toUpperCase();
   const row = k => quotes.map((q, i) => (
     <div className={`ticker__item${flashClass(updatedIndices.get(i))}`} key={k + i}>
       <span className="ticker__label">{q.label}</span>

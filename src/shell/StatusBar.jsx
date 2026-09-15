@@ -19,7 +19,7 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
     ? t('syncing_data')
     : status === 'error'
       ? t('offline')
-      : relTime ? `${updatedAt || ''} (${relTime})` : updatedAt || t('csv_snapshot');
+      : relTime ? `${updatedAt || ''} (${relTime})` : updatedAt || (hasData ? t('csv_snapshot') : t('no_portfolio'));
 
   return (
     <div className="statusbar">

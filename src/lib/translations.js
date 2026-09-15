@@ -1,5 +1,7 @@
 export const TRANSLATIONS = {
   de: {
+    sim_projection: 'Projektion',
+    ticker_active: 'Aktiv', ticker_init: 'Start', no_portfolio: 'Kein Portfolio', generic_csv: 'Generische CSV', generic_csv_intl: 'Generische CSV (international)', col_pos_short: 'Position', sc_news: 'News-Feed', sc_news_move: 'Zeile wählen', sc_news_open: 'Meldung öffnen', sc_news_clear: 'Auswahl aufheben',
     import_err_size: 'Datei zu groß — maximal 5 MB.', import_err_type: 'Nur CSV- oder Textdateien werden gelesen.', import_err_file: 'Datei konnte nicht gelesen werden.', import_err_empty: 'Keine Positionen erkannt. Format prüfen oder Guide öffnen.', import_err_parse: 'Datei konnte nicht verarbeitet werden.',
     empty_div_title: 'Noch keine Dividenden', empty_div_hint: 'Dividendendaten werden mit den Kursen geladen. Einmal aktualisieren, dann erscheint der Kalender.',
     news_group_portfolio: 'Portfolio', news_group_market: 'Markt', news_unread: '{n} neu',
@@ -265,6 +267,8 @@ export const TRANSLATIONS = {
     footer_open_command: 'Command Palette (⌘K)',
   },
   en: {
+    sim_projection: 'Projection',
+    ticker_active: 'Active', ticker_init: 'Init', no_portfolio: 'No portfolio', generic_csv: 'Generic CSV', generic_csv_intl: 'Generic CSV (international)', col_pos_short: 'Position', sc_news: 'News feed', sc_news_move: 'Select row', sc_news_open: 'Open headline', sc_news_clear: 'Clear selection',
     empty_div_title: 'No dividends yet', empty_div_hint: 'Dividend data loads together with prices. Refresh once and the calendar appears.',
     import_err_size: 'File too large — 5 MB maximum.', import_err_type: 'Only CSV or text files are read.', import_err_file: 'The file could not be read.', import_err_empty: 'No positions recognised. Check the format or open the guide.', import_err_parse: 'The file could not be processed.',
     news_group_portfolio: 'Portfolio', news_group_market: 'Market', news_unread: '{n} new',
@@ -531,6 +535,8 @@ export const TRANSLATIONS = {
     footer_open_command: 'Command Palette (⌘K)',
   },
   zh: {
+    sim_projection: '预测',
+    ticker_active: '活跃', ticker_init: '初始化', no_portfolio: '无投资组合', generic_csv: '通用 CSV', generic_csv_intl: '通用 CSV（国际）', col_pos_short: '持仓', sc_news: '新闻', sc_news_move: '选择行', sc_news_open: '打开新闻', sc_news_clear: '取消选择',
     empty_div_title: '暂无股息', empty_div_hint: '股息数据随行情一起加载。刷新一次后日历即会显示。',
     news_group_portfolio: '持仓', news_group_market: '市场', news_unread: '{n} 条新',
     import_err_size: '文件过大 — 最大 5 MB。', import_err_type: '仅读取 CSV 或文本文件。', import_err_file: '无法读取文件。', import_err_empty: '未识别到持仓。请检查格式或打开指南。', import_err_parse: '无法处理文件。',
