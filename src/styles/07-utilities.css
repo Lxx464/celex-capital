@@ -12,6 +12,16 @@
   .u-row { display: flex; align-items: center; gap: var(--s-2); }
   .u-spacer { flex: 1; }
   .u-scroll-x { overflow-x: auto; }
+  /* A table that is wider than its panel scrolls sideways; cells must
+     not wrap or the columns squeeze instead of scrolling. Below the
+     phone breakpoint a fade on the right edge is the scroll hint. */
+  .u-scroll-x > .cx-table th, .u-scroll-x > .cx-table td { white-space: nowrap; }
+  @media (max-width: 599px) {
+    .u-scroll-x {
+      mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    }
+  }
   .u-ink-2 { color: var(--ink-2); }
   .u-ink-3 { color: var(--ink-3); }
   .u-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }

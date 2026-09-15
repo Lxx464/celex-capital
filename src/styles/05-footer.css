@@ -454,8 +454,10 @@
     .cx-footer__hero-actions {
       width: 100%;
       flex-direction: row;
+      flex-wrap: wrap;
       justify-content: flex-start;
     }
+    .cx-footer__hero-actions > .cx-btn { flex: 1 1 auto; justify-content: center; }
     .cx-footer__bottom {
       flex-direction: column;
       align-items: flex-start;

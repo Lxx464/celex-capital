@@ -627,6 +627,38 @@
   .row__label { font-size: var(--text-sm); color: var(--ink-1); }
   .row__hint { font-size: var(--text-micro); color: var(--ink-3); }
 
+  /* ── Tablet: icon rail ────────────────────────────── */
+  /* Between the phone breakpoint and the desktop one the full 200px
+     sidebar eats a quarter of the viewport. Collapse it to an icon
+     rail; the label lives in the button's title so hover still tells
+     the user where a glyph leads. Keyboard numbers stay bound. */
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .app-shell { grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr); }
+    .sidebar__brand { justify-content: center; padding: 0; }
+    .sidebar__name,
+    .sidebar__label,
+    .navitem__label,
+    .navitem__key { display: none; }
+    .sidebar__group { padding: var(--s-3) var(--s-1); }
+    .navitem { justify-content: center; gap: 0; padding: 0; height: 34px; }
+    .navitem__icon { width: auto; }
+
+    /* KPI cells share the row instead of forcing a scrollbar; the
+       delta tag may wrap under its value. */
+    .kpibar { height: auto; min-height: var(--kpi-h); overflow: visible; }
+    .kpibar__cell { flex: 1 1 0; min-width: 0; padding: var(--s-2) var(--s-4); }
+    .kpibar__row { flex-wrap: wrap; row-gap: var(--s-1); }
+    .kpibar__value { font-size: 16px; }
+    .kpibar__spacer { display: none; }
+
+    /* Legal links already live in the footer. */
+    .statusbar__legal { display: none; }
+  }
+  /* Narrow tablets: keyboard shortcuts are not a touch feature. */
+  @media (max-width: 767px) {
+    .statusbar__shortcuts { display: none; }
+  }
+
   /* ── Mobile ───────────────────────────────────────── */
   .mobilenav { display: none; }
 

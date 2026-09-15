@@ -21,6 +21,22 @@
   }
   .s-pos__chips::-webkit-scrollbar { display: none; }
 
+  /* The head row holds title, chips and search; the chips strip must
+     be allowed to shrink (and scroll) instead of pushing the search
+     field out of the panel. */
+  .s-pos .cx-panel__head > .u-row { min-width: 0; flex: 1 1 auto; }
+  .s-pos .cx-panel__title { white-space: nowrap; }
+
+  @media (max-width: 899px) {
+    .s-pos .cx-panel__head {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: var(--contextbar-h);
+      padding-block: var(--s-2);
+    }
+    .s-pos .cx-panel__head > .u-row { flex-basis: 100%; }
+  }
+
   @media (max-width: 599px) {
     .s-pos__search { width: 130px; }
   }

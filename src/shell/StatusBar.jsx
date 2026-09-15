@@ -84,15 +84,15 @@ export default function StatusBar({ density, onToggleDensity, currency, syncedAt
       <span className="statusbar__item">{currency}</span>
 
       {onOpenShortcuts && (
-        <button className="statusbar__btn" onClick={onOpenShortcuts} title="?">
+        <button className="statusbar__btn statusbar__shortcuts" onClick={onOpenShortcuts} title="?">
           <Command size={11} strokeWidth={2} />
           {t('shortcuts_nav')}
         </button>
       )}
 
-      <button className="statusbar__btn" onClick={() => onOpenLegal('privacy')}>{t('privacy_policy')}</button>
-      <button className="statusbar__btn" onClick={() => onOpenLegal('terms')}>{t('terms_of_service')}</button>
-      <button className="statusbar__btn" onClick={() => onOpenLegal('imprint')}>{t('imprint')}</button>
+      <button className="statusbar__btn statusbar__legal" onClick={() => onOpenLegal('privacy')}>{t('privacy_policy')}</button>
+      <button className="statusbar__btn statusbar__legal" onClick={() => onOpenLegal('terms')}>{t('terms_of_service')}</button>
+      <button className="statusbar__btn statusbar__legal" onClick={() => onOpenLegal('imprint')}>{t('imprint')}</button>
       <button className="statusbar__btn statusbar__version" onClick={onOpenChangelog}>v{APP_VERSION}</button>
     </div>
   );

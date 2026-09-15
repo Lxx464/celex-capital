@@ -70,12 +70,12 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
                 role="tab"
                 aria-selected={screen === id}
                 disabled={locked}
-                title={locked ? t('locked_hint') : undefined}
+                title={locked ? t('locked_hint') : t(LABEL_KEY[id])}
                 className={`navitem${screen === id ? ' navitem--on' : ''}${locked ? ' navitem--locked' : ''}`}
                 onClick={locked ? undefined : () => onNavigate(id)}
               >
                 <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
-                {t(LABEL_KEY[id])}
+                <span className="navitem__label">{t(LABEL_KEY[id])}</span>
                 <span className="navitem__key">{i + 1}</span>
               </button>
             </div>
@@ -84,17 +84,17 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
       </div>
 
       <div className="sidebar__group sidebar__group--end">
-        <button className="navitem" onClick={onOpenSettings}>
+        <button className="navitem" onClick={onOpenSettings} title={t('settings_nav')}>
           <span className="navitem__icon"><Settings size={14} strokeWidth={1.9} /></span>
-          {t('settings_nav')}
+          <span className="navitem__label">{t('settings_nav')}</span>
         </button>
-        <button className="navitem" onClick={onOpenGuide}>
+        <button className="navitem" onClick={onOpenGuide} title={t('nav_guide')}>
           <span className="navitem__icon"><BookOpen size={14} strokeWidth={1.9} /></span>
-          {t('nav_guide')}
+          <span className="navitem__label">{t('nav_guide')}</span>
         </button>
-        <button className="navitem" onClick={onOpenFeedback}>
+        <button className="navitem" onClick={onOpenFeedback} title={t('feedback')}>
           <span className="navitem__icon"><MessageSquare size={14} strokeWidth={1.9} /></span>
-          {t('feedback')}
+          <span className="navitem__label">{t('feedback')}</span>
         </button>
       </div>
     </nav>
