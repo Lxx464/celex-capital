@@ -1,9 +1,48 @@
 @layer screens {
   .s-news__filters { flex-wrap: wrap; justify-content: flex-end; }
 
+  .s-news__unread {
+    margin-left: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+
+  /* Section index (DS §5): ring-dot, two-digit index, mono label.
+     Groups are separated by a dashed rule, rows by solid hairlines. */
+  .s-news__group + .s-news__group { border-top: 1px dashed var(--line-hard); }
+  .s-news__group-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 32px;
+    padding: 0 var(--panel-gutter);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .s-news__group-dot {
+    width: 6px; height: 6px;
+    border: 1px solid var(--ink-3);
+    border-radius: var(--r-full);
+    flex: none;
+  }
+  .s-news__group-label { color: var(--ink-2); }
+  .s-news__group-count { letter-spacing: 0; }
+
   .s-news__list { display: flex; flex-direction: column; }
   .s-news__row { border-bottom: 1px solid var(--line-soft); }
   .s-news__row:last-child { border-bottom: 0; }
+  /* Opened once: the row steps back so unread headlines stand out. */
+  .s-news__row.is-read .s-news__title { color: var(--ink-3); }
+  .s-news__row.is-read .s-news__tag { opacity: 0.6; }
 
   .s-news__link {
     display: grid;
@@ -32,7 +71,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .s-news__tag { flex: none; }
+  .s-news__tag { flex: none; gap: 6px; }
+  .s-news__tag-delta { letter-spacing: 0; text-transform: none; }
+  .s-news__tag--up .s-news__tag-delta { color: var(--up); }
+  .s-news__tag--down .s-news__tag-delta { color: var(--down); }
+  .s-news__tag--flat .s-news__tag-delta { color: var(--flat); }
+  .cx-iconbtn.is-busy svg { animation: cx-spin 700ms linear infinite; }
   .s-news__ext { color: var(--ink-3); flex: none; }
 
   @media (max-width: 1023px) {

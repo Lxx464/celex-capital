@@ -1,6 +1,7 @@
 export const TRANSLATIONS = {
   de: {
     empty_div_title: 'Noch keine Dividenden', empty_div_hint: 'Dividendendaten werden mit den Kursen geladen. Einmal aktualisieren, dann erscheint der Kalender.',
+    news_group_portfolio: 'Portfolio', news_group_market: 'Markt', news_unread: '{n} neu',
     empty_news_title: 'Noch keine Nachrichten', empty_news_hint: 'News werden zu deinen Positionen geladen. Einmal aktualisieren, dann erscheint der Feed.',
     empty_alloc_title: 'Keine Daten', empty_alloc_hint: 'Sektor- und Regionsdaten kommen mit dem nächsten Kursabruf.',
     empty_action_refresh: 'Jetzt aktualisieren',
@@ -264,6 +265,7 @@ export const TRANSLATIONS = {
   },
   en: {
     empty_div_title: 'No dividends yet', empty_div_hint: 'Dividend data loads together with prices. Refresh once and the calendar appears.',
+    news_group_portfolio: 'Portfolio', news_group_market: 'Market', news_unread: '{n} new',
     empty_news_title: 'No news yet', empty_news_hint: 'News loads for your positions. Refresh once and the feed appears.',
     empty_alloc_title: 'No data', empty_alloc_hint: 'Sector and region data arrives with the next price refresh.',
     empty_action_refresh: 'Refresh now',
@@ -528,6 +530,7 @@ export const TRANSLATIONS = {
   },
   zh: {
     empty_div_title: '暂无股息', empty_div_hint: '股息数据随行情一起加载。刷新一次后日历即会显示。',
+    news_group_portfolio: '持仓', news_group_market: '市场', news_unread: '{n} 条新',
     empty_news_title: '暂无新闻', empty_news_hint: '新闻按您的持仓加载。刷新一次后即会显示。',
     empty_alloc_title: '暂无数据', empty_alloc_hint: '板块和地区数据将在下次行情刷新时到达。',
     empty_action_refresh: '立即刷新',

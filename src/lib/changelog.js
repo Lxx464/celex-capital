@@ -1,9 +1,42 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '36';
+export const APP_VERSION = '37';
 
 export const CHANGELOG = [
+  {
+    version: 'v37',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Tablet-Layout (600–1023 px): Sidebar wird zum Icon-Rail, KPI-Leiste bricht um statt zu scrollen, Positions-Kopfzeile passt sich an',
+        'Phone: Footer-Buttons und breite Tabellen laufen nicht mehr aus dem Bild; Tabellen zeigen einen Scroll-Hinweis am rechten Rand',
+        'Lebendige Zahlen: Kennzahlen, Hero-Wert und Positionswerte ticken zum neuen Wert, Kursänderungen blitzen grün oder rot auf, Live-Alter neben dem Live-Punkt',
+        'Verknüpfte Charts: Donut und Legende in der Allokation reagieren aufeinander, Dividendenbalken und Kalender zeigen denselben Monat, Verlaufskurve zeichnet sich ein',
+        'News-Tab: Portfolio- und Markt-News getrennt gruppiert, Ticker-Tag trägt die Tagesbewegung, gelesene Meldungen bleiben markiert, Feed wird parallel geladen und 10 Minuten zwischengespeichert',
+        'Footer: „Browser-Speicher" zeigt Positionen und belegten Speicher und öffnet direkt „Daten & Cache" in den Einstellungen',
+        'Filter-Chips in den Positionen mit Lucide-Icons statt Emoji',
+      ],
+      en: [
+        'Tablet layout (600–1023 px): sidebar collapses to an icon rail, KPI bar wraps instead of scrolling, positions header adapts',
+        'Phone: footer buttons and wide tables no longer overflow the viewport; tables show a scroll hint on the right edge',
+        'Live figures: KPIs, hero value and position values tick to their new value, price changes flash green or red, data age next to the live dot',
+        'Linked charts: donut and legend on Allocation respond to each other, dividend bars and calendar highlight the same month, history line draws in',
+        'News tab: portfolio and market news grouped separately, ticker tag carries the day move, opened headlines stay marked, feed loads in parallel and is cached for 10 minutes',
+        'Footer: "Browser storage" shows positions and space used and opens Settings directly on "Data & cache"',
+        'Positions filter chips use Lucide icons instead of emoji',
+      ],
+      zh: [
+        '平板布局（600–1023 px）：侧边栏收起为图标栏，KPI 栏自动换行而非滚动，持仓标题栏自适应',
+        '手机：页脚按钮和宽表格不再溢出视口；表格右侧显示滚动提示',
+        '数字实时跳动：KPI、首页净值和持仓数值平滑过渡到新值，价格变化闪烁绿色或红色，实时点旁显示数据时效',
+        '联动图表：资产配置的环形图与图例相互响应，股息柱状图与日历高亮同一月份，历史曲线逐步绘出',
+        '新闻页：持仓新闻与市场新闻分组显示，代码标签显示当日涨跌，已读新闻保持标记，并行加载并缓存 10 分钟',
+        '页脚：「浏览器存储」显示持仓数与占用空间，并直接打开设置中的「数据与缓存」',
+        '持仓筛选标签改用 Lucide 图标替代表情符号',
+      ],
+    },
+  },
   {
     version: 'v36',
     date: '2026-09-14',
