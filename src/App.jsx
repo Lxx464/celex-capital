@@ -76,6 +76,7 @@ export default function App() {
   const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
   const [screen, navigate] = useRoute(isDemo);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
+  const [settingsSection, setSettingsSection] = useState(null);   // group to scroll to when settings open
   const [guideBroker, setGuideBroker] = useState(null);
   const [legalModal, setLegalModal] = useState(null);
   const [pendingTickerSearch, setPendingTickerSearch] = useState(null);
@@ -355,7 +356,7 @@ export default function App() {
                       onNavigate={go}
                       onOpenLegal={setLegalModal}
                       onOpenGuide={openGuide}
-                      onOpenSettings={() => setOverlay('settings')}
+                      onOpenSettings={section => { setSettingsSection(section || null); setOverlay('settings'); }}
                       onOpenChangelog={() => setOverlay('changelog')}
                       onOpenFeedback={() => setOverlay('feedback')}
                       onOpenShortcuts={() => setOverlay('shortcuts')}
@@ -406,7 +407,8 @@ export default function App() {
 
               <SettingsPanel
                 open={overlay === 'settings'}
-                onClose={() => setOverlay(null)}
+                section={settingsSection}
+                onClose={() => { setOverlay(null); setSettingsSection(null); }}
                 settings={settings}
                 onChange={updateSettings}
                 onClearCache={clearCache}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useLang } from '../context/LangCtx';
 import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
@@ -5,9 +6,9 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { exportPortfolioCSV } from '../lib/csv';
 import { Download } from 'lucide-react';
 
-function Group({ title, children }) {
+function Group({ title, children, groupRef, focus }) {
   return (
-    <section className="s-set__group">
+    <section className={`s-set__group${focus ? ' is-focus' : ''}`} ref={groupRef}>
       <h3 className="s-set__group-title">{title}</h3>
       {children}
     </section>
@@ -42,11 +43,20 @@ function Seg({ options, value, onChange }) {
   );
 }
 
-export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onOpenLegal }) {
+export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onOpenLegal, section }) {
   const t = useLang();
   const isMobile = useIsMobile();
   const { holdings } = usePortfolio();
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
+
+  // Deep link: a caller may open the panel on one group (footer →
+  // "data"). Scroll it into view once the drawer is mounted.
+  const dataRef = useRef(null);
+  useEffect(() => {
+    if (!open || section !== 'data' || !dataRef.current) return;
+    const id = requestAnimationFrame(() => dataRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    return () => cancelAnimationFrame(id);
+  }, [open, section]);
 
   return (
     <Drawer open={open} onClose={onClose} title={t('settings')}>
@@ -102,7 +112,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
         </Row>
       </Group>
 
-      <Group title={t('data_cache')}>
+      <Group title={t('data_cache')} groupRef={dataRef} focus={open && section === 'data'}>
         <Row label={t('export_backup')} hint={t('export_backup_hint')}>
           <button className="cx-btn" onClick={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />

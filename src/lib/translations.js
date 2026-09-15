@@ -259,7 +259,7 @@ export const TRANSLATIONS = {
     footer_badge_gdpr: 'DSGVO-konform · Keine Cookies & Tracker',
     footer_copyright: 'Alle Rechte vorbehalten.',
     footer_back_to_top: 'Nach oben',
-    footer_local_storage: 'Lokaler Browser-Speicher',
+    footer_local_storage: 'Browser-Speicher', footer_local_storage_hint: 'Alles liegt nur in diesem Browser. Export, Cache leeren oder löschen.',
     footer_open_command: 'Command Palette (⌘K)',
   },
   en: {
@@ -523,7 +523,7 @@ export const TRANSLATIONS = {
     footer_badge_gdpr: 'GDPR Compliant · No Cookies or Trackers',
     footer_copyright: 'All rights reserved.',
     footer_back_to_top: 'Back to top',
-    footer_local_storage: 'Local Browser Storage',
+    footer_local_storage: 'Browser storage', footer_local_storage_hint: 'Everything lives in this browser only. Export, clear cache or delete.',
     footer_open_command: 'Command Palette (⌘K)',
   },
   zh: {
@@ -784,7 +784,7 @@ export const TRANSLATIONS = {
     footer_badge_gdpr: '符合 GDPR 规范 · 无 Cookie 跟踪',
     footer_copyright: '保留所有权利。',
     footer_back_to_top: '返回顶部',
-    footer_local_storage: '本地浏览器存储',
+    footer_local_storage: '浏览器存储', footer_local_storage_hint: '所有数据仅保存在此浏览器。导出、清除缓存或删除。',
     footer_open_command: '命令面板 (⌘K)',
   },
 };
