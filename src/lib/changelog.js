@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '43';
+export const APP_VERSION = '44';
 
 export const CHANGELOG = [
+  {
+    version: 'v44',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Content Security Policy: Skripte nur aus eigener Quelle und Umami, keine Inline-Skripte, keine Fremdbilder, Verbindungen nur zu eigenen Proxies und Umami; Header gelten jetzt in jeder nginx-Location (vorher gingen sie in Locations mit eigenem add_header verloren)',
+        'Weitere Header: Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, erweiterte Permissions-Policy',
+        'Broker-Guide: Monogramme statt Favicon-Abfragen bei Google — keine Anfrage mehr an Dritte (DS-v2 §9)',
+        'Crash-Anzeige als externe Datei statt Inline-Skript, damit die CSP ohne unsafe-inline auskommt',
+      ],
+      en: [
+        'Content Security Policy: scripts only from own origin and Umami, no inline scripts, no third-party images, connections only to own proxies and Umami; headers now apply in every nginx location (previously lost in locations with their own add_header)',
+        'More headers: Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, extended Permissions-Policy',
+        'Broker guide: monograms instead of Google favicon lookups — no request to third parties any more (DS-v2 §9)',
+        'Crash notice as an external file instead of an inline script so the CSP works without unsafe-inline',
+      ],
+      zh: [
+        '内容安全策略：脚本仅来自自有源和 Umami，无内联脚本，无第三方图片，连接仅限自有代理和 Umami；安全头现在在每个 nginx location 中生效（此前在自定义 add_header 的 location 中丢失）',
+        '更多安全头：Cross-Origin-Opener-Policy、Cross-Origin-Resource-Policy、扩展的 Permissions-Policy',
+        '券商指南：以首字母标记替代 Google 图标查询，不再向第三方发出请求（DS-v2 §9）',
+        '崩溃提示改为外部文件而非内联脚本，使 CSP 无需 unsafe-inline',
+      ],
+    },
+  },
   {
     version: 'v43',
     date: '2026-09-15',
