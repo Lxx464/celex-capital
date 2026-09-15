@@ -1,9 +1,27 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '44';
+export const APP_VERSION = '45';
 
 export const CHANGELOG = [
+  {
+    version: 'v45',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Neue UI-Schrift: Instrument Sans ersetzt Inter — gleiche Foundry wie die Display-Serif Instrument Serif, Schrift und Überschriften teilen jetzt Proportionen. Variable Schrift (400–600) in einer 30-KB-Datei statt drei, weiterhin selbst gehostet',
+        'Kritisches Inline-CSS in index.html setzte den Body fest auf Inter und überstimmte das Design-Token — behoben',
+      ],
+      en: [
+        'New UI face: Instrument Sans replaces Inter — same foundry as the display serif Instrument Serif, so text and headings now share proportions. Variable font (400–600) in one 30 KB file instead of three, still self-hosted',
+        'Critical inline CSS in index.html pinned the body to Inter and overrode the design token — fixed',
+      ],
+      zh: [
+        '新界面字体：Instrument Sans 取代 Inter — 与展示衬线体 Instrument Serif 同一字体厂，正文与标题比例统一。可变字体（400–600）单文件 30 KB 替代三个文件，仍为自托管',
+        'index.html 中的关键内联 CSS 将正文固定为 Inter 并覆盖了设计令牌 — 已修复',
+      ],
+    },
+  },
   {
     version: 'v44',
     date: '2026-09-15',
