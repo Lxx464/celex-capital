@@ -112,6 +112,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
     height: calc(var(--control-h) - 6px);
     padding: 0 var(--s-2);
     font-family: var(--font-mono);

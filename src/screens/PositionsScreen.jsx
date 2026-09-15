@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Copy, Check, Download } from 'lucide-react';
+import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -117,17 +117,18 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const chips_ = (
     <div className="cx-seg s-pos__chips" style={{ marginBottom: '12px' }}>
       {[
-        ['all', t('filter_all')],
-        ['gain', t('filter_gain')],
-        ['loss', t('filter_loss')],
-        ['stock', t('filter_stocks')],
-        ['etf', t('filter_etfs')],
-      ].map(([v, l]) => (
+        ['all', t('filter_all'), null],
+        ['gain', t('filter_gain'), TrendingUp],
+        ['loss', t('filter_loss'), TrendingDown],
+        ['stock', t('filter_stocks'), Building2],
+        ['etf', t('filter_etfs'), Layers],
+      ].map(([v, l, Icon]) => (
         <button
           key={v}
           className={`cx-seg__btn${filterChip === v ? ' cx-seg__btn--on' : ''}`}
           onClick={() => setFilterChip(v)}
         >
+          {Icon && <Icon size={12} strokeWidth={1.9} aria-hidden="true" />}
           {l}
         </button>
       ))}
