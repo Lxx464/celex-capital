@@ -1,9 +1,24 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '45';
+export const APP_VERSION = '46';
 
 export const CHANGELOG = [
+  {
+    version: 'v46',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Neue Mono-Schrift: Martian Mono ersetzt JetBrains Mono für Zahlen, Ticker, ISINs und alle Mono-Labels — eigenständiger, mit Breitenachse auf 87,5 % für dichte Tabellen. Variable Schrift, selbst gehostet, OFL',
+      ],
+      en: [
+        'New mono face: Martian Mono replaces JetBrains Mono for figures, tickers, ISINs and all mono labels — more distinctive, width axis at 87.5 % for dense tables. Variable font, self-hosted, OFL',
+      ],
+      zh: [
+        '新等宽字体：Martian Mono 取代 JetBrains Mono，用于数字、代码、ISIN 及所有等宽标签 — 更具辨识度，宽度轴设为 87.5% 以适应密集表格。可变字体，自托管，OFL',
+      ],
+    },
+  },
   {
     version: 'v45',
     date: '2026-09-15',

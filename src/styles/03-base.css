@@ -9,6 +9,8 @@
     background: var(--bg-void);
     color: var(--ink-1);
     font-family: var(--font-sans);
+    /* Inherited by every mono element; sans and serif have no width axis. */
+    font-stretch: var(--mono-width);
     font-size: var(--text-body);
     font-weight: var(--fw-regular);
     line-height: var(--lh-normal);
