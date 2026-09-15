@@ -7,4 +7,9 @@
     padding-bottom: var(--s-2); border-bottom: 1px solid var(--line);
   }
   .s-set__labels { gap: 2px; min-width: 0; flex: 1; }
+  /* Deep-linked group: title carries the accent edge briefly so the
+     eye lands on the right section after the scroll. */
+  @keyframes s-set-focus { 0%, 70% { box-shadow: inset 2px 0 0 var(--accent); } 100% { box-shadow: none; } }
+  .s-set__group.is-focus .s-set__group-title { padding-left: var(--s-2); animation: s-set-focus 2.4s var(--ease) both; }
+  @media (prefers-reduced-motion: reduce) { .s-set__group.is-focus .s-set__group-title { animation: none; box-shadow: inset 2px 0 0 var(--accent); } }
 }

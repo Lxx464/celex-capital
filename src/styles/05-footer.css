@@ -268,6 +268,8 @@
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
 
+  .cx-footer__pill-state.num { font-weight: var(--fw-medium); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.04em; }
+
   .cx-footer__pill-state--on {
     color: var(--ink-on-accent);
     background: var(--up);

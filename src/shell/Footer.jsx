@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles, BookOpen, ArrowUp, ShieldCheck, Lock,
   Eye, EyeOff,
+  HardDrive,
 } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -24,7 +25,21 @@ export default function Footer({
 }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
-  const { status, refresh } = usePortfolio();
+  const { status, refresh, metrics, syncedAt, isDemo } = usePortfolio();
+
+  // What the browser holds for this app, in bytes. Recomputed when the
+  // portfolio changes; localStorage is the only store the app writes.
+  const storageKb = useMemo(() => {
+    try {
+      let bytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        bytes += new Blob([k, localStorage.getItem(k) || '']).size;
+      }
+      return Math.max(1, Math.round(bytes / 1024));
+    } catch { return 0; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metrics.count, syncedAt]);
 
   const footerRef = useRef(null);
   const heroRef = useRef(null);
@@ -271,10 +286,17 @@ export default function Footer({
               <li>
                 <button
                   type="button"
-                  className="cx-footer__link"
-                  onClick={() => onOpenSettings?.()}
+                  className="cx-footer__link cx-footer__link--toggle"
+                  onClick={() => onOpenSettings?.('data')}
+                  title={t('footer_local_storage_hint')}
                 >
-                  {t('footer_local_storage')}
+                  <span className="cx-footer__link-flex">
+                    <HardDrive size={13} strokeWidth={2} />
+                    {t('footer_local_storage')}
+                  </span>
+                  <span className="cx-footer__pill-state num" data-private>
+                    {isDemo ? 'DEMO' : `${metrics.count} ${t('positions_lbl')}`} · {storageKb} KB
+                  </span>
                 </button>
               </li>
               <li>
