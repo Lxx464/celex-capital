@@ -149,7 +149,7 @@ export default function App() {
     setSyncedAt(null);
     setIsDemo(false);
     live.reset();
-    navigate('overview');
+    navigate('overview', false);
     try {
       ['port_v2', 'port_synced', 'live_prices_v1', 'live_updated_at_v1'].forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k));
@@ -164,24 +164,45 @@ export default function App() {
     setRawHoldings(DEMO_HOLDINGS);
     setSyncedAt('demo');
     setIsDemo(true);
-    const path = pathOf(targetScreen, true);
-    window.history.replaceState(null, '', path);
-    navigate(targetScreen);
+    navigate(targetScreen, true);
     setOverlay(null);
   }, [navigate]);
 
   const exitDemo = useCallback(() => {
     clearAll();
-    window.history.replaceState(null, '', '/');
   }, [clearAll]);
 
-  // Entering on any /demo path loads the sample portfolio.
+  // Entering on any /demo path loads the sample portfolio; sync with browser back/forward.
   useEffect(() => {
     if (isDemoPath(window.location.pathname)) {
       setRawHoldings(DEMO_HOLDINGS);
       setSyncedAt('demo');
       setIsDemo(true);
     }
+    const onPop = () => {
+      const demoNow = isDemoPath(window.location.pathname);
+      setIsDemo(prev => {
+        if (prev !== demoNow) {
+          if (demoNow) {
+            setRawHoldings(DEMO_HOLDINGS);
+            setSyncedAt('demo');
+          } else {
+            try {
+              const saved = localStorage.getItem('port_v2');
+              setRawHoldings(saved ? JSON.parse(saved) : null);
+              setSyncedAt(localStorage.getItem('port_synced') || null);
+            } catch {
+              setRawHoldings(null);
+              setSyncedAt(null);
+            }
+          }
+          return demoNow;
+        }
+        return prev;
+      });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
@@ -220,7 +241,7 @@ export default function App() {
           setIsDemo(false);
           setOverlay(null);
           setGuideBroker(null);
-          navigate('overview');
+          navigate('overview', false);
         }
       } catch (err) {
         console.error('[Import] file error', err);

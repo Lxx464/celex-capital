@@ -34,7 +34,7 @@ export default function OverviewScreen({ onNavigate }) {
   // appears (import or demo) and ticks on every later price update.
   // Switching screens and back must not replay the count-up, so the
   // reveal is remembered per portfolio for the life of the page.
-  const revealKey = `${isDemo ? 'demo' : 'own'}:${metrics.count}`;
+  const revealKey = isDemo ? 'demo' : (syncedAt || 'own');
   const fromZero = revealedKey !== revealKey;
   useEffect(() => { revealedKey = revealKey; }, [revealKey]);
   const netWorth = useTween(metrics.totalValue, 720, { fromZero });

@@ -159,7 +159,7 @@ export default function PerformanceChart({ holdings }) {
   const minV = Math.min(...allPlotVals), maxV = Math.max(...allPlotVals);
   const span = maxV - minV || 1;
   const W = 400, H = 180;
-  const x = i => i / (data.length - 1) * W;
+  const x = i => (data.length > 1 ? (i / (data.length - 1)) * W : W / 2);
   const y = v => H - (v - minV) / span * (H - 8) - 4;
 
   const pts = chartPoints.map((p, i) => `${x(i).toFixed(1)},${y(p.plotVal).toFixed(1)}`).join(' ');

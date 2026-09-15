@@ -1,9 +1,39 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '37';
+export const APP_VERSION = '38';
 
 export const CHANGELOG = [
+  {
+    version: 'v38',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Kurs-Flash-Präzision: Live-Kurse blinken nach dem Laden nur noch auf, wenn sie sich tatsächlich verändert haben — kein pauschales Aufleuchten beim ersten Start',
+        'Stabile Ticker-Updates: Berechnungen und Timer laufen außerhalb der Render-Phase ohne Nebeneffekte',
+        'Reibungsloser Demo-Wechsel: CSV-Importe leiten zuverlässig auf die Hauptansicht weiter und bleiben bei Browser-Vor/Zurück synchronisiert',
+        'Vollständiger Allokations-Drilldown: „Sonstige" filtert und zeigt nun alle verbleibenden Positionen der Sektoren und Regionen an',
+        'Performance-Chart Absicherung: Korrektes Rendering auch bei Zeiträumen mit einzelnen Datenpunkten',
+        'Bereinigte Zeitangaben: Einheitliche Übersetzungsschlüssel für relative Zeitstempel und News',
+      ],
+      en: [
+        'Precise price flash: quotes only flash upon real price changes — no false-positive flash on initial application start',
+        'Stable ticker updates: quote comparisons and timers run outside the render phase without side effects',
+        'Seamless demo navigation: CSV imports reliably redirect to the root view and stay synchronized with browser back/forward',
+        'Complete allocation drilldown: "Other" now correctly filters and displays all remaining positions for sectors and regions',
+        'Performance chart safeguard: handles date ranges with single data points gracefully without division by zero',
+        'Cleaned relative time strings: unified translation keys for relative timestamps and news articles',
+      ],
+      zh: [
+        '精准行情闪烁：仅在价格发生真实变动时闪烁 — 消除首次启动时的全量误闪烁',
+        '行情指示栏防重入：比对计算与计时器移至渲染周期外，杜绝副作用',
+        '演示模式导航同步：导入 CSV 可靠跳转至主视图，完美支持浏览器前进与后退',
+        '资产配置下钻修复：「其他」类别现可正确筛选并展示所有其余行业与地区持仓',
+        '走势图表安全防护：避免单数据点历史区间的除零异常',
+        '相对时间文案规范：统一时效与新闻相对时间的翻译键',
+      ],
+    },
+  },
   {
     version: 'v37',
     date: '2026-09-15',

@@ -33,6 +33,7 @@ export function fmtPct(p, always = true) {
 }
 
 export function fmtLabel(k, t) {
+  if (k === '__other__') return t('r_others') || 'Sonstige';
   const s = t(k);
   if (s !== k) return s;
   if (typeof k === 'string' && k.startsWith('r_')) {

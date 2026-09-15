@@ -36,20 +36,35 @@ export default function AllocationScreen() {
   const drilldown = useMemo(() => {
     if (!drill) return null;
     const { type, key } = drill;
+    const topSectors = new Set(sectorSegments.filter(s => s.key !== '__other__').map(s => s.key));
+    const topRegions = new Set(regionSegments.filter(s => s.key !== '__other__').map(s => s.key));
+
     const list = type === 'class'
       ? enriched.filter(h => classifyAsset(h) === key)
       : type === 'sector'
-        ? enriched.filter(h => h.sector === key)
-        : enriched.filter(h => h.regionBreakdown && h.regionBreakdown[key] > 0);
+        ? (key === '__other__'
+            ? enriched.filter(h => h.sector && !topSectors.has(h.sector))
+            : enriched.filter(h => h.sector === key))
+        : (key === '__other__'
+            ? enriched.filter(h => h.regionBreakdown && Object.entries(h.regionBreakdown).some(([reg, pct]) => pct > 0 && !topRegions.has(reg)))
+            : enriched.filter(h => h.regionBreakdown && h.regionBreakdown[key] > 0));
 
-    const rows = list.map(h => ({
-      h,
-      value: type === 'region' ? safe(h.value) * (h.regionBreakdown[key] || 0) : safe(h.value),
-    })).sort((a, b) => b.value - a.value);
+    const rows = list.map(h => {
+      let value = safe(h.value);
+      if (type === 'region') {
+        if (key === '__other__') {
+          const otherPct = Object.entries(h.regionBreakdown || {}).reduce((s, [reg, pct]) => topRegions.has(reg) ? s : s + pct, 0);
+          value *= otherPct;
+        } else {
+          value *= (h.regionBreakdown?.[key] || 0);
+        }
+      }
+      return { h, value };
+    }).filter(r => r.value > 0).sort((a, b) => b.value - a.value);
 
     const total = rows.reduce((s, r) => s + r.value, 0) || 1;
     return { rows, total, type, key };
-  }, [drill, enriched]);
+  }, [drill, enriched, sectorSegments, regionSegments]);
 
   const select = (type) => (key) => setDrill(key ? { type, key } : null);
   const selectedFor = type => (drill && drill.type === type ? drill.key : null);

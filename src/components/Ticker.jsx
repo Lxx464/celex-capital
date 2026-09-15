@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLang } from '../context/LangCtx';
-import { TICKER_SYMBOLS, fetchBulkQuotes, setLatestEurUsd, setLatestGbpUsd } from '../lib/market';
+import { TICKER_SYMBOLS, fetchBulkQuotes } from '../lib/market';
 import { fmtTkr, fmtPct } from '../lib/utils';
 import { flashClass } from '../lib/motion';
 
@@ -11,6 +11,9 @@ export default function Ticker() {
   );
   const [status, setStatus] = useState('seed');
   const [updatedIndices, setUpdatedKeys] = useState(() => new Map());
+
+  const quotesRef = useRef(quotes);
+  quotesRef.current = quotes;
 
   const refresh = useCallback(async () => {
     const symbols = TICKER_SYMBOLS.map(([s]) => s);
@@ -26,27 +29,27 @@ export default function Ticker() {
     const resultMap = {};
     results.forEach(r => { resultMap[r.symbol] = r; });
 
+    const prev = quotesRef.current;
     const newUpdatedIndices = new Map();
-    
-    setQuotes(prev => {
-      const next = TICKER_SYMBOLS.map(([sym, label, kind], i) => {
-        const n = resultMap[sym];
-        if (n && n.price) { 
-          const before = prev[i]?.price || 0;
-          if (Math.abs(before - n.price) > 0.00001) {
-            newUpdatedIndices.set(i, n.price > before ? 'up' : 'down');
-          }
-          return { label, kind, price: n.price, pct: n.pct }; 
-        } 
-        return prev[i]; 
-      });
-      
-      if (newUpdatedIndices.size > 0) {
-        setUpdatedKeys(newUpdatedIndices);
-        setTimeout(() => setUpdatedKeys(new Map()), 850);
-      }
-      return next;
+    const next = TICKER_SYMBOLS.map(([sym, label, kind], i) => {
+      const n = resultMap[sym];
+      if (n && n.price) { 
+        const before = prev[i]?.price || 0;
+        if (Math.abs(before - n.price) > 0.00001) {
+          newUpdatedIndices.set(i, n.price > before ? 'up' : 'down');
+        }
+        return { label, kind, price: n.price, pct: n.pct }; 
+      } 
+      return prev[i]; 
     });
+    
+    quotesRef.current = next;
+    setQuotes(next);
+
+    if (newUpdatedIndices.size > 0) {
+      setUpdatedKeys(newUpdatedIndices);
+      setTimeout(() => setUpdatedKeys(new Map()), 850);
+    }
 
     setStatus('live');
   }, []);
