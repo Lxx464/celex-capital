@@ -1,44 +1,84 @@
-import { useState, useEffect, useCallback } from 'react';
-import { fetchWithTimeout } from './market';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { fetchWithTimeout, parallelMap } from './market';
 
-/** Portfolio and market news, deduplicated. Extracted from NewsTab. */
+const CACHE_PREFIX = 'news_v1:';
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const READ_KEY = 'news_read_v1';
+const READ_CAP = 500;
+
+function readCache(key) {
+  try {
+    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    return Date.now() - c.ts < CACHE_TTL_MS ? c : null;
+  } catch { return null; }
+}
+
+function writeCache(key, portfolioNews, trendingNews) {
+  try { sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), portfolioNews, trendingNews })); } catch {}
+}
+
+function loadRead() {
+  try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); }
+}
+
+/**
+ * Portfolio and market news, deduplicated.
+ *
+ * Keyed on the holding identities, not the holdings array: the enriched
+ * array is rebuilt on every price tick and must not refetch the feed.
+ * Results are cached per portfolio for ten minutes in sessionStorage;
+ * `refresh` bypasses the cache. Read state lives in localStorage so a
+ * row the user already opened stays dimmed across visits.
+ */
 export function useNews(holdings) {
+  const key = useMemo(
+    () => (holdings || []).map(h => h.isin || h.name).sort().join('|'),
+    [holdings]
+  );
   const [portfolioNews, setPortfolioNews] = useState([]);
   const [trendingNews, setTrendingNews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [read, setRead] = useState(loadRead);
 
   useEffect(() => {
-    if (!holdings || !holdings.length) return;
+    if (!key) return;
     let alive = true;
-    setLoading(true);
 
+    const cached = refreshKey === 0 ? readCache(key) : null;
+    if (cached) {
+      setPortfolioNews(cached.portfolioNews);
+      setTrendingNews(cached.trendingNews);
+      return;
+    }
+
+    setLoading(true);
     (async () => {
-      const pNews = [];
-      const symbols = holdings.map(h => ({
+      const symbols = (holdings || []).map(h => ({
+        key: h.isin || h.name,
         sym: localStorage.getItem('isin_' + (h.isin || h.name)) || h.name,
-        display: h.liveSymbol || h.symbol || h.name.split(' ')[0]
+        display: h.liveSymbol || h.symbol || h.name.split(' ')[0],
       }));
 
-      for (const s of symbols) {
-        try {
-          const r = await fetchWithTimeout(
-            `/yf1/v1/finance/search?q=${encodeURIComponent(s.sym)}&quotesCount=0&newsCount=3`
-          );
-          if (r.ok) {
-            const d = await r.json();
-            (d.news || []).forEach(n => pNews.push({
-              title: n.title || '',
-              url: n.link || n.url || '#',
-              source: n.publisher || '',
-              ts: n.providerPublishTime || 0,
-              snippet: n.description || '',
-              tag: s.display,
-              thumb: n.thumbnail?.resolutions?.[0]?.url || null
-            }));
-          }
-        } catch (e) {}
-      }
+      const perHolding = await parallelMap(symbols, 4, async s => {
+        const r = await fetchWithTimeout(
+          `/yf1/v1/finance/search?q=${encodeURIComponent(s.sym)}&quotesCount=0&newsCount=3`
+        );
+        if (!r.ok) return [];
+        const d = await r.json();
+        return (d.news || []).map(n => ({
+          kind: 'portfolio',
+          key: s.key,
+          title: n.title || '',
+          url: n.link || n.url || '#',
+          source: n.publisher || '',
+          ts: n.providerPublishTime || 0,
+          tag: s.display,
+        }));
+      });
+      const pNews = perHolding.flat().filter(Boolean);
 
       const tNews = [];
       try {
@@ -48,13 +88,14 @@ export function useNews(holdings) {
         if (tr.ok) {
           const td = await tr.json();
           (td.news || []).forEach(n => tNews.push({
+            kind: 'market',
             title: n.title || '',
             url: n.link || n.url || '#',
             source: n.publisher || '',
-            ts: n.providerPublishTime || 0
+            ts: n.providerPublishTime || 0,
           }));
         }
-      } catch (e) {}
+      } catch {}
 
       if (!alive) return;
 
@@ -69,12 +110,27 @@ export function useNews(holdings) {
       setPortfolioNews(dedupedP);
       setTrendingNews(dedupedT);
       setLoading(false);
+      writeCache(key, dedupedP, dedupedT);
     })();
 
     return () => { alive = false; };
-  }, [holdings, refreshKey]);
-
+    // `holdings` is read inside but the identity key is the real input.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, refreshKey]);
 
   const refresh = useCallback(() => setRefreshKey(n => n + 1), []);
-  return { portfolioNews, trendingNews, loading, refresh };
+
+  const markRead = useCallback(url => {
+    setRead(prev => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      const arr = [...next];
+      const trimmed = arr.length > READ_CAP ? arr.slice(arr.length - READ_CAP) : arr;
+      try { localStorage.setItem(READ_KEY, JSON.stringify(trimmed)); } catch {}
+      return new Set(trimmed);
+    });
+  }, []);
+
+  return { portfolioNews, trendingNews, loading, refresh, read, markRead };
 }
