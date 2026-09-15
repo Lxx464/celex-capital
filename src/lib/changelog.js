@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '39';
+export const APP_VERSION = '41';
 
 export const CHANGELOG = [
+  {
+    version: 'v41',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'Phone: Kennzahlen-Leiste in einer kompakten Zeile statt drei, Filter-Chips im News-Tab scrollen statt zu überlaufen, News-Zeile mit voller Titelbreite und Quelle/Tag darunter',
+        'Phone: „Mehr"-Menü als Bottom-Sheet mit Icons und 44 px hohen Zeilen; Dialoge sitzen oben, damit die Tastatur sie nicht verdeckt; Schalter und Segment-Buttons mit größerer Touch-Fläche',
+        'Laptop (1024–1199 px): Zwei-Spalten-Raster stapelt, damit die Top-Positionen-Tabelle nicht abgeschnitten wird; Positions-Kopfzeile bricht um, Tabelle mit niedrigerer Mindestbreite',
+      ],
+      en: [
+        'Phone: KPI bar as one compact row instead of three, news filter chips scroll instead of overflowing, news rows give the headline full width with source and tag beneath',
+        'Phone: "More" menu as a bottom sheet with icons and 44 px rows; dialogs anchor to the top so the keyboard does not cover them; switches and segment buttons get larger touch targets',
+        'Laptop (1024–1199 px): two-column grids stack so the top-positions table is not cut off; positions header wraps, table has a lower minimum width',
+      ],
+      zh: [
+        '手机：KPI 栏改为单行紧凑布局，新闻筛选标签可滚动而不溢出，新闻行标题占满宽度，来源与标签置于下方',
+        '手机：「更多」菜单改为底部弹出面板，带图标和 44 px 高的行；对话框固定在顶部以免被键盘遮挡；开关与分段按钮触控区域更大',
+        '笔记本（1024–1199 px）：双栏网格堆叠以避免头部持仓表被截断；持仓标题栏自动换行，表格最小宽度降低',
+      ],
+    },
+  },
   {
     version: 'v39',
     date: '2026-09-15',

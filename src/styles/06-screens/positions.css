@@ -3,6 +3,10 @@
 
   .s-pos__table { min-width: 900px; }
   .s-pos__table td:first-child { min-width: 220px; white-space: normal; }
+  @media (max-width: 1279px) {
+    .s-pos__table { min-width: 760px; }
+    .s-pos__table td:first-child { min-width: 160px; }
+  }
   .s-pos__isin { display: block; }
 
   .s-pos__copy {
@@ -27,7 +31,7 @@
   .s-pos .cx-panel__head > .u-row { min-width: 0; flex: 1 1 auto; }
   .s-pos .cx-panel__title { white-space: nowrap; }
 
-  @media (max-width: 899px) {
+  @media (max-width: 1279px) {
     .s-pos .cx-panel__head {
       flex-wrap: wrap;
       height: auto;

@@ -141,7 +141,7 @@ export default function NewsScreen() {
   }
 
   return (
-    <section className="cx-panel">
+    <section className="cx-panel s-news">
       <header className="cx-panel__head">
         <h2 className="cx-panel__title">
           {t('nav_news')} · {total}

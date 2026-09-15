@@ -1,6 +1,9 @@
+import { LineChart, PieChart, Calculator, Newspaper, Settings, BookOpen, MessageSquare } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { SCREENS } from '../lib/useRoute';
+
+const ICONS = { history: LineChart, allocation: PieChart, simulation: Calculator, news: Newspaper };
 
 const PRIMARY = ['overview', 'positions', 'dividends'];
 const LABEL_KEY = {
@@ -14,7 +17,7 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
   const rest = SCREENS.filter(id => !PRIMARY.includes(id));
 
   return (
-    <Drawer open={open} onClose={onClose} title={t('nav_more')}>
+    <Drawer open={open} onClose={onClose} title={t('nav_more')} variant="sheet">
       <div className="sidebar__group">
         {rest.map(id => (
           <div
@@ -27,15 +30,25 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
               className={`navitem${screen === id ? ' navitem--on' : ''}${!hasData ? ' navitem--locked' : ''}`}
               onClick={!hasData ? undefined : () => onNavigate(id)}
             >
-              {t(LABEL_KEY[id])}
+              <span className="navitem__icon">{(() => { const I = ICONS[id]; return <I size={14} strokeWidth={1.9} />; })()}</span>
+              <span className="navitem__label">{t(LABEL_KEY[id])}</span>
             </button>
           </div>
         ))}
       </div>
       <div className="sidebar__group">
-        <button className="navitem" onClick={onOpenSettings}>{t('settings_nav')}</button>
-        <button className="navitem" onClick={onOpenGuide}>{t('nav_guide')}</button>
-        <button className="navitem" onClick={onOpenFeedback}>{t('feedback')}</button>
+        <button className="navitem" onClick={onOpenSettings}>
+          <span className="navitem__icon"><Settings size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__label">{t('settings_nav')}</span>
+        </button>
+        <button className="navitem" onClick={onOpenGuide}>
+          <span className="navitem__icon"><BookOpen size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__label">{t('nav_guide')}</span>
+        </button>
+        <button className="navitem" onClick={onOpenFeedback}>
+          <span className="navitem__icon"><MessageSquare size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__label">{t('feedback')}</span>
+        </button>
       </div>
     </Drawer>
   );

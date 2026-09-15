@@ -70,7 +70,12 @@
     white-space: nowrap;
     color: var(--ink-1);
   }
-  .sidebar__group { padding: var(--s-3) var(--s-2); }
+  .sidebar__group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-3) var(--s-2);
+  }
   .sidebar__group + .sidebar__group { border-top: 1px solid var(--line-soft); }
   .sidebar__group--end { margin-top: auto; }
   .sidebar__label {
@@ -321,7 +326,7 @@
   }
   .s-cmd__input {
     width: 100%;
-    padding-left: 32px !important;
+    padding-left: 36px !important;
   }
   .s-cmd__results {
     display: flex;
@@ -691,11 +696,33 @@
     }
     .mobilenav__item--on { color: var(--signal); }
 
-    .kpibar { height: auto; flex-wrap: wrap; }
-    .kpibar__cell { min-width: 50%; flex: 1 1 50%; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line-soft); }
-    .kpibar__cell:nth-child(3) { flex-basis: 100%; }
-    .kpibar__row { flex-wrap: wrap; row-gap: var(--s-1); }
+    /* One compact row: three cells, the delta tag drops under its
+       value. Saves ~60px of chrome above the content on a phone. */
+    .kpibar { height: auto; min-height: 52px; }
+    .kpibar__cell { flex: 1 1 0; min-width: 0; padding: var(--s-2) var(--s-3); gap: 2px; }
+    .kpibar__label { font-size: 9px; overflow: hidden; text-overflow: ellipsis; }
+    .kpibar__value { font-size: 14px; }
+    .kpibar__row { flex-wrap: wrap; row-gap: 2px; }
     .kpibar__spacer { display: none; }
+
+    /* Dialogs sit at the top so the soft keyboard never covers them. */
+    .dialog-wrap { align-items: flex-start; padding-top: var(--s-4); }
+    .dialog { max-height: calc(100dvh - var(--s-8)); }
+
+    /* The More sheet rises from the bottom, sized to its content. */
+    .drawer--sheet {
+      top: auto;
+      left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      max-height: 85dvh;
+      border-left: 0;
+      border-top: 1px solid var(--line-hard);
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: sheet-in var(--dur-slow) var(--ease);
+    }
+    @keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .drawer--sheet .navitem { height: 44px; padding: 0 var(--s-3); }
     .contextbar { padding: 0 var(--s-3); }
     .drawer { width: 100vw; border-left: 0; }
   }

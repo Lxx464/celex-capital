@@ -39,7 +39,7 @@ function useOverlay(open, onClose, ref) {
   }, [open, onClose, ref]);
 }
 
-export function Drawer({ open, onClose, title, children, actions }) {
+export function Drawer({ open, onClose, title, children, actions, variant }) {
   const ref = useRef(null);
   useOverlay(open, onClose, ref);
   if (!open) return null;
@@ -47,7 +47,7 @@ export function Drawer({ open, onClose, title, children, actions }) {
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <aside className={`drawer${variant ? ' drawer--' + variant : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <header className="drawer__head">
           <h2 className="drawer__title">{title}</h2>
           <div className="u-row">
