@@ -37,6 +37,21 @@
   .s-news__group-label { color: var(--ink-2); }
   .s-news__group-count { letter-spacing: 0; }
 
+  .s-news__chip-count { margin-left: 5px; color: var(--ink-3); letter-spacing: 0; }
+  .cx-seg__btn--on .s-news__chip-count { color: var(--ink-2); }
+
+  .s-news__day {
+    padding: var(--s-1) var(--panel-gutter) 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--bg-sunken);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
   .s-news__list { display: flex; flex-direction: column; }
   .s-news__row { border-bottom: 1px solid var(--line-soft); }
   .s-news__row:last-child { border-bottom: 0; }
@@ -54,6 +69,12 @@
     font-size: var(--text-data);
   }
   .s-news__link:hover { background: var(--bg-hover); }
+  /* Keyboard cursor (j / k, Enter opens): same 2px cream edge as a
+     selected table row. Mouse hover moves the cursor too. */
+  .s-news__row.is-cursor .s-news__link { background: var(--bg-hover); box-shadow: inset 2px 0 0 var(--accent); }
+  .s-news__tag { cursor: pointer; }
+  .s-news__tag:hover { border-color: var(--line-hard); color: var(--ink-1); }
+  .s-news__tag.is-active { border-color: var(--ink-3); color: var(--ink-1); }
 
   .s-news__age { color: var(--ink-3); font-size: var(--text-micro); white-space: nowrap; }
   .s-news__source {

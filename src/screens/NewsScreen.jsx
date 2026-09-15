@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef, useContext } from 'react';
 import { Newspaper, ExternalLink, RefreshCw } from 'lucide-react';
-import { useLang } from '../context/LangCtx';
+import { useLang, LangCtx } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useNews } from '../lib/useNews';
 import { direction, signedPct } from '../lib/portfolio';
@@ -9,12 +9,27 @@ import EmptyState from '../ui/EmptyState';
 import AppleSpinner from '../ui/AppleSpinner';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
+const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
+
+const isTyping = el =>
+  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+
+/** Calendar day of a unix timestamp, YYYY-MM-DD in local time. */
+function dayKey(ts) {
+  const d = new Date(ts * 1000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /** Ticker tag that carries the holding's day move: `NVDA ↗ +2,10 %`. */
-function HoldingTag({ tag, pct }) {
+function HoldingTag({ tag, pct, active, onClick }) {
   const dir = pct === undefined || pct === null ? null : direction(pct);
   return (
-    <span className={`cx-tag s-news__tag${dir ? ' s-news__tag--' + dir : ''}`}>
+    <span
+      role="button"
+      tabIndex={-1}
+      className={`cx-tag s-news__tag${dir ? ' s-news__tag--' + dir : ''}${active ? ' is-active' : ''}`}
+      onClick={onClick}
+    >
       {tag}
       {dir && (
         <span className="s-news__tag-delta num">
@@ -27,9 +42,12 @@ function HoldingTag({ tag, pct }) {
 
 export default function NewsScreen() {
   const t = useLang();
+  const lang = useContext(LangCtx);
   const { holdings } = usePortfolio();
   const { portfolioNews, trendingNews, loading, refresh, read, markRead } = useNews(holdings);
   const [tag, setTag] = useState(null);
+  const [cursor, setCursor] = useState(-1);   // keyboard row, -1 = none
+  const listRef = useRef(null);
 
   // Day change per holding so a headline reads with its price context.
   const pctByKey = useMemo(() => {
@@ -38,10 +56,13 @@ export default function NewsScreen() {
     return m;
   }, [holdings]);
 
-  const tags = useMemo(
-    () => [...new Set(portfolioNews.map(n => n.tag).filter(Boolean))].sort(),
-    [portfolioNews]
-  );
+  // Tag → headline count, for the filter chips.
+  const tagCounts = useMemo(() => {
+    const m = {};
+    portfolioNews.forEach(n => { if (n.tag) m[n.tag] = (m[n.tag] || 0) + 1; });
+    return m;
+  }, [portfolioNews]);
+  const tags = useMemo(() => Object.keys(tagCounts).sort(), [tagCounts]);
 
   const groups = useMemo(() => {
     const p = tag ? portfolioNews.filter(n => n.tag === tag) : portfolioNews;
@@ -54,6 +75,48 @@ export default function NewsScreen() {
 
   const total = groups.reduce((s, g) => s + g.rows.length, 0);
   const unread = groups.reduce((s, g) => s + g.rows.filter(n => !read.has(n.url)).length, 0);
+
+  // Flat row order for the keyboard cursor, matching render order.
+  const flat = useMemo(() => groups.flatMap(g => g.rows), [groups]);
+
+  // Day label above the first row of each calendar day inside a group.
+  const todayKey = dayKey(Date.now() / 1000);
+  const yesterdayKey = dayKey(Date.now() / 1000 - 86400);
+  const dayLabel = ts => {
+    const k = dayKey(ts);
+    if (k === todayKey) return t('today_lbl');
+    if (k === yesterdayKey) return t('yesterday_lbl');
+    return new Date(ts * 1000).toLocaleDateString(LOCALE[lang] || 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  const openRow = n => { markRead(n.url); window.open(n.url, '_blank', 'noopener,noreferrer'); };
+
+  // j / k move the cursor, Enter opens, Escape clears. Inert while typing.
+  useEffect(() => {
+    const onKey = e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTyping(document.activeElement)) return;
+      if (!flat.length) return;
+      if (e.key === 'j' || e.key === 'k') {
+        e.preventDefault();
+        setCursor(c => (e.key === 'j' ? Math.min(flat.length - 1, c + 1) : Math.max(0, c - 1)));
+      } else if (e.key === 'Enter' && cursor >= 0 && flat[cursor]) {
+        e.preventDefault();
+        openRow(flat[cursor]);
+      } else if (e.key === 'Escape' && cursor >= 0) {
+        setCursor(-1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flat, cursor]);
+
+  useEffect(() => { setCursor(-1); }, [tag]);
+  useEffect(() => {
+    if (cursor < 0 || !listRef.current) return;
+    listRef.current.querySelector('.s-news__row.is-cursor')?.scrollIntoView({ block: 'nearest' });
+  }, [cursor]);
 
   const age = ts => {
     if (!ts) return '';
@@ -92,7 +155,7 @@ export default function NewsScreen() {
               </button>
               {tags.slice(0, 6).map(x => (
                 <button key={x} className={`cx-seg__btn${tag === x ? ' cx-seg__btn--on' : ''}`} onClick={() => setTag(x)}>
-                  {x}
+                  {x}<span className="s-news__chip-count num">{tagCounts[x]}</span>
                 </button>
               ))}
             </div>
@@ -103,6 +166,7 @@ export default function NewsScreen() {
         </div>
       </header>
 
+      <div ref={listRef}>
       {groups.map((g, gi) => (
         <div key={g.id} className="s-news__group">
           <div className="s-news__group-head">
@@ -112,27 +176,46 @@ export default function NewsScreen() {
             <span className="s-news__group-count num">· {g.rows.length}</span>
           </div>
           <ul className="s-news__list">
-            {g.rows.map((n, i) => (
-              <li key={n.url + i} className={`s-news__row${read.has(n.url) ? ' is-read' : ''}`}>
-                <a
-                  className="s-news__link"
-                  href={n.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => markRead(n.url)}
-                  onAuxClick={() => markRead(n.url)}
+            {g.rows.map((n, i) => {
+              const idx = flat.indexOf(n);
+              const newDay = i === 0 || dayKey(n.ts) !== dayKey(g.rows[i - 1].ts);
+              return [
+                newDay && (
+                  <li key={'day' + n.url + i} className="s-news__day" aria-hidden="true">{dayLabel(n.ts)}</li>
+                ),
+                <li
+                  key={n.url + i}
+                  className={`s-news__row${read.has(n.url) ? ' is-read' : ''}${cursor === idx ? ' is-cursor' : ''}`}
+                  onMouseEnter={() => setCursor(idx)}
                 >
-                  <time className="s-news__age num">{age(n.ts)}</time>
-                  <span className="s-news__source">{n.source}</span>
-                  <span className="s-news__title">{n.title}</span>
-                  {n.tag && <HoldingTag tag={n.tag} pct={pctByKey[n.key]} />}
-                  <ExternalLink size={12} strokeWidth={2} className="s-news__ext" />
-                </a>
-              </li>
-            ))}
+                  <a
+                    className="s-news__link"
+                    href={n.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => markRead(n.url)}
+                    onAuxClick={() => markRead(n.url)}
+                  >
+                    <time className="s-news__age num">{age(n.ts)}</time>
+                    <span className="s-news__source">{n.source}</span>
+                    <span className="s-news__title">{n.title}</span>
+                    {n.tag && (
+                      <HoldingTag
+                        tag={n.tag}
+                        pct={pctByKey[n.key]}
+                        active={tag === n.tag}
+                        onClick={e => { e.preventDefault(); e.stopPropagation(); setTag(tag === n.tag ? null : n.tag); }}
+                      />
+                    )}
+                    <ExternalLink size={12} strokeWidth={2} className="s-news__ext" />
+                  </a>
+                </li>,
+              ];
+            })}
           </ul>
         </div>
       ))}
+      </div>
     </section>
   );
 }

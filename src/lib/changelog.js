@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '38';
+export const APP_VERSION = '39';
 
 export const CHANGELOG = [
+  {
+    version: 'v39',
+    date: '2026-09-15',
+    changes: {
+      de: [
+        'News nach Tagen gegliedert: „Heute", „Gestern" und Datum als Zwischenzeile innerhalb der Gruppen',
+        'Ticker-Tag in der News-Zeile ist klickbar und setzt den Filter; Filter-Chips zeigen die Anzahl der Meldungen',
+        'Tastatur im News-Feed: j / k wählen die Zeile, Enter öffnet, Esc hebt die Auswahl auf',
+        'Footer: Datenschutz, AGB und Impressum stehen nur noch in der unteren Leiste, nicht mehr doppelt in der Spalte',
+      ],
+      en: [
+        'News grouped by day: "Today", "Yesterday" and the date as a divider inside each group',
+        'Ticker tag on a news row is clickable and sets the filter; filter chips show the headline count',
+        'Keyboard in the news feed: j / k select a row, Enter opens it, Esc clears the selection',
+        'Footer: privacy policy, terms and imprint live only in the bottom bar, no longer duplicated in the column',
+      ],
+      zh: [
+        '新闻按日期分组：「今天」「昨天」及日期作为分组内的分隔行',
+        '新闻行中的代码标签可点击并设置筛选；筛选标签显示新闻数量',
+        '新闻页键盘操作：j / k 选择行，Enter 打开，Esc 取消选择',
+        '页脚：隐私政策、服务条款和法律声明仅保留在底栏，不再在栏目中重复',
+      ],
+    },
+  },
   {
     version: 'v38',
     date: '2026-09-15',
