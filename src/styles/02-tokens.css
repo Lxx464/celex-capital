@@ -109,6 +109,7 @@
 
     /* ── Shell metrics ───────────────────────────────── */
     --sidebar-w: 200px;
+    --sidebar-rail-w: 56px;
     --statusbar-h: 28px;
     --kpi-h: 60px;
     --contextbar-h: 40px;
