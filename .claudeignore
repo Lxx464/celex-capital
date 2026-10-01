@@ -20,7 +20,7 @@ tests/screenshots/*.png
 
 # Docker / infra
 Dockerfile
-nginx.conf
+deploy/nginx.conf
 
 # Logs & OS noise
 *.log

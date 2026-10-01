@@ -21,7 +21,7 @@
 
 ## Data Shapes
 - Holding: `{ ticker, isin, name, shares, avgPrice, currency, type, region, sector }`
-- Settings: `{ lang, theme, refreshInterval, defaultSort, showTicker, privacyMode, displayCurrency }`
+- Settings: `{ lang, density, refreshInterval, defaultSort, showTicker, privacyMode, displayCurrency }`
 
 ## CSV Parsing
 - `src/lib/csv.js`. All brokers here. Never parse in components.

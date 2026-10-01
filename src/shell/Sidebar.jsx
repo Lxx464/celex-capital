@@ -3,7 +3,7 @@ import {
   Coins, Calculator, Newspaper, Settings, BookOpen, MessageSquare,
 } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
-import { SCREENS } from '../lib/useRoute';
+import { SCREENS } from '../hooks/useRoute';
 
 const ICONS = {
   overview: LayoutDashboard,

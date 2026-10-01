@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Magic UI Marquee (magicui.design/docs/components/marquee), ported to JSX.
- * Keyframes live in styles/08-heroui.css (`animate-marquee`).
+ * Keyframes live in styles/08-vendor.css (`animate-marquee`).
  */
 export function Marquee({
   className,

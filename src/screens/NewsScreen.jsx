@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef, useContext } from 'react';
 import { Newspaper, ExternalLink, RefreshCw } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { useNews } from '../lib/useNews';
+import { useNews } from '../hooks/useNews';
 import { direction, signedPct } from '../lib/portfolio';
 
 import EmptyState from '../ui/EmptyState';

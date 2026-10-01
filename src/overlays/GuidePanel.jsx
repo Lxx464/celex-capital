@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect, useRef } from 'react';
-import * as Accordion from '@radix-ui/react-accordion';
+import { Accordion } from 'radix-ui';
 import { useLang, LangCtx } from '../context/LangCtx';
-import { BROKER_GUIDES } from '../lib/brokerGuides';
+import { BROKER_GUIDES } from '../data/brokerGuides';
 import { ChevronRight, Copy, Check, UploadCloud } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 

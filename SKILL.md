@@ -256,8 +256,8 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 
 | Library | Use for | How it gets the DS |
 |---|---|---|
-| **HeroUI v3** (`@heroui/react`) | Default for new controls; in use for `Switch` (all toggles) and `Button` (settings, import, empty states) | Variable bridge in `02-tokens.css`, shape/type fixes in `09-heroui-adapt.css` |
-| **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the FAQ accordion | Style with `cx-*` classes or Tailwind token utilities |
+| **HeroUI v3** (`@heroui/react`) | Default for new controls; in use for `Switch` (all toggles) and `Button` (settings, import, empty states) | Variable bridge in `02-tokens.css`, shape/type fixes in `09-vendor-adapt.css` |
+| **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the guide panel accordion | Style with `cx-*` classes or Tailwind token utilities |
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
 | **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` | Defaults 160ms / power2.out; reduced motion → instant |
