@@ -1,0 +1,53 @@
+/* HeroUI → Celex DS-v2 adaptations. Colours come from the bridge in
+   02-tokens.css; this file only fixes shape, type and motion where
+   HeroUI's defaults break the design rules (pill actions, mono labels,
+   no press scale, square-ish data containers). */
+@layer primitives {
+  .button {
+    border-radius: var(--r-pill);
+    height: var(--control-h);
+    padding: 0 14px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+  .button--sm { height: var(--control-h-sm); padding: 0 10px; }
+  .button:active,
+  .button[data-pressed='true'] { transform: none; }
+
+  .button--secondary,
+  .button--outline {
+    background-color: transparent;
+    border: 1px solid var(--line-hard);
+    color: var(--ink-1);
+  }
+
+  .button--danger {
+    --button-bg: var(--down-soft);
+    --button-bg-hover: var(--down-soft);
+    --button-bg-pressed: var(--down-soft);
+    --button-fg: var(--down);
+    border: 1px solid color-mix(in srgb, var(--down) 30%, transparent);
+  }
+
+  /* Switch: track --line-hard → --up when on, cream thumb (never #FFF). */
+  .switch {
+    --switch-control-bg: var(--line-hard);
+    --switch-control-bg-checked: var(--up);
+    --switch-control-bg-checked-hover: var(--up);
+  }
+  .switch__thumb { background-color: var(--accent); color: var(--ink-on-accent); }
+
+  .card { border-radius: var(--r-lg); border: 1px solid var(--line); box-shadow: none; }
+
+  .chip {
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-micro);
+    text-transform: uppercase;
+  }
+}
