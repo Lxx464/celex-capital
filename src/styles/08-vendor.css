@@ -5,7 +5,7 @@
    Tailwind's preflight is left out on purpose: 01-reset.css already does
    that job, and preflight would fight the reset from a higher layer.
    Nothing here is Celex-specific; the theme bridge lives in 02-tokens.css
-   and the DS adaptations in 09-heroui-adapt.css. */
+   and the DS adaptations in 09-vendor-adapt.css. */
 @layer heroui.theme, heroui.base, heroui.components, heroui.utilities;
 
 @import 'tailwindcss/theme.css' layer(heroui.theme);

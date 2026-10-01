@@ -8,7 +8,7 @@ import {
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { SCREENS } from '../lib/useRoute';
+import { SCREENS } from '../hooks/useRoute';
 import { searchTickers, fetchBulkQuotes } from '../lib/market';
 import { formatCurrency, fmtPct } from '../lib/utils';
 

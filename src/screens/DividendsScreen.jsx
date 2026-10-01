@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { useDividends } from '../lib/useDividends';
+import { useDividends } from '../hooks/useDividends';
 import { safe } from '../lib/utils';
 
 import EmptyState from '../ui/EmptyState';

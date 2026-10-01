@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { mkT } from '../lib/translations';
+import { mkT } from '../data/translations';
 
 export const LangCtx = createContext('de');
 

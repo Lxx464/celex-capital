@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   fetchWithTimeout, countryFromISIN, getRegionalBreakdown,
   ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap,
-} from './market';
-import { safe } from './utils';
+} from '../lib/market';
+import { safe } from '../lib/utils';
 
 const CACHE_KEY = 'sector_data_v3';
 

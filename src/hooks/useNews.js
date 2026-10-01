@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { fetchWithTimeout, parallelMap } from './market';
+import { fetchWithTimeout, parallelMap } from '../lib/market';
 
 const CACHE_PREFIX = 'news_v1:';
 const CACHE_TTL_MS = 10 * 60 * 1000;

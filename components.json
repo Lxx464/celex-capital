@@ -5,7 +5,7 @@
   "tsx": false,
   "tailwind": {
     "config": "",
-    "css": "src/styles/08-heroui.css",
+    "css": "src/styles/08-vendor.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""

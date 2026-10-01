@@ -4,7 +4,7 @@ import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { classifyAsset } from '../lib/assetClass';
-import { toSegments } from '../lib/useInsights';
+import { toSegments } from '../hooks/useInsights';
 import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
