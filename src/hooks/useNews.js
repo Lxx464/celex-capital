@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { safeUrl } from '../lib/utils';
 import { fetchWithTimeout, parallelMap } from '../lib/market';
 
 const CACHE_PREFIX = 'news_v1:';
@@ -72,7 +73,7 @@ export function useNews(holdings) {
           kind: 'portfolio',
           key: s.key,
           title: n.title || '',
-          url: n.link || n.url || '#',
+          url: safeUrl(n.link || n.url) || '#',
           source: n.publisher || '',
           ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           tag: s.display,
@@ -90,7 +91,7 @@ export function useNews(holdings) {
           (td.news || []).forEach(n => tNews.push({
             kind: 'market',
             title: n.title || '',
-            url: n.link || n.url || '#',
+            url: safeUrl(n.link || n.url) || '#',
             source: n.publisher || '',
             ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           }));

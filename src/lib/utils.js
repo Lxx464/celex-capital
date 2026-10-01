@@ -21,6 +21,11 @@ export const formatCurrency = (value, currency = 'EUR', eurUsdRate = 1) => {
   return v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 };
 
+/** Only http(s) links from third-party feeds may be opened or rendered. */
+export const safeUrl = u => {
+  try { return /^https?:$/.test(new URL(u).protocol) ? u : null; } catch { return null; }
+};
+
 export const safe = (n, fallback = 0) =>
   n == null || isNaN(n) ? fallback : n;
 

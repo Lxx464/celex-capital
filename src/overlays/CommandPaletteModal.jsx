@@ -10,7 +10,7 @@ import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { SCREENS } from '../hooks/useRoute';
 import { searchTickers, fetchBulkQuotes } from '../lib/market';
-import { formatCurrency, fmtPct } from '../lib/utils';
+import { formatCurrency, fmtPct, safeUrl } from '../lib/utils';
 
 const LABEL_KEY = {
   overview: 'nav_overview', positions: 'nav_positions', history: 'nav_history',
@@ -208,7 +208,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
         type: 'news',
         title: n.title,
         select: () => {
-          if (n.link) window.open(n.link, '_blank', 'noopener,noreferrer');
+          if (safeUrl(n.link)) window.open(n.link, '_blank', 'noopener,noreferrer');
           onClose();
         }
       });
@@ -457,7 +457,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                     ref={el => { itemRefs.current[itemId] = el; }}
                     className={`s-cmd__item ${isActive ? 's-cmd__item--active' : ''}`}
                     onClick={() => {
-                      if (n.link) window.open(n.link, '_blank', 'noopener,noreferrer');
+                      if (safeUrl(n.link)) window.open(n.link, '_blank', 'noopener,noreferrer');
                       onClose();
                     }}
                     onMouseEnter={() => {

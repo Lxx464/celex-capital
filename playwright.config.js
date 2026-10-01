@@ -15,7 +15,12 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Use a preinstalled browser when the bundled one is missing (cloud sessions):
+        // PW_CHROMIUM=/opt/pw-browsers/chromium-*/chrome-linux/chrome
+        ...(process.env.PW_CHROMIUM ? { launchOptions: { executablePath: process.env.PW_CHROMIUM } } : {}),
+      },
     },
   ],
 });
