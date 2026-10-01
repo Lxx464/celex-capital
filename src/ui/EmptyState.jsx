@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { Button } from '@heroui/react';
 
 /**
  * Empty state with a clear next action. A line-art icon, a serif headline,
@@ -16,10 +17,10 @@ export default function EmptyState({ icon: Icon, title, hint, actionLabel, onAct
       {title && <h3 className="cx-empty__title">{title}</h3>}
       {hint && <p className="cx-empty__hint">{hint}</p>}
       {actionLabel && onAction && (
-        <button type="button" className="cx-btn cx-btn--primary" onClick={onAction}>
+        <Button variant="primary" onPress={onAction}>
           {ActionIcon && <ActionIcon size={12} strokeWidth={2} />}
           {actionLabel}
-        </button>
+        </Button>
       )}
     </div>
   );

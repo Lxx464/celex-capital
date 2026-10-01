@@ -33,25 +33,33 @@
   .s-sim__field .cx-input { width: 92px; }
   .s-sim__suffix { font-family: var(--font-mono); font-size: var(--text-sm); }
 
+  /* PrimeReact Slider (unstyled) — it only sets the range width and
+     handle `left` inline; everything visual lives here. */
   .s-sim__slider {
-    -webkit-appearance: none;
-    appearance: none;
+    position: relative;
     width: 100%;
     height: 4px;
+    margin: var(--s-2) 0;
     background: var(--bg-raised);
     border-radius: var(--r-full);
     cursor: pointer;
   }
-  .s-sim__slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 12px; height: 12px;
-    background: var(--accent);
+  .s-sim__slider-range {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: var(--ink-3);
     border-radius: var(--r-full);
   }
-  .s-sim__slider::-moz-range-thumb {
+  .s-sim__slider-handle {
+    position: absolute;
+    top: 50%;
     width: 12px; height: 12px;
+    margin-left: -6px;
+    transform: translateY(-50%);
     background: var(--accent);
-    border: 0;
     border-radius: var(--r-full);
+    touch-action: none;
   }
+  .s-sim__slider-handle:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 }

@@ -1,9 +1,12 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, lazy, Suspense } from 'react';
 import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
+import { Button } from '@heroui/react';
 import FAQSection from '../components/FAQSection';
+
+const WireGlobe = lazy(() => import('../ui/WireGlobe'));
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
@@ -95,6 +98,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
         onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
       >
+        <Suspense fallback={null}><WireGlobe className="s-import__globe" /></Suspense>
+
         {dragging && (
           <div className="s-import__overlay">
             <FileUp size={32} strokeWidth={1.5} />
@@ -134,17 +139,17 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       </div>
 
       <div className="s-import__actions">
-        <button className="cx-btn cx-btn--primary" onClick={e => { e.stopPropagation(); inputRef.current && inputRef.current.click(); }}>
+        <Button variant="primary" onPress={() => inputRef.current && inputRef.current.click()}>
           <UploadCloud size={14} strokeWidth={2} />
           {t('import_btn')}
-        </button>
-        <button className="cx-btn" onClick={e => { e.stopPropagation(); onLoadDemo(); }}>
+        </Button>
+        <Button variant="secondary" onPress={onLoadDemo}>
           <Play size={13} strokeWidth={2} />
           {t('demo_load')}
-        </button>
-        <button className="cx-btn cx-btn--ghost" onClick={e => { e.stopPropagation(); onOpenGuide(); }}>
+        </Button>
+        <Button variant="ghost" onPress={onOpenGuide}>
           {t('nav_guide')}
-        </button>
+        </Button>
       </div>
       {error && (
         <p className="s-import__error" role="alert">
