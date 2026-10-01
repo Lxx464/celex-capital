@@ -185,6 +185,25 @@
     --overlay-shadow: var(--shadow-overlay);
   }
 
+  /* ── shadcn/ui bridge (also Magic UI / Aceternity) ──────
+     Same rule as above: map only. `--muted` stays HeroUI's (a text
+     colour), so shadcn's `bg-muted` renders as --ink-3 — swap it for
+     `bg-secondary` when adding such a component. */
+  :root {
+    --primary: var(--accent);
+    --primary-foreground: var(--ink-on-accent);
+    --secondary: var(--bg-active);
+    --secondary-foreground: var(--ink-1);
+    --card: var(--bg-raised);
+    --card-foreground: var(--ink-1);
+    --popover: var(--bg-panel);
+    --popover-foreground: var(--ink-1);
+    --muted-foreground: var(--ink-3);
+    --destructive: var(--down);
+    --input: var(--line);
+    --ring: var(--signal);
+  }
+
   :root[data-density='compact'] {
     --row-h: 28px;
     --cell-pad-x: 8px;

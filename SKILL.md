@@ -249,6 +249,31 @@ Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
 - Green as a "positive" decoration outside deltas.
 - Photos, illustrations with fill, emoji.
 
+## 13. Libraries
+
+All installed, all themed through Celex tokens — never their own palettes.
+Load order is fixed in `src/styles/index.css`: library CSS lives in the
+`heroui.*` sub-layers, below `tokens`, so Celex always wins.
+
+| Library | Use for | How it gets the DS |
+|---|---|---|
+| **HeroUI v3** (`@heroui/react`) | Default for new controls: buttons, inputs, selects, modals, tabs | Variable bridge in `02-tokens.css`, shape/type fixes in `09-heroui-adapt.css` |
+| **Radix UI** (`radix-ui`) | Headless primitives when HeroUI has no fit | Style with `cx-*` classes or Tailwind token utilities |
+| **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks (tree table, virtual scroller, calendar) | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
+| **shadcn/ui · Magic UI · Aceternity** | Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8) | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
+
+Rules
+- Magic UI and Aceternity lean on glows, gradients, blur and spotlight
+  effects. Strip those on import (§12) — keep only the structure and motion.
+- Copied components must not fetch remote assets (images, fonts, HDRIs) —
+  §9 forbids any third-party host.
+- `bg-muted` from shadcn resolves to HeroUI's `--muted` (a text colour):
+  replace it with `bg-secondary`.
+- Only import a library where it is used; nothing loads globally except the
+  CSS and the PrimeReact provider.
+
 ---
 Act as an expert designer. Output HTML/CSS or React using these tokens and
 patterns exactly. When a value is missing here, read `src/styles/02-tokens.css`.
