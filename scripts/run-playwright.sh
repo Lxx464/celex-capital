@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NETWORK="sunshineelaskreativwelt_sunshineelas-network"
-IMAGE="mcr.microsoft.com/playwright:v1.49.0-jammy"
+IMAGE="mcr.microsoft.com/playwright:v1.55.1-jammy"
 BASE_URL="${BASE_URL:-http://celex-release}"
 
 # Allow overriding the target URL: ./scripts/run-playwright.sh http://release.celexstrategy.com
