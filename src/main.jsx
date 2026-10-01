@@ -1,14 +1,18 @@
 import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PrimeReactProvider } from 'primereact/api';
 import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
 
 createRoot(document.getElementById('app')).render(
   <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
+    {/* PrimeReact runs unstyled: no theme CSS, styling via `pt` / className. */}
+    <PrimeReactProvider value={{ unstyled: true, ripple: false }}>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </PrimeReactProvider>
   </StrictMode>
 );
 

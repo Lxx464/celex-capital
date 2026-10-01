@@ -1,4 +1,4 @@
-/* HeroUI v3 + Tailwind v4 — everything lands in the `heroui.*` sub-layers,
+/* Tailwind v4 + component libraries (HeroUI, shadcn/ui, Magic UI, Aceternity) — everything lands in the `heroui.*` sub-layers,
    which index.css orders below `tokens`. Tailwind's `@utility`/`@theme`
    rules cannot be nested in a layered import, so this file is imported
    unlayered and names its own layers instead.
@@ -20,3 +20,29 @@
 
 /* Scan app sources for Tailwind utility classes. */
 @source '../';
+
+/* shadcn/ui · Magic UI · Aceternity colour utilities (bg-primary, bg-card,
+   text-muted-foreground, …). HeroUI already registers its own names. The
+   variables resolve to Celex tokens via the bridge in 02-tokens.css. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--cat-1);
+  --color-chart-2: var(--cat-2);
+  --color-chart-3: var(--cat-3);
+  --color-chart-4: var(--cat-4);
+  --color-chart-5: var(--cat-5);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+}

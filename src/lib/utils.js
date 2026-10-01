@@ -1,3 +1,9 @@
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+/** Class joiner used by shadcn / Magic UI / Aceternity components. */
+export const cn = (...inputs) => twMerge(clsx(inputs));
+
 export const eur = n =>
   (n == null || isNaN(n) ? 0 : n).toLocaleString('de-DE', {
     minimumFractionDigits: 2,
