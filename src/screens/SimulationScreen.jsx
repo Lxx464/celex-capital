@@ -3,6 +3,8 @@ import { useLang } from '../context/LangCtx';
 import { useFmt, useCurrency } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
+import { Slider } from 'primereact/slider';
+import { Switch } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
 
 const W = 600, H = 220;
@@ -40,15 +42,18 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
           <span className="u-ink-3 s-sim__suffix">{suffix}</span>
         </span>
       </div>
-      <input
-        className="s-sim__slider"
-        type="range"
+      <Slider
         aria-label={label}
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={e => onChange(Number(e.target.value))}
+        onChange={e => onChange(e.value)}
+        pt={{
+          root: { className: 's-sim__slider' },
+          range: { className: 's-sim__slider-range' },
+          handle: { className: 's-sim__slider-handle' },
+        }}
       />
     </div>
   );
@@ -200,12 +205,9 @@ export default function SimulationScreen() {
             <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
             <div className="row">
               <span className="row__label">{t('sim_reinvest')}</span>
-              <button
-                className={`cx-switch${reinvest ? ' cx-switch--on' : ''}`}
-                onClick={() => setReinvest(!reinvest)}
-                aria-pressed={reinvest}
-                aria-label={t('sim_reinvest')}
-              />
+              <Switch isSelected={reinvest} onChange={setReinvest} aria-label={t('sim_reinvest')}>
+                <Switch.Control><Switch.Thumb /></Switch.Control>
+              </Switch>
             </div>
           </div>
         </section>

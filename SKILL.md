@@ -235,8 +235,7 @@ No emoji, no exclamation marks, no marketing fluff inside the terminal.
 `@layer legacy, reset, tokens, base, primitives, layout, screens, utilities;`
 declared once in `src/styles/index.css`. Never `!important`.
 
-Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`,
-`cx-switch`, `cx-table`, `cx-spinner`, `cx-empty`, `cx-stat`, `cx-group`.
+Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`, `cx-table`, `cx-spinner`, `cx-empty`, `cx-stat`, `cx-group`.
 Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
 `drawer`, `dialog`, `row`. Screen-specific: `s-<screen>__element`.
 
@@ -257,12 +256,12 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 
 | Library | Use for | How it gets the DS |
 |---|---|---|
-| **HeroUI v3** (`@heroui/react`) | Default for new controls: buttons, inputs, selects, modals, tabs | Variable bridge in `02-tokens.css`, shape/type fixes in `09-heroui-adapt.css` |
-| **Radix UI** (`radix-ui`) | Headless primitives when HeroUI has no fit | Style with `cx-*` classes or Tailwind token utilities |
-| **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks (tree table, virtual scroller, calendar) | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
-| **shadcn/ui · Magic UI · Aceternity** | Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
-| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8) | Defaults 160ms / power2.out; reduced motion → instant |
-| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
+| **HeroUI v3** (`@heroui/react`) | Default for new controls; in use for `Switch` (all toggles) and `Button` (settings, import, empty states) | Variable bridge in `02-tokens.css`, shape/type fixes in `09-heroui-adapt.css` |
+| **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the FAQ accordion | Style with `cx-*` classes or Tailwind token utilities |
+| **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
+| **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy) on the import screen | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
 
 Rules
 - Magic UI and Aceternity lean on glows, gradients, blur and spotlight
