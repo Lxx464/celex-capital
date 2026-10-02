@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '56';
+export const APP_VERSION = '57';
 
 export const CHANGELOG = [
+  {
+    version: 'v57',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'TradingView-Grade 3D-Finanz-Workstation: Echte physikalische Materialien (MeshStandardMaterial) mit Glanz- und Reflexionskanten, dreidimensionale Candlesticks mit Dochtstäben & Volumenbalken, sowie drei leuchtende 3D-EMA-Röhren (EMA 9, 21, 55)',
+        'Butterweiche kontinuierliche Kamera-Spline: Totzonenfreie Kamerafahrt ohne Scroll-Sprünge, per-Frame gedämpft für ein flüssiges, hochgradig immersives 60/120-fps-Erlebnis',
+        'Kinoreifes 3-Punkt-Studiolicht & Tiefennebel: Elegante Ausleuchtung mit Spekular-Highlights, weichem Atmosphärennebel und lebendigem Tick-Pulsieren am Ausbruchs-Kerzenhoch',
+        'Gestochen scharfe High-DPI-3D-Badges: Verdoppelte Texturauflösung (512×160) für kristallklare Typografie auf Retina- und 4K-Displays',
+      ],
+      en: [
+        'TradingView-Grade 3D Financial Workstation: Full physical materials (MeshStandardMaterial) with specular edge highlights, realistic 3D candlesticks with wick rods & volume histogram pillars, and three glowing 3D EMA tube ribbons (EMA 9, 21, 55)',
+        'Silky Continuous Camera Spline: Zero dead zones and no stepped jumps, exponentially damped per frame for fluid 60/120fps fly-through motion',
+        'Cinematic 3-Point Studio Lighting & Atmospheric Fog: Directional key light with specular glints, soft depth fog, and real-time live market tick pulsing at the breakout peak',
+        'Razor-Sharp High-DPI 3D Badges: Doubled texture resolution (512×160) for crystal-clear typography on Retina and 4K displays',
+      ],
+      zh: [
+        'TradingView 级 3D 金融交易工作台：全面采用物理材质（MeshStandardMaterial）与高光反光边缘，立体 K 线柱配备金属细针上下影线与成交量柱状图，搭配三条流光溢彩的 3D 均线管道（EMA 9、21、55）',
+        '丝滑连续的相机航拍曲线：消除滚动停滞死区，逐帧指数级物理平滑阻尼，呈现 60/120 帧极致流畅的运镜体验',
+        '电影级三点摄影棚灯光与景深雾化：柔和边缘漫反射、深邃黑色背景融合与突破高点的呼吸式实时行情脉冲',
+        '超清 Retina 3D 标牌：纹理分辨率提升至 512×160，在视网膜屏与 4K 显示器上呈现毫无锯齿的清晰字体',
+      ],
+    },
+  },
   {
     version: 'v56',
     date: '2026-10-02',
