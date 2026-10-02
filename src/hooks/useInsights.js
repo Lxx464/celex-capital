@@ -119,7 +119,8 @@ export function useInsights(holdings) {
     const map = {};
     (holdings || []).forEach(h => {
       const v = safe(h.value);
-      const breakdown = getRegionalBreakdown(h.name, countryFromISIN(h.isin || ''));
+      const isEtf = (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())) || h.type === 'ETF';
+      const breakdown = getRegionalBreakdown(h.name, isEtf ? 'r_etf' : countryFromISIN(h.isin || ''));
       Object.entries(breakdown).forEach(([reg, pct]) => {
         map[reg] = (map[reg] || 0) + v * pct;
       });

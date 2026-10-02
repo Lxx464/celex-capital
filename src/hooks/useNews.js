@@ -57,11 +57,15 @@ export function useNews(holdings) {
 
     setLoading(true);
     (async () => {
-      const symbols = (holdings || []).map(h => ({
-        key: h.isin || h.name,
-        sym: localStorage.getItem('isin_' + (h.isin || h.name)) || h.name,
-        display: h.liveSymbol || h.symbol || h.name.split(' ')[0],
-      }));
+      const symbols = (holdings || []).map(h => {
+        const cached = localStorage.getItem('isin_' + (h.isin || h.name));
+        const sym = (cached && cached !== '__NONE__') ? cached : h.name;
+        return {
+          key: h.isin || h.name,
+          sym,
+          display: h.liveSymbol || h.symbol || h.name.split(' ')[0],
+        };
+      });
 
       const perHolding = await parallelMap(symbols, 4, async s => {
         const r = await fetchWithTimeout(

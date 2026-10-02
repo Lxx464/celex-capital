@@ -40,7 +40,8 @@ export function useDividends(holdings) {
         
         const qty = safe(h.qty);
         const annualDiv = safe(hist.annualDiv);
-        const divYield = safe(hist.divYield);
+        const rawYield = safe(hist.divYield);
+        const divYield = rawYield > 1 ? rawYield / 100 : rawYield;
         const lastDivs = (hist.dividends || []).sort((a,b) => (b.date||0)-(a.date||0));
         
         let freq = 'freq_annual';
@@ -72,9 +73,9 @@ export function useDividends(holdings) {
   }, [holdings]);
 
   const { totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts } = useMemo(() => {
-    const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0) || 1;
-    const annualTotal = divData.reduce((s, d) => s + d.annualTotal, 0);
-    const weightedYield = divData.reduce((s, d) => s + (d.divYield * (d.val / totalValue)), 0);
+    const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0);
+    const annualTotal = divData.reduce((s, d) => s + safe(d.annualTotal), 0);
+    const avgYield = totalValue > 0 ? (annualTotal / totalValue) * 100 : 0;
     
     // Monthly Distribution & Breakdown
     const dist = new Array(12).fill(0);
@@ -125,7 +126,7 @@ export function useDividends(holdings) {
 
     return { 
       totalAnnual: annualTotal, 
-      avgYield: weightedYield * 100, 
+      avgYield, 
       monthlyDist: dist,
       monthlyDetails: details,
       nextPayout: nextM !== -1 ? { month: nextM, amount: nextAmt } : null,

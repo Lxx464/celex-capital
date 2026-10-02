@@ -3,6 +3,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt, useCurrency } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
+import { latestEurUsd } from '../lib/market';
 import { Slider } from 'primereact/slider';
 import { Switch } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
@@ -79,6 +80,8 @@ export default function SimulationScreen() {
   const [hoverYear, setHoverYear] = useState(null);
 
   const { points, finalWealth, finalContributions, finalDividends } = useMemo(() => {
+    // Normalize monthly contribution to base EUR if display currency is USD
+    const monthlyEur = (currency === 'USD' && latestEurUsd > 0) ? (monthly / latestEurUsd) : monthly;
     let value = initialValue;
     let invested = initialValue;
     let dividends = 0;
@@ -88,8 +91,8 @@ export default function SimulationScreen() {
 
     for (let y = 1; y <= years; y++) {
       for (let m = 0; m < 12; m++) {
-        invested += monthly;
-        value += monthly;
+        invested += monthlyEur;
+        value += monthlyEur;
         value *= 1 + rCap / 12;
         const payout = value * (rDiv / 12);
         dividends += payout;
@@ -98,7 +101,7 @@ export default function SimulationScreen() {
       pts.push({ year: y, wealth: value, contributions: invested });
     }
     return { points: pts, finalWealth: value, finalContributions: invested, finalDividends: dividends };
-  }, [initialValue, monthly, divYield, growth, years, reinvest]);
+  }, [initialValue, monthly, divYield, growth, years, reinvest, currency]);
 
   // Both series are euro amounts, so they share one axis.
   const maxVal = Math.max(...points.map(p => p.wealth), 1);

@@ -305,7 +305,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
             <tr>
               <td colSpan={4}>{t('total_row')}</td>
               <td className="is-num num" data-private>{fmt(metrics.totalValue)}</td>
-              <td className="is-num num">100,0%</td>
+              <td className="is-num num">100.0%</td>
               <td className={`is-num num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</td>
               <td className={`is-num num ${dirClass(metrics.totalGainPct)}`}>{signedPct(metrics.totalGainPct)}</td>
               <td className={`is-num num ${dirClass(metrics.dayChangePct)}`}>{signedPct(metrics.dayChangePct)}</td>
