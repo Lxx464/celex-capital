@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '53';
+export const APP_VERSION = '54';
 
 export const CHANGELOG = [
+  {
+    version: 'v54',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        '3D-Scroll-Experience: Neuer interaktiver Scrollytelling-Showcase auf der Startseite mit Three.js und GSAP',
+        '4 Stationen beim Scrollen: Der private Tresor (100 % lokal), weltweites Live-Kurs-Netzwerk, 3D-Terminal-Analytik und Launchpad',
+        'Interaktive Kapitel-Navigation mit Parallax-Neigung und direktem Absprung in den CSV-Upload oder die Demo',
+      ],
+      en: [
+        '3D Scroll Experience: New interactive scrollytelling showcase on the start page with Three.js and GSAP',
+        '4 Scroll chapters: The private cryptographic vault (100% local), global live data mesh, 3D terminal analytics, and launchpad',
+        'Interactive chapter navigation with parallax tilt and instant jump to CSV upload or demo',
+      ],
+      zh: [
+        '3D 滚动体验：基于 Three.js 和 GSAP 的首页全新交互式滚动叙事展示',
+        '4 大滚动篇章：私密保险库（100% 本地）、全球实时行情网络、3D 终端深度分析及快速启动台',
+        '交互式章节导航，配合鼠标视差倾斜，可随时直接跳转至 CSV 上传或演示',
+      ],
+    },
+  },
   {
     version: 'v53',
     date: '2026-10-02',

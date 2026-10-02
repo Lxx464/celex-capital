@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, lazy, Suspense } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle } from 'lucide-react';
+import React, { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, Sparkles, ChevronDown } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
@@ -7,7 +7,7 @@ import { Button } from '@heroui/react';
 import { gsap, useGSAP } from '../lib/gsap';
 import FAQSection from '../components/FAQSection';
 
-const WireGlobe = lazy(() => import('../ui/WireGlobe'));
+const ScrollStory3D = lazy(() => import('../ui/ScrollStory3D'));
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
@@ -17,23 +17,60 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const inputRef = useRef(null);
   const rootRef = useRef(null);
 
-  // Start-page intro: the drop zone, actions and feature list rise in
-  // reading order once. Instant under prefers-reduced-motion (lib/gsap).
+  const step0Ref = useRef(null);
+  const step1Ref = useRef(null);
+  const step2Ref = useRef(null);
+  const step3Ref = useRef(null);
+
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
+
+  // Initial fade-in
   useGSAP(() => {
-    gsap.from('.s-import__zone, .s-import__actions > *, .s-import__note, .s-import__feature, .faq-item', {
-      opacity: 0, y: 8, duration: 0.24, stagger: 0.035, ease: 'power2.out', clearProps: 'all',
+    gsap.from('.s-import-story__nav, .s-import-story__step:first-child .s-import-story__card', {
+      opacity: 0, y: 12, duration: 0.35, stagger: 0.08, ease: 'power2.out', clearProps: 'all',
     });
   }, { scope: rootRef });
+
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState(-1);   // -1 = idle
   const [file, setFile] = useState(null);  // { name, size } of the file being parsed
-  const [error, setError] = useState(null); // translation key, shown under the drop zone
+  const [error, setError] = useState(null); // translation key
 
-  /**
-   * Progress reflects real work. The previous implementation advanced the
-   * four steps on fixed 350/750/1150/1500 ms timers regardless of how long
-   * parsing actually took, showing fake progress after the work was done.
-   */
+  // Scroll tracking on .app-shell__scroll
+  useEffect(() => {
+    const container = document.querySelector('.app-shell__scroll');
+    if (!container) return;
+
+    const onScroll = () => {
+      if (!rootRef.current) return;
+      const st = container.scrollTop;
+      const sh = container.scrollHeight - container.clientHeight;
+      if (sh <= 0) return;
+
+      // Progress normalized from 0.0 at top to 1.0 at step 4
+      const p = Math.min(1, Math.max(0, st / (sh * 0.72)));
+      setScrollProgress(p);
+
+      if (p < 0.25) setActiveStep(0);
+      else if (p < 0.52) setActiveStep(1);
+      else if (p < 0.78) setActiveStep(2);
+      else setActiveStep(3);
+    };
+
+    container.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => container.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToStep = index => {
+    const refs = [step0Ref, step1Ref, step2Ref, step3Ref];
+    const target = refs[index]?.current;
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const loadFile = useCallback(file => {
     const problem = validateImportFile(file);
     if (problem) { setError(problem); return; }
@@ -73,7 +110,6 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       } catch {}
       setStep(3);
 
-      // One frame so the final step paints before the screen swaps out.
       requestAnimationFrame(() => {
         setHoldings(parsed, stamp);
         setStep(-1);
@@ -101,81 +137,182 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
       />
 
-      <div
-        className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
-        onDragOver={e => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
-        onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
-      >
-        <Suspense fallback={null}><WireGlobe className="s-import__globe" /></Suspense>
+      {/* 3D Scrollytelling Showcase */}
+      <div className="s-import-story">
+        {/* Sticky 3D Canvas Stage */}
+        <div className="s-import-story__sticky-wrap">
+          <Suspense fallback={null}>
+            <ScrollStory3D progress={scrollProgress} />
+          </Suspense>
+        </div>
 
-        {dragging && (
-          <div className="s-import__overlay">
-            <FileUp size={32} strokeWidth={1.5} />
-            <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
+        {/* Sticky Chapter Navigator */}
+        <nav className="s-import-story__nav" aria-label="3D Story Navigation">
+          <div className="s-import-story__nav-pills">
+            <button
+              className={`s-import-story__nav-btn${activeStep === 0 ? ' is-active' : ''}`}
+              onClick={() => scrollToStep(0)}
+            >
+              01 Privacy
+            </button>
+            <button
+              className={`s-import-story__nav-btn${activeStep === 1 ? ' is-active' : ''}`}
+              onClick={() => scrollToStep(1)}
+            >
+              02 Live
+            </button>
+            <button
+              className={`s-import-story__nav-btn${activeStep === 2 ? ' is-active' : ''}`}
+              onClick={() => scrollToStep(2)}
+            >
+              03 Analytik
+            </button>
+            <button
+              className={`s-import-story__nav-btn${activeStep === 3 ? ' is-active' : ''}`}
+              onClick={() => scrollToStep(3)}
+            >
+              04 Start
+            </button>
           </div>
-        )}
 
-        {busy && (
-          <div className="s-import__overlay">
-            <span className="s-import__overlay-title">{t('processing_title')}</span>
-            {file && (
-              <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
-                <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
-                <div className="s-import__filecard-body">
-                  <span className="s-import__filecard-name">{file.name}</span>
-                  <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
-                  <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
-                </div>
+          <div className="s-import-story__quick-cta">
+            <Button variant="secondary" size="sm" onPress={onLoadDemo}>
+              <Play size={11} strokeWidth={2} />
+              <span>{t('demo_load')}</span>
+            </Button>
+            <Button variant="ghost" size="sm" onPress={() => scrollToStep(3)}>
+              <span>CSV</span>
+              <ChevronDown size={11} strokeWidth={2} />
+            </Button>
+          </div>
+        </nav>
+
+        {/* Chapter 1: The Cryptographic Vault */}
+        <section ref={step0Ref} className="s-import-story__step">
+          <div className="s-import-story__card">
+            <span className="s-import-story__eyebrow">{t('story_step_1_badge')}</span>
+            <h2 className="s-import-story__headline">{t('story_step_1_title')}</h2>
+            <p className="s-import-story__desc">{t('story_step_1_desc')}</p>
+            <div className="s-import-story__tags">
+              <span className="s-import-story__tag">{t('story_step_1_tag1')}</span>
+              <span className="s-import-story__tag">{t('story_step_1_tag2')}</span>
+              <span className="s-import-story__tag">{t('story_step_1_tag3')}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 2: Real-time Global Data Mesh */}
+        <section ref={step1Ref} className="s-import-story__step">
+          <div className="s-import-story__card">
+            <span className="s-import-story__eyebrow">{t('story_step_2_badge')}</span>
+            <h2 className="s-import-story__headline">{t('story_step_2_title')}</h2>
+            <p className="s-import-story__desc">{t('story_step_2_desc')}</p>
+            <div className="s-import-story__tags">
+              <span className="s-import-story__tag">{t('story_step_2_tag1')}</span>
+              <span className="s-import-story__tag">{t('story_step_2_tag2')}</span>
+              <span className="s-import-story__tag">{t('story_step_2_tag3')}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 3: 3D Terminal Analytics Assembly */}
+        <section ref={step2Ref} className="s-import-story__step">
+          <div className="s-import-story__card">
+            <span className="s-import-story__eyebrow">{t('story_step_3_badge')}</span>
+            <h2 className="s-import-story__headline">{t('story_step_3_title')}</h2>
+            <p className="s-import-story__desc">{t('story_step_3_desc')}</p>
+            <div className="s-import-story__tags">
+              <span className="s-import-story__tag">{t('story_step_3_tag1')}</span>
+              <span className="s-import-story__tag">{t('story_step_3_tag2')}</span>
+              <span className="s-import-story__tag">{t('story_step_3_tag3')}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 4: Terminal Launchpad & Drop Zone */}
+        <section ref={step3Ref} className="s-import-story__step s-import-story__step--final">
+          <div style={{ textAlign: 'center', marginBottom: 'var(--s-4)' }}>
+            <span className="s-import-story__eyebrow">{t('story_step_4_badge')}</span>
+            <h2 className="s-import-story__headline" style={{ marginTop: 'var(--s-2)' }}>{t('story_step_4_title')}</h2>
+            <p className="s-import-story__desc" style={{ maxWidth: '48ch', margin: 'var(--s-2) auto 0' }}>{t('story_step_4_desc')}</p>
+          </div>
+
+          <div
+            className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
+            onDragOver={e => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
+            onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
+          >
+            {dragging && (
+              <div className="s-import__overlay">
+                <FileUp size={32} strokeWidth={1.5} />
+                <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
               </div>
             )}
-            <ol className="s-import__steps">
-              {STEP_KEYS.map((key, i) => (
-                <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
-                  <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
-                  {t(key)}
-                </li>
-              ))}
-            </ol>
+
+            {busy && (
+              <div className="s-import__overlay">
+                <span className="s-import__overlay-title">{t('processing_title')}</span>
+                {file && (
+                  <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
+                    <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
+                    <div className="s-import__filecard-body">
+                      <span className="s-import__filecard-name">{file.name}</span>
+                      <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
+                      <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
+                    </div>
+                  </div>
+                )}
+                <ol className="s-import__steps">
+                  {STEP_KEYS.map((key, i) => (
+                    <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
+                      <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
+                      {t(key)}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
+            <span className="s-import__title">{t('upload_drop_title')}</span>
+            <span className="s-import__hint">
+              <strong>{t('supported_brokers')}</strong> {t('broker_list')}
+            </span>
           </div>
-        )}
 
-        <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
-        <span className="s-import__title">{t('upload_drop_title')}</span>
-        <span className="s-import__hint">
-          <strong>{t('supported_brokers')}</strong> {t('broker_list')}
-        </span>
+          <div className="s-import__actions">
+            <Button variant="primary" onPress={() => inputRef.current && inputRef.current.click()}>
+              <UploadCloud size={14} strokeWidth={2} />
+              {t('import_btn')}
+            </Button>
+            <Button variant="secondary" onPress={onLoadDemo}>
+              <Play size={13} strokeWidth={2} />
+              {t('demo_load')}
+            </Button>
+            <Button variant="ghost" onPress={onOpenGuide}>
+              {t('nav_guide')}
+            </Button>
+          </div>
+
+          {error && (
+            <p className="s-import__error" role="alert">
+              <AlertTriangle size={13} strokeWidth={2} />
+              {t(error)}
+            </p>
+          )}
+          <p className="s-import__note">{t('demo_hint')}</p>
+
+          <ul className="s-import__features">
+            {[1, 2, 3, 4, 5, 6].map(n => (
+              <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
+            ))}
+          </ul>
+
+          <FAQSection />
+        </section>
       </div>
-
-      <div className="s-import__actions">
-        <Button variant="primary" onPress={() => inputRef.current && inputRef.current.click()}>
-          <UploadCloud size={14} strokeWidth={2} />
-          {t('import_btn')}
-        </Button>
-        <Button variant="secondary" onPress={onLoadDemo}>
-          <Play size={13} strokeWidth={2} />
-          {t('demo_load')}
-        </Button>
-        <Button variant="ghost" onPress={onOpenGuide}>
-          {t('nav_guide')}
-        </Button>
-      </div>
-      {error && (
-        <p className="s-import__error" role="alert">
-          <AlertTriangle size={13} strokeWidth={2} />
-          {t(error)}
-        </p>
-      )}
-      <p className="s-import__note">{t('demo_hint')}</p>
-
-      <ul className="s-import__features">
-        {[1, 2, 3, 4, 5, 6].map(n => (
-          <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
-        ))}
-      </ul>
-
-      <FAQSection />
     </div>
   );
 }
