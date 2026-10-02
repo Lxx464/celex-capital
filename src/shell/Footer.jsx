@@ -11,6 +11,7 @@ import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/changelog';
 import { useInView } from '../hooks/useInView';
 import { gsap, useGSAP } from '../lib/gsap';
+import { REDUCED_MOTION } from '../lib/motion';
 
 const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));
 const WATERMARK = 'CELEX STRATEGY';
@@ -43,23 +44,49 @@ export default function Footer({
       }
       return Math.max(1, Math.round(bytes / 1024));
     } catch { return 0; }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [metrics.count, syncedAt]);
 
   const footerRef = useRef(null);
   const heroRef = useRef(null);
   const { inView, seen } = useInView(footerRef);
 
-  // One reveal the first time the footer scrolls near: copy rises in
-  // sequence, the watermark sets letter by letter. Motion carries the
-  // "you reached the end" moment; nothing loops.
+  // Scroll reveal: each footer band rises into place the moment it
+  // scrolls into view (not on load — the hero teaser already peeks above
+  // the fold, so a footer-wide trigger fired too early). Bands that are
+  // on screen at mount stay as they are. IntersectionObserver instead of
+  // ScrollTrigger: the scroller is .app-shell__scroll and its height
+  // changes with every screen, which IO handles without refreshes.
   useGSAP(() => {
-    if (!seen) return;
-    const tl = gsap.timeline({ defaults: { duration: 0.24, ease: 'power2.out' } });
-    tl.from('.cx-footer__hero-content > *, .cx-footer__hero-actions > *', { opacity: 0, y: 8, stagger: 0.05, clearProps: 'all' })
-      .from('.cx-footer__trust-badge, .cx-footer__col', { opacity: 0, y: 6, stagger: 0.03, clearProps: 'all' }, '-=0.1')
-      .from('.cx-footer__wm-char', { opacity: 0, yPercent: 40, stagger: 0.025, duration: 0.4, clearProps: 'all' }, '-=0.2');
-  }, { scope: footerRef, dependencies: [seen] });
+    if (REDUCED_MOTION || typeof IntersectionObserver === 'undefined') return;
+    const root = footerRef.current;
+    const bands = [
+      ['.cx-footer__hero', '.cx-footer__hero-content > *, .cx-footer__hero-actions > *', { y: 10 }],
+      ['.cx-footer__trust-strip', '.cx-footer__trust-badge', { y: 8 }],
+      ['.cx-footer__grid', '.cx-footer__col', { y: 14 }],
+      ['.cx-footer__watermark-wrap', '.cx-footer__wm-char', { yPercent: 60 }, { stagger: 0.03, duration: 0.5 }],
+      ['.cx-footer__bottom', '.cx-footer__bottom > *', { y: 8 }],
+    ];
+    const observers = [];
+    bands.forEach(([band, items, offset, timing = {}]) => {
+      const el = root.querySelector(band);
+      const targets = root.querySelectorAll(items);
+      if (!el || !targets.length || el.getBoundingClientRect().top < window.innerHeight) return;
+      gsap.set(targets, { opacity: 0, ...offset });
+      const io = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        gsap.to(targets, {
+          opacity: 1, y: 0, yPercent: 0,
+          duration: timing.duration ?? 0.4, stagger: timing.stagger ?? 0.06,
+          ease: 'power2.out', clearProps: 'all',
+        });
+      }, { threshold: 0.25 });
+      io.observe(el);
+      observers.push(io);
+    });
+    return () => observers.forEach(io => io.disconnect());
+  }, { scope: footerRef });
 
   useEffect(() => {
     const updateTeaserHeight = () => {
