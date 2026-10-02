@@ -219,6 +219,8 @@ everything to opacity. Exception: the live dot pulse (2s, opacity only).
 ## 9. Privacy
 
 `data-private` on every monetary value, quantity, masked id and chart axis.
+Brand marks (broker icons) are bundled line-art (`src/data/brokerIcons.js`,
+Arcticons, CC BY-SA 4.0, credited in the guide) — never fetched at runtime.
 An ancestor with `.privacy-on` blurs them (9px). Nothing reaches a third-party
 host: no CDN fonts, no favicon lookups, no external logos.
 `tests/screens.spec.js` asserts it.
