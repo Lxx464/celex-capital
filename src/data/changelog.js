@@ -10,18 +10,18 @@ export const CHANGELOG = [
     changes: {
       de: [
         '3D-Scroll-Experience: Neuer interaktiver Scrollytelling-Showcase auf der Startseite mit Three.js und GSAP',
-        '4 Stationen beim Scrollen: Der private Tresor (100 % lokal), weltweites Live-Kurs-Netzwerk, 3D-Terminal-Analytik und Launchpad',
-        'Interaktive Kapitel-Navigation mit Parallax-Neigung und direktem Absprung in den CSV-Upload oder die Demo',
+        '4 Stationen im Kameraflug: Privater Null-Wissen-Tresor (100 % lokal), weltweites Kursnetzwerk mit animierten Kapitalflüssen, 3D-Terminal-Analytik und Runway-Launchpad',
+        'Interaktive Kapitel-Steuerung mit reaktiver Maus-Neigung, Live-Telemetrie und nahtlosem CSV-Dropzone-Docking',
       ],
       en: [
         '3D Scroll Experience: New interactive scrollytelling showcase on the start page with Three.js and GSAP',
-        '4 Scroll chapters: The private cryptographic vault (100% local), global live data mesh, 3D terminal analytics, and launchpad',
-        'Interactive chapter navigation with parallax tilt and instant jump to CSV upload or demo',
+        '4 Fly-through chapters: Zero-knowledge cryptographic vault (100% local), global exchange mesh with animated capital flow arcs, 3D terminal analytics, and runway launchpad',
+        'Interactive chapter navigation with reactive mouse tilt, live telemetry, and seamless CSV dropzone docking',
       ],
       zh: [
         '3D 滚动体验：基于 Three.js 和 GSAP 的首页全新交互式滚动叙事展示',
-        '4 大滚动篇章：私密保险库（100% 本地）、全球实时行情网络、3D 终端深度分析及快速启动台',
-        '交互式章节导航，配合鼠标视差倾斜，可随时直接跳转至 CSV 上传或演示',
+        '4 大连续漫游篇章：零知识私密保险库（100% 本地）、带动态资本流动弧线的全球行情网络、3D 终端分析层级与跑道启动台',
+        '交互式章节导航，支持灵敏的鼠标视角倾斜、实时遥测数据显示及与 CSV 拖拽区的无缝停泊',
       ],
     },
   },

@@ -16,18 +16,20 @@
     width: 100%;
   }
 
+  /* Sticky 3D Canvas Stage */
   .s-import-story__sticky-wrap {
     position: sticky;
     top: var(--s-2);
     width: 100%;
-    height: 480px;
-    min-height: 420px;
+    height: 520px;
+    min-height: 440px;
     z-index: 1;
     pointer-events: none;
     border-radius: var(--r-lg);
-    background: radial-gradient(circle at 50% 50%, rgba(22, 22, 21, 0.45) 0%, rgba(10, 10, 9, 0) 70%);
+    background: radial-gradient(circle at 65% 50%, rgba(22, 22, 21, 0.4) 0%, rgba(10, 10, 9, 0) 72%);
   }
 
+  /* Floating Chapter Navigator */
   .s-import-story__nav {
     position: sticky;
     top: var(--s-3);
@@ -42,11 +44,10 @@
 
   .s-import-story__nav-pills {
     display: inline-flex;
-    background: rgba(15, 15, 14, 0.9);
+    background: var(--bg-panel);
     border: 1px solid var(--line-hard);
     padding: 3px 5px;
     border-radius: var(--r-full);
-    backdrop-filter: blur(8px);
   }
 
   .s-import-story__nav-btn {
@@ -77,10 +78,11 @@
     gap: var(--s-2);
   }
 
+  /* Chapter Steps */
   .s-import-story__step {
     position: relative;
     z-index: 2;
-    min-height: 72vh;
+    min-height: 75vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -90,34 +92,53 @@
 
   .s-import-story__step--final {
     min-height: auto;
-    padding-top: var(--s-8);
+    padding-top: var(--s-10);
   }
 
+  /* Story Cards (DS-v2: opaque surfaces, hairlines, no shadow, no glass) */
   .s-import-story__card {
-    max-width: 540px;
-    background: rgba(15, 15, 14, 0.94);
-    border: 1px solid var(--line-hard);
+    max-width: 480px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
     border-radius: var(--r-lg);
     padding: var(--s-6) var(--s-8);
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(12px);
-    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    transition: border-color var(--dur) var(--ease);
   }
 
   .s-import-story__step:hover .s-import-story__card {
-    border-color: var(--signal);
+    border-color: var(--line-hard);
+  }
+
+  .s-import-story__step.is-active .s-import-story__card {
+    border-color: var(--line-hard);
   }
 
   .s-import-story__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--signal);
     font-weight: var(--fw-medium);
+  }
+
+  .s-import-story__eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--up);
+    border-radius: var(--r-full);
+    animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
   }
 
   .s-import-story__headline {
@@ -138,6 +159,31 @@
     margin: 0;
   }
 
+  .s-import-story__telemetry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-2) var(--s-3);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    margin-top: var(--s-1);
+  }
+
+  .s-import-story__telemetry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .s-import-story__telemetry-val {
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+
   .s-import-story__tags {
     display: flex;
     flex-wrap: wrap;
@@ -155,20 +201,35 @@
     border-radius: var(--r-full);
   }
 
+  .s-import-story__scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: var(--s-2);
+  }
+
   @media (max-width: 768px) {
     .s-import-story__card {
       max-width: 100%;
       padding: var(--s-5);
     }
     .s-import-story__sticky-wrap {
-      height: 340px;
-      min-height: 300px;
+      height: 360px;
+      min-height: 320px;
+    }
+    .s-import-story__step {
+      min-height: 65vh;
     }
   }
 
   .s-import__file { display: none; }
 
-  /* Three.js line-art globe (ui/WireGlobe), bleeding off the right edge. */
+  /* Three.js line-art globe (ui/WireGlobe), bleeding off the right edge (legacy fallback) */
   .s-import__globe {
     position: absolute;
     top: 50%;
@@ -196,7 +257,7 @@
     border: 1px dashed var(--line-hard);
     border-radius: var(--r-lg);
     overflow: hidden;
-    isolation: isolate;   /* the globe sits behind the copy, above the fill */
+    isolation: isolate;
     transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
   }
   .s-import__zone:hover { border-color: var(--signal); background: var(--bg-raised); }

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, Sparkles, ChevronDown } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ChevronDown } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
@@ -25,10 +25,15 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeStep, setActiveStep] = useState(0);
 
-  // Initial fade-in
+  // Initial reveal animation
   useGSAP(() => {
     gsap.from('.s-import-story__nav, .s-import-story__step:first-child .s-import-story__card', {
-      opacity: 0, y: 12, duration: 0.35, stagger: 0.08, ease: 'power2.out', clearProps: 'all',
+      opacity: 0,
+      y: 12,
+      duration: 0.35,
+      stagger: 0.08,
+      ease: 'power2.out',
+      clearProps: 'all',
     });
   }, { scope: rootRef });
 
@@ -49,12 +54,12 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       if (sh <= 0) return;
 
       // Progress normalized from 0.0 at top to 1.0 at step 4
-      const p = Math.min(1, Math.max(0, st / (sh * 0.72)));
+      const p = Math.min(1, Math.max(0, st / (sh * 0.76)));
       setScrollProgress(p);
 
-      if (p < 0.25) setActiveStep(0);
-      else if (p < 0.52) setActiveStep(1);
-      else if (p < 0.78) setActiveStep(2);
+      if (p < 0.28) setActiveStep(0);
+      else if (p < 0.58) setActiveStep(1);
+      else if (p < 0.84) setActiveStep(2);
       else setActiveStep(3);
     };
 
@@ -137,7 +142,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
       />
 
-      {/* 3D Scrollytelling Showcase */}
+      {/* 3D Scrollytelling Stage */}
       <div className="s-import-story">
         {/* Sticky 3D Canvas Stage */}
         <div className="s-import-story__sticky-wrap">
@@ -153,25 +158,25 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
               className={`s-import-story__nav-btn${activeStep === 0 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(0)}
             >
-              01 Privacy
+              {t('story_step_1_nav')}
             </button>
             <button
               className={`s-import-story__nav-btn${activeStep === 1 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(1)}
             >
-              02 Live
+              {t('story_step_2_nav')}
             </button>
             <button
               className={`s-import-story__nav-btn${activeStep === 2 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(2)}
             >
-              03 Analytik
+              {t('story_step_3_nav')}
             </button>
             <button
               className={`s-import-story__nav-btn${activeStep === 3 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(3)}
             >
-              04 Start
+              {t('story_step_4_nav')}
             </button>
           </div>
 
@@ -181,32 +186,67 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
               <span>{t('demo_load')}</span>
             </Button>
             <Button variant="ghost" size="sm" onPress={() => scrollToStep(3)}>
-              <span>CSV</span>
+              <span>{t('story_quick_import')}</span>
               <ChevronDown size={11} strokeWidth={2} />
             </Button>
           </div>
         </nav>
 
-        {/* Chapter 1: The Cryptographic Vault */}
-        <section ref={step0Ref} className="s-import-story__step">
+        {/* Chapter 01: The Cryptographic Vault */}
+        <section ref={step0Ref} className={`s-import-story__step${activeStep === 0 ? ' is-active' : ''}`}>
           <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">{t('story_step_1_badge')}</span>
+            <span className="s-import-story__eyebrow">
+              <span className="s-import-story__eyebrow-dot" />
+              {t('story_step_1_badge')}
+            </span>
             <h2 className="s-import-story__headline">{t('story_step_1_title')}</h2>
             <p className="s-import-story__desc">{t('story_step_1_desc')}</p>
+
+            <div className="s-import-story__telemetry">
+              <div className="s-import-story__telemetry-row">
+                <span>{t('story_telemetry_storage')}</span>
+                <span className="s-import-story__telemetry-val">LOCALSTORAGE (CLIENT)</span>
+              </div>
+              <div className="s-import-story__telemetry-row">
+                <span>{t('story_telemetry_leakage')}</span>
+                <span className="s-import-story__telemetry-val">0.00 B // 100% PRIVATE</span>
+              </div>
+            </div>
+
             <div className="s-import-story__tags">
               <span className="s-import-story__tag">{t('story_step_1_tag1')}</span>
               <span className="s-import-story__tag">{t('story_step_1_tag2')}</span>
               <span className="s-import-story__tag">{t('story_step_1_tag3')}</span>
             </div>
+
+            <span className="s-import-story__scroll-hint">
+              <ChevronDown size={12} strokeWidth={2} />
+              {t('story_scroll_hint')}
+            </span>
           </div>
         </section>
 
-        {/* Chapter 2: Real-time Global Data Mesh */}
-        <section ref={step1Ref} className="s-import-story__step">
+        {/* Chapter 02: Real-time Multi-Exchange Liquidity Matrix */}
+        <section ref={step1Ref} className={`s-import-story__step${activeStep === 1 ? ' is-active' : ''}`}>
           <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">{t('story_step_2_badge')}</span>
+            <span className="s-import-story__eyebrow">
+              <span className="s-import-story__eyebrow-dot" />
+              {t('story_step_2_badge')}
+            </span>
             <h2 className="s-import-story__headline">{t('story_step_2_title')}</h2>
             <p className="s-import-story__desc">{t('story_step_2_desc')}</p>
+
+            <div className="s-import-story__telemetry">
+              <div className="s-import-story__telemetry-row">
+                <span>NODES</span>
+                <span className="s-import-story__telemetry-val">XETRA · NYSE · LSE · TSE · SIX</span>
+              </div>
+              <div className="s-import-story__telemetry-row">
+                <span>{t('story_telemetry_stream')}</span>
+                <span className="s-import-story__telemetry-val">SUB-SECOND / YAHOO FINANCE</span>
+              </div>
+            </div>
+
             <div className="s-import-story__tags">
               <span className="s-import-story__tag">{t('story_step_2_tag1')}</span>
               <span className="s-import-story__tag">{t('story_step_2_tag2')}</span>
@@ -215,12 +255,27 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           </div>
         </section>
 
-        {/* Chapter 3: 3D Terminal Analytics Assembly */}
-        <section ref={step2Ref} className="s-import-story__step">
+        {/* Chapter 03: 3D Terminal Analytics Assembly */}
+        <section ref={step2Ref} className={`s-import-story__step${activeStep === 2 ? ' is-active' : ''}`}>
           <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">{t('story_step_3_badge')}</span>
+            <span className="s-import-story__eyebrow">
+              <span className="s-import-story__eyebrow-dot" />
+              {t('story_step_3_badge')}
+            </span>
             <h2 className="s-import-story__headline">{t('story_step_3_title')}</h2>
             <p className="s-import-story__desc">{t('story_step_3_desc')}</p>
+
+            <div className="s-import-story__telemetry">
+              <div className="s-import-story__telemetry-row">
+                <span>{t('story_telemetry_math')}</span>
+                <span className="s-import-story__telemetry-val">TIME-WEIGHTED RETURN (TWR)</span>
+              </div>
+              <div className="s-import-story__telemetry-row">
+                <span>{t('story_telemetry_forecast')}</span>
+                <span className="s-import-story__telemetry-val">12-MONTH WATERFALL MATRIX</span>
+              </div>
+            </div>
+
             <div className="s-import-story__tags">
               <span className="s-import-story__tag">{t('story_step_3_tag1')}</span>
               <span className="s-import-story__tag">{t('story_step_3_tag2')}</span>
@@ -229,7 +284,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           </div>
         </section>
 
-        {/* Chapter 4: Terminal Launchpad & Drop Zone */}
+        {/* Chapter 04: Terminal Runway & Drop Zone */}
         <section ref={step3Ref} className="s-import-story__step s-import-story__step--final">
           <div style={{ textAlign: 'center', marginBottom: 'var(--s-4)' }}>
             <span className="s-import-story__eyebrow">{t('story_step_4_badge')}</span>
