@@ -9,19 +9,19 @@ export const CHANGELOG = [
     date: '2026-10-02',
     changes: {
       de: [
-        'Landing & Onboarding Overhaul: Klares, nutzerfreundliches Layout mit prominenter Hero-Sektion und Side-by-Side 3D-Showcase ohne Überlappungen',
+        'Themengetreue 3D-Finanzmodelle: Massiver 3D-Tresor mit Verschlussrad & Bullion-Coin (Datenschutz), 3D-Candlestick-Chart mit Moving Average & Ticker-Badges (NVDA, AAPL, MSFT), sowie 3D-Asset-Allokations-Donut mit 12-Monats-Dividenden-Wasserfall',
+        'Großzügige Typografie & Box-Freiräume: Karten und Telemetrie-Blöcke bieten dem Text jetzt komfortablen Raum zu den Rändern (36–40 px Innenabstand, entspannte Zeilenhöhen)',
         'Sofort lebendiger Demo-Modus: Vollständig gezeichnete historische Performance-Kurve und kompletter Dividenden-Ausschüttungskalender ohne Verzögerung oder Ladespinner',
-        'Stabilität & Performance: Fehlerfreie Zeitreihen-Visualisierung mit Benchmark-Vergleich und lückenloser DS-v2 Design-Präzision',
       ],
       en: [
-        'Landing & Onboarding Overhaul: Clean, user-friendly layout with prominent hero section above the fold and side-by-side 3D showcase free of overlap',
+        'Domain-accurate 3D Financial Visualizations: Heavy 3D bank vault with combination wheel & bullion coin (privacy), 3D candlestick trading chart with moving average ribbon & ticker badges (NVDA, AAPL, MSFT), and extruded 3D asset allocation donut with 12-month dividend waterfall',
+        'Generous Box Spacing & Typography: Cards and telemetry blocks now provide comfortable breathing room away from borders (36–40px padding, relaxed line heights)',
         'Instant Alive Demo Mode: Fully rendered historical performance curve and populated dividend distribution calendar without delays or spinners',
-        'Stability & Performance: Flawless time-series visualization with benchmark comparison and strict DS-v2 design fidelity',
       ],
       zh: [
-        '首页与入门大改版：清晰友好的全新布局，首屏突出展示主要操作，3D 画布与叙事卡片左右分栏，彻底杜绝重叠与遮挡',
+        '贴合主题的 3D 金融可视化：3D 保险库门与资产金币（隐私安全）、带均线与股票标签（NVDA、AAPL、MSFT）的 3D K线交易图表、立体资产配置环与 12 个月股息瀑布柱状图',
+        '宽裕的文本与盒子内边距：叙事卡片与遥测数据区留出充分呼吸空间（36–40px 内边距，舒适行高），杜绝文字贴边压迫感',
         '即开即用的演示模式：完整绘制的历史业绩曲线与股息分红日历，无需等待网络请求或加载指示器',
-        '稳定性与性能：修复时间序列图表渲染，支持基准对比，严格遵循 DS-v2 极简设计规范',
       ],
     },
   },
