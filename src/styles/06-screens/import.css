@@ -110,71 +110,24 @@
     border-color: var(--line-hard);
   }
 
-  /* ── 2. Side-by-Side 3D Scrollytelling Showcase ─────── */
-  .s-import-showcase {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-    gap: var(--s-10);
-    position: relative;
-    margin-top: var(--s-6);
-  }
-
-  .s-import-narrative {
+  /* ── 2. Three Core Pillars (Clean, Balanced Apple-Grade Grid) ── */
+  .s-import-pillars-section {
     display: flex;
     flex-direction: column;
-    gap: var(--s-16);
-    padding: var(--s-6) 0 var(--s-16);
+    gap: var(--s-6);
+    width: 100%;
+    margin-top: var(--s-4);
   }
 
-  .s-import-chapter {
+  .s-import-pillars-section__header {
+    text-align: center;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    min-height: 520px;
-    opacity: 0.45;
-    transition: opacity var(--dur) var(--ease);
-  }
-  .s-import-chapter.is-active {
-    opacity: 1;
-  }
-
-  .s-import-chapter__card {
-    background: var(--bg-panel);
-    border: 1px solid var(--line);
-    border-radius: var(--r-xl);
-    padding: 36px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-5);
-    max-width: 580px;
-    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
-    box-sizing: border-box;
-  }
-  .s-import-chapter.is-active .s-import-chapter__card {
-    border-color: var(--line-hard);
-  }
-
-  .s-import-chapter__index {
-    display: flex;
     align-items: center;
     gap: var(--s-2);
   }
 
-  .s-import-chapter__num {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--ls-label);
-    font-weight: var(--fw-medium);
-    color: var(--accent);
-  }
-
-  .s-import-chapter__line {
-    width: 24px;
-    height: 1px;
-    background: var(--line-hard);
-  }
-
-  .s-import-chapter__tag {
+  .s-import-pillars-section__badge {
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-label);
@@ -182,125 +135,141 @@
     color: var(--signal);
   }
 
-  .s-import-chapter__title {
+  .s-import-pillars-section__title {
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: 28px;
     font-weight: var(--fw-regular);
-    line-height: 1.25;
+    line-height: 1.2;
     letter-spacing: -0.015em;
     color: var(--ink-1);
     margin: 0;
   }
 
-  .s-import-chapter__desc {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--ink-2);
-    margin: 0;
-    max-width: 50ch;
+  .s-import-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    width: 100%;
   }
 
-  .s-import-chapter__telemetry {
+  .s-import-pillar-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 30px 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 20px 24px;
-    background: var(--bg-sunken);
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    margin-top: var(--s-2);
+    gap: var(--s-4);
     box-sizing: border-box;
+    transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .s-import-pillar-card:hover {
+    border-color: var(--line-hard);
+    transform: translateY(-2px);
   }
 
-  .s-import-chapter__telemetry-row {
+  .s-import-pillar-card__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    font-size: 13px;
-    line-height: 1.5;
+    gap: var(--s-2);
+  }
+
+  .s-import-pillar-card__index {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .s-import-pillar-card__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    font-weight: var(--fw-medium);
+    color: var(--accent);
+  }
+
+  .s-import-pillar-card__line {
+    width: 18px;
+    height: 1px;
+    background: var(--line-hard);
+  }
+
+  .s-import-pillar-card__badge {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+
+  .s-import-pillar-card__icon {
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .s-import-pillar-card__title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: var(--fw-regular);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink-1);
+    margin: 0;
+  }
+
+  .s-import-pillar-card__desc {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin: 0;
+    flex: 1;
+  }
+
+  .s-import-pillar-card__spec {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 18px;
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    margin-top: auto;
+    box-sizing: border-box;
+  }
+
+  .s-import-pillar-card__spec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 1.4;
     color: var(--ink-3);
   }
 
-  .s-import-chapter__telemetry-val {
+  .s-import-pillar-card__spec-val {
     color: var(--ink-1);
     font-weight: var(--fw-medium);
     text-align: right;
   }
 
-  .s-import-chapter__tags {
+  .s-import-pillar-card__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: var(--s-2);
+    gap: 8px;
+    margin-top: 2px;
   }
 
-  .s-import-chapter__pill {
+  .s-import-pillar-card__pill {
     font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-2);
+    font-size: 11px;
+    color: var(--ink-3);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
-    padding: 6px 14px;
+    padding: 4px 10px;
     border-radius: var(--r-full);
-  }
-
-  /* Sticky 3D Viewport on the Right */
-  .s-import-showcase__stage {
-    position: sticky;
-    top: var(--s-4);
-    height: 600px;
-    min-height: 540px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--line);
-    border-radius: var(--r-xl);
-    background: radial-gradient(circle at 50% 45%, rgba(22, 22, 20, 0.75) 0%, rgba(10, 10, 9, 0.95) 100%);
-    overflow: hidden;
-  }
-
-  .s-import-showcase__canvas-box {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: auto;
-  }
-
-  .s-import-showcase__hud {
-    position: absolute;
-    right: var(--s-4);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    pointer-events: auto;
-    z-index: 10;
-  }
-
-  .s-import-showcase__hud-btn {
-    border: 1px solid var(--line);
-    background: var(--bg-panel);
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    padding: 6px 14px;
-    border-radius: var(--r-full);
-    cursor: pointer;
-    transition: all var(--dur-fast);
-  }
-  .s-import-showcase__hud-btn:hover {
-    color: var(--ink-1);
-    border-color: var(--line-hard);
-  }
-  .s-import-showcase__hud-btn.is-active {
-    background: var(--accent);
-    color: var(--ink-on-accent);
-    border-color: var(--accent);
-    font-weight: var(--fw-medium);
   }
 
   /* ── 3. Terminal Dock & Drop Zone ───────────────────── */
@@ -524,23 +493,9 @@
   @media (max-width: 899px) {
     .s-import { padding-top: var(--s-2); gap: var(--s-8); }
     .s-import-hero__title { font-size: 32px; }
-    .s-import-showcase {
+    .s-import-pillars {
       grid-template-columns: 1fr;
       gap: var(--s-4);
-    }
-    .s-import-showcase__stage {
-      position: sticky;
-      top: 0;
-      height: 280px;
-      min-height: 240px;
-      z-index: 5;
-    }
-    .s-import-chapter {
-      min-height: 360px;
-      opacity: 1;
-    }
-    .s-import-showcase__hud {
-      display: none;
     }
     .s-import__features {
       grid-template-columns: minmax(0, 1fr);

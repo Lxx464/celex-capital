@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '59';
+export const APP_VERSION = '60';
 
 export const CHANGELOG = [
+  {
+    version: 'v60',
+    date: '2026-10-03',
+    changes: {
+      de: [
+        'Radikal aufgeräumte Landingpage nach Apple- & Linear-Vorbild: Vollständige Entfernung unruhiger 3D-WebGL-Animationen zugunsten eines fokussierten, blitzschnellen und seriösen Finanzterminals',
+        'Direkt erreichbare Terminal-Dropzone: CSV-Import und Demo-Start sind sofort im Blickfeld platziert, ganz ohne langwieriges Scrollen',
+        'Prägnante Kernprinzipien ohne Klammerzusätze: Drei übersichtliche Säulen (Datenschutz, Live-Kurse, Auswertungen) mit direkter, schnörkelloser Typografie ohne überflüssige Füllwörter',
+        'Maximale Lade- & Scroll-Performance: Drastische Reduzierung des initialen JavaScript-Bundles und vollständige Beseitigung von GPU-Laufzeitlast auf Laptops und Mobilgeräten',
+      ],
+      en: [
+        'Streamlined Apple- & Linear-Grade Landing Experience: Removed abstract 3D WebGL animations in favor of a fast, distraction-free, and professional financial terminal',
+        'Instantly Accessible Terminal Dropzone: CSV drop and interactive demo actions are now directly accessible above the fold without endless scrolling',
+        'Crisp Core Principles Without Parentheses Clutter: Three balanced cards (Privacy, Real-Time Markets, Analytics) with direct, confident specifications and zero marketing filler',
+        'Instant Load & Battery-Friendly Scrolling: Drastically decreased initial JavaScript payload and zero continuous GPU draw on laptops and mobile devices',
+      ],
+      zh: [
+        '极致简练的 Apple 与 Linear 风格产品首页：彻底移除晦涩冗余的 3D WebGL 动画，打造专注于投资数据的高效极简金融工作台',
+        '触手可及的终端导入中心：CSV 拖拽与演示 Demo 入口置于首屏核心位置，无需繁琐冗长的滚动查找',
+        '清晰干练的核心特性看板：三大核心支柱（纯本地隐私、实时行情、深度分析）采用直观干脆的指标展示，彻底去除括号与多余修饰词',
+        '极速秒开与零 GPU 负载：大幅精简首屏 JavaScript 打包体积，消除笔记本电脑与移动端设备的显卡功耗与卡顿',
+      ],
+    },
+  },
   {
     version: 'v59',
     date: '2026-10-03',
