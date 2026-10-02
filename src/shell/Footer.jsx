@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import {
   Sparkles, BookOpen, ArrowUp, ShieldCheck, Lock,
   Eye, EyeOff,
@@ -9,6 +9,11 @@ import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/changelog';
+import { useInView } from '../hooks/useInView';
+import { gsap, useGSAP } from '../lib/gsap';
+
+const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));
+const WATERMARK = 'CELEX STRATEGY';
 
 export default function Footer({
   currentScreen,
@@ -43,6 +48,18 @@ export default function Footer({
 
   const footerRef = useRef(null);
   const heroRef = useRef(null);
+  const { inView, seen } = useInView(footerRef);
+
+  // One reveal the first time the footer scrolls near: copy rises in
+  // sequence, the watermark sets letter by letter. Motion carries the
+  // "you reached the end" moment; nothing loops.
+  useGSAP(() => {
+    if (!seen) return;
+    const tl = gsap.timeline({ defaults: { duration: 0.24, ease: 'power2.out' } });
+    tl.from('.cx-footer__hero-content > *, .cx-footer__hero-actions > *', { opacity: 0, y: 8, stagger: 0.05, clearProps: 'all' })
+      .from('.cx-footer__trust-badge, .cx-footer__col', { opacity: 0, y: 6, stagger: 0.03, clearProps: 'all' }, '-=0.1')
+      .from('.cx-footer__wm-char', { opacity: 0, yPercent: 40, stagger: 0.025, duration: 0.4, clearProps: 'all' }, '-=0.2');
+  }, { scope: footerRef, dependencies: [seen] });
 
   useEffect(() => {
     const updateTeaserHeight = () => {
@@ -305,7 +322,16 @@ export default function Footer({
 
         {/* Agiloft Inspired: Atmospheric Ghost Typography Watermark */}
         <div className="cx-footer__watermark-wrap" aria-hidden="true">
-          <span className="cx-footer__watermark">CELEX STRATEGY</span>
+          {seen && (
+            <Suspense fallback={null}>
+              <MarketTerrain className="cx-footer__terrain" active={inView} />
+            </Suspense>
+          )}
+          <span className="cx-footer__watermark">
+            {[...WATERMARK].map((ch, i) => (
+              <span key={i} className="cx-footer__wm-char">{ch === ' ' ? '\u00A0' : ch}</span>
+            ))}
+          </span>
         </div>
 
         {/* Bottom Metadata & Quick Nav Row */}

@@ -300,6 +300,16 @@
     user-select: none;
   }
 
+  /* Three.js ridge lines (ui/MarketTerrain) behind the watermark. */
+  .cx-footer__watermark-wrap { isolation: isolate; min-height: 160px; }
+  .cx-footer__terrain {
+    position: absolute;
+    inset: -40px 0 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .cx-footer__wm-char { display: inline-block; }
+
   .cx-footer__watermark {
     font-family: var(--font-display);
     font-size: clamp(48px, 10vw, 104px);

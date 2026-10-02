@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '50';
+export const APP_VERSION = '51';
 
 export const CHANGELOG = [
+  {
+    version: 'v51',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Startseite: größerer 3D-Globus mit den wichtigsten Börsen – gerade geöffnete Handelsplätze sind violett markiert, der Globus neigt sich mit der Maus',
+        'Startseite: Upload-Fläche, Aktionen und Funktionsliste bauen sich beim Öffnen nacheinander auf',
+        'Footer: bewegte 3D-Linienlandschaft aus Kursverläufen hinter dem Schriftzug; Inhalte und Schriftzug erscheinen beim Hinscrollen',
+      ],
+      en: [
+        'Start page: larger 3D globe with the major exchanges – markets open right now are marked in violet, and the globe leans with your pointer',
+        'Start page: drop zone, actions and feature list build up in sequence on load',
+        'Footer: moving 3D landscape of price curves behind the wordmark; content and wordmark reveal as you scroll down',
+      ],
+      zh: [
+        '首页：更大的 3D 地球，标注全球主要交易所——当前开市的交易所以紫色标记，地球随鼠标轻微倾斜',
+        '首页：上传区、操作按钮与功能列表在打开时依次呈现',
+        '页脚：品牌字样后方新增动态 3D 行情曲线景观；滚动到页脚时内容与字样依次显现',
+      ],
+    },
+  },
   {
     version: 'v50',
     date: '2026-10-02',
