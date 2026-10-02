@@ -4,6 +4,8 @@ import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/market';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
+import { getDemoHistoryData } from '../data/demoData';
+import { isDemoPath } from '../hooks/useRoute';
 
 // The one-year label is the only one that differs by language.
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
@@ -48,10 +50,21 @@ export default function PerformanceChart({ holdings, embedded = false }) {
   const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
+  const isDemo = useMemo(() => {
+    return (typeof window !== 'undefined' && isDemoPath(window.location.pathname)) ||
+      (holdings && holdings.some(h => h.isin === 'IE00B4L5Y983'));
+  }, [holdings]);
+
   const [range, setRange] = useState('3mo');
-  const [data, setData] = useState([]);
+  const [data, setData] = useState(() => {
+    if (isDemo && holdings && holdings.length) {
+      const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
+      return getDemoHistoryData('3mo', totalVal);
+    }
+    return [];
+  });
   const [loading, setLoading] = useState(false);
-  const [coverage, setCoverage] = useState(0);
+  const [coverage, setCoverage] = useState(isDemo ? 100 : 0);
 
   const [selectedBenchmark, setSelectedBenchmark] = useState('none');
   const [benchmarkData, setBenchmarkData] = useState([]);
@@ -66,17 +79,24 @@ export default function PerformanceChart({ holdings, embedded = false }) {
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
+    if (isDemo) {
+      const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
+      setData(getDemoHistoryData(range, totalVal));
+      setCoverage(100);
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
     fetchPortfolioHistory(holdings, range).then(pts => {
       if (!alive) return;
-      setData(pts);
+      setData(pts || []);
       const syms = holdings.filter(h => localStorage.getItem('isin_' + (h.isin || h.name))).length;
       setCoverage(Math.round(100 * syms / holdings.length));
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range]);
+  }, [holdings, range, isDemo]);
 
   useEffect(() => {
     if (selectedBenchmark === 'none') {

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ChevronDown } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
@@ -20,16 +20,16 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const step0Ref = useRef(null);
   const step1Ref = useRef(null);
   const step2Ref = useRef(null);
-  const step3Ref = useRef(null);
+  const dockRef = useRef(null);
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeStep, setActiveStep] = useState(0);
 
   // Initial reveal animation
   useGSAP(() => {
-    gsap.from('.s-import-story__nav, .s-import-story__step:first-child .s-import-story__card', {
+    gsap.from('.s-import-hero, .s-import-chapter:first-child .s-import-chapter__card', {
       opacity: 0,
-      y: 12,
+      y: 14,
       duration: 0.35,
       stagger: 0.08,
       ease: 'power2.out',
@@ -39,7 +39,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState(-1);   // -1 = idle
-  const [file, setFile] = useState(null);  // { name, size } of the file being parsed
+  const [file, setFile] = useState(null);  // { name, size }
   const [error, setError] = useState(null); // translation key
 
   // Scroll tracking on .app-shell__scroll
@@ -53,14 +53,13 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       const sh = container.scrollHeight - container.clientHeight;
       if (sh <= 0) return;
 
-      // Progress normalized from 0.0 at top to 1.0 at step 4
-      const p = Math.min(1, Math.max(0, st / (sh * 0.76)));
+      // Progress normalized from 0.0 at top to 1.0 at dock
+      const p = Math.min(1, Math.max(0, st / (sh * 0.72)));
       setScrollProgress(p);
 
       if (p < 0.28) setActiveStep(0);
-      else if (p < 0.58) setActiveStep(1);
-      else if (p < 0.84) setActiveStep(2);
-      else setActiveStep(3);
+      else if (p < 0.62) setActiveStep(1);
+      else setActiveStep(2);
     };
 
     container.addEventListener('scroll', onScroll, { passive: true });
@@ -69,10 +68,16 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   }, []);
 
   const scrollToStep = index => {
-    const refs = [step0Ref, step1Ref, step2Ref, step3Ref];
+    const refs = [step0Ref, step1Ref, step2Ref, dockRef];
     const target = refs[index]?.current;
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const scrollToDropzone = () => {
+    if (dockRef.current) {
+      dockRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -142,232 +147,251 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
       />
 
-      {/* 3D Scrollytelling Stage */}
-      <div className="s-import-story">
-        {/* Sticky 3D Canvas Stage */}
-        <div className="s-import-story__sticky-wrap">
-          <Suspense fallback={null}>
-            <ScrollStory3D progress={scrollProgress} />
-          </Suspense>
+      {/* ── 1. Hero Section (Clear, Authoritative, Action-Driven) ── */}
+      <header className="s-import-hero">
+        <div className="s-import-hero__badge">
+          <span className="s-import-hero__dot" />
+          <span>{t('privacy_promise')}</span>
+        </div>
+        <h1 className="s-import-hero__title">
+          {t('hero_headline')}
+        </h1>
+        <p className="s-import-hero__sub">
+          {t('hero_sub')}
+        </p>
+
+        <div className="s-import-hero__actions">
+          <Button variant="primary" size="lg" onPress={onLoadDemo}>
+            <Play size={14} strokeWidth={2} />
+            <span>{t('demo_load')}</span>
+          </Button>
+          <Button variant="secondary" size="lg" onPress={scrollToDropzone}>
+            <UploadCloud size={14} strokeWidth={2} />
+            <span>{t('import_btn')}</span>
+          </Button>
+          <Button variant="ghost" size="lg" onPress={onOpenGuide}>
+            <span>{t('nav_guide')}</span>
+          </Button>
         </div>
 
-        {/* Sticky Chapter Navigator */}
-        <nav className="s-import-story__nav" aria-label="3D Story Navigation">
-          <div className="s-import-story__nav-pills">
+        <div className="s-import-hero__brokers">
+          <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
+          {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
+            <span key={b} className="s-import-hero__broker-pill">{b}</span>
+          ))}
+        </div>
+      </header>
+
+      {/* ── 2. Side-by-Side 3D Scrollytelling Showcase ── */}
+      <section className="s-import-showcase">
+        {/* Left Column: Sequential Narrative Chapters */}
+        <div className="s-import-narrative">
+          {/* Chapter 01: Vault */}
+          <div ref={step0Ref} className={`s-import-chapter${activeStep === 0 ? ' is-active' : ''}`}>
+            <div className="s-import-chapter__card">
+              <div className="s-import-chapter__index">
+                <span className="s-import-chapter__num">01</span>
+                <span className="s-import-chapter__line" />
+                <span className="s-import-chapter__tag">{t('story_step_1_badge')}</span>
+              </div>
+              <h2 className="s-import-chapter__title">{t('story_step_1_title')}</h2>
+              <p className="s-import-chapter__desc">{t('story_step_1_desc')}</p>
+
+              <div className="s-import-chapter__telemetry">
+                <div className="s-import-chapter__telemetry-row">
+                  <span>{t('story_telemetry_storage')}</span>
+                  <span className="s-import-chapter__telemetry-val">LOCALSTORAGE (CLIENT)</span>
+                </div>
+                <div className="s-import-chapter__telemetry-row">
+                  <span>{t('story_telemetry_leakage')}</span>
+                  <span className="s-import-chapter__telemetry-val">0.00 B // 100% AIR-GAPPED</span>
+                </div>
+              </div>
+
+              <div className="s-import-chapter__tags">
+                <span className="s-import-chapter__pill">{t('story_step_1_tag1')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_1_tag2')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_1_tag3')}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Chapter 02: Multi-Exchange Liquidity Mesh */}
+          <div ref={step1Ref} className={`s-import-chapter${activeStep === 1 ? ' is-active' : ''}`}>
+            <div className="s-import-chapter__card">
+              <div className="s-import-chapter__index">
+                <span className="s-import-chapter__num">02</span>
+                <span className="s-import-chapter__line" />
+                <span className="s-import-chapter__tag">{t('story_step_2_badge')}</span>
+              </div>
+              <h2 className="s-import-chapter__title">{t('story_step_2_title')}</h2>
+              <p className="s-import-chapter__desc">{t('story_step_2_desc')}</p>
+
+              <div className="s-import-chapter__telemetry">
+                <div className="s-import-chapter__telemetry-row">
+                  <span>ACTIVE NODES</span>
+                  <span className="s-import-chapter__telemetry-val">XETRA · NYSE · LSE · TSE · SIX</span>
+                </div>
+                <div className="s-import-chapter__telemetry-row">
+                  <span>{t('story_telemetry_stream')}</span>
+                  <span className="s-import-chapter__telemetry-val">SUB-SECOND QUOTE STREAM</span>
+                </div>
+              </div>
+
+              <div className="s-import-chapter__tags">
+                <span className="s-import-chapter__pill">{t('story_step_2_tag1')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_2_tag2')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_2_tag3')}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Chapter 03: 3D Terminal Analytics Assembly */}
+          <div ref={step2Ref} className={`s-import-chapter${activeStep === 2 ? ' is-active' : ''}`}>
+            <div className="s-import-chapter__card">
+              <div className="s-import-chapter__index">
+                <span className="s-import-chapter__num">03</span>
+                <span className="s-import-chapter__line" />
+                <span className="s-import-chapter__tag">{t('story_step_3_badge')}</span>
+              </div>
+              <h2 className="s-import-chapter__title">{t('story_step_3_title')}</h2>
+              <p className="s-import-chapter__desc">{t('story_step_3_desc')}</p>
+
+              <div className="s-import-chapter__telemetry">
+                <div className="s-import-chapter__telemetry-row">
+                  <span>{t('story_telemetry_math')}</span>
+                  <span className="s-import-chapter__telemetry-val">TIME-WEIGHTED RETURN (TWR)</span>
+                </div>
+                <div className="s-import-chapter__telemetry-row">
+                  <span>{t('story_telemetry_forecast')}</span>
+                  <span className="s-import-chapter__telemetry-val">12-MONTH WATERFALL</span>
+                </div>
+              </div>
+
+              <div className="s-import-chapter__tags">
+                <span className="s-import-chapter__pill">{t('story_step_3_tag1')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_3_tag2')}</span>
+                <span className="s-import-chapter__pill">{t('story_step_3_tag3')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Sticky 3D Canvas Stage */}
+        <div className="s-import-showcase__stage">
+          <div className="s-import-showcase__canvas-box">
+            <Suspense fallback={null}>
+              <ScrollStory3D progress={scrollProgress} />
+            </Suspense>
+          </div>
+
+          {/* Floating Stage Controls */}
+          <div className="s-import-showcase__hud" aria-label="Showcase Controls">
             <button
-              className={`s-import-story__nav-btn${activeStep === 0 ? ' is-active' : ''}`}
+              className={`s-import-showcase__hud-btn${activeStep === 0 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(0)}
             >
-              {t('story_step_1_nav')}
+              01
             </button>
             <button
-              className={`s-import-story__nav-btn${activeStep === 1 ? ' is-active' : ''}`}
+              className={`s-import-showcase__hud-btn${activeStep === 1 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(1)}
             >
-              {t('story_step_2_nav')}
+              02
             </button>
             <button
-              className={`s-import-story__nav-btn${activeStep === 2 ? ' is-active' : ''}`}
+              className={`s-import-showcase__hud-btn${activeStep === 2 ? ' is-active' : ''}`}
               onClick={() => scrollToStep(2)}
             >
-              {t('story_step_3_nav')}
-            </button>
-            <button
-              className={`s-import-story__nav-btn${activeStep === 3 ? ' is-active' : ''}`}
-              onClick={() => scrollToStep(3)}
-            >
-              {t('story_step_4_nav')}
+              03
             </button>
           </div>
+        </div>
+      </section>
 
-          <div className="s-import-story__quick-cta">
-            <Button variant="secondary" size="sm" onPress={onLoadDemo}>
-              <Play size={11} strokeWidth={2} />
-              <span>{t('demo_load')}</span>
-            </Button>
-            <Button variant="ghost" size="sm" onPress={() => scrollToStep(3)}>
-              <span>{t('story_quick_import')}</span>
-              <ChevronDown size={11} strokeWidth={2} />
-            </Button>
-          </div>
-        </nav>
+      {/* ── 3. Terminal Dock & Drop Zone ── */}
+      <section ref={dockRef} className="s-import-dock">
+        <div className="s-import-dock__header">
+          <span className="s-import-dock__badge">{t('story_step_4_badge')}</span>
+          <h2 className="s-import-dock__title">{t('story_step_4_title')}</h2>
+          <p className="s-import-dock__desc">{t('story_step_4_desc')}</p>
+        </div>
 
-        {/* Chapter 01: The Cryptographic Vault */}
-        <section ref={step0Ref} className={`s-import-story__step${activeStep === 0 ? ' is-active' : ''}`}>
-          <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">
-              <span className="s-import-story__eyebrow-dot" />
-              {t('story_step_1_badge')}
-            </span>
-            <h2 className="s-import-story__headline">{t('story_step_1_title')}</h2>
-            <p className="s-import-story__desc">{t('story_step_1_desc')}</p>
-
-            <div className="s-import-story__telemetry">
-              <div className="s-import-story__telemetry-row">
-                <span>{t('story_telemetry_storage')}</span>
-                <span className="s-import-story__telemetry-val">LOCALSTORAGE (CLIENT)</span>
-              </div>
-              <div className="s-import-story__telemetry-row">
-                <span>{t('story_telemetry_leakage')}</span>
-                <span className="s-import-story__telemetry-val">0.00 B // 100% PRIVATE</span>
-              </div>
+        <div
+          className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
+          onDragOver={e => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
+          onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
+        >
+          {dragging && (
+            <div className="s-import__overlay">
+              <FileUp size={32} strokeWidth={1.5} />
+              <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
             </div>
-
-            <div className="s-import-story__tags">
-              <span className="s-import-story__tag">{t('story_step_1_tag1')}</span>
-              <span className="s-import-story__tag">{t('story_step_1_tag2')}</span>
-              <span className="s-import-story__tag">{t('story_step_1_tag3')}</span>
-            </div>
-
-            <span className="s-import-story__scroll-hint">
-              <ChevronDown size={12} strokeWidth={2} />
-              {t('story_scroll_hint')}
-            </span>
-          </div>
-        </section>
-
-        {/* Chapter 02: Real-time Multi-Exchange Liquidity Matrix */}
-        <section ref={step1Ref} className={`s-import-story__step${activeStep === 1 ? ' is-active' : ''}`}>
-          <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">
-              <span className="s-import-story__eyebrow-dot" />
-              {t('story_step_2_badge')}
-            </span>
-            <h2 className="s-import-story__headline">{t('story_step_2_title')}</h2>
-            <p className="s-import-story__desc">{t('story_step_2_desc')}</p>
-
-            <div className="s-import-story__telemetry">
-              <div className="s-import-story__telemetry-row">
-                <span>NODES</span>
-                <span className="s-import-story__telemetry-val">XETRA · NYSE · LSE · TSE · SIX</span>
-              </div>
-              <div className="s-import-story__telemetry-row">
-                <span>{t('story_telemetry_stream')}</span>
-                <span className="s-import-story__telemetry-val">SUB-SECOND / YAHOO FINANCE</span>
-              </div>
-            </div>
-
-            <div className="s-import-story__tags">
-              <span className="s-import-story__tag">{t('story_step_2_tag1')}</span>
-              <span className="s-import-story__tag">{t('story_step_2_tag2')}</span>
-              <span className="s-import-story__tag">{t('story_step_2_tag3')}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Chapter 03: 3D Terminal Analytics Assembly */}
-        <section ref={step2Ref} className={`s-import-story__step${activeStep === 2 ? ' is-active' : ''}`}>
-          <div className="s-import-story__card">
-            <span className="s-import-story__eyebrow">
-              <span className="s-import-story__eyebrow-dot" />
-              {t('story_step_3_badge')}
-            </span>
-            <h2 className="s-import-story__headline">{t('story_step_3_title')}</h2>
-            <p className="s-import-story__desc">{t('story_step_3_desc')}</p>
-
-            <div className="s-import-story__telemetry">
-              <div className="s-import-story__telemetry-row">
-                <span>{t('story_telemetry_math')}</span>
-                <span className="s-import-story__telemetry-val">TIME-WEIGHTED RETURN (TWR)</span>
-              </div>
-              <div className="s-import-story__telemetry-row">
-                <span>{t('story_telemetry_forecast')}</span>
-                <span className="s-import-story__telemetry-val">12-MONTH WATERFALL MATRIX</span>
-              </div>
-            </div>
-
-            <div className="s-import-story__tags">
-              <span className="s-import-story__tag">{t('story_step_3_tag1')}</span>
-              <span className="s-import-story__tag">{t('story_step_3_tag2')}</span>
-              <span className="s-import-story__tag">{t('story_step_3_tag3')}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Chapter 04: Terminal Runway & Drop Zone */}
-        <section ref={step3Ref} className="s-import-story__step s-import-story__step--final">
-          <div style={{ textAlign: 'center', marginBottom: 'var(--s-4)' }}>
-            <span className="s-import-story__eyebrow">{t('story_step_4_badge')}</span>
-            <h2 className="s-import-story__headline" style={{ marginTop: 'var(--s-2)' }}>{t('story_step_4_title')}</h2>
-            <p className="s-import-story__desc" style={{ maxWidth: '48ch', margin: 'var(--s-2) auto 0' }}>{t('story_step_4_desc')}</p>
-          </div>
-
-          <div
-            className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
-            onDragOver={e => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
-            onClick={() => { if (!busy) inputRef.current && inputRef.current.click(); }}
-          >
-            {dragging && (
-              <div className="s-import__overlay">
-                <FileUp size={32} strokeWidth={1.5} />
-                <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
-              </div>
-            )}
-
-            {busy && (
-              <div className="s-import__overlay">
-                <span className="s-import__overlay-title">{t('processing_title')}</span>
-                {file && (
-                  <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
-                    <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
-                    <div className="s-import__filecard-body">
-                      <span className="s-import__filecard-name">{file.name}</span>
-                      <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
-                      <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
-                    </div>
-                  </div>
-                )}
-                <ol className="s-import__steps">
-                  {STEP_KEYS.map((key, i) => (
-                    <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
-                      <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
-                      {t(key)}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-
-            <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
-            <span className="s-import__title">{t('upload_drop_title')}</span>
-            <span className="s-import__hint">
-              <strong>{t('supported_brokers')}</strong> {t('broker_list')}
-            </span>
-          </div>
-
-          <div className="s-import__actions">
-            <Button variant="primary" onPress={() => inputRef.current && inputRef.current.click()}>
-              <UploadCloud size={14} strokeWidth={2} />
-              {t('import_btn')}
-            </Button>
-            <Button variant="secondary" onPress={onLoadDemo}>
-              <Play size={13} strokeWidth={2} />
-              {t('demo_load')}
-            </Button>
-            <Button variant="ghost" onPress={onOpenGuide}>
-              {t('nav_guide')}
-            </Button>
-          </div>
-
-          {error && (
-            <p className="s-import__error" role="alert">
-              <AlertTriangle size={13} strokeWidth={2} />
-              {t(error)}
-            </p>
           )}
-          <p className="s-import__note">{t('demo_hint')}</p>
 
-          <ul className="s-import__features">
-            {[1, 2, 3, 4, 5, 6].map(n => (
-              <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
-            ))}
-          </ul>
+          {busy && (
+            <div className="s-import__overlay">
+              <span className="s-import__overlay-title">{t('processing_title')}</span>
+              {file && (
+                <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
+                  <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
+                  <div className="s-import__filecard-body">
+                    <span className="s-import__filecard-name">{file.name}</span>
+                    <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
+                    <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
+                  </div>
+                </div>
+              )}
+              <ol className="s-import__steps">
+                {STEP_KEYS.map((key, i) => (
+                  <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
+                    <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
+                    {t(key)}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
 
-          <FAQSection />
-        </section>
-      </div>
+          <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
+          <span className="s-import__title">{t('upload_drop_title')}</span>
+          <span className="s-import__hint">
+            <strong>{t('supported_brokers')}</strong> {t('broker_list')}
+          </span>
+        </div>
+
+        <div className="s-import__actions">
+          <Button variant="primary" onPress={() => inputRef.current && inputRef.current.click()}>
+            <UploadCloud size={14} strokeWidth={2} />
+            {t('import_btn')}
+          </Button>
+          <Button variant="secondary" onPress={onLoadDemo}>
+            <Play size={13} strokeWidth={2} />
+            {t('demo_load')}
+          </Button>
+          <Button variant="ghost" onPress={onOpenGuide}>
+            {t('nav_guide')}
+          </Button>
+        </div>
+
+        {error && (
+          <p className="s-import__error" role="alert">
+            <AlertTriangle size={13} strokeWidth={2} />
+            {t(error)}
+          </p>
+        )}
+        <p className="s-import__note">{t('demo_hint')}</p>
+
+        <ul className="s-import__features">
+          {[1, 2, 3, 4, 5, 6].map(n => (
+            <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
+          ))}
+        </ul>
+
+        <FAQSection />
+      </section>
     </div>
   );
 }

@@ -1,17 +1,29 @@
 import { useState, useEffect, useMemo } from 'react';
 import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
 import { safe } from '../lib/utils';
+import { DEMO_DIVIDENDS } from '../data/demoData';
+import { isDemoPath } from '../hooks/useRoute';
 
 /**
  * Dividend history, yields and the projected monthly distribution.
  * Lifted out of DividendenTab so the screen only renders.
  */
 export function useDividends(holdings) {
-  const [divData, setDivData] = useState([]);
+  const isDemo = useMemo(() => {
+    return (typeof window !== 'undefined' && isDemoPath(window.location.pathname)) ||
+      (holdings && holdings.some(h => h.isin === 'IE00B4L5Y983'));
+  }, [holdings]);
+
+  const [divData, setDivData] = useState(() => (isDemo ? DEMO_DIVIDENDS : []));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
+    if (isDemo) {
+      setDivData(DEMO_DIVIDENDS);
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
     (async () => {
@@ -43,11 +55,17 @@ export function useDividends(holdings) {
         };
       });
       if (!alive) return;
-      setDivData(
-        results
-          .filter(r => r && (r.annualTotal > 0 || r.lastDivs.length > 0))
-          .sort((a,b) => b.annualTotal - a.annualTotal)
-      );
+      const filtered = results.filter(r => r && (r.annualTotal > 0 || r.lastDivs.length > 0));
+      if (!filtered.length) {
+        const isDemo = (typeof window !== 'undefined' && isDemoPath(window.location.pathname)) ||
+          (holdings && holdings.some(h => h.isin === 'IE00B4L5Y983'));
+        if (isDemo) {
+          setDivData(DEMO_DIVIDENDS);
+          setLoading(false);
+          return;
+        }
+      }
+      setDivData(filtered.sort((a,b) => b.annualTotal - a.annualTotal));
       setLoading(false);
     })();
     return () => { alive = false; };
