@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '55';
+export const APP_VERSION = '56';
 
 export const CHANGELOG = [
+  {
+    version: 'v56',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Nahtlos morphingfähiges 3D-Portfolio-Terminal: Ersetzt unzusammenhängende Einzelobjekte durch ein einzelnes, zusammenhängendes Terminal. Das Display kippt fließend in ein isometrisches Trading-Raster, lässt 3D-Candlesticks & Moving Averages emporsteigen, morpht organisch in den Allokations-Donut & Dividenden-Wasserfall und dockt schließlich auf der CSV-Landebahn an',
+        'Kontinuierliche mathematische Übergänge: Hermite-Interpolation (Smoothstep) über alle Scroll-Meilensteine hinweg garantiert butterweiche Verwandlungen ohne Pop-ins oder unlogische Brüche',
+        'Perfekt abgestimmte Kontraste & Badges: Optimierte Lesbarkeit aller 12 Dividenden-Säulen und zentrierter Air-Gapped-Status für ein klares, professionelles Gesamtbild',
+      ],
+      en: [
+        'Seamlessly Morphing 3D Portfolio Terminal: Replaces disjointed separate objects with a single, cohesive terminal slate. The display smoothly tilts into an isometric trading grid, extrudes 3D candlesticks & moving averages, organically morphs into the asset allocation donut & dividend waterfall, and docks onto the CSV landing runway',
+        'Continuous Mathematical Transitions: Hermite interpolation (smoothstep) across all scroll milestones ensures buttery smooth transformations without abrupt pop-ins or visual breaks',
+        'Refined Contrast & Badges: Enhanced legibility across all 12 dividend waterfall pillars and balanced air-gapped status indicators for a polished, professional look',
+      ],
+      zh: [
+        '无缝连续形变的 3D 投资组合终端：将零散脱节的独立模型重构为一个浑然一体的数字化终端板。显示屏平滑倾斜为等距交易网格，立体升起 K 线走势与均线彩带，随后自然汇聚形变为资产配置圆环与 12 个月股息瀑布柱，最终稳稳降落在 CSV 跑道停泊台',
+        '全周期连续数学插值过渡：基于 Hermite smoothstep 算法平滑衔接各滚动节点，告别生硬突变与元素突现',
+        '对比度与标签细节优化：提升 12 根股息立柱与离线加密徽章的视觉对比度，呈现纯粹专业质感',
+      ],
+    },
+  },
   {
     version: 'v55',
     date: '2026-10-02',
