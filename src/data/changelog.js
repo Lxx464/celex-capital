@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '54';
+export const APP_VERSION = '55';
 
 export const CHANGELOG = [
+  {
+    version: 'v55',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Landing & Onboarding Overhaul: Klares, nutzerfreundliches Layout mit prominenter Hero-Sektion und Side-by-Side 3D-Showcase ohne Überlappungen',
+        'Sofort lebendiger Demo-Modus: Vollständig gezeichnete historische Performance-Kurve und kompletter Dividenden-Ausschüttungskalender ohne Verzögerung oder Ladespinner',
+        'Stabilität & Performance: Fehlerfreie Zeitreihen-Visualisierung mit Benchmark-Vergleich und lückenloser DS-v2 Design-Präzision',
+      ],
+      en: [
+        'Landing & Onboarding Overhaul: Clean, user-friendly layout with prominent hero section above the fold and side-by-side 3D showcase free of overlap',
+        'Instant Alive Demo Mode: Fully rendered historical performance curve and populated dividend distribution calendar without delays or spinners',
+        'Stability & Performance: Flawless time-series visualization with benchmark comparison and strict DS-v2 design fidelity',
+      ],
+      zh: [
+        '首页与入门大改版：清晰友好的全新布局，首屏突出展示主要操作，3D 画布与叙事卡片左右分栏，彻底杜绝重叠与遮挡',
+        '即开即用的演示模式：完整绘制的历史业绩曲线与股息分红日历，无需等待网络请求或加载指示器',
+        '稳定性与性能：修复时间序列图表渲染，支持基准对比，严格遵循 DS-v2 极简设计规范',
+      ],
+    },
+  },
   {
     version: 'v54',
     date: '2026-10-02',

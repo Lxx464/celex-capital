@@ -237,7 +237,7 @@ function GlobalLiquidityMesh({ colors, progress }) {
   if (factor <= 0.01) return null;
 
   return (
-    <group ref={globeRef} scale={factor * 1.05} position={[0.8, 0, 0]}>
+    <group ref={globeRef} scale={factor * 1.05} position={[0, 0, 0]}>
       {/* Geodesic Sphere Wireframe */}
       <mesh>
         <icosahedronGeometry args={[R, 3]} />
@@ -347,7 +347,7 @@ function AnalyticsStack({ colors, progress }) {
     <group
       ref={stackRef}
       scale={factor}
-      position={[0.9, 0.1, 0]}
+      position={[0, 0, 0]}
       rotation={[0.38, -0.42, 0.12]}
     >
       {/* ── Layer 1 (Base): Yield Curve Terminal Plane ── */}
@@ -482,34 +482,30 @@ function StoryCameraController({ progress, tilt }) {
     // Act 1 (0.28 -> 0.58): Camera glides left & slightly up; globe centered right
     // Act 2 (0.58 -> 0.85): Isometric elevated angle showcasing 3D analytics layers
     // Act 3 (0.85 -> 1.00): Overhead runway perspective looking down onto landing dock
-    let tx = 0, ty = 0, tz = 5.5;
+    let tx = 0, ty = 0, tz = 5.2;
     let lx = 0, ly = 0, lz = 0;
 
     if (progress < 0.3) {
       const p = progress / 0.3;
-      tx = p * -0.6;
-      ty = p * 0.3;
-      tz = 5.5 - p * 0.4;
-      lx = p * 0.2;
+      ty = p * 0.2;
+      tz = 5.2 - p * 0.3;
     } else if (progress < 0.65) {
       const p = (progress - 0.3) / 0.35;
-      tx = -0.6 + p * 0.2;
-      ty = 0.3 + p * 0.6;
-      tz = 5.1 - p * 0.5;
-      lx = 0.2 + p * 0.4;
+      tx = p * 0.35;
+      ty = 0.2 + p * 0.5;
+      tz = 4.9 - p * 0.4;
       ly = p * 0.1;
     } else {
       const p = Math.min(1, (progress - 0.65) / 0.35);
-      tx = -0.4 * (1 - p);
-      ty = 0.9 + p * 1.5;
-      tz = 4.6 + p * 1.2;
-      lx = 0.6 * (1 - p);
-      ly = 0.1 - p * 1.2;
+      tx = 0.35 * (1 - p);
+      ty = 0.7 + p * 1.3;
+      tz = 4.5 + p * 1.2;
+      ly = 0.1 - p * 1.0;
     }
 
     // Apply dampened mouse parallax tilt
-    const finalTx = tx + (tilt?.z || 0) * 0.6;
-    const finalTy = ty + (tilt?.x || 0) * 0.6;
+    const finalTx = tx + (tilt?.z || 0) * 0.5;
+    const finalTy = ty + (tilt?.x || 0) * 0.5;
 
     posTarget.current.lerp(new THREE.Vector3(finalTx, finalTy, tz), 0.08);
     lookTarget.current.lerp(new THREE.Vector3(lx, ly, lz), 0.08);

@@ -3,120 +3,24 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--s-6);
-    max-width: 920px;
+    gap: var(--s-10);
+    max-width: 1080px;
     width: 100%;
     margin: 0 auto;
-    padding-top: var(--s-4);
+    padding: var(--s-4) var(--s-4) var(--s-16);
   }
 
-  /* ── 3D Scrollytelling Stage ────────────────────────── */
-  .s-import-story {
-    position: relative;
-    width: 100%;
-  }
-
-  /* Sticky 3D Canvas Stage */
-  .s-import-story__sticky-wrap {
-    position: sticky;
-    top: var(--s-2);
-    width: 100%;
-    height: 520px;
-    min-height: 440px;
-    z-index: 1;
-    pointer-events: none;
-    border-radius: var(--r-lg);
-    background: radial-gradient(circle at 65% 50%, rgba(22, 22, 21, 0.4) 0%, rgba(10, 10, 9, 0) 72%);
-  }
-
-  /* Floating Chapter Navigator */
-  .s-import-story__nav {
-    position: sticky;
-    top: var(--s-3);
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    margin-bottom: var(--s-4);
-    padding: 0 var(--s-2);
-  }
-
-  .s-import-story__nav-pills {
-    display: inline-flex;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-hard);
-    padding: 3px 5px;
-    border-radius: var(--r-full);
-  }
-
-  .s-import-story__nav-btn {
-    border: none;
-    background: transparent;
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    padding: 5px 12px;
-    border-radius: var(--r-full);
-    cursor: pointer;
-    transition: all var(--dur-fast);
-  }
-  .s-import-story__nav-btn:hover {
-    color: var(--ink-1);
-  }
-  .s-import-story__nav-btn.is-active {
-    color: var(--ink-on-accent);
-    background: var(--accent);
-    font-weight: var(--fw-medium);
-  }
-
-  .s-import-story__quick-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-
-  /* Chapter Steps */
-  .s-import-story__step {
-    position: relative;
-    z-index: 2;
-    min-height: 75vh;
+  /* ── 1. Hero Section (Above the fold) ──────────────── */
+  .s-import-hero {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: var(--s-8) 0;
-    pointer-events: auto;
+    align-items: center;
+    text-align: center;
+    gap: var(--s-4);
+    padding: var(--s-6) 0 var(--s-2);
   }
 
-  .s-import-story__step--final {
-    min-height: auto;
-    padding-top: var(--s-10);
-  }
-
-  /* Story Cards (DS-v2: opaque surfaces, hairlines, no shadow, no glass) */
-  .s-import-story__card {
-    max-width: 480px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    padding: var(--s-6) var(--s-8);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    transition: border-color var(--dur) var(--ease);
-  }
-
-  .s-import-story__step:hover .s-import-story__card {
-    border-color: var(--line-hard);
-  }
-
-  .s-import-story__step.is-active .s-import-story__card {
-    border-color: var(--line-hard);
-  }
-
-  .s-import-story__eyebrow {
+  .s-import-hero__badge {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
@@ -125,14 +29,17 @@
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--signal);
-    font-weight: var(--fw-medium);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    padding: 4px 12px;
+    border-radius: var(--r-full);
   }
 
-  .s-import-story__eyebrow-dot {
+  .s-import-hero__dot {
     width: 6px;
     height: 6px;
-    background: var(--up);
     border-radius: var(--r-full);
+    background: var(--up);
     animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
@@ -141,9 +48,136 @@
     50% { opacity: 0.35; }
   }
 
-  .s-import-story__headline {
+  .s-import-hero__title {
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: 42px;
+    font-weight: var(--fw-regular);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink-1);
+    margin: 0;
+    max-width: 22ch;
+  }
+
+  .s-import-hero__sub {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 54ch;
+    margin: 0;
+  }
+
+  .s-import-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  .s-import-hero__brokers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+  }
+
+  .s-import-hero__brokers-lbl {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-right: var(--s-1);
+  }
+
+  .s-import-hero__broker-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: var(--r-full);
+  }
+
+  /* ── 2. Side-by-Side 3D Scrollytelling Showcase ─────── */
+  .s-import-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--s-8);
+    position: relative;
+    margin-top: var(--s-4);
+  }
+
+  .s-import-narrative {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-16);
+    padding: var(--s-4) 0 var(--s-12);
+  }
+
+  .s-import-chapter {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 520px;
+    opacity: 0.45;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .s-import-chapter.is-active {
+    opacity: 1;
+  }
+
+  .s-import-chapter__card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: var(--s-6) var(--s-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    transition: border-color var(--dur) var(--ease);
+  }
+  .s-import-chapter.is-active .s-import-chapter__card {
+    border-color: var(--line-hard);
+  }
+
+  .s-import-chapter__index {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .s-import-chapter__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    font-weight: var(--fw-medium);
+    color: var(--accent);
+  }
+
+  .s-import-chapter__line {
+    width: 20px;
+    height: 1px;
+    background: var(--line-hard);
+  }
+
+  .s-import-chapter__tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+
+  .s-import-chapter__title {
+    font-family: var(--font-display);
+    font-size: 28px;
     font-weight: var(--fw-regular);
     line-height: 1.15;
     letter-spacing: -0.015em;
@@ -151,7 +185,7 @@
     margin: 0;
   }
 
-  .s-import-story__desc {
+  .s-import-chapter__desc {
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: 1.5;
@@ -159,7 +193,7 @@
     margin: 0;
   }
 
-  .s-import-story__telemetry {
+  .s-import-chapter__telemetry {
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
@@ -170,7 +204,7 @@
     margin-top: var(--s-1);
   }
 
-  .s-import-story__telemetry-row {
+  .s-import-chapter__telemetry-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -179,19 +213,19 @@
     color: var(--ink-3);
   }
 
-  .s-import-story__telemetry-val {
+  .s-import-chapter__telemetry-val {
     color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
-  .s-import-story__tags {
+  .s-import-chapter__tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
     margin-top: var(--s-2);
   }
 
-  .s-import-story__tag {
+  .s-import-chapter__pill {
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--ink-2);
@@ -201,46 +235,108 @@
     border-radius: var(--r-full);
   }
 
-  .s-import-story__scroll-hint {
-    display: inline-flex;
+  /* Sticky 3D Viewport on the Right */
+  .s-import-showcase__stage {
+    position: sticky;
+    top: var(--s-4);
+    height: 540px;
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(22, 22, 21, 0.4) 0%, rgba(10, 10, 9, 0) 70%);
+    border-radius: var(--r-lg);
+  }
+
+  .s-import-showcase__canvas-box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .s-import-showcase__hud {
+    position: absolute;
+    right: var(--s-3);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    pointer-events: auto;
+    z-index: 10;
+  }
+
+  .s-import-showcase__hud-btn {
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: var(--r-full);
+    cursor: pointer;
+    transition: all var(--dur-fast);
+  }
+  .s-import-showcase__hud-btn:hover {
+    color: var(--ink-1);
+    border-color: var(--line-hard);
+  }
+  .s-import-showcase__hud-btn.is-active {
+    background: var(--accent);
+    color: var(--ink-on-accent);
+    border-color: var(--accent);
+    font-weight: var(--fw-medium);
+  }
+
+  /* ── 3. Terminal Dock & Drop Zone ───────────────────── */
+  .s-import-dock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: var(--s-8);
+  }
+
+  .s-import-dock__header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: var(--s-2);
+  }
+
+  .s-import-dock__badge {
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
-    color: var(--ink-3);
-    margin-top: var(--s-2);
+    color: var(--signal);
   }
 
-  @media (max-width: 768px) {
-    .s-import-story__card {
-      max-width: 100%;
-      padding: var(--s-5);
-    }
-    .s-import-story__sticky-wrap {
-      height: 360px;
-      min-height: 320px;
-    }
-    .s-import-story__step {
-      min-height: 65vh;
-    }
+  .s-import-dock__title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: var(--fw-regular);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink-1);
+    margin: 0;
+  }
+
+  .s-import-dock__desc {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 48ch;
   }
 
   .s-import__file { display: none; }
-
-  /* Three.js line-art globe (ui/WireGlobe), bleeding off the right edge (legacy fallback) */
-  .s-import__globe {
-    position: absolute;
-    top: 50%;
-    right: -90px;
-    z-index: -1;
-    width: 420px;
-    height: 420px;
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-  @media (max-width: 599px) { .s-import__globe { display: none; } }
 
   .s-import__zone {
     position: relative;
@@ -411,9 +507,31 @@
     border-radius: var(--r-full);
   }
 
-  @media (max-width: 599px) {
-    .s-import { padding-top: var(--s-4); gap: var(--s-4); }
-    .s-import__features { grid-template-columns: minmax(0, 1fr); }
+  /* Responsive Stacking */
+  @media (max-width: 899px) {
+    .s-import { padding-top: var(--s-2); gap: var(--s-8); }
+    .s-import-hero__title { font-size: 32px; }
+    .s-import-showcase {
+      grid-template-columns: 1fr;
+      gap: var(--s-4);
+    }
+    .s-import-showcase__stage {
+      position: sticky;
+      top: 0;
+      height: 280px;
+      min-height: 240px;
+      z-index: 5;
+    }
+    .s-import-chapter {
+      min-height: 360px;
+      opacity: 1;
+    }
+    .s-import-showcase__hud {
+      display: none;
+    }
+    .s-import__features {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
@@ -466,7 +584,6 @@
   }
   .faq-item--open .faq-body { grid-template-rows: 1fr; }
   .faq-body__inner { overflow: hidden; }
-  /* Answer sits one step below its question, not flush against it. */
   .faq-item--open .faq-trigger { padding-bottom: var(--s-2); }
   .faq-answer {
     padding: var(--s-3) var(--panel-gutter) var(--s-4);
