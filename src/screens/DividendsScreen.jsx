@@ -4,6 +4,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useDividends } from '../hooks/useDividends';
+import { usePrivacy } from '../context/PrivacyCtx';
 import { safe } from '../lib/utils';
 
 import EmptyState from '../ui/EmptyState';
@@ -23,6 +24,7 @@ export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
   const { holdings, refresh } = usePortfolio();
+  const { isPrivacyMode } = usePrivacy();
   const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
 
   const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
@@ -87,6 +89,7 @@ export default function DividendsScreen() {
                 <div
                   key={i}
                   className={`s-div__bar-col${monthState(i)}`}
+                  title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
                   onClick={() => setActiveMonth(m => m === i ? null : i)}
                   onMouseEnter={() => setHoverMonth(i)}
                   style={{ cursor: 'pointer' }}
