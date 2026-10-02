@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '53';
+export const APP_VERSION = '54';
 
 export const CHANGELOG = [
+  {
+    version: 'v54',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Interaktive 3D Demo: Neues immersives Universum für Beispieldaten mit Three.js und GSAP',
+        '3D-Visualisierungen: Kosmos-Netzwerk, Rendite-Topografie (Y-Höhe = Performance) und konzentrische Orbit-Ringe nach Anlageklassen',
+        'Volle Interaktivität: Klick auf Himmelskörper öffnet Detail-HUD, Marktimpuls per Knopfdruck simulieren, Parallax-Neigung und nahtloser Wechsel zur Terminal-Übersicht',
+      ],
+      en: [
+        'Interactive 3D Demo: New immersive sample portfolio universe built with Three.js and GSAP',
+        '3D Visualizations: Cosmos network, Return Topography (Y-height = performance), and concentric asset class orbit rings',
+        'Full Interactivity: Click celestial nodes for inspection HUD, simulate live market waves, mouse parallax tilt, and seamless toggle to terminal overview',
+      ],
+      zh: [
+        '交互式 3D 演示：基于 Three.js 和 GSAP 的全新沉浸式示例投资组合宇宙',
+        '3D 可视化：星系网络、收益地形（高度代表表现）及同心资产类别轨道环',
+        '全面交互：点击星体查看持仓 HUD、一键模拟市场脉冲波动、鼠标视差倾斜，并支持无缝切换至经典终端概览',
+      ],
+    },
+  },
   {
     version: 'v53',
     date: '2026-10-02',
