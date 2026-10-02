@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '58';
+export const APP_VERSION = '59';
 
 export const CHANGELOG = [
+  {
+    version: 'v59',
+    date: '2026-10-03',
+    changes: {
+      de: [
+        'Apple-Grade 3D Terminal Showcase: Hochwertiges Space-Black-Titan-Gehäuse mit polierter Fasen-Lichtkante, Saphirglas-Display, organischer 3D-Wachstumskurve im Apple-Stocks-Design und konzentrischen Allokations-Ringen',
+        'Verständliche Privatsphäre ohne IT-Kauderwelsch: Technische Fachbegriffe durch klare, transparente Nutzersprache ersetzt („Deine Finanzen gehören nur dir“, 100% privat auf dem eigenen Gerät, keine Registrierung)',
+        'Perfekt austarierte Typografie & Spacing: Großzügige Polsterung und ausgewogene Zeilenabstände in den Feature-Karten ohne gequetschten Text an den Rändern',
+        'Optimierte 3D-Laufzeit-Performance: Vollständige Entfernung pixeliger 2D-Canvas-Billboard-Texturen für gestochen scharfe Vektor- & Mesh-Darstellung bei butterweichen 60/120 fps',
+      ],
+      en: [
+        'Apple-Grade 3D Terminal Showcase: Space Black Titanium chassis with chamfered mirror rim, sapphire front display, Apple Stocks-grade luminous growth spline, and Activity-inspired concentric allocation toruses',
+        'Human-Centric Privacy Communication: Replaced technical IT jargon with crystal-clear consumer messaging (100% private on your device, zero registration, no cloud storage)',
+        'Refined Typography & Card Spacing: Generous padding and balanced line heights across landing cards eliminate cramped text touching border edges',
+        'Optimized 3D Runtime Performance: Eliminated pixelated 2D canvas billboard sprites for razor-sharp physical meshes and fluid 60/120fps fly-through rendering',
+      ],
+      zh: [
+        'Apple 级 3D 终端硬件展台：深空黑钛金属机身搭配倒角反光亮边、蓝宝石玻璃面板、Apple Stocks 级立体收益增长曲线与同心圆环资产配置架构',
+        '通俗易懂的隐私保障说明：剔除晦涩的技术术语，采用直观清晰的人性化表达（“数据仅属于您自己”、100% 保存在个人设备、无需账号密码）',
+        '舒适的排版与边距间距：全面优化卡片内边距与文字行距，彻底解决文字贴边拥挤问题',
+        '优化的 3D 渲染性能：移除低质 2D 画布看板贴图，全面采用高精度三维实体网格，带来 60/120 帧极致流畅体验',
+      ],
+    },
+  },
   {
     version: 'v58',
     date: '2026-10-03',
