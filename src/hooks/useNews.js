@@ -116,7 +116,7 @@ export function useNews(holdings) {
 
     return () => { alive = false; };
     // `holdings` is read inside but the identity key is the real input.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [key, refreshKey]);
 
   const refresh = useCallback(() => setRefreshKey(n => n + 1), []);

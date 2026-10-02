@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '51';
+export const APP_VERSION = '52';
 
 export const CHANGELOG = [
+  {
+    version: 'v52',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Behoben: Absturz („Render Error“) im Dividenden-Tab',
+        'Footer: Inhalte, Spalten und Schriftzug blenden jetzt wirklich beim Hinscrollen ein – Abschnitt für Abschnitt, sobald er ins Bild kommt',
+        'FAQ: Antworten haben jetzt Abstand und eine feine Trennlinie zur Frage',
+      ],
+      en: [
+        'Fixed: crash ("Render Error") in the Dividends tab',
+        'Footer: content, columns and wordmark now genuinely reveal on scroll – section by section as each comes into view',
+        'FAQ: answers now have spacing and a fine divider below the question',
+      ],
+      zh: [
+        '修复：股息页面崩溃（“Render Error”）',
+        '页脚：内容、栏目与品牌字样现在会在滚动时逐段显现，进入视野即呈现',
+        '常见问题：答案与问题之间增加间距和细分隔线',
+      ],
+    },
+  },
   {
     version: 'v51',
     date: '2026-10-02',
