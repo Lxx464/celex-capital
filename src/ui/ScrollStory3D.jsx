@@ -25,7 +25,7 @@ const useCelexPalette = () => {
 };
 
 /**
- * Hermite smoothstep for silky continuous morphing between scroll milestones.
+ * Hermite smoothstep for velvet interpolation.
  */
 const smoothStep = (min, max, val) => {
   const x = Math.max(0, Math.min(1, (val - min) / (max - min)));
@@ -33,79 +33,65 @@ const smoothStep = (min, max, val) => {
 };
 
 /**
- * Creates 2D canvas textures for 3D sprites (100% offline & local).
+ * Creates 512x160 high-DPI canvas textures for razor-sharp 3D badges on Retina/4K displays.
  */
-function makeBadgeTexture(title, subtitle, colorHex) {
+function makeHighResBadgeTexture(title, subtitle, accentColor) {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 96;
+  canvas.width = 512;
+  canvas.height = 160;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = 'rgba(16, 16, 15, 0.94)';
+  // Dark frosted chassis
+  ctx.fillStyle = 'rgba(14, 14, 13, 0.96)';
   ctx.strokeStyle = '#383835';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(4, 4, 248, 88, 14);
-  else ctx.rect(4, 4, 248, 88);
+  if (ctx.roundRect) ctx.roundRect(8, 8, 496, 144, 20);
+  else ctx.rect(8, 8, 496, 144);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = colorHex || '#85EDA5';
+  // Subtle inner accent line
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(24, 48, 6, 0, Math.PI * 2);
+  if (ctx.roundRect) ctx.roundRect(14, 14, 484, 132, 16);
+  ctx.stroke();
+
+  // Glowing status beacon
+  const col = accentColor || '#85EDA5';
+  const grad = ctx.createRadialGradient(48, 80, 2, 48, 80, 18);
+  grad.addColorStop(0, col);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(48, 80, 18, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(48, 80, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Typography
   ctx.fillStyle = '#F9F5EF';
-  ctx.font = 'bold 22px monospace';
-  ctx.fillText(title, 42, 44);
+  ctx.font = 'bold 30px "JetBrains Mono", monospace';
+  ctx.fillText(title, 82, 68);
 
   if (subtitle) {
-    ctx.fillStyle = colorHex || '#85EDA5';
-    ctx.font = '16px monospace';
-    ctx.fillText(subtitle, 42, 72);
+    ctx.fillStyle = '#A9A49C';
+    ctx.font = '22px "JetBrains Mono", monospace';
+    ctx.fillText(subtitle, 82, 114);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.minFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
   return texture;
 }
 
-function makeBrokerChipTexture(name, code, dotColor) {
-  if (typeof document === 'undefined') return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = 240;
-  canvas.height = 72;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = 'rgba(20, 20, 19, 0.92)';
-  ctx.strokeStyle = '#383835';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(4, 4, 232, 64, 12);
-  else ctx.rect(4, 4, 232, 64);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = dotColor || '#85EDA5';
-  ctx.beginPath();
-  ctx.arc(22, 36, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#F9F5EF';
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText(name, 38, 34);
-
-  ctx.fillStyle = '#8A857E';
-  ctx.font = '13px monospace';
-  ctx.fillText(code, 38, 54);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.minFilter = THREE.LinearFilter;
-  return texture;
-}
-
-function createDonutSliceGeometry(rIn, rOut, startAngle, endAngle, depth = 0.24) {
+function createDonutSliceGeometry(rIn, rOut, startAngle, endAngle, depth = 0.28) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, rOut, startAngle, endAngle, false);
   shape.absarc(0, 0, rIn, endAngle, startAngle, true);
@@ -114,338 +100,407 @@ function createDonutSliceGeometry(rIn, rOut, startAngle, endAngle, depth = 0.24)
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.015,
-    bevelThickness: 0.015,
+    bevelSize: 0.02,
+    bevelThickness: 0.02,
   });
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// 12 CANDLESTICK DATA POINTS FOR BULLISH BREAKOUT
+// 13 CANDLESTICK TRADING DATA (High-volatility institutional breakout)
 // ─────────────────────────────────────────────────────────────────────
 const CANDLE_DATA = [
-  { o: -0.32, c: 0.12, h: 0.35, l: -0.52, up: true },
-  { o: 0.12, c: -0.15, h: 0.22, l: -0.32, up: false },
-  { o: -0.15, c: 0.26, h: 0.46, l: -0.28, up: true },
-  { o: 0.26, c: 0.76, h: 0.94, l: 0.14, up: true, tag: 'NVDA', sub: '+4.2%' },
-  { o: 0.76, c: 0.52, h: 0.86, l: 0.42, up: false },
-  { o: 0.52, c: 0.95, h: 1.12, l: 0.38, up: true },
-  { o: 0.95, c: 1.30, h: 1.52, l: 0.80, up: true, tag: 'AAPL', sub: '+1.8%' },
-  { o: 1.30, c: 1.10, h: 1.40, l: 0.96, up: false },
-  { o: 1.10, c: 1.52, h: 1.70, l: 1.00, up: true },
-  { o: 1.52, c: 1.90, h: 2.12, l: 1.40, up: true, tag: 'MSFT', sub: '+2.4%' },
-  { o: 1.90, c: 1.72, h: 2.00, l: 1.60, up: false },
-  { o: 1.72, c: 2.22, h: 2.42, l: 1.64, up: true },
+  { o: 0.15, c: 0.40, h: 0.52, l: 0.05, vol: 0.45, up: true },
+  { o: 0.40, c: 0.25, h: 0.48, l: 0.18, vol: 0.35, up: false },
+  { o: 0.25, c: 0.65, h: 0.75, l: 0.20, vol: 0.65, up: true },
+  { o: 0.65, c: 0.50, h: 0.72, l: 0.42, vol: 0.48, up: false },
+  { o: 0.50, c: 0.95, h: 1.08, l: 0.45, vol: 0.95, up: true, tag: 'BREAKOUT', ticker: 'NVDA' },
+  { o: 0.95, c: 1.35, h: 1.48, l: 0.88, vol: 1.30, up: true },
+  { o: 1.35, c: 1.15, h: 1.42, l: 1.05, vol: 0.70, up: false },
+  { o: 1.15, c: 1.62, h: 1.74, l: 1.10, vol: 1.15, up: true, tag: 'ATH RETEST', ticker: 'AAPL' },
+  { o: 1.62, c: 1.98, h: 2.10, l: 1.55, vol: 1.45, up: true },
+  { o: 1.98, c: 1.80, h: 2.05, l: 1.70, vol: 0.65, up: false },
+  { o: 1.80, c: 2.25, h: 2.40, l: 1.75, vol: 1.60, up: true, tag: 'EXPANSION', ticker: 'MSFT' },
+  { o: 2.25, c: 2.10, h: 2.35, l: 1.95, vol: 0.75, up: false },
+  { o: 2.10, c: 2.65, h: 2.80, l: 2.05, vol: 2.10, up: true, tag: 'HIGH $265.40', ticker: 'TOP' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────
-// UNIFIED CONTINUOUS 3D PORTFOLIO TERMINAL RIG
+// TRADINGVIEW MASTER 3D WORKSTATION
 // ─────────────────────────────────────────────────────────────────────
-function UnifiedPortfolioTerminal({ colors, progress }) {
-  const terminalGroupRef = useRef();
+function TradingViewWorkstation({ colors, progress = 0 }) {
+  const tickRef = useRef();
 
-  // ── Smooth Phase Transition Milestones ──
-  // Phase 1 (0.0 -> 0.24): Upright private terminal slate with encrypted memory blocks
-  // Phase 2 (0.24 -> 0.54): Slate tilts into trading floor; candlesticks & trendline rise up
-  // Phase 3 (0.54 -> 0.84): Candlesticks converge into 3D Donut; Dividend Waterfall emerges
-  // Phase 4 (0.84 -> 1.00): Docks into CSV dropzone runway
-  const tiltProgress = smoothStep(0.14, 0.32, progress);
-  const candleRise = smoothStep(0.20, 0.36, progress);
-  const candleToDonut = smoothStep(0.48, 0.64, progress);
-  const donutFactor = smoothStep(0.54, 0.66, progress) * (1 - smoothStep(0.82, 0.94, progress));
-  const dividendFactor = smoothStep(0.58, 0.70, progress) * (1 - smoothStep(0.82, 0.94, progress));
-  const runwayFactor = smoothStep(0.76, 0.94, progress);
-
-  // Textures
+  // High-Res Badges
   const badges = useMemo(() => ({
-    vault: makeBadgeTexture('CELEX TERMINAL', '100% LOCAL // AIR-GAPPED', colors.up),
-    nvda: makeBadgeTexture('NVDA', '+4.2%  ▲', colors.up),
-    aapl: makeBadgeTexture('AAPL', '+1.8%  ▲', colors.up),
-    msft: makeBadgeTexture('MSFT', '+2.4%  ▲', colors.up),
-    alloc: makeBadgeTexture('ASSET ALLOCATION', '60% STOCKS · 25% ETFS', colors.up),
-    div: makeBadgeTexture('DIVIDENDS', '506,80 € / YR', colors.warning),
-  }), [colors.up, colors.warning]);
+    local: makeHighResBadgeTexture('CELEX · AIR-GAPPED', '100% Client-Side · Zero Backend', colors.up),
+    tr: makeHighResBadgeTexture('TRADE REPUBLIC', '14 Positions · Synced Locally', colors.up),
+    sc: makeHighResBadgeTexture('SCALABLE CAPITAL', '8 Positions · AES Encrypted', colors.signal),
+    ibkr: makeHighResBadgeTexture('INTERACTIVE BROKERS', '5 Positions · Verified Local', colors.warning),
+    breakout: makeHighResBadgeTexture('NVDA · $265.40 (+6.4%)', 'Volume Expansion Confirmed', colors.up),
+    alloc: makeHighResBadgeTexture('ASSET ALLOCATION', '68% Equities · 20% Tech · 12% Income', colors.signal),
+    dividend: makeHighResBadgeTexture('12-MO DIVIDEND FLOW', '+4.2% Yield · Peak May/Jun', colors.warning),
+    runway: makeHighResBadgeTexture('INGEST RUNWAY', 'Ready for Drag & Drop CSV', colors.up),
+  }), [colors]);
 
-  const brokerChips = useMemo(() => [
-    { name: 'TRADE REPUBLIC', code: 'TR // 14 POS', col: colors.up, pos: [-1.0, 0.45, 0.12] },
-    { name: 'SCALABLE CAPITAL', code: 'SC // 8 POS', col: colors.signal, pos: [0.1, 0.45, 0.12] },
-    { name: 'INTERACTIVE BROKERS', code: 'IBKR // 5 POS', col: colors.warning, pos: [1.2, 0.45, 0.12] },
-  ].map(b => ({
-    ...b,
-    tex: makeBrokerChipTexture(b.name, b.code, b.col),
-  })), [colors.up, colors.signal, colors.warning]);
+  // Geometric Candlesticks, 3D EMA Tubes, and Volume Profiles
+  const chartData = useMemo(() => {
+    const startX = -2.3;
+    const stepX = 0.32;
 
-  // Terminal Slate Surface Grid & Matrix
-  const { slateGridGeo, candleList, maSplineGeo, wickGeo } = useMemo(() => {
-    // 6x4 Slate grid lines
-    const gridLines = [];
-    for (let i = 0; i <= 6; i++) {
-      const x = -1.6 + (i / 6) * 3.2;
-      gridLines.push(x, -1.05, 0.04, x, 1.05, 0.04);
-    }
-    for (let j = 0; j <= 4; j++) {
-      const y = -1.05 + (j / 4) * 2.1;
-      gridLines.push(-1.6, y, 0.04, 1.6, y, 0.04);
-    }
-    const gGeo = new THREE.BufferGeometry();
-    gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridLines, 3));
+    const ema9Pts = [];
+    const ema21Pts = [];
+    const ema55Pts = [];
 
-    // Candlesticks setup
-    const cl = [];
-    const wicks = [];
-    const maPts = [];
-    const startX = -2.0;
-    const stepX = 0.36;
-
-    CANDLE_DATA.forEach((d, i) => {
+    const candles = CANDLE_DATA.map((d, i) => {
       const x = startX + i * stepX;
-      const bodyH = Math.max(0.08, Math.abs(d.c - d.o));
-      const bodyY = (d.o + d.c) / 2;
+      const h = Math.max(0.12, Math.abs(d.c - d.o));
+      const y = (d.o + d.c) / 2;
+      const wickH = d.h - d.l;
+      const wickY = (d.h + d.l) / 2;
 
-      // Circular Donut target coordinates for morphing
-      const angle = (i / CANDLE_DATA.length) * Math.PI * 2;
-      const targetX = Math.cos(angle) * 1.2;
-      const targetY = Math.sin(angle) * 1.2;
+      ema9Pts.push(new THREE.Vector3(x, d.c + 0.12, 0.08));
+      ema21Pts.push(new THREE.Vector3(x, (d.o + d.c) / 2 - 0.14, 0.05));
+      ema55Pts.push(new THREE.Vector3(x, d.l - 0.28, 0.02));
 
-      cl.push({
-        origX: x,
-        origY: bodyY,
-        targetX,
-        targetY,
-        h: bodyH,
+      return {
+        x,
+        y,
+        h,
+        wickY,
+        wickH,
+        volH: d.vol * 0.38,
         up: d.up,
         tag: d.tag,
-        sub: d.sub,
-        high: d.h,
-        low: d.l,
-      });
-
-      wicks.push(x, d.l, 0, x, d.h, 0);
-      maPts.push(new THREE.Vector3(x, d.c + 0.12, 0.14));
+        ticker: d.ticker,
+        c: d.c,
+      };
     });
 
-    const wGeo = new THREE.BufferGeometry();
-    wGeo.setAttribute('position', new THREE.Float32BufferAttribute(wicks, 3));
+    const c9 = new THREE.CatmullRomCurve3(ema9Pts);
+    const c21 = new THREE.CatmullRomCurve3(ema21Pts);
+    const c55 = new THREE.CatmullRomCurve3(ema55Pts);
 
-    const curve = new THREE.CatmullRomCurve3(maPts);
-    const mGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+    const tubeEMA9 = new THREE.TubeGeometry(c9, 64, 0.024, 8, false);
+    const tubeEMA21 = new THREE.TubeGeometry(c21, 64, 0.022, 8, false);
+    const tubeEMA55 = new THREE.TubeGeometry(c55, 64, 0.020, 8, false);
 
-    return {
-      slateGridGeo: gGeo,
-      candleList: cl,
-      maSplineGeo: mGeo,
-      wickGeo: wGeo,
-    };
+    // Baseline horizontal price laser
+    const laserPts = [new THREE.Vector3(-2.8, 2.65, 0.08), new THREE.Vector3(2.4, 2.65, 0.08)];
+    const laserGeo = new THREE.BufferGeometry().setFromPoints(laserPts);
+
+    return { candles, tubeEMA9, tubeEMA21, tubeEMA55, laserGeo };
   }, []);
 
-  // 3D Asset Allocation Donut Geometry
+  // 3D Asset Allocation Gyroscope
   const donutSlices = useMemo(() => {
-    const rIn = 0.9;
-    const rOut = 1.45;
+    const rIn = 0.90;
+    const rOut = 1.42;
     return [
-      { geo: createDonutSliceGeometry(rIn, rOut, 0, Math.PI * 1.20, 0.26), col: colors.up },
-      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 1.23, Math.PI * 1.73, 0.22), col: colors.signal },
-      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 1.76, Math.PI * 1.96, 0.18), col: colors.warning },
-      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 1.99, Math.PI * 2.08, 0.15), col: colors.lineHard },
+      { geo: createDonutSliceGeometry(rIn, rOut, 0, Math.PI * 1.36, 0.26), col: colors.up },
+      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 1.39, Math.PI * 1.82, 0.22), col: colors.signal },
+      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 1.85, Math.PI * 2.02, 0.18), col: colors.warning },
+      { geo: createDonutSliceGeometry(rIn, rOut, Math.PI * 2.05, Math.PI * 2.18, 0.15), col: colors.ink3 },
     ];
   }, [colors]);
 
-  // Dividend Waterfall Columns
+  // 12-Month Monolithic Dividend Waterfall
   const dividendBars = useMemo(() => {
-    const dist = [0.12, 0.24, 0.42, 0.12, 1.45, 0.82, 0.12, 0.24, 0.42, 0.12, 0.24, 0.82];
+    const dist = [0.18, 0.28, 0.48, 0.22, 1.55, 1.10, 0.24, 0.32, 0.54, 0.26, 0.38, 1.20];
     const bars = [];
     const pts = [];
     dist.forEach((val, i) => {
-      const x = -1.25 + i * 0.23;
-      bars.push({ x, h: val, isPeak: i === 4 || i === 5 });
+      const x = -1.10 + i * 0.20;
+      bars.push({ x, h: val, isPeak: i === 4 || i === 5 || i === 11 });
       pts.push(new THREE.Vector3(x, val, 0));
     });
-    const cGeo = new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(36));
+    const cGeo = new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(40));
     return { bars, cGeo };
   }, []);
 
-  // Slate tilt interpolation
-  const slateRotX = -0.15 + tiltProgress * (-Math.PI / 2 + 0.15 + 0.35);
-  const slatePosY = 0.05 - tiltProgress * 0.70;
-  const slateOpacity = Math.max(0.15, 1 - candleToDonut * 0.7);
+  // Continuous animation factors across scroll progress
+  // Act 1 (0.00 - 0.35): Local Security & Memory Matrix
+  const localShieldFactor = Math.max(0, 1 - smoothStep(0.18, 0.35, progress));
 
-  // Floating broker chip visibility
-  const chipOpacity = Math.max(0, 1 - tiltProgress * 1.8);
+  // Act 2 (0.20 - 0.65): TradingView 3D Candlesticks & EMA Tubes
+  const chartRiseFactor = smoothStep(0.18, 0.36, progress);
+  const chartFadeFactor = Math.max(0, 1 - smoothStep(0.50, 0.66, progress));
+  const chartScale = chartRiseFactor * chartFadeFactor;
 
-  // Candlestick visibility and morph
-  const candleOpacity = Math.max(0, candleRise * (1 - candleToDonut * 1.2));
-  const candleScaleY = candleRise * (1 - candleToDonut * 0.6);
+  // Act 3 (0.50 - 0.90): Asset Allocation Gyroscope & Dividend Waterfall
+  const analyticsRise = smoothStep(0.52, 0.68, progress);
+  const analyticsFade = Math.max(0, 1 - smoothStep(0.80, 0.95, progress));
+  const analyticsScale = analyticsRise * analyticsFade;
 
-  useFrame((_, dt) => {
-    if (terminalGroupRef.current && !REDUCED_MOTION) {
-      terminalGroupRef.current.rotation.y = Math.sin(progress * 4) * 0.04;
+  // Act 4 (0.75 - 1.00): Runway Beacon & CSV Dropdock
+  const runwayFactor = smoothStep(0.76, 0.96, progress);
+
+  // Micro live tick pulsation in real time
+  useFrame(({ clock }) => {
+    if (tickRef.current && !REDUCED_MOTION) {
+      const t = clock.getElapsedTime();
+      const pulse = 1 + Math.sin(t * 4) * 0.06;
+      tickRef.current.scale.set(pulse, pulse, pulse);
     }
   });
 
   return (
-    <group ref={terminalGroupRef}>
-      {/* ── 1. The Core Celex Terminal Slate (Transforms smoothly into Trading Floor) ── */}
-      <group position={[0.1, slatePosY, 0]} rotation={[slateRotX, 0, 0]}>
-        {/* Terminal Glass Slab */}
-        <mesh>
-          <boxGeometry args={[3.4, 2.2, 0.06]} />
-          <meshBasicMaterial color="#111110" transparent opacity={slateOpacity * 0.95} />
+    <group position={[0, -0.15, 0]}>
+      {/* ── 1. The Obsidian Trading Deck Chassis (Floor) ── */}
+      <group position={[0, -1.1, 0]} rotation={[-Math.PI / 2 + 0.35, 0, 0]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[6.8, 4.6, 0.12]} />
+          <meshStandardMaterial
+            color="#0E0E0D"
+            roughness={0.28}
+            metalness={0.82}
+            envMapIntensity={0.5}
+          />
         </mesh>
-        {/* Fine Bevel Border */}
-        <mesh>
-          <boxGeometry args={[3.42, 2.22, 0.062]} />
-          <meshBasicMaterial color={colors.lineHard} wireframe transparent opacity={slateOpacity} />
-        </mesh>
-        {/* Storage / Trading Matrix Lines */}
-        <lineSegments geometry={slateGridGeo}>
-          <lineBasicMaterial color={colors.line} transparent opacity={slateOpacity * 0.8} />
+
+        {/* Chassis Hairline Border */}
+        <lineSegments>
+          <edgesGeometry args={[new THREE.BoxGeometry(6.8, 4.6, 0.12)]} />
+          <lineBasicMaterial color={colors.lineHard} />
         </lineSegments>
 
-        {/* ── Stage 1: Floating Broker Position Data Chips ── */}
-        {chipOpacity > 0.02 && (
-          <group position={[0, 0, 0.05]}>
-            {brokerChips.map((b, idx) => (
-              <sprite key={idx} position={b.pos} scale={[0.95, 0.32, 1]}>
-                <spriteMaterial map={b.tex} transparent opacity={chipOpacity} />
-              </sprite>
-            ))}
-            {/* Air-Gapped Terminal Header Badge */}
-            {badges.vault && (
-              <sprite position={[-0.12, -0.65, 0.15]} scale={[1.4, 0.52, 1]}>
-                <spriteMaterial map={badges.vault} transparent opacity={chipOpacity} />
-              </sprite>
-            )}
-          </group>
-        )}
-
-        {/* Trading Floor Isometric Grid Floor (Extends when tilted) */}
-        {tiltProgress > 0.2 && (
-          <group position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <gridHelper args={[6.5, 13, colors.lineHard, colors.line]} />
-          </group>
-        )}
+        {/* Precision Coordinate Laser Grid */}
+        <group position={[0, 0, 0.07]}>
+          <gridHelper args={[6.4, 20, colors.lineHard, colors.line]} rotation={[Math.PI / 2, 0, 0]} />
+        </group>
       </group>
 
-      {/* ── 2. Candlestick Chart (Rises up out of the tilted Terminal Matrix) ── */}
-      {candleOpacity > 0.01 && (
-        <group position={[0.1, -0.65, 0]} scale={0.78}>
-          {/* Wick Lines */}
-          <lineSegments geometry={wickGeo} scale={[1, candleScaleY, 1]}>
-            <lineBasicMaterial color={colors.lineHard} transparent opacity={candleOpacity * 0.85} />
-          </lineSegments>
+      {/* ── 2. Station 1: Floating Local Security Conduits ── */}
+      {localShieldFactor > 0.01 && (
+        <group position={[0, 0.15, 0]} scale={localShieldFactor}>
+          {badges.local && (
+            <sprite position={[0, 0.95, 0.3]} scale={[1.65, 0.50, 1]}>
+              <spriteMaterial map={badges.local} transparent opacity={localShieldFactor} />
+            </sprite>
+          )}
 
-          {/* 3D Candlestick Bodies (Morph from line into ring coordinates) */}
-          {candleList.map((c, i) => {
-            const curX = c.origX * (1 - candleToDonut) + c.targetX * candleToDonut;
-            const curY = (c.origY * (1 - candleToDonut) + c.targetY * candleToDonut) * candleScaleY;
-            const col = c.up ? colors.up : colors.down;
+          {/* 3 Broker Ingest Conduits */}
+          {badges.tr && (
+            <sprite position={[-0.95, 0.20, 0.2]} scale={[1.45, 0.45, 1]}>
+              <spriteMaterial map={badges.tr} transparent opacity={localShieldFactor * 0.9} />
+            </sprite>
+          )}
+          {badges.sc && (
+            <sprite position={[0, -0.22, 0.3]} scale={[1.45, 0.45, 1]}>
+              <spriteMaterial map={badges.sc} transparent opacity={localShieldFactor * 0.95} />
+            </sprite>
+          )}
+          {badges.ibkr && (
+            <sprite position={[0.95, 0.20, 0.2]} scale={[1.45, 0.45, 1]}>
+              <spriteMaterial map={badges.ibkr} transparent opacity={localShieldFactor * 0.9} />
+            </sprite>
+          )}
+
+          {/* Concentric Security Shield Rings */}
+          <group position={[0, -0.4, 0.1]} rotation={[-Math.PI / 2 + 0.35, 0, 0]}>
+            <mesh>
+              <ringGeometry args={[1.5, 1.53, 64]} />
+              <meshBasicMaterial color={colors.up} side={THREE.DoubleSide} transparent opacity={localShieldFactor * 0.4} />
+            </mesh>
+            <mesh>
+              <ringGeometry args={[2.1, 2.13, 64]} />
+              <meshBasicMaterial color={colors.signal} side={THREE.DoubleSide} transparent opacity={localShieldFactor * 0.25} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {/* ── 3. Station 2: TradingView 3D Candlestick Engine & EMA Tubes ── */}
+      {chartScale > 0.01 && (
+        <group position={[-0.32, -0.55, 0]} scale={[1, chartScale, 1]}>
+          {/* Candlestick Series */}
+          {chartData.candles.map((c, i) => {
+            const isBull = c.up;
+            const matColor = isBull ? colors.up : colors.down;
+            const emissiveCol = isBull ? '#0e3b20' : '#4a1212';
 
             return (
-              <group key={i} position={[curX, curY, 0]}>
-                <mesh scale={[1, candleScaleY, 1]}>
+              <group key={i} position={[c.x, 0, 0]}>
+                {/* 3D Candle Body */}
+                <mesh position={[0, c.y, 0]}>
                   <boxGeometry args={[0.22, c.h, 0.22]} />
-                  <meshBasicMaterial color={col} transparent opacity={candleOpacity * 0.85} />
+                  <meshStandardMaterial
+                    color={matColor}
+                    emissive={emissiveCol}
+                    emissiveIntensity={0.45}
+                    roughness={0.16}
+                    metalness={0.22}
+                    transparent
+                    opacity={chartScale * 0.92}
+                  />
                 </mesh>
-                <mesh scale={[1, candleScaleY, 1]}>
-                  <boxGeometry args={[0.222, c.h + 0.002, 0.222]} />
-                  <meshBasicMaterial color={col} wireframe transparent opacity={candleOpacity * 0.95} />
+
+                {/* 3D Wick (High/Low Laser Rod) */}
+                <mesh position={[0, c.wickY, 0]}>
+                  <cylinderGeometry args={[0.016, 0.016, c.wickH, 8]} />
+                  <meshStandardMaterial
+                    color={matColor}
+                    roughness={0.2}
+                    metalness={0.5}
+                    transparent
+                    opacity={chartScale * 0.9}
+                  />
+                </mesh>
+
+                {/* 3D Volume Histogram Pillar */}
+                <mesh position={[0, c.volH / 2 - 0.65, 0]}>
+                  <boxGeometry args={[0.20, c.volH, 0.20]} />
+                  <meshStandardMaterial
+                    color={matColor}
+                    roughness={0.25}
+                    metalness={0.4}
+                    transparent
+                    opacity={chartScale * 0.55}
+                  />
                 </mesh>
               </group>
             );
           })}
 
-          {/* Moving Average Glowing Ribbon */}
-          <line geometry={maSplineGeo} scale={[1, candleScaleY, 1]}>
-            <lineBasicMaterial color={colors.up} transparent opacity={candleOpacity * 0.95} />
+          {/* 3D EMA Tube Ribbons (Glossy Curving Light Beams) */}
+          <mesh geometry={chartData.tubeEMA9}>
+            <meshStandardMaterial
+              color={colors.up}
+              emissive="#134e2c"
+              emissiveIntensity={0.65}
+              roughness={0.2}
+              metalness={0.35}
+              transparent
+              opacity={chartScale * 0.95}
+            />
+          </mesh>
+
+          <mesh geometry={chartData.tubeEMA21}>
+            <meshStandardMaterial
+              color={colors.warning}
+              emissive="#4a3808"
+              emissiveIntensity={0.6}
+              roughness={0.2}
+              metalness={0.35}
+              transparent
+              opacity={chartScale * 0.9}
+            />
+          </mesh>
+
+          <mesh geometry={chartData.tubeEMA55}>
+            <meshStandardMaterial
+              color={colors.signal}
+              emissive="#30185e"
+              emissiveIntensity={0.55}
+              roughness={0.2}
+              metalness={0.35}
+              transparent
+              opacity={chartScale * 0.85}
+            />
+          </mesh>
+
+          {/* Horizontal Resistance Laser Level */}
+          <line geometry={chartData.laserGeo}>
+            <lineBasicMaterial color={colors.up} transparent opacity={chartScale * 0.6} />
           </line>
 
-          {/* Ticker Badges */}
-          {candleRise > 0.7 && candleToDonut < 0.35 && (
-            <group>
-              {badges.nvda && (
-                <sprite position={[-0.96, 1.45, 0.3]} scale={[1.3, 0.48, 1]}>
-                  <spriteMaterial map={badges.nvda} transparent opacity={candleOpacity} />
-                </sprite>
-              )}
-              {badges.aapl && (
-                <sprite position={[0.18, 1.95, 0.3]} scale={[1.3, 0.48, 1]}>
-                  <spriteMaterial map={badges.aapl} transparent opacity={candleOpacity} />
-                </sprite>
-              )}
-              {badges.msft && (
-                <sprite position={[1.32, 2.55, 0.3]} scale={[1.3, 0.48, 1]}>
-                  <spriteMaterial map={badges.msft} transparent opacity={candleOpacity} />
-                </sprite>
-              )}
+          {/* Live Tick Reticle & Floating Breakout Badge */}
+          {chartRiseFactor > 0.6 && badges.breakout && (
+            <group position={[1.54, 2.65, 0.2]}>
+              <group ref={tickRef}>
+                <mesh rotation={[0, 0, 0]}>
+                  <ringGeometry args={[0.18, 0.22, 32]} />
+                  <meshBasicMaterial color={colors.up} side={THREE.DoubleSide} transparent opacity={chartScale} />
+                </mesh>
+                <mesh>
+                  <circleGeometry args={[0.06, 16]} />
+                  <meshBasicMaterial color={colors.up} />
+                </mesh>
+              </group>
+
+              {/* Floating 3D Ticker Glass Badge */}
+              <sprite position={[-1.1, 0.15, 0.3]} scale={[1.65, 0.52, 1]}>
+                <spriteMaterial map={badges.breakout} transparent opacity={chartScale} />
+              </sprite>
             </group>
           )}
         </group>
       )}
 
-      {/* ── 3. Asset Allocation Donut & Dividend Waterfall (Assembled from converged data) ── */}
-      {donutFactor > 0.01 && (
-        <group position={[0.1, -0.05, 0]} scale={donutFactor * 0.78} rotation={[0.42, -0.25, 0.1]}>
-          {/* 3D Segmented Donut */}
-          <group position={[-0.45, 0.3, 0]}>
+      {/* ── 4. Station 3: Multi-Asset Allocation Gyroscope & Dividend Horizon ── */}
+      {analyticsScale > 0.01 && (
+        <group position={[-0.15, 0.05, 0]} scale={analyticsScale * 0.80} rotation={[0.38, -0.18, 0.06]}>
+          {/* 3D Segmented Donut Gyroscope */}
+          <group position={[-0.85, 0.3, 0]}>
             {donutSlices.map((s, idx) => (
-              <group key={idx}>
-                <mesh geometry={s.geo}>
-                  <meshBasicMaterial color={s.col} transparent opacity={donutFactor * 0.85} side={THREE.DoubleSide} />
-                </mesh>
-                <mesh geometry={s.geo}>
-                  <meshBasicMaterial color={s.col} wireframe transparent opacity={donutFactor * 0.95} />
+              <mesh key={idx} geometry={s.geo}>
+                <meshStandardMaterial
+                  color={s.col}
+                  roughness={0.18}
+                  metalness={0.38}
+                  transparent
+                  opacity={analyticsScale * 0.9}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+            ))}
+            {badges.alloc && (
+              <sprite position={[-0.45, 1.45, 0.5]} scale={[1.55, 0.48, 1]}>
+                <spriteMaterial map={badges.alloc} transparent opacity={analyticsScale} />
+              </sprite>
+            )}
+          </group>
+
+          {/* 12-Month Monolithic Dividend Waterfall Pillars */}
+          <group position={[0.75, -0.55, 0.2]}>
+            {dividendBars.bars.map((b, i) => (
+              <group key={i} position={[b.x, b.h / 2, 0]}>
+                <mesh>
+                  <boxGeometry args={[0.16, b.h, 0.16]} />
+                  <meshStandardMaterial
+                    color={b.isPeak ? colors.up : colors.ink2}
+                    emissive={b.isPeak ? '#165e34' : '#1c1b19'}
+                    emissiveIntensity={b.isPeak ? 0.6 : 0.2}
+                    roughness={0.2}
+                    metalness={0.4}
+                    transparent
+                    opacity={analyticsScale * 0.88}
+                  />
                 </mesh>
               </group>
             ))}
+
+            {/* Glowing Golden Dividend Spline Curve */}
+            <line geometry={dividendBars.cGeo}>
+              <lineBasicMaterial color={colors.warning} transparent opacity={analyticsScale * 0.95} />
+            </line>
+
+            {badges.dividend && (
+              <sprite position={[0.20, 1.35, 0.5]} scale={[1.55, 0.48, 1]}>
+                <spriteMaterial map={badges.dividend} transparent opacity={analyticsScale} />
+              </sprite>
+            )}
           </group>
-
-          {/* 12-Month Dividend Waterfall Columns */}
-          {dividendFactor > 0.01 && (
-            <group position={[0.55, -0.65, 0.3]} scale={dividendFactor}>
-              {dividendBars.bars.map((b, i) => (
-                <group key={i} position={[b.x, b.h / 2, 0]}>
-                  <mesh>
-                    <boxGeometry args={[0.16, b.h, 0.16]} />
-                    <meshBasicMaterial color={b.isPeak ? colors.up : colors.ink3} transparent opacity={dividendFactor * 0.75} />
-                  </mesh>
-                  <mesh>
-                    <boxGeometry args={[0.162, b.h + 0.002, 0.162]} />
-                    <meshBasicMaterial color={b.isPeak ? colors.up : colors.ink2} wireframe transparent opacity={dividendFactor * 0.9} />
-                  </mesh>
-                </group>
-              ))}
-              <line geometry={dividendBars.cGeo}>
-                <lineBasicMaterial color={colors.warning} transparent opacity={dividendFactor * 0.95} />
-              </line>
-            </group>
-          )}
-
-          {/* Metric Badges */}
-          {badges.alloc && (
-            <sprite position={[-0.3, 1.45, 0.6]} scale={[1.35, 0.50, 1]}>
-              <spriteMaterial map={badges.alloc} transparent opacity={donutFactor} />
-            </sprite>
-          )}
-          {badges.div && (
-            <sprite position={[0.75, 0.95, 0.8]} scale={[1.25, 0.48, 1]}>
-              <spriteMaterial map={badges.div} transparent opacity={donutFactor} />
-            </sprite>
-          )}
         </group>
       )}
 
-      {/* ── 4. Terminal CSV Runway (Final Stage Dock) ── */}
+      {/* ── 5. Station 4: Tactical Runway & CSV Dropdock ── */}
       {runwayFactor > 0.01 && (
         <group position={[0, -1.8, 0]} scale={runwayFactor}>
           <gridHelper args={[24, 32, colors.lineHard, colors.line]} />
-          <group position={[0, 0.05, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+          <group position={[0, 0.08, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
             <mesh>
-              <ringGeometry args={[1.4, 1.44, 48]} />
-              <meshBasicMaterial color={colors.signal} side={THREE.DoubleSide} transparent opacity={runwayFactor * 0.75} />
+              <ringGeometry args={[1.5, 1.55, 48]} />
+              <meshBasicMaterial color={colors.signal} side={THREE.DoubleSide} transparent opacity={runwayFactor * 0.8} />
             </mesh>
             <mesh>
-              <ringGeometry args={[0.8, 0.83, 36]} />
-              <meshBasicMaterial color={colors.up} side={THREE.DoubleSide} transparent opacity={runwayFactor * 0.85} />
+              <ringGeometry args={[0.9, 0.94, 36]} />
+              <meshBasicMaterial color={colors.up} side={THREE.DoubleSide} transparent opacity={runwayFactor * 0.9} />
             </mesh>
+            {badges.runway && (
+              <sprite position={[0, 0, 0.6]} scale={[1.7, 0.52, 1]} rotation={[Math.PI / 2, 0, 0]}>
+                <spriteMaterial map={badges.runway} transparent opacity={runwayFactor} />
+              </sprite>
+            )}
           </group>
         </group>
       )}
@@ -454,15 +509,15 @@ function UnifiedPortfolioTerminal({ colors, progress }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// AMBIENT PARTICLES
+// AMBIENT ATMOSPHERIC DUST (Subtle Floating Particles)
 // ─────────────────────────────────────────────────────────────────────
 function AmbientMarketDust({ colors }) {
   const points = useMemo(() => {
     const coords = [];
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 160; i++) {
       coords.push(
-        (Math.random() - 0.5) * 14,
-        (Math.random() - 0.5) * 10,
+        (Math.random() - 0.5) * 16,
+        (Math.random() - 0.5) * 12,
         (Math.random() - 0.5) * 12
       );
     }
@@ -474,64 +529,76 @@ function AmbientMarketDust({ colors }) {
   const ref = useRef();
   useFrame((_, dt) => {
     if (ref.current && !REDUCED_MOTION) {
-      ref.current.rotation.y += dt * 0.01;
+      ref.current.rotation.y += dt * 0.015;
     }
   });
 
   return (
     <points ref={ref} geometry={points}>
-      <pointsMaterial color={colors.lineHard} size={1.8} sizeAttenuation={false} transparent opacity={0.3} />
+      <pointsMaterial size={0.035} color={colors.ink3} transparent opacity={0.35} sizeAttenuation />
     </points>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SMOOTH CONTINUOUS CAMERA CHOREOGRAPHY
+// CONTINUOUS SILKY CAMERA CONTROLLER (ZERO DEAD ZONES, VELVET DAMPING)
 // ─────────────────────────────────────────────────────────────────────
 function StoryCameraController({ progress, tilt }) {
   const { camera } = useThree();
-  const posTarget = useRef(new THREE.Vector3(0, 0, 5.2));
-  const lookTarget = useRef(new THREE.Vector3(0, 0, 0));
+  const currentPos = useRef(new THREE.Vector3(0, 0.6, 6.2));
+  const currentLook = useRef(new THREE.Vector3(0, 0.0, 0));
+  const progressDamped = useRef(progress);
 
-  useFrame(() => {
-    let tx = 0, ty = 0, tz = 5.2;
-    let lx = 0, ly = 0, lz = 0;
+  // Keyframes for the continuous TradingView 3D Fly-Through
+  const camKeyframes = useMemo(() => [
+    { p: 0.00, pos: new THREE.Vector3(0.0, 0.6, 6.2), tgt: new THREE.Vector3(0.0, 0.0, 0.0) },
+    { p: 0.38, pos: new THREE.Vector3(-0.3, 2.0, 5.6), tgt: new THREE.Vector3(-0.15, 0.65, 0.0) },
+    { p: 0.72, pos: new THREE.Vector3(0.0, 2.2, 5.2), tgt: new THREE.Vector3(0.0, 0.40, 0.0) },
+    { p: 1.00, pos: new THREE.Vector3(0.0, 4.4, 3.4), tgt: new THREE.Vector3(0.0, -1.0, 0.0) },
+  ], []);
 
-    if (progress < 0.26) {
-      // Act 1: Direct view of the upright Terminal Slate
-      ty = progress * 0.15;
-      tz = 5.2;
-    } else if (progress < 0.54) {
-      // Act 2: Elevate slightly into 3D trading floor perspective
-      const p = (progress - 0.26) / 0.28;
-      tx = 0.05;
-      ty = 0.1 + p * 0.2;
-      tz = 4.95;
-      ly = 0.05;
-    } else if (progress < 0.82) {
-      // Act 3: Elevated isometric view for Asset Allocation & Waterfall
-      const p = (progress - 0.54) / 0.28;
-      tx = 0.08;
-      ty = 0.2 + p * 0.25;
-      tz = 4.85;
-      ly = 0.05;
-    } else {
-      // Act 4: Downward glide into the landing dock runway
-      const p = Math.min(1, (progress - 0.82) / 0.18);
-      ty = 0.45 + p * 1.0;
-      tz = 4.85 + p * 0.5;
-      ly = -p * 0.8;
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+
+    // 1. Inertial Damping on Progress (Eliminates scroll stepping & jumps)
+    progressDamped.current = THREE.MathUtils.damp(progressDamped.current, progress, 5.2, dt);
+    const p = Math.max(0, Math.min(1, progressDamped.current));
+
+    // 2. Continuous Spline Interpolation across keyframes
+    let targetPos = camKeyframes[0].pos;
+    let targetTgt = camKeyframes[0].tgt;
+
+    for (let i = 0; i < camKeyframes.length - 1; i++) {
+      const k0 = camKeyframes[i];
+      const k1 = camKeyframes[i + 1];
+      if (p >= k0.p && p <= k1.p) {
+        const alpha = (p - k0.p) / (k1.p - k0.p);
+        const smoothAlpha = alpha * alpha * (3 - 2 * alpha);
+        targetPos = new THREE.Vector3().lerpVectors(k0.pos, k1.pos, smoothAlpha);
+        targetTgt = new THREE.Vector3().lerpVectors(k0.tgt, k1.tgt, smoothAlpha);
+        break;
+      }
     }
 
-    // Dampened mouse parallax tilt
-    const finalTx = tx + (tilt?.z || 0) * 0.35;
-    const finalTy = ty + (tilt?.x || 0) * 0.35;
+    // 3. Interactive Mouse Parallax (Damped)
+    const parallaxX = (tilt?.z || 0) * 0.40;
+    const parallaxY = (tilt?.x || 0) * 0.40;
 
-    posTarget.current.lerp(new THREE.Vector3(finalTx, finalTy, tz), 0.08);
-    lookTarget.current.lerp(new THREE.Vector3(lx, ly, lz), 0.08);
+    const finalCamX = targetPos.x + parallaxX;
+    const finalCamY = targetPos.y + parallaxY;
+    const finalCamZ = targetPos.z;
 
-    camera.position.copy(posTarget.current);
-    camera.lookAt(lookTarget.current);
+    // 4. Smooth Frame-by-Frame Damping for Camera and LookAt Target
+    currentPos.current.x = THREE.MathUtils.damp(currentPos.current.x, finalCamX, 4.8, dt);
+    currentPos.current.y = THREE.MathUtils.damp(currentPos.current.y, finalCamY, 4.8, dt);
+    currentPos.current.z = THREE.MathUtils.damp(currentPos.current.z, finalCamZ, 4.8, dt);
+
+    currentLook.current.x = THREE.MathUtils.damp(currentLook.current.x, targetTgt.x, 4.8, dt);
+    currentLook.current.y = THREE.MathUtils.damp(currentLook.current.y, targetTgt.y, 4.8, dt);
+    currentLook.current.z = THREE.MathUtils.damp(currentLook.current.z, targetTgt.z, 4.8, dt);
+
+    camera.position.copy(currentPos.current);
+    camera.lookAt(currentLook.current);
   });
 
   return null;
@@ -552,20 +619,29 @@ export default function ScrollStory3D({ progress = 0 }) {
         const rect = e.currentTarget.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        tiltRef.current = { x: -ny * 0.2, z: nx * 0.2 };
+        tiltRef.current = { x: -ny * 0.20, z: nx * 0.20 };
       }}
       onPointerLeave={() => {
         tiltRef.current = { x: 0, z: 0 };
       }}
     >
       <Canvas
-        camera={{ position: [0, 0, 5.2], fov: 45, near: 0.1, far: 50 }}
+        camera={{ position: [0, 0.6, 6.2], fov: 42, near: 0.1, far: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         dpr={[1, 2]}
       >
+        <fog attach="fog" args={[colors.bg, 8, 20]} />
+
+        {/* Cinematic 3-Point Studio Lighting (TradingView Pro Aesthetic) */}
+        <ambientLight intensity={0.75} color="#282826" />
+        <directionalLight position={[6, 14, 8]} intensity={2.6} color="#FFFBF5" castShadow />
+        <directionalLight position={[-8, 6, -4]} intensity={1.4} color={colors.up} />
+        <directionalLight position={[4, -4, -6]} intensity={1.0} color={colors.signal} />
+        <pointLight position={[1.5, 2.6, 1.2]} intensity={1.8} color={colors.up} distance={8} />
+
         <StoryCameraController progress={progress} tilt={tiltRef.current} />
         <AmbientMarketDust colors={colors} />
-        <UnifiedPortfolioTerminal colors={colors} progress={progress} />
+        <TradingViewWorkstation colors={colors} progress={progress} />
       </Canvas>
     </div>
   );

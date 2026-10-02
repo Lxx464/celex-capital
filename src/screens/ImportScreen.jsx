@@ -74,11 +74,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
       else if (d2 < d0 && d2 < d1) step = 2;
       setActiveStep(step);
 
-      // Smooth normalized progress from chapter 0 (0.10) to dock (1.00)
+      // Smooth continuous progress from top through chapters to dock (1.00)
       const totalDist = yDock - y0;
       if (totalDist > 0) {
         const curProgress = (centerY - y0) / totalDist;
-        const p = Math.min(1, Math.max(0, curProgress * 0.88 + 0.10));
+        const p = Math.max(0, Math.min(1, curProgress * 0.82 + 0.18));
         setScrollProgress(p);
       }
     };
