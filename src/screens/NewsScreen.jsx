@@ -128,7 +128,7 @@ export default function NewsScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [flat, cursor]);
 
   useEffect(() => { setCursor(-1); }, [tag]);
