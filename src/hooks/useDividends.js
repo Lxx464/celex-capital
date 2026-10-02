@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { fetchHistory, parallelMap, isinToSymbol } from './market';
-import { safe } from './utils';
+import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
+import { safe } from '../lib/utils';
 
 /**
  * Dividend history, yields and the projected monthly distribution.

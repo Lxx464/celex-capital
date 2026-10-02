@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLang } from '../context/LangCtx';
+import { gsap } from './gsap';
 
 /**
  * Motion that carries information: a price moved, a number changed,
@@ -16,38 +17,35 @@ export const REDUCED_MOTION = typeof window !== 'undefined'
   && typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const easeOut = t => 1 - Math.pow(1 - t, 3);
-
 /**
  * Tweens a number to its new value so a figure ticks instead of jumping.
  * The first value renders immediately unless `fromZero` asks for the
- * initial count-up (hero reveal). Honors prefers-reduced-motion.
+ * initial count-up (hero reveal). Driven by GSAP (power2.out = the cubic
+ * ease-out this used before); honors prefers-reduced-motion.
  */
 export function useTween(value, duration = 480, { fromZero = false } = {}) {
   const target = Number.isFinite(value) ? value : 0;
   const [shown, setShown] = useState(fromZero ? 0 : target);
-  const shownRef = useRef(fromZero ? 0 : target);   // last rendered value
-  const raf = useRef(0);
+  const proxy = useRef({ v: fromZero ? 0 : target });   // last rendered value
 
   useEffect(() => {
-    const from = fromZero ? 0 : shownRef.current;
+    const p = proxy.current;
+    const from = fromZero ? 0 : p.v;
     if (REDUCED_MOTION || duration <= 0 || from === target) {
-      shownRef.current = target;
+      p.v = target;
       setShown(target);
       return;
     }
-    const t0 = performance.now();
-    const step = now => {
-      const k = Math.min(1, (now - t0) / duration);
-      const v = k < 1 ? from + (target - from) * easeOut(k) : target;
-      shownRef.current = v;
-      setShown(v);
-      if (k < 1) raf.current = requestAnimationFrame(step);
-    };
-    raf.current = requestAnimationFrame(step);
-    // On cleanup the tween resumes from wherever it was, so a value
-    // that changes mid-flight (or a StrictMode re-run) never snaps.
-    return () => cancelAnimationFrame(raf.current);
+    p.v = from;
+    const tween = gsap.to(p, {
+      v: target,
+      duration: duration / 1000,
+      ease: 'power2.out',
+      onUpdate: () => setShown(p.v),
+    });
+    // Killing mid-flight leaves p.v where it was, so a value that
+    // changes mid-tween (or a StrictMode re-run) never snaps.
+    return () => tween.kill();
   }, [target, duration, fromZero]);
 
   return shown;

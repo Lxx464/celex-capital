@@ -1,87 +1,69 @@
-import { useEffect, useRef } from 'react';
+import { Dialog as RDialog } from 'radix-ui';
 import { X } from 'lucide-react';
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
-
 /**
- * Shared overlay behaviour: scroll lock, Esc to close, focus trap and
- * focus restore. Previously each of the five overlays reimplemented
- * some subset of this — mostly the subset that omitted the focus trap.
+ * Shared overlays on Radix Dialog: scroll lock, Esc to close, focus trap,
+ * focus restore and aria wiring come from Radix instead of the hand-rolled
+ * hook every overlay used to carry. Content portals into `.app-shell` so
+ * `.privacy-on` still blurs figures inside drawers and dialogs.
  */
-function useOverlay(open, onClose, ref) {
-  useEffect(() => {
-    if (!open) return;
+const shell = () => (typeof document !== 'undefined' && document.querySelector('.app-shell')) || undefined;
 
-    const previouslyFocused = document.activeElement;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-
-    const node = ref.current;
-    const first = node && node.querySelector(FOCUSABLE);
-    if (first) first.focus();
-
-    const onKey = e => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
-      if (e.key !== 'Tab' || !node) return;
-      const items = [...node.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null);
-      if (!items.length) return;
-      const head = items[0], tail = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === head) { e.preventDefault(); tail.focus(); }
-      else if (!e.shiftKey && document.activeElement === tail) { e.preventDefault(); head.focus(); }
-    };
-
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.body.style.overflow = overflow;
-      if (previouslyFocused && previouslyFocused.focus) previouslyFocused.focus();
-    };
-  }, [open, onClose, ref]);
+function Shell({ open, onClose, title, className, children }) {
+  return (
+    <RDialog.Root open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <RDialog.Portal container={shell()}>
+        <RDialog.Overlay className="scrim" />
+        {children(
+          <RDialog.Close asChild>
+            <button className="cx-iconbtn" aria-label="Close">
+              <X size={16} strokeWidth={2} />
+            </button>
+          </RDialog.Close>,
+          <RDialog.Title className={`${className}__title`}>{title}</RDialog.Title>
+        )}
+      </RDialog.Portal>
+    </RDialog.Root>
+  );
 }
 
 export function Drawer({ open, onClose, title, children, actions, variant }) {
-  const ref = useRef(null);
-  useOverlay(open, onClose, ref);
-  if (!open) return null;
-
   return (
-    <>
-      <div className="scrim" onClick={onClose} />
-      <aside className={`drawer${variant ? ' drawer--' + variant : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <header className="drawer__head">
-          <h2 className="drawer__title">{title}</h2>
-          <div className="u-row">
-            {actions}
-            <button className="cx-iconbtn" onClick={onClose} aria-label="Close">
-              <X size={16} strokeWidth={2} />
-            </button>
-          </div>
-        </header>
-        <div className="drawer__body">{children}</div>
-      </aside>
-    </>
+    <Shell open={open} onClose={onClose} title={title} className="drawer">
+      {(close, heading) => (
+        <RDialog.Content
+          className={`drawer${variant ? ' drawer--' + variant : ''}`}
+          aria-label={title}
+          aria-describedby={undefined}
+        >
+          <header className="drawer__head">
+            {heading}
+            <div className="u-row">
+              {actions}
+              {close}
+            </div>
+          </header>
+          <div className="drawer__body">{children}</div>
+        </RDialog.Content>
+      )}
+    </Shell>
   );
 }
 
 export function Dialog({ open, onClose, title, children }) {
-  const ref = useRef(null);
-  useOverlay(open, onClose, ref);
-  if (!open) return null;
-
   return (
-    <>
-      <div className="scrim" onClick={onClose} />
-      <div className="dialog-wrap">
-        <div className="dialog" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-          <header className="dialog__head">
-            <h2 className="dialog__title">{title}</h2>
-            <button className="cx-iconbtn" onClick={onClose} aria-label="Close">
-              <X size={16} strokeWidth={2} />
-            </button>
-          </header>
-          <div className="dialog__body">{children}</div>
+    <Shell open={open} onClose={onClose} title={title} className="dialog">
+      {(close, heading) => (
+        <div className="dialog-wrap">
+          <RDialog.Content className="dialog" aria-label={title} aria-describedby={undefined}>
+            <header className="dialog__head">
+              {heading}
+              {close}
+            </header>
+            <div className="dialog__body">{children}</div>
+          </RDialog.Content>
         </div>
-      </div>
-    </>
+      )}
+    </Shell>
   );
 }

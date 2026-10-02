@@ -1,3 +1,9 @@
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+/** Class joiner used by shadcn / Magic UI / Aceternity components. */
+export const cn = (...inputs) => twMerge(clsx(inputs));
+
 export const eur = n =>
   (n == null || isNaN(n) ? 0 : n).toLocaleString('de-DE', {
     minimumFractionDigits: 2,
@@ -13,6 +19,11 @@ export const formatCurrency = (value, currency = 'EUR', eurUsdRate = 1) => {
     }).format(v * (eurUsdRate || 1));
   }
   return v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+};
+
+/** Only http(s) links from third-party feeds may be opened or rendered. */
+export const safeUrl = u => {
+  try { return /^https?:$/.test(new URL(u).protocol) ? u : null; } catch { return null; }
 };
 
 export const safe = (n, fallback = 0) =>

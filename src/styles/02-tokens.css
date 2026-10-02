@@ -135,6 +135,75 @@
     --control-h-sm: 24px;
   }
 
+  /* ── HeroUI bridge ────────────────────────────────────
+     HeroUI v3 reads these names. This layer outranks the `heroui`
+     layer, so every HeroUI default resolves to a Celex token, and the
+     shared names (--accent, --border, --warning, --warning-soft) keep
+     their Celex values. Map only — never introduce new colours here. */
+  :root {
+    color-scheme: dark;
+    --background: var(--bg-void);
+    --foreground: var(--ink-1);
+    --surface: var(--bg-raised);
+    --surface-foreground: var(--ink-1);
+    --surface-secondary: var(--bg-hover);
+    --surface-secondary-foreground: var(--ink-1);
+    --surface-tertiary: var(--bg-active);
+    --surface-tertiary-foreground: var(--ink-1);
+    --overlay: var(--bg-panel);
+    --overlay-foreground: var(--ink-1);
+    --muted: var(--ink-3);
+    --default: var(--bg-active);
+    --default-foreground: var(--ink-1);
+    --accent-foreground: var(--ink-on-accent);
+    --success: var(--up);
+    --success-foreground: var(--ink-on-accent);
+    --warning-foreground: var(--ink-on-accent);
+    --danger: var(--down);
+    --danger-foreground: var(--ink-on-accent);
+    --danger-soft: var(--down-soft);
+    --danger-soft-foreground: var(--down);
+    --success-soft: var(--up-soft);
+    --success-soft-foreground: var(--up);
+    --warning-soft-foreground: var(--warning);
+    --field-background: var(--bg-sunken);
+    --field-foreground: var(--ink-1);
+    --field-placeholder: var(--ink-3);
+    --field-border: var(--line);
+    --field-border-width: 1px;
+    --field-radius: var(--r-md);
+    --radius: var(--r-lg);
+    --segment: var(--bg-active);
+    --segment-foreground: var(--ink-1);
+    --separator: var(--line);
+    --focus: var(--signal);
+    --link: var(--ink-1);
+    --backdrop: var(--scrim);
+    --scrollbar-thumb: var(--line-hard);
+    --surface-shadow: 0 0 0 0 transparent;
+    --field-shadow: 0 0 0 0 transparent;
+    --overlay-shadow: var(--shadow-overlay);
+  }
+
+  /* ── shadcn/ui bridge (also Magic UI / Aceternity) ──────
+     Same rule as above: map only. `--muted` stays HeroUI's (a text
+     colour), so shadcn's `bg-muted` renders as --ink-3 — swap it for
+     `bg-secondary` when adding such a component. */
+  :root {
+    --primary: var(--accent);
+    --primary-foreground: var(--ink-on-accent);
+    --secondary: var(--bg-active);
+    --secondary-foreground: var(--ink-1);
+    --card: var(--bg-raised);
+    --card-foreground: var(--ink-1);
+    --popover: var(--bg-panel);
+    --popover-foreground: var(--ink-1);
+    --muted-foreground: var(--ink-3);
+    --destructive: var(--down);
+    --input: var(--line);
+    --ring: var(--signal);
+  }
+
   :root[data-density='compact'] {
     --row-h: 28px;
     --cell-pad-x: 8px;

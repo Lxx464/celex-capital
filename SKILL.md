@@ -235,8 +235,7 @@ No emoji, no exclamation marks, no marketing fluff inside the terminal.
 `@layer legacy, reset, tokens, base, primitives, layout, screens, utilities;`
 declared once in `src/styles/index.css`. Never `!important`.
 
-Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`,
-`cx-switch`, `cx-table`, `cx-spinner`, `cx-empty`, `cx-stat`, `cx-group`.
+Primitives: `cx-btn`, `cx-iconbtn`, `cx-panel`, `cx-input`, `cx-seg`, `cx-tag`, `cx-table`, `cx-spinner`, `cx-empty`, `cx-stat`, `cx-group`.
 Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
 `drawer`, `dialog`, `row`. Screen-specific: `s-<screen>__element`.
 
@@ -248,6 +247,31 @@ Shell: `app-shell`, `sidebar`, `navitem`, `kpibar`, `contextbar`, `statusbar`,
 - Pill-shaped data containers or square buttons.
 - Green as a "positive" decoration outside deltas.
 - Photos, illustrations with fill, emoji.
+
+## 13. Libraries
+
+All installed, all themed through Celex tokens — never their own palettes.
+Load order is fixed in `src/styles/index.css`: library CSS lives in the
+`heroui.*` sub-layers, below `tokens`, so Celex always wins.
+
+| Library | Use for | How it gets the DS |
+|---|---|---|
+| **HeroUI v3** (`@heroui/react`) | Default for new controls; in use for `Switch` (all toggles) and `Button` (settings, import, empty states) | Variable bridge in `02-tokens.css`, shape/type fixes in `09-vendor-adapt.css` |
+| **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the guide panel accordion | Style with `cx-*` classes or Tailwind token utilities |
+| **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
+| **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy) on the import screen | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
+
+Rules
+- Magic UI and Aceternity lean on glows, gradients, blur and spotlight
+  effects. Strip those on import (§12) — keep only the structure and motion.
+- Copied components must not fetch remote assets (images, fonts, HDRIs) —
+  §9 forbids any third-party host.
+- `bg-muted` from shadcn resolves to HeroUI's `--muted` (a text colour):
+  replace it with `bg-secondary`.
+- Only import a library where it is used; nothing loads globally except the
+  CSS and the PrimeReact provider.
 
 ---
 Act as an expert designer. Output HTML/CSS or React using these tokens and

@@ -2,7 +2,7 @@ import { Eye, EyeOff, RefreshCw, Rows3, Rows4, Command } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { APP_VERSION } from '../lib/changelog';
+import { APP_VERSION } from '../data/changelog';
 
 import AppleSpinner from '../ui/AppleSpinner';
 import { useRelativeTime } from '../lib/motion';

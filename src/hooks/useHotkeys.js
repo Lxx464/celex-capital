@@ -26,7 +26,9 @@ export function useHotkeys(map) {
 
       const fn = map[e.key] || map[keyLower];
       if (!fn) return;
-      e.preventDefault();
+      // Escape has no browser default; preventing it would stop Radix
+      // dialogs (ui/Overlay) from dismissing themselves.
+      if (e.key !== 'Escape') e.preventDefault();
       fn(e);
     };
 

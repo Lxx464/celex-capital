@@ -1,7 +1,7 @@
 import { LineChart, PieChart, Calculator, Newspaper, Settings, BookOpen, MessageSquare } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
-import { SCREENS } from '../lib/useRoute';
+import { SCREENS } from '../hooks/useRoute';
 
 const ICONS = { history: LineChart, allocation: PieChart, simulation: Calculator, news: Newspaper };
 

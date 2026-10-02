@@ -2,9 +2,9 @@
 
 ## Run tests
 - Docker/Ubuntu Jammy container. No local browser needed.
-- Default: `./run-playwright.sh`
-- Public URL: `./run-playwright.sh http://release.celexstrategy.com`
-- Custom URL: `BASE_URL=http://localhost:8080 ./run-playwright.sh`
+- Default: `./scripts/run-playwright.sh`
+- Public URL: `./scripts/run-playwright.sh http://release.celexstrategy.com`
+- Custom URL: `BASE_URL=http://localhost:8080 ./scripts/run-playwright.sh`
 
 ## Prerequisites
 - Docker running.

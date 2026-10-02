@@ -11,6 +11,19 @@
 
   .s-import__file { display: none; }
 
+  /* Three.js line-art globe (ui/WireGlobe), bleeding off the right edge. */
+  .s-import__globe {
+    position: absolute;
+    top: 50%;
+    right: -60px;
+    z-index: -1;
+    width: 320px;
+    height: 320px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  @media (max-width: 599px) { .s-import__globe { display: none; } }
+
   .s-import__zone {
     position: relative;
     display: flex;
@@ -25,6 +38,8 @@
     background: var(--bg-panel);
     border: 1px dashed var(--line-hard);
     border-radius: var(--r-lg);
+    overflow: hidden;
+    isolation: isolate;   /* the globe sits behind the copy, above the fill */
     transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
   }
   .s-import__zone:hover { border-color: var(--signal); background: var(--bg-raised); }

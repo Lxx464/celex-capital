@@ -10,6 +10,7 @@ function getStitch() {
 }
 
 const app = express();
+app.disable('x-powered-by');
 // The only client payload is a short feedback form; 32 KB is generous.
 app.use(express.json({ limit: '32kb' }));
 
@@ -30,6 +31,13 @@ function rateLimited(ip) {
   return false;
 }
 
+/**
+ * nginx resolves the real visitor (real_ip, deploy/nginx.conf) and passes it
+ * as X-Real-IP. Never read X-Forwarded-For here: its first entry is
+ * whatever the visitor sent, so it would let anyone dodge the rate limit.
+ */
+const clientIp = req => req.headers['x-real-ip'] || req.socket.remoteAddress || 'unknown';
+
 const CATEGORIES = new Set(['bug', 'feature', 'question', 'other']);
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 // Strip control characters (keeps \n and \t for the message body), cap length.
@@ -46,8 +54,7 @@ if (!hasSmtpConfig) {
 }
 
 app.post('/api/feedback', async (req, res) => {
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
-  if (rateLimited(ip)) {
+  if (rateLimited(clientIp(req))) {
     return res.status(429).json({ error: 'Too many submissions. Please try again later.' });
   }
 
@@ -106,8 +113,15 @@ app.post('/api/feedback', async (req, res) => {
   }
 });
 
+// Internal tool, not routed by nginx. Still rate limited and length-capped,
+// since every call spends Stitch API quota.
 app.post('/api/stitch/generate', async (req, res) => {
-  const { prompt, projectName } = req.body;
+  if (rateLimited('stitch:' + clientIp(req))) {
+    return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+  }
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const prompt = clip(body.prompt, 4000).trim();
+  const projectName = clip(body.projectName, 100).trim();
 
   if (!prompt) {
     return res.status(400).json({ error: 'prompt is required' });
@@ -127,10 +141,13 @@ app.post('/api/stitch/generate', async (req, res) => {
     return res.status(200).json({ html, imageUrl });
   } catch (error) {
     console.error('[Stitch] Error generating screen:', error);
-    return res.status(500).json({ error: 'Failed to generate Stitch screen: ' + error.message });
+    return res.status(500).json({ error: 'Failed to generate Stitch screen.' });
   }
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Feedback Server] Listening on port ${PORT}`);
+// Only nginx in the same container talks to this server; binding to
+// loopback keeps it unreachable from other containers on the Docker network.
+const HOST = process.env.HOST || '127.0.0.1';
+app.listen(PORT, HOST, () => {
+  console.log(`[Feedback Server] Listening on ${HOST}:${PORT}`);
 });

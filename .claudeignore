@@ -20,7 +20,7 @@ tests/screenshots/*.png
 
 # Docker / infra
 Dockerfile
-nginx.conf
+deploy/nginx.conf
 
 # Logs & OS noise
 *.log
@@ -33,3 +33,8 @@ test-results/
 # Completed historical planning docs (not needed for ongoing work)
 docs/superpowers/plans/
 .superpowers/
+
+# Archived / historical docs
+docs/archive/
+docs/design-audit-2026-06-06/
+docs/superpowers/brainstorm/
