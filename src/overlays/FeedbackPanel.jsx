@@ -2,6 +2,7 @@ import { Drawer } from '../ui/Overlay';
 import { useState, useContext } from 'react';
 import { LangCtx } from '../context/LangCtx';
 import { X, MessageSquare, Check, Clipboard, Mail, Loader2 } from 'lucide-react';
+import { Switch } from '@heroui/react';
 
 const T = {
   de: {
@@ -248,16 +249,14 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                     <span className="s-label">{text.feedback_meta}</span>
                     <span className="s-hint">{text.feedback_meta_hint}</span>
                   </div>
-                  <button
-                    type="button"
-                    className={`cx-switch${attachMeta ? ' cx-switch--on' : ''}`}
-                    onClick={() => setAttachMeta(!attachMeta)}
+                  <Switch
+                    isSelected={attachMeta}
+                    onChange={setAttachMeta}
                     aria-label={text.feedback_meta}
-                    aria-pressed={attachMeta}
-                    disabled={sending}
+                    isDisabled={sending}
                   >
-                    
-                  </button>
+                    <Switch.Control><Switch.Thumb /></Switch.Control>
+                  </Switch>
                 </div>
               </div>
 

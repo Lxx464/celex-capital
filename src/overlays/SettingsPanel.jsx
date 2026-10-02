@@ -5,6 +5,7 @@ import { useIsMobile } from '../context/BreakpointCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { exportPortfolioCSV } from '../lib/csv';
 import { Download, RotateCcw } from 'lucide-react';
+import { Button, Switch } from '@heroui/react';
 
 function Group({ title, children, groupRef, focus }) {
   return (
@@ -98,12 +99,13 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           />
         </Row>
         <Row label={t('ticker_bar')} hint={t('ticker_bar_hint')}>
-          <button
-            className={`cx-switch${settings.showTicker ? ' cx-switch--on' : ''}`}
-            onClick={() => set('showTicker', !settings.showTicker)}
+          <Switch
+            isSelected={!!settings.showTicker}
+            onChange={v => set('showTicker', v)}
             aria-label={t('ticker_bar')}
-            aria-pressed={!!settings.showTicker}
-          />
+          >
+            <Switch.Control><Switch.Thumb /></Switch.Control>
+          </Switch>
         </Row>
         <Row label={t('auto_refresh')} hint={t('auto_refresh_hint')}>
           <Seg
@@ -117,46 +119,46 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
       <Group title={t('data_cache')} groupRef={dataRef} focus={open && section === 'data'}>
         {hasSnapshot && onRestoreSnapshot && (
           <Row label={t('restore_snapshot')} hint={t('restore_snapshot_hint', { stamp: snapshotStamp })}>
-            <button className="cx-btn" onClick={() => { onRestoreSnapshot(); onClose(); }}>
+            <Button variant="secondary" onPress={() => { onRestoreSnapshot(); onClose(); }}>
               <RotateCcw size={13} strokeWidth={2} />
               {t('restore_btn')}
-            </button>
+            </Button>
           </Row>
         )}
         <Row label={t('export_backup')} hint={t('export_backup_hint')}>
-          <button className="cx-btn" onClick={() => exportPortfolioCSV(holdings)}>
+          <Button variant="secondary" onPress={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />
             {t('export_csv_btn')}
-          </button>
+          </Button>
         </Row>
         <Row label={t('isin_cache')} hint={t('isin_cache_hint')}>
-          <button className="cx-btn" onClick={() => { onClearCache(); onClose(); }}>
+          <Button variant="secondary" onPress={() => { onClearCache(); onClose(); }}>
             {t('clear_cache')}
-          </button>
+          </Button>
         </Row>
         <Row label={t('delete_portfolio')} hint={t('delete_data_hint')}>
-          <button className="cx-btn cx-btn--danger" onClick={() => { onClearAll(); onClose(); }}>
+          <Button variant="danger" onPress={() => { onClearAll(); onClose(); }}>
             {t('delete_data_btn')}
-          </button>
+          </Button>
         </Row>
       </Group>
 
       {onOpenLegal && (
         <Group title={t('group_legal')}>
           <Row label={t('privacy_policy')}>
-            <button className="cx-btn" onClick={() => { onOpenLegal('privacy'); onClose(); }}>
+            <Button variant="secondary" onPress={() => { onOpenLegal('privacy'); onClose(); }}>
               {t('open')}
-            </button>
+            </Button>
           </Row>
           <Row label={t('terms_of_service')}>
-            <button className="cx-btn" onClick={() => { onOpenLegal('terms'); onClose(); }}>
+            <Button variant="secondary" onPress={() => { onOpenLegal('terms'); onClose(); }}>
               {t('open')}
-            </button>
+            </Button>
           </Row>
           <Row label={t('imprint')}>
-            <button className="cx-btn" onClick={() => { onOpenLegal('imprint'); onClose(); }}>
+            <Button variant="secondary" onPress={() => { onOpenLegal('imprint'); onClose(); }}>
               {t('open')}
-            </button>
+            </Button>
           </Row>
         </Group>
       )}

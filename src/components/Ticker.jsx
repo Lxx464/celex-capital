@@ -3,6 +3,7 @@ import { useLang } from '../context/LangCtx';
 import { TICKER_SYMBOLS, fetchBulkQuotes } from '../lib/market';
 import { fmtTkr, fmtPct } from '../lib/utils';
 import { flashClass } from '../lib/motion';
+import { Marquee } from '../ui/shadcn/marquee';
 
 export default function Ticker() {
   const t = useLang();
@@ -83,8 +84,8 @@ export default function Ticker() {
   }, [refresh]);
 
   const statusLabel = (status === 'live' ? t('ticker_active') : status === 'stale' ? t('offline') : t('ticker_init')).toUpperCase();
-  const row = k => quotes.map((q, i) => (
-    <div className={`ticker__item${flashClass(updatedIndices.get(i))}`} key={k + i}>
+  const row = quotes.map((q, i) => (
+    <div className={`ticker__item${flashClass(updatedIndices.get(i))}`} key={i}>
       <span className="ticker__label">{q.label}</span>
       <span className="ticker__price">{fmtTkr(q.price, q.kind)}</span>
       <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>
@@ -100,7 +101,7 @@ export default function Ticker() {
         <span>{t('market_watch')}</span>
         <span className="ticker__status">{statusLabel}</span>
       </div>
-      <div className="ticker__track">{row('a')}{row('b')}</div>
+      <Marquee className="ticker__track" repeat={2} pauseOnHover>{row}</Marquee>
     </div>
   );
 }

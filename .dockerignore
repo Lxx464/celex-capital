@@ -10,5 +10,5 @@ CLAUDE.md
 node_modules
 tests
 playwright.config.js
-run-playwright.sh
+scripts/run-playwright.sh
 dist

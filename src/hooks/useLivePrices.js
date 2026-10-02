@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   parallelMap, isinToSymbol, fetchBulkQuotes,
   setLatestEurUsd, setLatestGbpUsd, convertToEur,
-} from './market';
+} from '../lib/market';
 
 const KEY_PRICES = 'live_prices_v1';
 const KEY_UPDATED = 'live_updated_at_v1';

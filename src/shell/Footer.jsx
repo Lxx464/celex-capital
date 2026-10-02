@@ -8,7 +8,7 @@ import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { CelexMark } from './Sidebar';
-import { APP_VERSION } from '../lib/changelog';
+import { APP_VERSION } from '../data/changelog';
 
 export default function Footer({
   currentScreen,

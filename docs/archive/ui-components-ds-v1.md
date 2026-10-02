@@ -1,3 +1,5 @@
+> **Archived.** Superseded by Celex DS-v2 (`.claude/skills/celex-design/SKILL.md`). Kept for history only — do not follow.
+
 # UI Components
 
 ## Stack

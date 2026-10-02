@@ -1,7 +1,7 @@
 import { useState, useMemo, useContext } from 'react';
 import { Dialog } from '../ui/Overlay';
 import { useLang, LangCtx } from '../context/LangCtx';
-import { CHANGELOG, APP_VERSION } from '../lib/changelog';
+import { CHANGELOG, APP_VERSION } from '../data/changelog';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function ChangelogModal({ open, onClose }) {
