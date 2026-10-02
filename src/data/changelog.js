@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '49';
+export const APP_VERSION = '50';
 
 export const CHANGELOG = [
+  {
+    version: 'v50',
+    date: '2026-10-02',
+    changes: {
+      de: [
+        'Neue Bedienelemente: Schalter, Buttons, Dialoge und Seitenpanels laufen auf HeroUI und Radix – mit sauberem Fokus, Escape zum Schließen und besserer Bedienung per Tastatur und Screenreader',
+        'Simulation: präzisere Schieberegler mit Tastatursteuerung',
+        'Flüssigere Zahlenanimationen und ein ruhig laufendes Ticker-Band',
+        'Import-Seite: dezenter 3D-Drahtgitter-Globus als Hintergrund',
+        'Sicherheit: Schutz vor Spam über das Feedback-Formular, gesperrter Fremdzugriff auf den Kurs-Proxy, nur noch sichere Links in den News, alle bekannten Sicherheitslücken in Abhängigkeiten behoben',
+      ],
+      en: [
+        'New controls: switches, buttons, dialogs and side panels now run on HeroUI and Radix – with proper focus handling, Escape to close and better keyboard and screen reader support',
+        'Simulation: more precise sliders with keyboard control',
+        'Smoother number animations and a steadier ticker band',
+        'Import page: subtle 3D wireframe globe in the background',
+        'Security: spam protection for the feedback form, the price proxy is closed to other sites, only safe links in news, all known dependency vulnerabilities fixed',
+      ],
+      zh: [
+        '全新控件：开关、按钮、对话框与侧边面板基于 HeroUI 与 Radix，焦点管理更完善，可按 Esc 关闭，键盘与读屏支持更好',
+        '模拟页：滑块更精准，并支持键盘操作',
+        '数字动画更流畅，行情滚动条更平稳',
+        '导入页：新增低调的 3D 线框地球背景',
+        '安全：反馈表单防垃圾提交，行情代理禁止外站调用，新闻仅开放安全链接，已修复全部已知依赖漏洞',
+      ],
+    },
+  },
   {
     version: 'v49',
     date: '2026-09-15',
