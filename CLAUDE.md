@@ -20,3 +20,10 @@ BASE_URL=http://localhost:4173 npx playwright test --retries=0
 node scripts/validate-palette.mjs               # after colour changes
 npm audit                                       # keep at 0
 ```
+
+## Release workflow (standing instructions from the owner)
+- Every user-facing change bumps `APP_VERSION` and adds a `CHANGELOG` entry
+  (de/en/zh) in `src/data/changelog.js` — shown bottom right (status bar,
+  footer). Do this before committing, not afterwards.
+- Pull requests are merged automatically (squash not required) once build
+  and tests are green. No need to ask; no status reports in between.
