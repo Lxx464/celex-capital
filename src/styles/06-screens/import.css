@@ -109,6 +109,18 @@
     color: var(--ink-1);
     border-color: var(--line-hard);
   }
+  .s-import-hero__broker-pill--more {
+    cursor: pointer;
+    background: var(--bg-raised);
+    color: var(--accent);
+    border-color: var(--line-hard);
+    outline: none;
+  }
+  .s-import-hero__broker-pill--more:hover {
+    background: var(--bg-hover);
+    color: var(--ink-1);
+    border-color: var(--accent);
+  }
 
   /* ── 2. Three Core Pillars (Clean, Balanced Apple-Grade Grid) ── */
   .s-import-pillars-section {

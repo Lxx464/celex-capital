@@ -143,6 +143,14 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
             <span key={b} className="s-import-hero__broker-pill">{b}</span>
           ))}
+          <button
+            type="button"
+            className="s-import-hero__broker-pill s-import-hero__broker-pill--more"
+            onClick={onOpenGuide}
+            title={t('view_guide')}
+          >
+            {t('and_more')}
+          </button>
         </div>
       </header>
 

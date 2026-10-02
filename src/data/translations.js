@@ -78,6 +78,7 @@ export const TRANSLATIONS = {
     // New additions for full localization
     import_csv: 'Portfolio CSV Importieren',
     supported_brokers: 'Unterstützt:',
+    and_more: '+ weitere',
     drop_hint_long: 'Zieh deine Datei hierher oder klicke zum Durchsuchen',
     view_guide: 'Import-Anleitung ansehen',
     syncing_data: 'Marktdaten werden synchronisiert…',
@@ -396,6 +397,7 @@ export const TRANSLATIONS = {
     // New additions for full localization
     import_csv: 'Import Portfolio CSV',
     supported_brokers: 'Supported:',
+    and_more: '+ and more',
     drop_hint_long: 'Drag and drop your file here or click to browse',
     view_guide: 'View import instructions',
     syncing_data: 'Syncing Market Data…',
@@ -711,6 +713,7 @@ export const TRANSLATIONS = {
     datenimport: '数据导入 & CSV上传', col_pnl_day: '日盈亏', col_pnl_total: '总盈亏',
     import_csv: '导入投资组合CSV',
     supported_brokers: '支持：',
+    and_more: '+ 更多',
     drop_hint_long: '拖放文件至此或点击浏览',
     view_guide: '查看导入指南',
     syncing_data: '正在同步市场数据…',
