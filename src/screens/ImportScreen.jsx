@@ -220,12 +220,12 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
               <div className="s-import-chapter__telemetry">
                 <div className="s-import-chapter__telemetry-row">
-                  <span>{t('story_telemetry_storage')}</span>
-                  <span className="s-import-chapter__telemetry-val">LOCALSTORAGE (CLIENT)</span>
+                  <span>{t('story_spec_1_lbl1')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_1_val1')}</span>
                 </div>
                 <div className="s-import-chapter__telemetry-row">
-                  <span>{t('story_telemetry_leakage')}</span>
-                  <span className="s-import-chapter__telemetry-val">0.00 B // 100% AIR-GAPPED</span>
+                  <span>{t('story_spec_1_lbl2')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_1_val2')}</span>
                 </div>
               </div>
 
@@ -237,7 +237,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
             </div>
           </div>
 
-          {/* Chapter 02: Multi-Exchange Liquidity Mesh */}
+          {/* Chapter 02: Real-time Market Sync */}
           <div ref={step1Ref} className={`s-import-chapter${activeStep === 1 ? ' is-active' : ''}`}>
             <div className="s-import-chapter__card">
               <div className="s-import-chapter__index">
@@ -250,12 +250,12 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
               <div className="s-import-chapter__telemetry">
                 <div className="s-import-chapter__telemetry-row">
-                  <span>ACTIVE NODES</span>
-                  <span className="s-import-chapter__telemetry-val">XETRA · NYSE · LSE · TSE · SIX</span>
+                  <span>{t('story_spec_2_lbl1')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_2_val1')}</span>
                 </div>
                 <div className="s-import-chapter__telemetry-row">
-                  <span>{t('story_telemetry_stream')}</span>
-                  <span className="s-import-chapter__telemetry-val">SUB-SECOND QUOTE STREAM</span>
+                  <span>{t('story_spec_2_lbl2')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_2_val2')}</span>
                 </div>
               </div>
 
@@ -267,7 +267,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
             </div>
           </div>
 
-          {/* Chapter 03: 3D Terminal Analytics Assembly */}
+          {/* Chapter 03: Precision Analytics & Dividends */}
           <div ref={step2Ref} className={`s-import-chapter${activeStep === 2 ? ' is-active' : ''}`}>
             <div className="s-import-chapter__card">
               <div className="s-import-chapter__index">
@@ -280,12 +280,12 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
               <div className="s-import-chapter__telemetry">
                 <div className="s-import-chapter__telemetry-row">
-                  <span>{t('story_telemetry_math')}</span>
-                  <span className="s-import-chapter__telemetry-val">TIME-WEIGHTED RETURN (TWR)</span>
+                  <span>{t('story_spec_3_lbl1')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_3_val1')}</span>
                 </div>
                 <div className="s-import-chapter__telemetry-row">
-                  <span>{t('story_telemetry_forecast')}</span>
-                  <span className="s-import-chapter__telemetry-val">12-MONTH WATERFALL</span>
+                  <span>{t('story_spec_3_lbl2')}</span>
+                  <span className="s-import-chapter__telemetry-val">{t('story_spec_3_val2')}</span>
                 </div>
               </div>
 
