@@ -248,8 +248,14 @@
   }
   .faq-item--open .faq-body { grid-template-rows: 1fr; }
   .faq-body__inner { overflow: hidden; }
+  /* Answer sits one step below its question, not flush against it. */
+  .faq-item--open .faq-trigger { padding-bottom: var(--s-2); }
   .faq-answer {
-    padding: 0 var(--panel-gutter) var(--s-4);
+    padding: var(--s-3) var(--panel-gutter) var(--s-4);
+    border-top: 1px dashed var(--line-hard);
+    margin: 0 var(--panel-gutter);
+    padding-left: 0;
+    padding-right: 0;
     max-width: 72ch;
     font-size: var(--text-sm);
     color: var(--ink-2);

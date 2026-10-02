@@ -1,5 +1,5 @@
 import { Coins } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -27,6 +27,15 @@ export default function DividendsScreen() {
 
   const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
   const [hoverMonth, setHoverMonth] = useState(null);   // bars ↔ calendar
+  // Hooks stay above the early returns below: React needs the same hook
+  // order on every render (loading → data used to add one and crash).
+  const activeDetails = activeMonth !== null ? ((monthlyDetails || [])[activeMonth] || []) : [];
+  const displayedDivData = useMemo(() => {
+    if (activeMonth === null) return divData;
+    const names = new Set(activeDetails.map(d => d.name));
+    return divData.filter(d => names.has(d.name));
+  }, [divData, activeMonth, activeDetails]);
+
   const monthState = i => `${activeMonth === i ? ' is-active' : ''}${hoverMonth === i ? ' is-hover' : ''}`;
 
   if (loading && !divData.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
@@ -43,13 +52,6 @@ export default function DividendsScreen() {
   }
 
   const max = Math.max(...monthlyDist, 1);
-  const activeDetails = activeMonth !== null ? (monthlyDetails[activeMonth] || []) : [];
-
-  const displayedDivData = useMemo(() => {
-    if (activeMonth === null) return divData;
-    const names = new Set(activeDetails.map(d => d.name));
-    return divData.filter(d => names.has(d.name));
-  }, [divData, activeMonth, activeDetails]);
 
   return (
     <>
