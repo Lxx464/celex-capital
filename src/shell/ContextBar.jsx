@@ -18,7 +18,7 @@ const TITLE_KEY = {
  * controls (sort, range, filter) live inside each screen's own panel head,
  * so this row never changes height.
  */
-export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, onOpenCommand, onNavigate }) {
+export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
   const isMobile = useIsMobile();
 
@@ -34,15 +34,6 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
         {isDemo && (
           <>
             <span className="cx-tag cx-tag--warn"><Play size={9} strokeWidth={2.5} /> DEMO</span>
-            {screen !== 'overview' && onNavigate && (
-              <button
-                className="cx-btn cx-btn--ghost"
-                onClick={() => onNavigate('overview')}
-                title="Zurück zum 3D Demo Universum"
-              >
-                <span style={{ color: 'var(--signal)', marginRight: '3px' }}>✦</span> {t('demo_view_3d')}
-              </button>
-            )}
             <button className="cx-btn cx-btn--ghost" onClick={onExitDemo}>{t('demo_exit')}</button>
           </>
         )}
