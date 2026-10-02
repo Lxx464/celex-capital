@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, lazy, Suspense } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, Sparkles } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
@@ -154,8 +154,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           {t('import_btn')}
         </Button>
         <Button variant="secondary" onPress={onLoadDemo}>
-          <Play size={13} strokeWidth={2} />
-          {t('demo_load')}
+          <Sparkles size={13} strokeWidth={2} />
+          {t('demo_load_3d')}
         </Button>
         <Button variant="ghost" onPress={onOpenGuide}>
           {t('nav_guide')}

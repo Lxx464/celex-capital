@@ -54,3 +54,7 @@ tests/           Playwright specs
 - Dev: `npm run dev`. Prod: `npm run build`. Server: `npm run server`.
 - Test: Playwright. `BASE_URL=http://localhost:5173 npx playwright test`, or `./scripts/run-playwright.sh` in Docker.
 - After colour changes: `node scripts/validate-palette.mjs`.
+
+## Notes & Vault
+- Meine Notizen liegen in `~/Documents/Vault` (Markdown). Lies dort bei Bedarf relevante Notizen (z. B. `Projekte/`, `Claude Memory/areas/taskgarden.md`), bevor du Änderungen planst.
+- Schreibe nichts in den Vault, außer ich sage es.
