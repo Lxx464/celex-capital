@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '52';
+export const APP_VERSION = '53';
 
 export const CHANGELOG = [
+  {
+    version: 'v53',
+    date: '2026-10-02',
+    changes: {
+      de: ['Export-Anleitung: Broker haben jetzt ihr eigenes Icon im Linien-Stil (21 Broker), lokal eingebunden – es werden keine Logos von fremden Servern geladen'],
+      en: ['Export guide: brokers now show their own line-art icon (21 brokers), bundled locally – no logos are loaded from third-party servers'],
+      zh: ['导出指南：券商现显示各自的线条风格图标（21 家），均为本地内置，不会从第三方服务器加载任何标志'],
+    },
+  },
   {
     version: 'v52',
     date: '2026-10-02',
