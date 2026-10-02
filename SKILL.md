@@ -260,8 +260,8 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the guide panel accordion | Style with `cx-*` classes or Tailwind token utilities |
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
-| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` | Defaults 160ms / power2.out; reduced motion → instant |
-| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy) on the import screen | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum`, the start-page intro, the footer reveal and the globe's pointer lean | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy, exchanges marked; open ones as `--signal` spikes) on the start page, `ui/MarketTerrain` (lazy, paused off-screen) behind the footer wordmark | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
 
 Rules
 - Magic UI and Aceternity lean on glows, gradients, blur and spotlight

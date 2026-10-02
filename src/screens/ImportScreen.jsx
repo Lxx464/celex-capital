@@ -4,6 +4,7 @@ import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
 import { Button } from '@heroui/react';
+import { gsap, useGSAP } from '../lib/gsap';
 import FAQSection from '../components/FAQSection';
 
 const WireGlobe = lazy(() => import('../ui/WireGlobe'));
@@ -14,6 +15,15 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
   const t = useLang();
   const { setHoldings } = usePortfolio();
   const inputRef = useRef(null);
+  const rootRef = useRef(null);
+
+  // Start-page intro: the drop zone, actions and feature list rise in
+  // reading order once. Instant under prefers-reduced-motion (lib/gsap).
+  useGSAP(() => {
+    gsap.from('.s-import__zone, .s-import__actions > *, .s-import__note, .s-import__feature, .faq-item', {
+      opacity: 0, y: 8, duration: 0.24, stagger: 0.035, ease: 'power2.out', clearProps: 'all',
+    });
+  }, { scope: rootRef });
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState(-1);   // -1 = idle
   const [file, setFile] = useState(null);  // { name, size } of the file being parsed
@@ -81,7 +91,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
     : `${Math.max(1, Math.round(file.size / 1024))} KB`) : '';
 
   return (
-    <div className="s-import">
+    <div className="s-import" ref={rootRef}>
       <input
         ref={inputRef}
         type="file"

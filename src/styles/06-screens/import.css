@@ -15,10 +15,10 @@
   .s-import__globe {
     position: absolute;
     top: 50%;
-    right: -60px;
+    right: -90px;
     z-index: -1;
-    width: 320px;
-    height: 320px;
+    width: 420px;
+    height: 420px;
     transform: translateY(-50%);
     pointer-events: none;
   }
