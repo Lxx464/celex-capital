@@ -1,5 +1,5 @@
-import { useMemo, useContext, useEffect, useState, lazy, Suspense } from 'react';
-import { ArrowRight, Sparkles, Layers } from 'lucide-react';
+import { useMemo, useContext, useEffect } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -12,8 +12,6 @@ import Donut from '../ui/Donut';
 import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
 import { useTween, useChangeFlash, useRelativeTime, flashClass } from '../lib/motion';
-
-const DemoUniverse = lazy(() => import('../components/DemoUniverse'));
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
 
@@ -32,8 +30,6 @@ export default function OverviewScreen({ onNavigate }) {
   const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { holdings, metrics, status, syncedAt, isDemo, updatedTimestamp } = usePortfolio();
-  const [demoTab, setDemoTab] = useState('3d');
-
   // The hero numeral counts up from zero the first time a portfolio
   // appears (import or demo) and ticks on every later price update.
   // Switching screens and back must not replay the count-up, so the
@@ -75,84 +71,44 @@ export default function OverviewScreen({ onNavigate }) {
         </div>
       </header>
 
-      {isDemo && (
-        <div className="cx-demo-switcher cx-reveal">
-          <div className="cx-demo-switcher__info">
-            <span className="cx-demo-switcher__title">
-              <Sparkles size={14} style={{ color: 'var(--signal)' }} />
-              <span>{t('demo_universe_title')}</span>
+      <section className="cx-panel s-overview__hero cx-reveal">
+        <div className="s-overview__hero-main">
+          <span className="s-overview__eyebrow">
+            {t('net_worth_lbl')}
+            {status === 'ok' && (
+              <span className="s-overview__live">
+                <span className="s-overview__live-dot" />{t('live_lbl')}
+                {ago && <span className="s-overview__ago">{ago}</span>}
+              </span>
+            )}
+          </span>
+          <span className={`s-overview__numeral num${flashClass(netDir)}`} data-private>{fmt(netWorth)}</span>
+          <div className="s-overview__deltas">
+            <span className="s-overview__delta">
+              <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>
+              <DeltaTag value={metrics.dayChangePct} />
+              <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
             </span>
-            <span className="cx-badge cx-badge--warn">{t('demo_banner')}</span>
-          </div>
-          <div className="cx-demo-switcher__tabs" role="tablist">
-            <button
-              className={`cx-demo-switcher__tab${demoTab === '3d' ? ' is-active' : ''}`}
-              onClick={() => setDemoTab('3d')}
-              aria-selected={demoTab === '3d'}
-            >
-              <Sparkles size={12} strokeWidth={2} />
-              <span>{t('demo_view_3d')}</span>
-            </button>
-            <button
-              className={`cx-demo-switcher__tab${demoTab === 'classic' ? ' is-active' : ''}`}
-              onClick={() => setDemoTab('classic')}
-              aria-selected={demoTab === 'classic'}
-            >
-              <Layers size={12} strokeWidth={2} />
-              <span>{t('demo_view_classic')}</span>
-            </button>
+            <span className="s-overview__delta">
+              <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>
+              <DeltaTag value={metrics.totalGainPct} />
+              <span className="s-overview__delta-lbl">{t('since_cost')}</span>
+            </span>
           </div>
         </div>
-      )}
-
-      {isDemo && demoTab === '3d' ? (
-        <Suspense fallback={<div className="cx-panel" style={{ height: 480, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span className="cx-spinner" /></div>}>
-          <DemoUniverse
-            holdings={holdings}
-            metrics={metrics}
-            onNavigate={onNavigate}
-          />
-        </Suspense>
-      ) : (
-        <section className="cx-panel s-overview__hero cx-reveal">
-          <div className="s-overview__hero-main">
-            <span className="s-overview__eyebrow">
-              {t('net_worth_lbl')}
-              {status === 'ok' && (
-                <span className="s-overview__live">
-                  <span className="s-overview__live-dot" />{t('live_lbl')}
-                  {ago && <span className="s-overview__ago">{ago}</span>}
-                </span>
-              )}
-            </span>
-            <span className={`s-overview__numeral num${flashClass(netDir)}`} data-private>{fmt(netWorth)}</span>
-            <div className="s-overview__deltas">
-              <span className="s-overview__delta">
-                <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>
-                <DeltaTag value={metrics.dayChangePct} />
-                <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
-              </span>
-              <span className="s-overview__delta">
-                <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>
-                <DeltaTag value={metrics.totalGainPct} />
-                <span className="s-overview__delta-lbl">{t('since_cost')}</span>
-              </span>
-            </div>
+        {donutSegments && donutSegments.length > 0 && (
+          <div className="s-overview__hero-side">
+            <Donut
+              segments={donutSegments}
+              size={128}
+              thickness={12}
+              centerLabel={t('positions_lbl')}
+              centerValue={metrics.count}
+              formatValue={fmt}
+            />
           </div>
-          {donutSegments && donutSegments.length > 0 && (
-            <div className="s-overview__hero-side">
-              <Donut
-                segments={donutSegments}
-                size={128}
-                thickness={12}
-                centerLabel={t('positions_lbl')}
-                centerValue={metrics.count}
-                formatValue={fmt}
-              />
-            </div>
-          )}
-        </section>
-      )}
+        )}
+      </section>
 
       <section className="cx-panel cx-reveal">
         <header className="cx-panel__head">
