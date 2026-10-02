@@ -49,17 +49,38 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
     const onScroll = () => {
       if (!rootRef.current) return;
-      const st = container.scrollTop;
-      const sh = container.scrollHeight - container.clientHeight;
-      if (sh <= 0) return;
+      const cRect = container.getBoundingClientRect();
+      const centerY = cRect.top + cRect.height * 0.45;
 
-      // Progress normalized from 0.0 at top to 1.0 at dock
-      const p = Math.min(1, Math.max(0, st / (sh * 0.72)));
-      setScrollProgress(p);
+      const r0 = step0Ref.current?.getBoundingClientRect();
+      const r1 = step1Ref.current?.getBoundingClientRect();
+      const r2 = step2Ref.current?.getBoundingClientRect();
+      const rDock = dockRef.current?.getBoundingClientRect();
 
-      if (p < 0.28) setActiveStep(0);
-      else if (p < 0.62) setActiveStep(1);
-      else setActiveStep(2);
+      if (!r0 || !r1 || !r2) return;
+
+      const y0 = r0.top + r0.height / 2;
+      const y1 = r1.top + r1.height / 2;
+      const y2 = r2.top + r2.height / 2;
+      const yDock = rDock ? (rDock.top + rDock.height / 2) : (y2 + 600);
+
+      // Find closest active chapter to viewport center
+      const d0 = Math.abs(centerY - y0);
+      const d1 = Math.abs(centerY - y1);
+      const d2 = Math.abs(centerY - y2);
+
+      let step = 0;
+      if (d1 < d0 && d1 <= d2) step = 1;
+      else if (d2 < d0 && d2 < d1) step = 2;
+      setActiveStep(step);
+
+      // Smooth normalized progress from chapter 0 (0.10) to dock (1.00)
+      const totalDist = yDock - y0;
+      if (totalDist > 0) {
+        const curProgress = (centerY - y0) / totalDist;
+        const p = Math.min(1, Math.max(0, curProgress * 0.88 + 0.10));
+        setScrollProgress(p);
+      }
     };
 
     container.addEventListener('scroll', onScroll, { passive: true });
