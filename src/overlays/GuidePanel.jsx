@@ -1,4 +1,5 @@
 import { useState, useContext, useEffect, useRef } from 'react';
+import { BROKER_ICONS } from '../data/brokerIcons';
 import { Accordion } from 'radix-ui';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../data/brokerGuides';
@@ -9,10 +10,18 @@ import { Drawer } from '../ui/Overlay';
 // from google.com/s2/favicons, which leaked the visitor's broker choice to
 // a third party — the exact opposite of the product's privacy promise.
 /**
- * Broker mark: a mono monogram. DS-v2 §9 forbids favicon lookups — nothing
- * may reach a third-party host — so no external logo is ever fetched.
+ * Broker mark: the broker's line-art Arcticon, bundled locally (DS-v2 §9 —
+ * nothing may reach a third-party host). Brokers without one get a mono
+ * monogram in the same tile.
  */
-function BrokerIcon({ name }) {
+function BrokerIcon({ id, name }) {
+  const body = BROKER_ICONS[id];
+  if (body) {
+    return (
+      <svg className="guide-broker__icon guide-broker__logo" viewBox="0 0 48 48" aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: body }} />
+    );
+  }
   const initials = (name || '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·';
   return <span className="guide-broker__icon guide-broker__mono" aria-hidden="true">{initials}</span>;
 }
@@ -184,6 +193,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
             );
           })}
         </Accordion.Root>
+        <p className="guide-credit">{t('broker_icons_credit')}</p>
       </Drawer>
   );
 }

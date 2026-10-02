@@ -178,6 +178,21 @@
     background: var(--bg-sunken);
     border: 1px solid var(--line);
   }
+  /* Arcticons are drawn on a 48 grid with a 1px stroke; at 22px the
+     stroke would vanish, so it is scaled up to read like the lucide set. */
+  .guide-broker__logo {
+    padding: 2px;
+    color: var(--ink-2);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    stroke-width: 2.4;
+  }
+  .guide-broker__logo * { stroke-width: inherit; }
+  .guide-credit {
+    margin-top: var(--s-4);
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+  }
   .guide-broker__name { flex: 1; font-size: var(--text-sm); color: var(--ink-1); }
   .guide-broker__chevron-icon { color: var(--ink-3); transition: transform var(--dur) var(--ease); }
   .guide-broker[data-state='open'] .guide-broker__chevron-icon { transform: rotate(90deg); }
