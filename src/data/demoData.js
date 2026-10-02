@@ -82,32 +82,32 @@ export function getDemoHistoryData(range = '3mo', totalValue = 28193) {
 export const DEMO_DIVIDENDS = [
   {
     name: 'Allianz SE', sym: 'ALV.DE', isin: 'DE0008404005', qty: 18, val: 4827.60,
-    annualDiv: 13.80, divYield: 5.14, freq: 'freq_annual', annualTotal: 248.40,
+    annualDiv: 13.80, divYield: 0.0514, freq: 'freq_annual', annualTotal: 248.40,
     lastDivs: [{ date: 1715126400, amount: 13.80 }],
   },
   {
     name: 'Apple Inc.', sym: 'AAPL', isin: 'US0378331005', qty: 15, val: 2937.00,
-    annualDiv: 1.00, divYield: 0.51, freq: 'freq_quarterly', annualTotal: 15.00,
+    annualDiv: 1.00, divYield: 0.0051, freq: 'freq_quarterly', annualTotal: 15.00,
     lastDivs: [{ date: 1715817600, amount: 0.25 }],
   },
   {
     name: 'Microsoft Corporation', sym: 'MSFT', isin: 'US5949181045', qty: 8, val: 3321.60,
-    annualDiv: 3.00, divYield: 0.72, freq: 'freq_quarterly', annualTotal: 24.00,
+    annualDiv: 3.00, divYield: 0.0072, freq: 'freq_quarterly', annualTotal: 24.00,
     lastDivs: [{ date: 1718236800, amount: 0.75 }],
   },
   {
     name: 'SAP SE', sym: 'SAP.DE', isin: 'DE0007164600', qty: 12, val: 2380.80,
-    annualDiv: 2.20, divYield: 1.11, freq: 'freq_annual', annualTotal: 26.40,
+    annualDiv: 2.20, divYield: 0.0111, freq: 'freq_annual', annualTotal: 26.40,
     lastDivs: [{ date: 1715817600, amount: 2.20 }],
   },
   {
     name: 'Vanguard FTSE All-World ETF', sym: 'VWRD.L', isin: 'IE00B3RBWM25', qty: 20, val: 2443.00,
-    annualDiv: 1.85, divYield: 1.51, freq: 'freq_quarterly', annualTotal: 37.00,
+    annualDiv: 1.85, divYield: 0.0151, freq: 'freq_quarterly', annualTotal: 37.00,
     lastDivs: [{ date: 1719360000, amount: 0.46 }],
   },
   {
     name: 'iShares Core € Corp Bond ETF', sym: 'IEAC.L', isin: 'IE00B3F81R35', qty: 50, val: 5610.00,
-    annualDiv: 3.12, divYield: 2.78, freq: 'freq_semi', annualTotal: 156.00,
+    annualDiv: 3.12, divYield: 0.0278, freq: 'freq_semi', annualTotal: 156.00,
     lastDivs: [{ date: 1718236800, amount: 1.56 }],
   },
 ];

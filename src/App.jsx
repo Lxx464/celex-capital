@@ -66,14 +66,16 @@ function useBreakpointValue() {
 }
 
 export default function App() {
+  const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
   const [holdings, setRawHoldings] = useState(() => {
+    if (isDemoPath(window.location.pathname)) return DEMO_HOLDINGS;
     try { const s = localStorage.getItem('port_v2'); return s ? JSON.parse(s) : null; } catch { return null; }
   });
   const [syncedAt, setSyncedAt] = useState(() => {
+    if (isDemoPath(window.location.pathname)) return 'demo';
     try { return localStorage.getItem('port_synced') || null; } catch { return null; }
   });
   const [settings, setSettings] = useState(loadSettings);
-  const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
   const [screen, navigate] = useRoute(isDemo);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [settingsSection, setSettingsSection] = useState(null);   // group to scroll to when settings open
@@ -169,8 +171,18 @@ export default function App() {
   }, [navigate]);
 
   const exitDemo = useCallback(() => {
-    clearAll();
-  }, [clearAll]);
+    setIsDemo(false);
+    live.reset();
+    try {
+      const saved = localStorage.getItem('port_v2');
+      setRawHoldings(saved ? JSON.parse(saved) : null);
+      setSyncedAt(localStorage.getItem('port_synced') || null);
+    } catch {
+      setRawHoldings(null);
+      setSyncedAt(null);
+    }
+    navigate('overview', false);
+  }, [live, navigate]);
 
   // Entering on any /demo path loads the sample portfolio; sync with browser back/forward.
   useEffect(() => {
@@ -222,8 +234,10 @@ export default function App() {
       localStorage.setItem('port_v2', backup);
       if (stamp) localStorage.setItem('port_synced', stamp);
       setHoldings(parsed, stamp);
+      setIsDemo(false);
+      navigate('overview', false);
     } catch {}
-  }, [setHoldings]);
+  }, [setHoldings, navigate]);
 
   const toggleDensity = useCallback(() => {
     updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));

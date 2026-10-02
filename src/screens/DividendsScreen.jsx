@@ -81,7 +81,7 @@ export default function DividendsScreen() {
       <div className="u-grid-2">
         <section className="cx-panel">
           <header className="cx-panel__head">
-            <h2 className="cx-panel__title">{t('history')}</h2>
+            <h2 className="cx-panel__title">{t('div_monthly_distribution')}</h2>
           </header>
           <div className="cx-panel__body">
             <div className="s-div__bars" onMouseLeave={() => setHoverMonth(null)}>

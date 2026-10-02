@@ -13,7 +13,7 @@ function getMarketStatus(lang) {
   const now = new Date();
   const day = now.getUTCDay(); // 0 = Sun, 6 = Sat
   if (day === 0 || day === 6) {
-    return { isOpen: false, text: lang === 'de' ? 'Wochenende' : 'Weekend' };
+    return { isOpen: false, text: lang === 'de' ? 'Wochenende' : lang === 'zh' ? '周末休市' : 'Weekend' };
   }
   const m = now.getUTCHours() * 60 + now.getUTCMinutes();
   // XETRA: 07:00 - 15:30 UTC (09:00 - 17:30 CET)
@@ -25,7 +25,7 @@ function getMarketStatus(lang) {
   if (xetra) return { isOpen: true, text: 'XETRA' };
   if (nyse) return { isOpen: true, text: 'NYSE' };
   if (m >= 720 && m < 810) return { isOpen: false, isPre: true, text: 'US Pre' };
-  return { isOpen: false, text: lang === 'de' ? 'Börsen zu' : 'Closed' };
+  return { isOpen: false, text: lang === 'de' ? 'Börsen zu' : lang === 'zh' ? '休市' : 'Closed' };
 }
 
 export default function StatusBar({ density, onToggleDensity, currency, onCycleCurrency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {

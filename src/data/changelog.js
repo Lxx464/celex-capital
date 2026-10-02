@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '57';
+export const APP_VERSION = '58';
 
 export const CHANGELOG = [
+  {
+    version: 'v58',
+    date: '2026-10-03',
+    changes: {
+      de: [
+        'Kritische Datenintegrität bei Demo-Beendigung: Das Verlassen des Demo-Modus oder Klick auf das Celex-Logo stellt das zuvor gespeicherte Portfolio aus dem Browser-Speicher verlustfrei wieder her, statt es zu löschen',
+        'Mathematisch präzise Dividendenrendite: Korrektur der Portfoliorendite auf die reale mathematische Definition (Gesamtausschüttung / Gesamtvermögen) und Normierung der Einzelwertrenditen',
+        'Konsistente Währungsumrechnung in der Simulation: Multi-Währungs-Normalisierung verhindert Verzerrungen bei monatlichen Sparraten in Fremdwährungen (USD/GBP)',
+        'Robuste Ticker-Auflösung in Performance-Charts: Automatischer Abruf unaufgelöster ISINs direkt nach dem Import für sofortige, lückenlose Historiencharts',
+      ],
+      en: [
+        'Critical Data Integrity on Demo Exit: Exiting demo mode or clicking the Celex logo now safely restores the user\'s real stored portfolio from localStorage without data loss',
+        'Mathematically Exact Dividend Yield: Fixed portfolio yield calculation to the true formula (total annual dividends / portfolio value) and normalized asset yield ratios',
+        'Consistent Multi-Currency Simulation: Base currency normalization prevents compounding distortion for monthly savings entered in non-EUR currencies (USD/GBP)',
+        'Proactive Ticker Resolution in Performance Charts: Instant symbol lookup for newly imported positions ensures continuous performance history charts',
+      ],
+      zh: [
+        '演示模式退出时的数据安全性修复：退出 Demo 或点击 Celex 标志时完整恢复 localStorage 中保存的真实投资组合，彻底防止数据意外丢失',
+        '股息收益率计算逻辑修正：统一按“年度分红总额 / 组合总现值”计算投资组合平均股息率，修复个股收益率百分比显示',
+        '多货币投资模拟计算校准：统一定投储蓄计算基准，避免 USD/GBP 计价下的多重货币换算失真',
+        '业绩走势图股票代码主动解析：导入 CSV 后自动查询未缓存代码，确保资产走势曲线即时完整呈现',
+      ],
+    },
+  },
   {
     version: 'v57',
     date: '2026-10-02',

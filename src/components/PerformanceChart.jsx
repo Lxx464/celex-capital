@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useContext } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
-import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd } from '../lib/market';
+import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd, isinToSymbol } from '../lib/market';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { getDemoHistoryData } from '../data/demoData';
@@ -21,7 +21,10 @@ async function fetchPortfolioHistory(holdings, range) {
   };
   const active = holdings.filter(h => h.qty > 0 && (h.isin || h.name));
   const results = await parallelMap(active, 3, async h => {
-    const sym = localStorage.getItem('isin_' + (h.isin || h.name));
+    let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+    if (!sym || sym === '__NONE__') {
+      sym = await isinToSymbol(h.isin || h.wkn || h.name);
+    }
     if (!sym || sym === '__NONE__') return null;
     const hist = await fetchHistory(sym, range).catch(() => null);
     if (!hist) return null;
@@ -91,8 +94,11 @@ export default function PerformanceChart({ holdings, embedded = false }) {
     fetchPortfolioHistory(holdings, range).then(pts => {
       if (!alive) return;
       setData(pts || []);
-      const syms = holdings.filter(h => localStorage.getItem('isin_' + (h.isin || h.name))).length;
-      setCoverage(Math.round(100 * syms / holdings.length));
+      const syms = holdings.filter(h => {
+        const s = localStorage.getItem('isin_' + (h.isin || h.name));
+        return s && s !== '__NONE__';
+      }).length;
+      setCoverage(holdings.length ? Math.round(100 * syms / holdings.length) : 0);
       setLoading(false);
     });
     return () => { alive = false; };
