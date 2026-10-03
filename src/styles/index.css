@@ -13,6 +13,7 @@
 @import './05-layout.css';
 @import './05-footer.css';
 @import './06-screens/import.css';
+@import './06-screens/landing.css';
 @import './06-screens/positions.css';
 @import './06-screens/overview.css';
 @import './06-screens/allocation.css';

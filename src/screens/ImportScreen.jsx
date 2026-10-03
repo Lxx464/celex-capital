@@ -1,11 +1,12 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
 import { Button } from '@heroui/react';
 import { gsap, useGSAP } from '../lib/gsap';
 import FAQSection from '../components/FAQSection';
+import LandingPreview from '../components/LandingPreview';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
@@ -23,17 +24,19 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
   // Initial smooth reveal
   useGSAP(() => {
-    gsap.from('.s-import-hero, .s-import-dock, .s-import-pillars-section', {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsap.from('.s-import-hero__copy > *, .landing-preview', {
       opacity: 0,
-      y: 14,
-      duration: 0.35,
-      stagger: 0.08,
+      y: reduced ? 0 : 14,
+      duration: reduced ? 0 : 0.6,
+      stagger: reduced ? 0 : 0.07,
       ease: 'power2.out',
       clearProps: 'all',
     });
   }, { scope: rootRef });
 
   const loadFile = useCallback(file => {
+    if (!file) return;
     const problem = validateImportFile(file);
     if (problem) { setError(problem); return; }
     setError(null);
@@ -96,7 +99,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
   const scrollToDropzone = () => {
     if (dropzoneRef.current) {
-      dropzoneRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      dropzoneRef.current.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+      dropzoneRef.current.focus({ preventScroll: true });
     }
   };
 
@@ -111,21 +115,25 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
       />
 
-      {/* ── 1. Hero Section (Clear, Authoritative, Action-Driven) ── */}
+      <div className="landing-masthead">
+        <span>CELEX <span className="landing-masthead__suffix">/ {t('landing_workspace')}</span></span>
+        <button type="button" onClick={() => onOpenGuide()}>{t('nav_guide')} <ArrowUpRight size={13} /></button>
+      </div>
       <header className="s-import-hero">
+        <div className="s-import-hero__copy">
         <div className="s-import-hero__badge">
           <span className="s-import-hero__dot" />
-          <span>{t('privacy_promise')}</span>
+          <span>{t('landing_eyebrow')}</span>
         </div>
         <h1 className="s-import-hero__title">
-          {t('hero_headline')}
+          {t('landing_headline')} <em>{t('landing_headline_em')}</em>
         </h1>
         <p className="s-import-hero__sub">
-          {t('hero_sub')}
+          {t('landing_sub')}
         </p>
 
         <div className="s-import-hero__actions">
-          <Button variant="primary" size="lg" onPress={onLoadDemo}>
+          <Button variant="primary" size="lg" onPress={() => onLoadDemo()}>
             <Play size={14} strokeWidth={2} />
             <span>{t('demo_load')}</span>
           </Button>
@@ -133,12 +141,15 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
             <UploadCloud size={14} strokeWidth={2} />
             <span>{t('import_btn')}</span>
           </Button>
-          <Button variant="ghost" size="lg" onPress={onOpenGuide}>
-            <span>{t('nav_guide')}</span>
-          </Button>
         </div>
-
-        <div className="s-import-hero__brokers">
+        <p className="landing-trust"><ShieldCheck size={14} />{t('landing_trust')}</p>
+        <button type="button" className="landing-scroll" onClick={scrollToDropzone}>
+          <ArrowDown size={15} />{t('landing_start')}
+        </button>
+        </div>
+        <LandingPreview onLoadDemo={onLoadDemo} />
+      </header>
+        <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
           {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
             <span key={b} className="s-import-hero__broker-pill">{b}</span>
@@ -146,16 +157,21 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           <button
             type="button"
             className="s-import-hero__broker-pill s-import-hero__broker-pill--more"
-            onClick={onOpenGuide}
+            onClick={() => onOpenGuide()}
             title={t('view_guide')}
           >
             {t('and_more')}
           </button>
         </div>
-      </header>
+
+      <section className="landing-intro" aria-labelledby="landing-intro-title">
+        <span className="landing-label">01 / {t('landing_perspective')}</span>
+        <h2 id="landing-intro-title">{t('landing_intro_title')}</h2>
+        <p>{t('landing_intro_desc')}</p>
+      </section>
 
       {/* ── 2. Terminal Dock & Drop Zone (Direct, Prominent Access) ── */}
-      <section ref={dropzoneRef} className="s-import-dock">
+      <section ref={dropzoneRef} className="s-import-dock" tabIndex={-1} aria-label={t('import_csv')}>
         <div className="s-import-dock__header">
           <span className="s-import-dock__badge">{t('story_step_4_badge')}</span>
           <h2 className="s-import-dock__title">{t('story_step_4_title')}</h2>
@@ -164,9 +180,14 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
         <div
           className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
+          role="button"
+          tabIndex={0}
+          aria-label={t('upload_drop_title')}
+          aria-disabled={busy}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFileChooser(); } }}
           onDragOver={e => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); setDragging(false); loadFile(e.dataTransfer.files[0]); }}
+          onDrop={e => { e.preventDefault(); setDragging(false); if (!busy) loadFile(e.dataTransfer.files[0]); }}
           onClick={openFileChooser}
         >
           {dragging && (
@@ -212,11 +233,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
             <UploadCloud size={14} strokeWidth={2} />
             {t('import_btn')}
           </Button>
-          <Button variant="secondary" onPress={onLoadDemo}>
+          <Button variant="secondary" onPress={() => onLoadDemo()}>
             <Play size={13} strokeWidth={2} />
             {t('demo_load')}
           </Button>
-          <Button variant="ghost" onPress={onOpenGuide}>
+          <Button variant="ghost" onPress={() => onOpenGuide()}>
             {t('nav_guide')}
           </Button>
         </div>
