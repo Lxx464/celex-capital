@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '60';
+export const APP_VERSION = '61';
 
 export const CHANGELOG = [
+  {
+    version: 'v61',
+    date: '2026-10-03',
+    changes: {
+      de: ['Neue Landingpage mit großzügiger Typografie, interaktiver Portfolio-Vorschau und optionaler 3D-Kurve.', 'Zeiträume und Kurvenpunkte per Maus, Touch oder Tastatur erkunden. Beispielwerte sind klar gekennzeichnet.', 'Responsives Layout, reduzierte Bewegung und bei Bedarf geladene 3D-Ansicht mit Pause außerhalb des Sichtbereichs.', 'Externe Umami-Tracking-Einbindung entfernt, damit die Startseite dem Datenschutzversprechen entspricht.'],
+      en: ['Redesigned landing page with editorial typography, an interactive portfolio preview and an optional 3D chart.', 'Explore periods and chart points with mouse, touch or keyboard. Sample values are clearly labelled.', 'Responsive layout, reduced-motion support and an on-demand 3D view that pauses off screen.', 'Removed external Umami tracking to align the landing page with its privacy promise.'],
+      zh: ['全新首页，采用简洁排版、交互式投资组合预览和可选的三维图表。', '通过鼠标、触控或键盘探索时间范围及图表数据点，示例数据清晰标注。', '响应式布局，支持减少动态效果，三维视图按需加载并在屏幕外暂停。', '移除外部 Umami 跟踪，使首页符合隐私承诺。'],
+    },
+  },
   {
     version: 'v60',
     date: '2026-10-03',
