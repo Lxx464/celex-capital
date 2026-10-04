@@ -8,7 +8,7 @@ import { usePrivacy } from '../context/PrivacyCtx';
 import { safe } from '../lib/utils';
 
 import EmptyState from '../ui/EmptyState';
-import AppleSpinner from '../ui/AppleSpinner';
+import DataState from '../components/DataState';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -24,9 +24,13 @@ function seqStep(value, max) {
 export default function DividendsScreen() {
   const t = useLang();
   const fmt = useFmt();
-  const { holdings, refresh } = usePortfolio();
+  const { holdings, refresh, journal } = usePortfolio();
   const { isPrivacyMode } = usePrivacy();
-  const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
+  const { divData, loading, failed, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
+  const since = new Date(); since.setUTCFullYear(since.getUTCFullYear() - 1);
+  const today = new Date().toISOString().slice(0, 10);
+  const recorded = journal.events.filter(e => ['dividend', 'dividend_retained'].includes(e.type) && e.date >= since.toISOString().slice(0, 10) && e.date <= today).reduce((sum, e) => sum + e.amount, 0);
+  const payouts = <aside className="payout-summary"><dl className="analysis-stats"><div><dt>{t('expected_payouts')}</dt><dd data-private>{divData.length ? fmt(totalAnnual) : '—'}</dd></div><div><dt>{t('recorded_payouts')} · {t('last_12_months')}</dt><dd data-private>{fmt(recorded)}</dd></div></dl><p className="workspace-note">{t('payout_basis')}</p></aside>;
 
   const [activeMonth, setActiveMonth] = useWorkspaceState('dividends.month', null, v => v === null || (Number.isInteger(v) && v >= 0 && v < 12));
   const [hoverMonth, setHoverMonth] = useState(null);   // bars ↔ calendar
@@ -41,16 +45,16 @@ export default function DividendsScreen() {
 
   const monthState = i => `${activeMonth === i ? ' is-active' : ''}${hoverMonth === i ? ' is-hover' : ''}`;
 
-  if (loading && !divData.length) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
+  if (loading && !divData.length) return <>{payouts}<DataState loading label={t('nav_dividends')} /></>;
   if (!divData.length) {
     return (
-      <EmptyState
+      <>{payouts}<DataState failed={failed} empty={!failed} label={t('nav_dividends')} /><EmptyState
         icon={Coins}
         title={t('empty_div_title')}
-        hint={t('empty_div_hint')}
+        hint={t(failed ? 'data_retry' : 'empty_div_hint')}
         actionLabel={t('empty_action_refresh')}
         onAction={refresh}
-      />
+      /></>
     );
   }
 
@@ -58,6 +62,8 @@ export default function DividendsScreen() {
 
   return (
     <>
+      {payouts}
+      <DataState loading={loading} failed={failed} label={t('nav_dividends')} />
       <section className="cx-panel">
         <div className="s-div__kpis">
           <div className="s-div__kpi">

@@ -35,14 +35,15 @@ export function mappedTransactions(csv, profile) {
   if (new Set(selected).size !== selected.length) throw Error('transactions_format');
   const get = (row, k, fallback = '') => columns[k] ? row[csv.headers.indexOf(columns[k])]?.trim() : fallback;
   const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
-  const lines = csv.rows.map(row => {
+  const lines = csv.rows.map((row, index) => {
+    const readNumber = (key, fallback = '0') => { try { return number(get(row, key, fallback) || fallback, profile.numberFormat); } catch { throw Object.assign(Error('transactions_format'), { issues: [{ line: index + 2, field: key, reason: key }] }); } };
     let date = get(row, 'date');
-    if (profile.dateFormat === 'de') { const match = date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/); if (!match) throw Error(); date = `${match[3]}-${match[2]}-${match[1]}`; }
+    if (profile.dateFormat === 'de') { const match = date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/); if (!match) throw Object.assign(Error('transactions_format'), { issues: [{ line: index + 2, field: 'date', reason: 'date' }] }); date = `${match[3]}-${match[2]}-${match[1]}`; }
     const type = profile.types[get(row, 'type')];
-    const fee = number(get(row, 'fee', '0') || '0', profile.numberFormat);
-    let amount = number(get(row, 'amount'), profile.numberFormat);
+    const fee = readNumber('fee');
+    let amount = readNumber('amount', '');
     if (type === 'dividend' && profile.dividendAmount === 'net') amount += fee;
-    return [get(row, 'id'), date, type, get(row, 'isin'), number(get(row, 'quantity', '0') || '0', profile.numberFormat), amount, fee, get(row, 'currency', 'EUR')].map(quote).join(',');
+    return [get(row, 'id'), date, type, get(row, 'isin'), readNumber('quantity'), amount, fee, get(row, 'currency', 'EUR')].map(quote).join(',');
   });
   return parseTransactions(TX_FIELDS.join(',') + '\n' + lines.join('\n'));
 }

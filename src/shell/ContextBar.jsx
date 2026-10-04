@@ -26,9 +26,9 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
     <div className="contextbar">
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
       <div className="contextbar__actions">
-        {!isMobile && onOpenCommand && (
-          <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K">
-            <Search size={12} strokeWidth={2} /> ⌘K
+        {onOpenCommand && (
+          <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K" aria-label={t('global_search')}>
+            <Search size={12} strokeWidth={2} aria-hidden="true" /> {t('ux_search')}
           </button>
         )}
         {isDemo && (

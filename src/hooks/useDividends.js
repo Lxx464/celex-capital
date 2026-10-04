@@ -13,12 +13,14 @@ export function useDividends(holdings) {
 
   const [divData, setDivData] = useState(() => (isDemo ? DEMO_DIVIDENDS : []));
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
     if (isDemo) {
       setDivData(DEMO_DIVIDENDS);
       setLoading(false);
+      setFailed(false);
       return;
     }
     let alive = true;
@@ -54,6 +56,7 @@ export function useDividends(holdings) {
       });
       if (!alive) return;
       const filtered = results.filter(r => r && (r.annualTotal > 0 || r.lastDivs.length > 0));
+      setFailed(results.some(result => result === null));
       setDivData(filtered.sort((a,b) => b.annualTotal - a.annualTotal));
       setLoading(false);
     })();
@@ -122,5 +125,5 @@ export function useDividends(holdings) {
     };
   }, [divData, holdings]);
 
-  return { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts };
+  return { divData, loading, failed, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts };
 }

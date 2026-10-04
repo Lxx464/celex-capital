@@ -19,7 +19,7 @@ export function useWorkspaceState(key, fallback, validate = () => true) {
   const valueRef = useRef(value);
   valueRef.current = value;
   useEffect(() => {
-    const sync = () => { const next = read(); setStored(old => old.scope === scope && old.key === key && JSON.stringify(old.value) === JSON.stringify(next) ? old : { scope, key, value: next }); };
+    const sync = event => { if (event?.detail && (event.detail.scope !== scope || event.detail.key !== key)) return; const next = read(); setStored(old => old.scope === scope && old.key === key && JSON.stringify(old.value) === JSON.stringify(next) ? old : { scope, key, value: next }); };
     sync();
     window.addEventListener('celex-workspace-change', sync);
     return () => window.removeEventListener('celex-workspace-change', sync);
@@ -28,7 +28,9 @@ export function useWorkspaceState(key, fallback, validate = () => true) {
     const value = typeof next === 'function' ? next(valueRef.current) : next;
     if (!options.current.validate(value)) return;
     valueRef.current = value;
-    setStorageError(!writeWorkspace(scope, key, value));
+    const persisted = writeWorkspace(scope, key, value);
+    setStorageError(!persisted);
+    window.dispatchEvent(new CustomEvent('celex-save-result', { detail: { key, persisted } }));
     setStored({ scope, key, value });
   }, [scope, key]);
   return [value, setValue, storageError];

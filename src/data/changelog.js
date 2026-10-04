@@ -1,9 +1,29 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '67';
+export const APP_VERSION = '71';
 
 export const CHANGELOG = [
+  { version: 'v71', date: '2026-10-04', changes: {
+    de: ['Kennzahlen und Begriffserklärungen näher am Inhalt; sichtbare Filterübersicht, gespeicherte Scrollpositionen und klare Lade-, Fehler- und Speichermeldungen.', 'Schutz ungespeicherter Eingaben, CSV-Diagnose mit Zeile und Feld sowie transparente Import-Ersetzungen.', 'Gebührenbasis erklärt, erwartete und erfasste Dividenden getrennt und letzter gestarteter Backup-Export sichtbar. Tastatur, schmale Zoomansichten und große Depots geprüft; unnötige Speicherlesevorgänge reduziert.'],
+    en: ['Figures and explanations close to the content; visible filter summaries, remembered scroll positions and clear loading, failure and save feedback.', 'Protection for unsaved inputs, CSV diagnostics with row and field, and transparent import replacements.', 'Explained fee basis, separate expected and recorded dividends, and last started backup export. Keyboard, narrow zoom-equivalent layouts and large portfolios checked; unnecessary storage reads reduced.'],
+    zh: ['指标及解释靠近内容，显示筛选汇总、记住滚动位置并明确加载、失败及保存状态。', '保护未保存输入，CSV错误提示行及字段，并说明导入替换情况。', '解释费用基准，分开预计及已录股息并显示上次备份导出。检查键盘、缩窄布局及大组合，减少多余存储读取。'],
+  } },
+  { version: 'v70', date: '2026-10-04', changes: {
+    de: ['Klare Hauptaktion je Ansicht; Einstellungen nach Sprache, Darstellung und Daten gegliedert, selten genutzte Optionen eingeklappt.', 'Hilfreiche leere Ansichten mit nächsten Schritten und zurücksetzbaren Filtern. Größere mobile Tippflächen und zugängliche Buchungstabellen.'],
+    en: ['A clear main action per view; settings grouped by language, display and data, with less-used options collapsed.', 'Helpful empty views with next steps and resettable filters. Larger mobile touch targets and accessible transaction tables.'],
+    zh: ['各视图提供清晰主要操作，设置按语言、显示及数据分类，折叠不常用选项。', '空视图提供下一步及重置筛选，扩大移动端点击区域并改善交易表格的可访问性。'],
+  } },
+  { version: 'v69', date: '2026-10-04', changes: {
+    de: ['Optionale Journal-, Risiko- und Rebalancing-Werkzeuge sind aufklappbar; Hinweise führen direkt zur passenden Ansicht.', 'Einheitliche Eingabehilfe und lokalisierte Validierung für Datum und Beträge. Datenquelle und Kursstand sind in jeder Datenansicht sichtbar.', 'Vollständige Aufgabenabläufe für Depotimport, Buchungssuche, Sparziel und Wiederherstellung einer exportierten Sicherung geprüft.'],
+    en: ['Optional journal, risk and rebalancing tools are collapsible; notices link directly to the relevant view.', 'Shared input guidance and localized validation for dates and amounts. Data sources and quote freshness are visible in every data view.', 'Complete task flows verify portfolio import, transaction search, savings goals and restoration of an exported backup.'],
+    zh: ['可折叠日志、风险及再平衡工具，提示可直接跳转至相关视图。', '日期及金额提供统一输入帮助和本地化验证，各数据视图展示来源及行情状态。', '验证组合导入、交易搜索、储蓄目标及导出备份恢复的完整流程。'],
+  } },
+  { version: 'v68', date: '2026-10-04', changes: {
+    de: ['Leerraum unter dem Footer behoben: Unsichtbare Dateifelder bleiben im Scrollcontainer.', 'Klarere Orientierung je Ansicht, sichtbare Suche auch auf Mobilgeräten und weniger wiederholte Informationen.', 'Begriffe und Kennzahlen werden verständlich erklärt; vollständige Sicherung und CSV-Export klar getrennt. Datenlöschung erfordert eine Bestätigung.'],
+    en: ['Fixed empty space below the footer by containing hidden file inputs within the scroll area.', 'Clearer guidance for each view, visible search on mobile and fewer repeated details.', 'Plain-language explanations of terms and figures; complete backup is distinguished from CSV export. Data deletion requires confirmation.'],
+    zh: ['修复页脚下的空白，隐藏文件输入保持在滚动区域内。', '各视图提供清晰说明，移动端可直接搜索，并减少重复信息。', '通俗解释术语及指标，明确区分完整备份与CSV导出，删除数据需确认。'],
+  } },
   { version: 'v67', date: '2026-10-04', changes: {
     de: ['Globale lokale Suche für Positionen, Buchungen, Unteransichten und Einstellungen; Marktsuche nur nach ausdrücklicher Aktivierung.', 'Sitzungsbezogene Rücknahme wichtiger Planungs- und Buchungsänderungen sowie eigene Sparziele mit Fortschritt und Monatsrate.', 'Tastatur-Sprung zum Hauptinhalt, reduzierte Bewegung, bedarfsgesteuertes Laden schwerer Ansichten und paginierte Datenlisten.'],
     en: ['Global local search for positions, transactions, views and settings; market search requires explicit activation.', 'Session undo for important planning and transaction changes, plus savings goals with progress and monthly contributions.', 'Keyboard skip to main content, reduced motion, on-demand loading of heavy views and paginated data lists.'],

@@ -12,7 +12,7 @@ import FeeAnalysis from '../components/FeeAnalysis';
 import SavingsCalendar from '../components/SavingsCalendar';
 import CustomBenchmarkEditor from '../components/CustomBenchmarkEditor';
 import SavingsGoals from '../components/SavingsGoals';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { Button } from '@heroui/react';
 import { Tabs as WorkspaceTabs } from 'radix-ui';
@@ -27,6 +27,7 @@ export default function HistoryScreen() {
   const [source, setSource] = useWorkspaceState('history.source', isDemo ? 'estimated' : 'recorded', value => ['recorded', 'estimated'].includes(value));
   const [view, setView] = useWorkspaceState('history.view', 'journal', value => ['journal', 'transactions', 'analysis', 'planning', 'backup'].includes(value));
   const [visited, setVisited] = useState(() => new Set([view]));
+  useEffect(() => { setVisited(old => old.has(view) ? old : new Set([...old, view])); }, [view]);
   const mounted = key => view === key || visited.has(key);
   const selectView = key => { setVisited(old => new Set([...old, key])); setView(key); };
 
@@ -38,6 +39,7 @@ export default function HistoryScreen() {
     <div className="workspace-toolbar"><div className="cx-seg workspace-source" aria-label={t('history_source')}>
       {['recorded', 'estimated'].map(value => <Button key={value} className={`cx-seg__btn${source === value ? ' cx-seg__btn--on' : ''}`} aria-pressed={source === value} onPress={() => setSource(value)}>{t('history_' + value)}</Button>)}
     </div></div>
+    <PortfolioJournal />
     <section className="cx-panel s-history">
       <header className="cx-panel__head">
         <h2 className="cx-panel__title">{t('perf_title')}</h2>
@@ -47,7 +49,6 @@ export default function HistoryScreen() {
         <PerformanceChart holdings={holdings} source={source} />
       </div>
     </section>
-    <PortfolioJournal />
     <CustomBenchmarkEditor />
     </>}
     </WorkspaceTabs.Content>

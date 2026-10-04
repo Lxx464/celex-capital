@@ -6,7 +6,8 @@ import { useNews } from '../hooks/useNews';
 import { direction, signedPct } from '../lib/portfolio';
 
 import EmptyState from '../ui/EmptyState';
-import AppleSpinner from '../ui/AppleSpinner';
+import DataState from '../components/DataState';
+import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
@@ -55,7 +56,7 @@ export default function NewsScreen() {
   const t = useLang();
   const lang = useContext(LangCtx);
   const { holdings } = usePortfolio();
-  const { portfolioNews, trendingNews, loading, refresh, read, markRead } = useNews(holdings);
+  const { portfolioNews, trendingNews, loading, failed, refresh, read, markRead } = useNews(holdings);
   const [tag, setTag] = useWorkspaceState('news.tag', null, v => v === null || (typeof v === 'string' && v.length <= 100));
   const [cursor, setCursor] = useState(-1);   // keyboard row, -1 = none
   const listRef = useRef(null);
@@ -152,21 +153,24 @@ export default function NewsScreen() {
     return t('ago_days', { n: d, d });
   };
 
-  if (loading && !total) return <div className="cx-empty"><AppleSpinner size={24} />{t('syncing_data')}</div>;
+  if (loading && !total) return <DataState loading label={t('nav_news')} />;
   if (!total) {
     return (
-      <EmptyState
+      <><DataState failed={failed} empty={!failed} label={t('nav_news')} /><FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} /><EmptyState
         icon={Newspaper}
         title={t('empty_news_title')}
-        hint={t('empty_news_hint')}
+        hint={t(failed ? 'data_retry' : 'empty_news_hint')}
         actionLabel={t('empty_action_refresh')}
+        actionId="news-refresh"
         onAction={refresh}
-      />
+      /></>
     );
   }
 
   return (
     <section className="cx-panel s-news">
+      <DataState loading={loading} failed={failed} label={t('nav_news')} />
+      <FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} />
       <header className="cx-panel__head">
         <h2 className="cx-panel__title">
           {t('nav_news')} · {total}
@@ -185,7 +189,7 @@ export default function NewsScreen() {
               ))}
             </div>
           )}
-          <button className={`cx-iconbtn${loading ? ' is-busy' : ''}`} onClick={refresh} aria-label={t('refresh')} disabled={loading}>
+          <button id="news-refresh" className={`cx-iconbtn${loading ? ' is-busy' : ''}`} onClick={refresh} aria-label={t('refresh')} disabled={loading}>
             <RefreshCw size={14} strokeWidth={2} />
           </button>
         </div>

@@ -1,6 +1,7 @@
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useEffect, useState } from 'react';
+import { quoteState, displayTime } from '../lib/displayData';
 
 export default function QuoteBadge({ holding }) {
   const t = useLang();
@@ -14,9 +15,9 @@ export default function QuoteBadge({ holding }) {
     const id = setTimeout(() => setNow(Date.now()), delay);
     return () => clearTimeout(id);
   }, [isDemo, holding.quoteQuality, holding.quoteFetchedAt]);
-  const quality = isDemo ? 'sample' : holding.quoteQuality === 'fresh' && now - holding.quoteFetchedAt >= 180000 ? 'cached' : holding.quoteQuality || 'csv';
+  const quality = isDemo ? 'sample' : quoteState(holding, Math.max(now, Date.now()));
   const stamp = isDemo ? null : holding.quoteMarketAt || holding.quoteFetchedAt;
-  const time = stamp ? new Date(stamp).toLocaleString(t('lang') === 'de' ? 'de-DE' : t('lang') === 'zh' ? 'zh-CN' : 'en-GB') : null;
+  const time = stamp ? displayTime(stamp, t('lang')) : null;
   return <span className={`quote-badge quote-badge--${quality}`} title={`${t('quote_' + quality)}${time ? ' · ' + t(holding.quoteMarketAt ? 'quote_market_time' : 'quote_checked_at') + ' ' + time : ''}`}>
     <span className="quote-badge__dot" aria-hidden="true" />{t('quote_' + quality)}
     {time && <span className="quote-badge__time"> · {time}</span>}

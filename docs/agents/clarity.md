@@ -1,0 +1,19 @@
+# v71: Fifteen improvements
+
+1. Prioritize figures: recorded journal metrics precede the historical chart; dividends start with expected versus recorded payouts. Other screens retain their existing leading portfolio, allocation, simulation and news figures.
+2. Explain terms in keyboard-accessible native disclosures beside estimated return, combined cash/securities assets and the fee ratio.
+3. Show search/filter state, full matching count and one reset action for holdings, transactions and news.
+4. Remember holdings pages, fee filters and session scroll positions separately by account/demo, route and history subview. Late-loaded content restores its scroll position when it grows.
+5. Shared loading/failed/empty messages identify quote, dividend and news sources. A failed fetch is not treated as an empty successful result. Partial news results are not cached as a complete success.
+6. Financial workspace writes report their affected data and device persistence. Failed writes remain in account-isolated memory across view changes and are included in complete backup exports; the warning explains that reloading loses these unsaved values. Journal-specific feedback remains alongside its forms.
+7. Journal, cash, goal, savings plan and mapping forms register dirty state. Screen navigation and account/demo changes warn before discarding. Browser unload uses the browser's own warning. Edited holdings previews also confirm cancellation. History subviews preserve visited forms rather than discarding them.
+8. Canonical transaction CSV and broker conversion failures identify the first invalid row and field with a localized correction. Import remains atomic. Row numbers include the header; broker previews ignore empty lines. Structural/header problems point to the mapping/header instead of guessing a row.
+9. Transaction previews count new, changed and unchanged references. Holdings previews explicitly describe replacement of the full holdings list and removals.
+10. Fee dates and position filters persist. The fee ratio explains its trade-volume denominator and the inclusion of separate fee entries; missing ledger entries remain missing.
+11. Expected historical-rate dividends remain separate from recorded cash payouts in the trailing twelve months. Reinvested entries are excluded from recorded payouts; retained cash dividends are included. Neither display certifies bank payment.
+12. Full backup records when export was started and explicitly requires the user to check the download file. It does not claim to verify successful file delivery or create automatic backups.
+13. Radix focus traps and native keyboard controls are retained; close labels are localized. Shared dialogs explicitly return focus to the connected opener, including dialogs opened without a Radix trigger. Keyboard tests cover disclosure expansion, search focus restoration and the previous navigation, tables and dialog flows.
+14. Reflow checks use 320/640 CSS-pixel viewports (zoom-equivalent layout) and enlarged typography tokens in all three languages. These checks do not claim testing every browser's native zoom implementation.
+15. Storage-change notifications identify the affected scope/key, so preference writes do not reparse financial ledgers. Translation callbacks, transaction filtering, merging and fee totals are memoized. CPU-throttled checks cover 2,000 holdings / 5,000 transactions with bounded rendered rows and a search latency ceiling.
+
+Human research remains a separate prepared activity in `docs/usability/study.md`; no participant observations are invented.

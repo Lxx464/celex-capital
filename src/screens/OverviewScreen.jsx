@@ -76,7 +76,7 @@ export default function OverviewScreen({ onNavigate }) {
       <section className="cx-panel s-overview__hero cx-reveal">
         <div className="s-overview__hero-main">
           <span className="s-overview__eyebrow">
-            {t('net_worth_lbl')}
+            {t('ux_value')}
             {status === 'ok' && (
               <span className="s-overview__live">
                 <span className="s-overview__live-dot" />{t('live_lbl')}

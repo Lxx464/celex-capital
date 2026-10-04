@@ -9,8 +9,8 @@ export function validDate(date) {
   return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(dateEnd(date)) && new Date(dateEnd(date)).toISOString().slice(0, 10) === date && date <= todayISO();
 }
 export function importDate(stamp) {
-  const match = typeof stamp === 'string' && stamp.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-  const date = match ? `${match[3]}-${match[2]}-${match[1]}` : null;
+  const match = typeof stamp === 'string' && stamp.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?=\D|$)/);
+  const date = match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : null;
   return date && validDate(date) ? date : null;
 }
 export function sanitizeJournal(input) {

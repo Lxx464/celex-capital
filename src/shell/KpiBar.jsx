@@ -52,9 +52,9 @@ export default function KpiBar() {
 
   return (
     <div className="kpibar" role="status" aria-live="polite">
-      <Cell label={t('net_value')} raw={metrics.totalValue} render={fmt} />
+      <Cell label={t('ux_value')} raw={metrics.totalValue} render={fmt} />
       <Cell
-        label={t('unrealized_pnl')}
+        label={t('ux_gain')}
         raw={metrics.totalGainEur}
         render={v => signed(v, fmt)}
         tone={dirClass(metrics.totalGainEur)}

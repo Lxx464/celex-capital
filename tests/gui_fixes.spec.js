@@ -83,7 +83,7 @@ test.describe('GUI Bug Fixes Verification', () => {
     await page.waitForTimeout(200);
 
     // Verify English text in settings
-    await expect(page.locator('text=General preferences').first()).toBeVisible();
+    await expect(page.locator('.drawer').getByRole('heading', { name: 'Language', exact: true })).toBeVisible();
     await expect(page.locator('text=Interface language.').first()).toBeVisible();
 
     // Switch to Chinese
@@ -92,7 +92,7 @@ test.describe('GUI Bug Fixes Verification', () => {
     await page.waitForTimeout(200);
 
     // Verify Chinese text in settings
-    await expect(page.locator('text=常规偏好设置').first()).toBeVisible();
+    await expect(page.locator('.drawer').getByRole('heading', { name: '语言', exact: true })).toBeVisible();
     await expect(page.locator('text=用户界面语言。').first()).toBeVisible();
   });
 

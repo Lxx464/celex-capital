@@ -2,6 +2,10 @@ import { ANALYSIS_TRANSLATIONS } from './analysisTranslations';
 import { WORKFLOW_TRANSLATIONS } from './workflowTranslations';
 import { PLANNING_TRANSLATIONS } from './planningTranslations';
 import { REFINEMENT_TRANSLATIONS } from './refinementTranslations';
+import { USABILITY_TRANSLATIONS } from './usabilityTranslations';
+import { TASK_TRANSLATIONS } from './taskTranslations';
+import { NAVIGATION_TRANSLATIONS } from './navigationTranslations';
+import { CLARITY_TRANSLATIONS } from './clarityTranslations';
 
 export const TRANSLATIONS = {
   de: {
@@ -9,6 +13,10 @@ export const TRANSLATIONS = {
     ...WORKFLOW_TRANSLATIONS.de,
     ...PLANNING_TRANSLATIONS.de,
     ...REFINEMENT_TRANSLATIONS.de,
+    ...USABILITY_TRANSLATIONS.de,
+    ...TASK_TRANSLATIONS.de,
+    ...NAVIGATION_TRANSLATIONS.de,
+    ...CLARITY_TRANSLATIONS.de,
     journal_limit: 'Die Grenze von 5.000 Depotständen oder Geldflüssen ist erreicht. Neue Einträge wurden nicht gespeichert; bestehende Daten bleiben erhalten. Exportiere zuerst eine Sicherung.',
     scenario_growth_column: 'Kurswachstum',
     journal_provisional: 'Vorläufig · Geldflüsse prüfen',
@@ -41,9 +49,9 @@ export const TRANSLATIONS = {
     sim_projection: 'Projektion',
     ticker_active: 'Aktiv', ticker_init: 'Start', no_portfolio: 'Kein Portfolio', generic_csv: 'Generische CSV', generic_csv_intl: 'Generische CSV (international)', col_pos_short: 'Position', sc_news: 'News-Feed', sc_news_move: 'Zeile wählen', sc_news_open: 'Meldung öffnen', sc_news_clear: 'Auswahl aufheben',
     import_err_size: 'Datei zu groß — maximal 5 MB.', import_err_type: 'Nur CSV- oder Textdateien werden gelesen.', import_err_file: 'Datei konnte nicht gelesen werden.', import_err_empty: 'Keine Positionen erkannt. Format prüfen oder Guide öffnen.', import_err_parse: 'Datei konnte nicht verarbeitet werden.',
-    empty_div_title: 'Noch keine Dividenden', empty_div_hint: 'Dividendendaten werden mit den Kursen geladen. Einmal aktualisieren, dann erscheint der Kalender.',
+    empty_div_title: 'Noch keine Dividenden', empty_div_hint: 'Für diese Positionen liegen keine Dividendendaten vor. Manche Positionen zahlen keine Dividenden; auch die Quelle kann unvollständig sein. Versuche einen neuen Abruf. Tatsächliche Auszahlungen kannst du im Journal erfassen.',
     news_group_portfolio: 'Portfolio', news_group_market: 'Markt', news_unread: '{n} neu',
-    empty_news_title: 'Noch keine Nachrichten', empty_news_hint: 'News werden zu deinen Positionen geladen. Einmal aktualisieren, dann erscheint der Feed.',
+    empty_news_title: 'Noch keine Nachrichten', empty_news_hint: 'Die Quelle liefert derzeit keine Nachrichten zu deinen Positionen. Versuche einen neuen Abruf; es können weiterhin keine passenden Artikel vorliegen.',
     empty_alloc_title: 'Keine Daten', empty_alloc_hint: 'Sektor- und Regionsdaten kommen mit dem nächsten Kursabruf.',
     empty_action_refresh: 'Jetzt aktualisieren',
     greet_morning: 'Guten Morgen', greet_day: 'Guten Tag', greet_evening: 'Guten Abend', greet_night: 'Gute Nacht',
@@ -372,6 +380,10 @@ export const TRANSLATIONS = {
     ...WORKFLOW_TRANSLATIONS.en,
     ...PLANNING_TRANSLATIONS.en,
     ...REFINEMENT_TRANSLATIONS.en,
+    ...USABILITY_TRANSLATIONS.en,
+    ...TASK_TRANSLATIONS.en,
+    ...NAVIGATION_TRANSLATIONS.en,
+    ...CLARITY_TRANSLATIONS.en,
     journal_limit: 'The limit of 5,000 portfolio states or cash flows has been reached. New records were not saved; existing data is preserved. Export a backup first.',
     scenario_growth_column: 'Price growth',
     journal_provisional: 'Provisional · review cash flows',
@@ -404,9 +416,9 @@ export const TRANSLATIONS = {
     sim_projection: 'Projection',
     ticker_active: 'Active', ticker_init: 'Init', no_portfolio: 'No portfolio', generic_csv: 'Generic CSV', generic_csv_intl: 'Generic CSV (international)', col_pos_short: 'Position', sc_news: 'News feed', sc_news_move: 'Select row', sc_news_open: 'Open headline', sc_news_clear: 'Clear selection',
     import_err_size: 'File too large — 5 MB maximum.', import_err_type: 'Only CSV or text files are read.', import_err_file: 'The file could not be read.', import_err_empty: 'No positions recognised. Check the format or open the guide.', import_err_parse: 'The file could not be processed.',
-    empty_div_title: 'No dividends yet', empty_div_hint: 'Dividend data loads together with prices. Refresh once and the calendar appears.',
+    empty_div_title: 'No dividends yet', empty_div_hint: 'No dividend data is available for these holdings. Some holdings do not pay dividends and the source may be incomplete. Try fetching again. Record actual payouts in the journal.',
     news_group_portfolio: 'Portfolio', news_group_market: 'Market', news_unread: '{n} new',
-    empty_news_title: 'No news yet', empty_news_hint: 'News loads for your positions. Refresh once and the feed appears.',
+    empty_news_title: 'No news yet', empty_news_hint: 'The source currently provides no news for your holdings. Try fetching again; there may still be no matching articles.',
     empty_alloc_title: 'No data', empty_alloc_hint: 'Sector and region data arrives with the next price refresh.',
     empty_action_refresh: 'Refresh now',
     greet_morning: 'Good morning', greet_day: 'Good afternoon', greet_evening: 'Good evening', greet_night: 'Good night',
@@ -736,6 +748,10 @@ export const TRANSLATIONS = {
     ...WORKFLOW_TRANSLATIONS.zh,
     ...PLANNING_TRANSLATIONS.zh,
     ...REFINEMENT_TRANSLATIONS.zh,
+    ...USABILITY_TRANSLATIONS.zh,
+    ...TASK_TRANSLATIONS.zh,
+    ...NAVIGATION_TRANSLATIONS.zh,
+    ...CLARITY_TRANSLATIONS.zh,
     journal_limit: '已达到 5,000 个组合状态或现金流的上限。新记录未保存，已有数据保持不变。请先导出备份。',
     scenario_growth_column: '价格增长',
     journal_provisional: '暂定值 · 请核对现金流',
@@ -768,9 +784,9 @@ export const TRANSLATIONS = {
     sim_projection: '预测',
     ticker_active: '活跃', ticker_init: '初始化', no_portfolio: '无投资组合', generic_csv: '通用 CSV', generic_csv_intl: '通用 CSV（国际）', col_pos_short: '持仓', sc_news: '新闻', sc_news_move: '选择行', sc_news_open: '打开新闻', sc_news_clear: '取消选择',
     import_err_size: '文件过大 — 最大 5 MB。', import_err_type: '仅读取 CSV 或文本文件。', import_err_file: '无法读取文件。', import_err_empty: '未识别到持仓。请检查格式或打开指南。', import_err_parse: '无法处理文件。',
-    empty_div_title: '暂无股息', empty_div_hint: '股息数据随行情一起加载。刷新一次后日历即会显示。',
+    empty_div_title: '暂无股息', empty_div_hint: '这些持仓暂无股息数据，部分持仓不发放股息，数据源也可能不完整。请尝试重新获取，实际发放可在日志中录入。',
     news_group_portfolio: '持仓', news_group_market: '市场', news_unread: '{n} 条新',
-    empty_news_title: '暂无新闻', empty_news_hint: '新闻按您的持仓加载。刷新一次后即会显示。',
+    empty_news_title: '暂无新闻', empty_news_hint: '数据源目前未提供这些持仓的新闻，请尝试重新获取，仍可能没有匹配文章。',
     empty_alloc_title: '暂无数据', empty_alloc_hint: '板块和地区数据将在下次行情刷新时到达。',
     empty_action_refresh: '立即刷新',
     greet_morning: '早上好', greet_day: '下午好', greet_evening: '晚上好', greet_night: '晚安',

@@ -66,10 +66,11 @@ test('invalid transaction import preserves existing ledger', async ({ page }) =>
 });
 test('constituent import reveals overlap and rejects excessive weights', async ({ page }) => {
   await seed(page); await page.goto('/allokation');
+  await page.getByText('Risk and rebalancing details', { exact: true }).click();
   await page.getByText('Manage fund constituents', { exact: true }).click();
   const input = page.getByLabel('Import constituents');
   await input.setInputFiles({ name: 'parts.csv', mimeType: 'text/csv', buffer: Buffer.from('fund,isin,weight,date\nUS0378331005,A,101,2026-01-02') });
-  await expect(page.getByRole('alert')).toContainText('Invalid list');
+  await expect(page.getByRole('alert').filter({ hasText: 'Invalid list' })).toContainText('at most 100% per fund');
   await input.setInputFiles({ name: 'parts.csv', mimeType: 'text/csv', buffer: Buffer.from('fund,isin,weight,date\nUS0378331005,A,10,2026-01-02') });
   await expect(page.getByRole('heading', { name: 'Concentration & overlap' }).locator('..')).toContainText('Coverage 10.0%');
 });

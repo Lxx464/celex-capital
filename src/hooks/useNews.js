@@ -47,12 +47,14 @@ export function useNews(holdings) {
   const [portfolioNews, setPortfolioNews] = useState([]);
   const [trendingNews, setTrendingNews] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [read, setRead] = useState(loadRead);
 
   useEffect(() => {
     if (!key) return;
     if (isDemo) {
+      setFailed(false);
       setPortfolioNews([1, 2, 3].map((i) => ({ kind: 'portfolio', demo: true, key: holdings[0]?.isin, title: t('demo_news_' + i), url: '#demo-news-' + i, source: t('sample_data'), ts: 1790985600, tag: 'DEMO' })));
       setTrendingNews([]);
       setLoading(false);
@@ -62,6 +64,7 @@ export function useNews(holdings) {
 
     const cached = refreshKey === 0 ? readCache(key) : null;
     if (cached) {
+      setFailed(false);
       setPortfolioNews(cached.portfolioNews);
       setTrendingNews(cached.trendingNews);
       return;
@@ -69,6 +72,7 @@ export function useNews(holdings) {
 
     setLoading(true);
     (async () => {
+      let failures = 0;
       const symbols = (holdings || []).map(h => {
         const cached = localStorage.getItem('isin_' + (h.isin || h.name));
         const sym = (cached && cached !== '__NONE__') ? cached : h.name;
@@ -80,11 +84,13 @@ export function useNews(holdings) {
       });
 
       const perHolding = await parallelMap(symbols, 4, async s => {
+        try {
         const r = await fetchWithTimeout(
           `/yf1/v1/finance/search?q=${encodeURIComponent(s.sym)}&quotesCount=0&newsCount=3`
         );
-        if (!r.ok) return [];
+        if (!r.ok) throw Error();
         const d = await r.json();
+        if (!Array.isArray(d.news)) throw Error();
         return (d.news || []).map(n => ({
           kind: 'portfolio',
           key: s.key,
@@ -94,6 +100,7 @@ export function useNews(holdings) {
           ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           tag: s.display,
         }));
+        } catch { failures++; return []; }
       });
       const pNews = perHolding.flat().filter(Boolean);
 
@@ -111,8 +118,8 @@ export function useNews(holdings) {
             source: n.publisher || '',
             ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
           }));
-        }
-      } catch {}
+        } else failures++;
+      } catch { failures++; }
 
       if (!alive) return;
 
@@ -127,7 +134,8 @@ export function useNews(holdings) {
       setPortfolioNews(dedupedP);
       setTrendingNews(dedupedT);
       setLoading(false);
-      writeCache(key, dedupedP, dedupedT);
+      setFailed(failures > 0);
+      if (!failures) writeCache(key, dedupedP, dedupedT);
     })();
 
     return () => { alive = false; };
@@ -149,5 +157,5 @@ export function useNews(holdings) {
     });
   }, []);
 
-  return { portfolioNews, trendingNews, loading, refresh, read, markRead };
+  return { portfolioNews, trendingNews, loading, failed, refresh, read, markRead };
 }
