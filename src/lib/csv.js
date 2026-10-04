@@ -72,7 +72,7 @@ function parseGerman(s) {
 }
 
 // Proper RFC-4180 CSV splitter — handles quoted fields that contain the delimiter
-function splitCSV(line, delimiter) {
+export function splitCSV(line, delimiter) {
   const cells = [];
   let i = 0, inQuote = false, cell = '';
   while (i < line.length) {

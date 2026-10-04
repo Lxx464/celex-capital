@@ -35,6 +35,7 @@ async function fetchSingleChart(sym, ts) {
     price: meta.regularMarketPrice,
     pct,
     currency: meta.currency || 'USD',
+    marketAt: Number.isFinite(meta.regularMarketTime) ? meta.regularMarketTime * 1000 : null,
   };
 }
 
@@ -50,7 +51,7 @@ export async function fetchBulkQuotes(symbols) {
     fetchSingleChart(sym, ts).catch(() => null)
   );
 
-  const quotes = results.filter(Boolean);
+  const quotes = results.filter(q => q && Number.isFinite(q.price) && q.price > 0);
 
   quotes.forEach(q => {
     if (q.symbol === 'EURUSD=X' && q.price > 0) setLatestEurUsd(q.price);

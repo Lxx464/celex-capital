@@ -31,11 +31,11 @@ function getMarketStatus(lang) {
 export default function StatusBar({ density, onToggleDensity, currency, onCycleCurrency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
-  const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData } = usePortfolio();
+  const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData, isDemo } = usePortfolio();
   const relTime = useRelativeTime(updatedTimestamp);
   const market = getMarketStatus(t('lang') || 'de');
 
-  const label = status === 'loading'
+  const label = isDemo ? t('sample_data') : status === 'stale' ? t('prices_stale') : status === 'loading'
     ? t('syncing_data')
     : status === 'error'
       ? t('offline')

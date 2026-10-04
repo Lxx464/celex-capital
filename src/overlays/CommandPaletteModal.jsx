@@ -11,6 +11,10 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { SCREENS } from '../hooks/useRoute';
 import { searchTickers, fetchBulkQuotes } from '../lib/market';
 import { formatCurrency, fmtPct, safeUrl } from '../lib/utils';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import { validTransactions } from '../lib/analysis';
+import { writeWorkspace } from '../lib/workspace';
+import { Switch } from '@heroui/react';
 
 const LABEL_KEY = {
   overview: 'nav_overview', positions: 'nav_positions', history: 'nav_history',
@@ -42,7 +46,9 @@ function readCachedNews() {
 
 export default function CommandPaletteModal({ open, onClose, onNavigate, onAction }) {
   const t = useLang();
-  const { holdings } = usePortfolio();
+  const { holdings, isDemo } = usePortfolio();
+  const [transactions] = useWorkspaceState('transactions', [], validTransactions);
+  const [marketSearch, setMarketSearch] = useState(false);
   const [query, setQuery] = useState('');
   const [tickerResults, setTickerResults] = useState([]);
   const [tickerLoading, setTickerLoading] = useState(false);
@@ -67,7 +73,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
 
   // Asynchronous global ticker search via Yahoo Finance proxy
   useEffect(() => {
-    if (!open || query.trim().length < 2) {
+    if (!open || !marketSearch || isDemo || query.trim().length < 2) {
       setTickerResults([]);
       setTickerLoading(false);
       return;
@@ -97,8 +103,8 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
       }
     }, 280);
 
-    return () => clearTimeout(handle);
-  }, [query, open]);
+    return () => { clearTimeout(handle); requestIdRef.current++; };
+  }, [query, open, marketSearch, isDemo]);
 
   // Screens / Views
   const screens = useMemo(() => {
@@ -173,7 +179,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
         id: `action-${a.id}`,
         type: 'action',
         title: a.title,
-        select: () => { a.action(); onClose(); }
+        select: () => { onClose(); a.action(); }
       });
     });
 
@@ -183,7 +189,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
         type: 'position',
         title: h.name,
         select: () => {
-          onAction('searchTicker', h.symbol || h.name || h.isin);
+          onAction('searchTicker', h.isin || h.name || h.symbol);
           onNavigate('positions');
           onClose();
         }
@@ -214,8 +220,22 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
       });
     });
 
-    return list;
-  }, [screens, actions, positionMatches, tickerMatches, newsMatches, onNavigate, onAction, onClose]);
+    const local = [];
+    if (q) {
+      ['journal', 'transactions', 'analysis', 'planning', 'backup'].forEach(view => {
+        const title = t('workspace_' + view);
+        if (title.toLowerCase().includes(q) || view.includes(q)) local.push({ id: 'view-' + view, title, select: () => { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', view); onNavigate('history'); onClose(); } });
+      });
+      transactions.filter(row => [row.id, row.date, row.isin, t('tx_' + row.type)].some(value => String(value).toLowerCase().includes(q))).slice(0, 12).forEach(row => {
+        local.push({ id: 'tx-' + row.id, title: row.date + ' · ' + t('tx_' + row.type) + ' · ' + (row.isin || row.id), select: () => { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', 'transactions'); writeWorkspace(isDemo ? 'demo' : 'personal', 'transactions.search', row.id); onNavigate('history'); onClose(); } });
+      });
+      ['lang_label', 'auto_refresh', 'data_cache', 'ticker_bar', 'default_sort'].forEach(key => {
+        const title = t(key);
+        if (title.toLowerCase().includes(q)) local.push({ id: 'setting-' + key, title: t('settings') + ' · ' + title, select: () => { onClose(); onAction('settings'); } });
+      });
+    }
+    return [...local.map(item => ({ ...item, type: 'local' })), ...list];
+  }, [screens, actions, positionMatches, tickerMatches, newsMatches, onNavigate, onAction, onClose, q, transactions, isDemo, t]);
 
   // Keep active index in bounds and reset when result set changes
   useEffect(() => {
@@ -248,7 +268,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
   if (!open) return null;
 
   return (
-    <Dialog open={open} onClose={onClose} title="Command Palette">
+    <Dialog open={open} onClose={onClose} title={t('global_search')}>
       <div className="s-cmd">
         <div className="s-cmd__input-wrap">
           <Search size={16} className="s-cmd__search-icon" />
@@ -256,14 +276,20 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
             ref={inputRef}
             className="cx-input s-cmd__input"
             type="search"
+            aria-label={t('global_search')}
+            aria-describedby="search-help"
             placeholder={t('cmd_placeholder')}
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
           />
         </div>
+        <p id="search-help" className="workspace-note">{t('search_help')}</p>
+        <span className="sr-only" role="status" aria-live="polite">{flatItems[activeIndex]?.title || t('cmd_no_results')}</span>
+        {!isDemo && <div className="workspace-toolbar"><span>{t('search_market')}</span><Switch aria-label={t('search_market')} isSelected={marketSearch} onChange={setMarketSearch}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>}
 
         <div className="s-cmd__results">
+          {flatItems.filter(item => item.type === 'local').map(item => <button key={item.id} ref={el => { itemRefs.current[item.id] = el; }} className={`s-cmd__item${flatItems[activeIndex]?.id === item.id ? ' s-cmd__item--active' : ''}`} onClick={item.select} onMouseEnter={() => setActiveIndex(flatItems.findIndex(x => x.id === item.id))}>{item.title}</button>)}
           {screens.length > 0 && (
             <div className="s-cmd__group">
               <div className="s-cmd__group-header">
@@ -291,7 +317,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                       </div>
                     </div>
                     <div className="s-cmd__item-right">
-                      <span className="cx-tag">{s.id}</span>
+                      <span className="cx-tag" aria-hidden="true">↵</span>
                     </div>
                   </button>
                 );
@@ -314,7 +340,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                     key={a.id}
                     ref={el => { itemRefs.current[itemId] = el; }}
                     className={`s-cmd__item ${isActive ? 's-cmd__item--active' : ''}`}
-                    onClick={() => { a.action(); onClose(); }}
+                    onClick={() => { onClose(); a.action(); }}
                     onMouseEnter={() => {
                       const idx = flatItems.findIndex(x => x.id === itemId);
                       if (idx >= 0) setActiveIndex(idx);
@@ -327,7 +353,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                       </div>
                     </div>
                     <div className="s-cmd__item-right">
-                      <span className="cx-tag">{a.id}</span>
+                      <span className="cx-tag" aria-hidden="true">↵</span>
                     </div>
                   </button>
                 );
@@ -350,7 +376,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                     ref={el => { itemRefs.current[itemId] = el; }}
                     className={`s-cmd__item ${isActive ? 's-cmd__item--active' : ''}`}
                     onClick={() => {
-                      onAction('searchTicker', h.symbol || h.name || h.isin);
+                      onAction('searchTicker', h.isin || h.name || h.symbol);
                       onNavigate('positions');
                       onClose();
                     }}
@@ -481,7 +507,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
             </div>
           )}
 
-          {screens.length === 0 && actions.length === 0 && positionMatches.length === 0 && tickerMatches.length === 0 && newsMatches.length === 0 && !tickerLoading && (
+          {flatItems.length === 0 && !tickerLoading && (
             <div className="s-cmd__empty">{t('cmd_no_results')}</div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { readWorkspace, writeWorkspace } from '../lib/workspace';
 
 /**
  * Screen ↔ URL sync on the History API. No router dependency.
@@ -42,7 +43,26 @@ export function pathOf(screen, demo = false) {
 }
 
 export function useRoute(demo = false) {
-  const [screen, setScreen] = useState(() => screenFromPath(window.location.pathname));
+  const [screen, setScreen] = useState(() => {
+    const path = window.location.pathname;
+    if (path === '/') {
+      try {
+        const saved = readWorkspace('personal', 'route', 'overview');
+        const portfolio = JSON.parse(localStorage.getItem('port_v2'));
+        if (portfolio?.length && SCREENS.includes(saved)) return saved;
+      } catch {}
+    }
+    return screenFromPath(path);
+  });
+
+  useEffect(() => {
+    try {
+      if (demo) return;
+      if (!JSON.parse(localStorage.getItem('port_v2'))?.length) return;
+      writeWorkspace('personal', 'route', screen);
+      if (window.location.pathname === '/' && screen !== 'overview') window.history.replaceState(null, '', pathOf(screen));
+    } catch {}
+  }, [screen, demo]);
 
   useEffect(() => {
     const onPop = () => setScreen(screenFromPath(window.location.pathname));

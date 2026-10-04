@@ -8,6 +8,8 @@ import { toSegments } from '../hooks/useInsights';
 import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
+import LocalNotices from '../components/LocalNotices';
+import VisitDigest from '../components/VisitDigest';
 import Donut from '../ui/Donut';
 import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
@@ -122,6 +124,8 @@ export default function OverviewScreen({ onNavigate }) {
         </div>
       </section>
 
+      <LocalNotices />
+      <VisitDigest />
       <div className="u-grid-2 cx-reveal">
         <section className="cx-panel">
           <header className="cx-panel__head">

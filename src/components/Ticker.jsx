@@ -23,7 +23,7 @@ export default function Ticker() {
     if (!results || !results.length) {
       console.warn('[Ticker] Sync failed or returned empty results.');
       // If we already have live data, don't revert to OFFLINE immediately
-      setStatus(s => s === 'live' ? 'live' : 'stale');
+      setStatus('stale');
       return;
     }
 
@@ -52,7 +52,7 @@ export default function Ticker() {
       setTimeout(() => setUpdatedKeys(new Map()), 850);
     }
 
-    setStatus('live');
+    setStatus(TICKER_SYMBOLS.every(([sym]) => resultMap[sym]?.price > 0) ? 'live' : 'stale');
   }, []);
 
   useEffect(() => {

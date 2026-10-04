@@ -5,7 +5,10 @@ import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd, isinToSymbol } f
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { getDemoHistoryData } from '../data/demoData';
-import { isDemoPath } from '../hooks/useRoute';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import { dateEnd } from '../lib/journal';
+import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark } from '../lib/customBenchmark';
 
 // The one-year label is the only one that differs by language.
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
@@ -48,18 +51,16 @@ async function fetchPortfolioHistory(holdings, range) {
   }).filter(Boolean);
 }
 
-export default function PerformanceChart({ holdings, embedded = false }) {
+export default function PerformanceChart({ holdings, embedded = false, source = null }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
-  const isDemo = useMemo(() => {
-    return (typeof window !== 'undefined' && isDemoPath(window.location.pathname)) ||
-      (holdings && holdings.some(h => h.isin === 'IE00B4L5Y983'));
-  }, [holdings]);
+  const { isDemo, journal } = usePortfolio();
+  const recorded = (source || (isDemo ? 'estimated' : 'recorded')) === 'recorded';
 
-  const [range, setRange] = useState('3mo');
-  const [data, setData] = useState(() => {
+  const [range, setRange] = useWorkspaceState('history.range', '3mo', value => RANGES.some(([r]) => r === value));
+  const [allData, setData] = useState(() => {
     if (isDemo && holdings && holdings.length) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
       return getDemoHistoryData('3mo', totalVal);
@@ -69,19 +70,29 @@ export default function PerformanceChart({ holdings, embedded = false }) {
   const [loading, setLoading] = useState(false);
   const [coverage, setCoverage] = useState(isDemo ? 100 : 0);
 
-  const [selectedBenchmark, setSelectedBenchmark] = useState('none');
+  const [selectedBenchmark, setSelectedBenchmark] = useWorkspaceState('history.benchmark', 'none', value => ['none', '^GSPC', 'URTH', 'custom'].includes(value));
+  const [customWeights] = useWorkspaceState('history.customBenchmark', null, value => value === null || validBenchmark(value));
   const [benchmarkData, setBenchmarkData] = useState([]);
+  const [benchmarkError, setBenchmarkError] = useState(false);
   const [loadingBenchmark, setLoadingBenchmark] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const BENCHMARKS = useMemo(() => [
     { id: 'none', label: t('comp_none') || 'None' },
     { id: '^GSPC', label: 'S&P 500' },
-    { id: 'URTH', label: 'MSCI World' }
+    { id: 'URTH', label: 'MSCI World' },
+    { id: 'custom', label: t('benchmark_custom') }
   ], [t]);
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
+    setHoveredIdx(null);
+    if (recorded) {
+      const days = ({ '5d': 7, '1mo': 31, '3mo': 93, '1y': 366 })[range];
+      const cutoff = days ? Date.now() - days * 86400000 : 0;
+      setData((journal?.snapshots || []).filter(s => dateEnd(s.date) >= cutoff).map(s => ({ ts: dateEnd(s.date) / 1000, val: s.value })));
+      setCoverage(100); setLoading(false); return;
+    }
     if (isDemo) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
       setData(getDemoHistoryData(range, totalVal));
@@ -102,28 +113,46 @@ export default function PerformanceChart({ holdings, embedded = false }) {
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range, isDemo]);
+  }, [holdings, range, isDemo, recorded, journal?.snapshots]);
 
   useEffect(() => {
-    if (selectedBenchmark === 'none') {
+    if (selectedBenchmark === 'none' || isDemo || recorded) {
       setBenchmarkData([]);
+      setLoadingBenchmark(false); setBenchmarkError(false);
       return;
     }
     let alive = true;
     setLoadingBenchmark(true);
-    fetchHistory(selectedBenchmark, range).then(hist => {
+    setBenchmarkData([]); setBenchmarkError(false);
+    const load = async () => {
+      if (selectedBenchmark !== 'custom') return fetchHistory(selectedBenchmark, range);
+      if (!validBenchmark(customWeights)) throw Error();
+      const assets = BENCHMARK_ASSETS.filter(a => customWeights[a.symbol] > 0);
+      const entries = await Promise.all(assets.map(async a => [a.symbol, await fetchHistory(a.symbol, range)]));
+      const histories = Object.fromEntries(entries);
+      const fx = entries.some(([, h]) => h?.currency === 'USD') ? await fetchHistory('EURUSD=X', range) : null;
+      return combineBenchmark(customWeights, histories, fx);
+    };
+    load().then(hist => {
       if (!alive) return;
       if (hist && hist.timestamps && hist.timestamps.length) {
         setBenchmarkData(hist);
       } else {
         setBenchmarkData([]);
+        setBenchmarkError(true);
       }
       setLoadingBenchmark(false);
     }).catch(() => {
-      if (alive) setLoadingBenchmark(false);
+      if (alive) { setLoadingBenchmark(false); setBenchmarkError(true); }
     });
     return () => { alive = false; };
-  }, [selectedBenchmark, range]);
+  }, [selectedBenchmark, range, isDemo, recorded, customWeights]);
+
+  const data = useMemo(() => {
+    if (selectedBenchmark !== 'custom' || isDemo || recorded || !benchmarkData.timestamps?.length) return allData;
+    const days = new Set(benchmarkData.timestamps.map(ts => new Date(ts * 1000).toISOString().slice(0, 10)));
+    return allData.filter(p => days.has(new Date(p.ts * 1000).toISOString().slice(0, 10)));
+  }, [allData, benchmarkData, selectedBenchmark, isDemo, recorded]);
 
   const alignedBenchmark = useMemo(() => {
     if (selectedBenchmark === 'none' || !data.length || !benchmarkData || !benchmarkData.timestamps || !benchmarkData.timestamps.length) {
@@ -153,7 +182,7 @@ export default function PerformanceChart({ holdings, embedded = false }) {
   }, [data, benchmarkData, selectedBenchmark]);
 
   if (loading) return <div className="chart-loading">{t('chart_loading')}</div>;
-  if (!data.length) return <div className="chart-empty">{t('chart_empty')}</div>;
+  if (!data.length || (recorded && data.length < 2)) return <div className="chart-empty"><p>{t(recorded ? 'journal_need_two' : 'chart_empty')}</p><div className="chart-pills">{RANGES.map(([r, l]) => <button key={r} className={`chart-pill${range === r ? ' chart-pill--on' : ''}`} aria-pressed={range === r} onClick={() => setRange(r)}>{rangeLabel(r, l, lang)}</button>)}</div></div>;
 
   const firstPortVal = data[0]?.val || 1;
   const isCompareActive = selectedBenchmark !== 'none' && alignedBenchmark.length > 0;
@@ -196,11 +225,11 @@ export default function PerformanceChart({ holdings, embedded = false }) {
   const lastOriginal = data[data.length-1]?.val || 0;
   const last = lastOriginal;
   const lastPlot = plotVals[plotVals.length-1];
-  const pct = isCompareActive ? lastPlot : ((lastOriginal - firstPortVal) / firstPortVal) * 100;
+  const canCalculateChange = data[0].val > 0;
+  const pct = isCompareActive ? lastPlot : canCalculateChange ? ((lastOriginal - firstPortVal) / firstPortVal) * 100 : 0;
   const up = pct >= 0;
   // DS §7: a single series is drawn in ink; direction lives in the delta.
   const color = 'var(--ink-1)';
-  const gradId = 'cg' + range;
   const clipId = 'cc' + range;
   
   // Format dates appropriately based on chart scope & locale
@@ -236,7 +265,7 @@ export default function PerformanceChart({ holdings, embedded = false }) {
               at the last close. The history screen keeps it. */}
           {!embedded && <div className="chart-val" data-private>{fmt(last)}</div>}
           <div className={`chart-pct ${up?'up':'dn'}`}>
-            <span>{up?'+':''}{pct.toFixed(2)}% ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
+            <span data-private>{recorded ? t('history_value_change') + ': ' : ''}{canCalculateChange ? `${up ? '+' : ''}${pct.toFixed(2)}%` : '—'} ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
             {isCompareActive && (
               <span className="chart-pct__bench">
                 <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
@@ -253,11 +282,15 @@ export default function PerformanceChart({ holdings, embedded = false }) {
           <div className="chart-compare">
             <span className="chart-compare__lbl">{t('comp_lbl') || 'Compare:'}</span>
             {loadingBenchmark && <span className="cx-spinner" />}
+            {benchmarkError && <span className="u-ink-3">{t('benchmark_unavailable')}</span>}
             <div className="chart-pills">
               {BENCHMARKS.map(b => (
                 <button
                   key={b.id}
-                  className={`chart-pill chart-pill--sm${selectedBenchmark===b.id?' chart-pill--on':''}`}
+                  disabled={((isDemo || recorded) && b.id !== 'none') || (b.id === 'custom' && !validBenchmark(customWeights))}
+                  title={isDemo ? t('sample_data') : b.label}
+                  aria-pressed={((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id}
+                  className={`chart-pill chart-pill--sm${((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id ? ' chart-pill--on' : ''}`}
                   onClick={() => setSelectedBenchmark(b.id)}
                 >
                   {b.label}
@@ -268,6 +301,10 @@ export default function PerformanceChart({ holdings, embedded = false }) {
         </div>
       </div>
       
+      <div className={`chart-frame${embedded ? ' chart-frame--embedded' : ''}`}>
+      {!embedded && <div className="chart-scale" data-private>
+        {[maxV, (maxV + minV) / 2, minV].map((v, i) => <span key={i}>{isCompareActive ? `${v.toFixed(1)}%` : fmt(v)}</span>)}
+      </div>}
       <div className="chart-plot">
       <svg 
         key={range} 
@@ -276,6 +313,19 @@ export default function PerformanceChart({ holdings, embedded = false }) {
         shapeRendering="geometricPrecision" 
         textRendering="optimizeLegibility" 
         className="chart-svg" 
+        tabIndex={0}
+        role="slider"
+        aria-label={t('perf_title')}
+        aria-valuemin={0}
+        aria-valuemax={data.length - 1}
+        aria-valuenow={hoveredIdx ?? data.length - 1}
+        aria-valuetext={isPrivacyMode ? '••••' : `${fmtDate(data[hoveredIdx ?? data.length - 1].ts)}: ${fmt(data[hoveredIdx ?? data.length - 1].val)}`}
+        onFocus={() => setHoveredIdx(data.length - 1)}
+        onKeyDown={e => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+          e.preventDefault();
+          setHoveredIdx(i => e.key === 'Home' ? 0 : e.key === 'End' ? data.length - 1 : Math.max(0, Math.min(data.length - 1, (i ?? data.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1))));
+        }}
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const xRel = ((e.clientX - rect.left) / rect.width) * W;
@@ -294,10 +344,6 @@ export default function PerformanceChart({ holdings, embedded = false }) {
         onTouchEnd={() => setHoveredIdx(null)}
       >
         <defs>
-          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.06" />
-            <stop offset="100%" stopColor={color} stopOpacity="0" />
-          </linearGradient>
           {/* The series draws in left to right when a range first
               renders: the clip rect scales open. A clip survives
               preserveAspectRatio="none", which a stroke-dashoffset
@@ -310,7 +356,7 @@ export default function PerformanceChart({ holdings, embedded = false }) {
           <line className="chart-zero-line" x1="0" y1={y(0).toFixed(1)} x2={W} y2={y(0).toFixed(1)} />
         )}
         <g clipPath={`url(#${clipId})`}>
-          <polygon points={areaPts} fill={`url(#${gradId})`} />
+          <polygon points={areaPts} fill={color} fillOpacity="0.04" />
           {benchPts && (
             <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           )}
@@ -366,6 +412,7 @@ export default function PerformanceChart({ holdings, embedded = false }) {
           </div>
         )}
       </div>
+      </div>
       <div className="chart-dates">
         <span className="chart-date">{fmtDate(data[0].ts)}</span>
         <span className="chart-date">{fmtDate(data[data.length-1].ts)}</span>
@@ -375,6 +422,7 @@ export default function PerformanceChart({ holdings, embedded = false }) {
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
         </div>
       )}
+      <p className="workspace-note">{t(recorded ? 'history_recorded_note' : isDemo ? 'sample_data' : 'history_estimated_note')}</p>
     </div>
   );
 }

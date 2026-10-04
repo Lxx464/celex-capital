@@ -24,6 +24,9 @@
 @import './06-screens/history.css';
 @import './06-screens/shortcuts.css';
 @import './06-screens/panels.css';
+@import './06-screens/terminal.css';
+@import './06-screens/workspace.css';
+@import './06-screens/analysis.css';
 @import './07-utilities.css';
 @import './08-vendor.css';
 @import './09-vendor-adapt.css';

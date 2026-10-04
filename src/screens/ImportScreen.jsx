@@ -1,8 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
-import { usePortfolio } from '../context/PortfolioCtx';
-import { parsePortfolioCSV, validateImportFile } from '../lib/csv';
 import { Button } from '@heroui/react';
 import { gsap, useGSAP } from '../lib/gsap';
 import FAQSection from '../components/FAQSection';
@@ -10,9 +8,8 @@ import LandingPreview from '../components/LandingPreview';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
-export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
+export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile }) {
   const t = useLang();
-  const { setHoldings } = usePortfolio();
   const inputRef = useRef(null);
   const rootRef = useRef(null);
   const dropzoneRef = useRef(null);
@@ -37,53 +34,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
 
   const loadFile = useCallback(file => {
     if (!file) return;
-    const problem = validateImportFile(file);
-    if (problem) { setError(problem); return; }
     setError(null);
     setFile({ name: file.name, size: file.size });
-    setStep(0);
-    const reader = new FileReader();
-
-    reader.onload = e => {
-      setStep(1);
-      let parsed = [];
-      try {
-        parsed = parsePortfolioCSV(e.target.result);
-      } catch (err) {
-        console.error('[Import] parse failed', err);
-      }
-      if (!parsed.length) {
-        setStep(-1);
-        setError('import_err_empty');
-        return;
-      }
-      setStep(2);
-
-      const stamp = new Date().toLocaleString('de-DE', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit',
-      });
-
-      try {
-        const prev = localStorage.getItem('port_v2');
-        if (prev) {
-          localStorage.setItem('port_snapshot_backup', prev);
-          localStorage.setItem('port_snapshot_stamp', localStorage.getItem('port_synced') || stamp);
-        }
-        localStorage.setItem('port_v2', JSON.stringify(parsed));
-        localStorage.setItem('port_synced', stamp);
-      } catch {}
-      setStep(3);
-
-      requestAnimationFrame(() => {
-        setHoldings(parsed, stamp);
-        setStep(-1);
-      });
-    };
-
-    reader.onerror = () => { setStep(-1); setError('import_err_file'); };
-    reader.readAsText(file, 'utf-8');
-  }, [setHoldings]);
+    setStep(-1);
+    onImportFile(file);
+  }, [onImportFile]);
 
   const busy = step >= 0;
   const progress = busy ? Math.round(((step + 1) / STEP_KEYS.length) * 100) : 0;
@@ -187,7 +142,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide }) {
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFileChooser(); } }}
           onDragOver={e => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); setDragging(false); if (!busy) loadFile(e.dataTransfer.files[0]); }}
+          onDrop={e => { e.preventDefault(); e.stopPropagation(); setDragging(false); if (!busy) loadFile(e.dataTransfer.files[0]); }}
           onClick={openFileChooser}
         >
           {dragging && (

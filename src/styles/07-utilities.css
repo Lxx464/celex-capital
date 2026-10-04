@@ -1,4 +1,7 @@
 @layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; }
+  }
   /* Directional value colouring lives in the top layer so it wins over
      component text colours (e.g. .cx-table td). `.is-flat` is deliberate:
      an exact 0.00 is neither a gain nor a loss and must not render green. */

@@ -97,8 +97,8 @@ test.describe('terminal shell', () => {
   test('Control/Meta+K opens command palette', async ({ page }) => {
     await openDemo(page);
     await page.keyboard.press('Control+k');
-    await expect(page.locator('.dialog[aria-label="Command Palette"]')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Global search', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.dialog[aria-label="Command Palette"]')).not.toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Global search', exact: true })).not.toBeVisible();
   });
 });

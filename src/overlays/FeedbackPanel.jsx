@@ -255,7 +255,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                     aria-label={text.feedback_meta}
                     isDisabled={sending}
                   >
-                    <Switch.Control><Switch.Thumb /></Switch.Control>
+                    <Switch.Content aria-label={text.feedback_meta}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
                   </Switch>
                 </div>
               </div>

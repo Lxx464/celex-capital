@@ -6,6 +6,8 @@ import {
 
 const KEY_PRICES = 'live_prices_v1';
 const KEY_UPDATED = 'live_updated_at_v1';
+const EMPTY_PRICES = {};
+const EMPTY_KEYS = new Map();
 
 const read = (key, fallback) => {
   try {
@@ -19,7 +21,7 @@ const read = (key, fallback) => {
  * view so every screen — and the persistent KPI bar — reads the same
  * prices from one poller instead of one tab owning them.
  */
-export function useLivePrices(rawHoldings, refreshInterval = 60) {
+export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false) {
   const [prices, setPrices] = useState(() => read(KEY_PRICES, {}));
   const [status, setStatus] = useState('idle');
   const [updatedAt, setUpdatedAt] = useState(() => {
@@ -32,9 +34,11 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
   // callers and adds the direction the flash needs.
   const [updatedKeys, setUpdatedKeys] = useState(() => new Map());
   const lastRef = useRef(prices);
+  const generation = useRef(0);
 
   const refresh = useCallback(async () => {
-    if (!rawHoldings || !rawHoldings.length) return;
+    if (isDemo || !rawHoldings || !rawHoldings.length) return;
+    const request = ++generation.current;
     setStatus('loading');
     try {
       const symbols = await parallelMap(rawHoldings, 10, async h => {
@@ -48,6 +52,7 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
       for (const fx of ['EURUSD=X', 'GBPUSD=X']) if (!valid.includes(fx)) valid.push(fx);
 
       const quotes = await fetchBulkQuotes(valid);
+      if (request !== generation.current) return;
       const bySymbol = {};
       quotes.forEach(q => { bySymbol[q.symbol] = q; });
 
@@ -55,18 +60,39 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
       if (bySymbol['GBPUSD=X']?.price > 0) setLatestGbpUsd(bySymbol['GBPUSD=X'].price);
 
       const next = {};
+      let received = 0;
+      rawHoldings.forEach(h => {
+        const key = h.isin || h.name;
+        if (lastRef.current[key]) next[key] = { ...lastRef.current[key], stale: true };
+      });
       const changed = new Map();
       rawHoldings.forEach((h, i) => {
         const q = symbols[i] ? bySymbol[symbols[i]] : null;
-        if (!q || !q.price) return;
+        if (!q || !Number.isFinite(q.price) || q.price <= 0) return;
+        // A fresh foreign quote without fresh conversion rates is not a
+        // reliable EUR valuation. Preserve the prior price or CSV snapshot.
+        const eurFx = bySymbol['EURUSD=X']?.price;
+        const gbpFx = bySymbol['GBPUSD=X']?.price;
+        if (['USD', 'GBP', 'GBp', 'GBX'].includes(q.currency) && !(Number.isFinite(eurFx) && eurFx > 0)) return;
+        if (['GBP', 'GBp', 'GBX'].includes(q.currency) && !(Number.isFinite(gbpFx) && gbpFx > 0)) return;
         const key = h.isin || h.name;
         const eurPrice = convertToEur(q.price, q.currency);
-        next[key] = { price: eurPrice, pct: q.pct, currency: q.currency, symbol: q.symbol };
+        if (!Number.isFinite(eurPrice) || eurPrice <= 0) return;
+        received++;
+        next[key] = { price: eurPrice, nativePrice: q.price, fxRate: eurPrice / q.price, pct: q.pct, currency: q.currency, symbol: q.symbol, fetchedAt: Date.now(), marketAt: q.marketAt, stale: false };
         const prev = lastRef.current[key]?.price;
         if (prev != null && Math.abs(prev - eurPrice) > 0.0001) {
           changed.set(key, eurPrice > prev ? 'up' : 'down');
         }
       });
+
+      if (!received) {
+        lastRef.current = next;
+        setPrices(next);
+        try { localStorage.setItem(KEY_PRICES, JSON.stringify(next)); } catch {}
+        setStatus(Object.keys(next).length ? 'stale' : 'error');
+        return;
+      }
 
       if (changed.size) {
         setUpdatedKeys(changed);
@@ -75,6 +101,11 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
 
       lastRef.current = next;
       setPrices(next);
+      try { localStorage.setItem(KEY_PRICES, JSON.stringify(next)); } catch {}
+      if (received < rawHoldings.length) {
+        setStatus('stale');
+        return;
+      }
       const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       const nowTs = Date.now();
       setUpdatedAt(now);
@@ -86,12 +117,12 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
         localStorage.setItem('live_updated_ts_v1', String(nowTs));
       } catch {}
     } catch {
-      setStatus(prev => (Object.keys(lastRef.current).length ? 'stale' : 'error'));
+      if (request === generation.current) setStatus(Object.keys(lastRef.current).length ? 'stale' : 'error');
     }
-  }, [rawHoldings]);
+  }, [rawHoldings, isDemo]);
 
   useEffect(() => {
-    if (!rawHoldings || !rawHoldings.length) return;
+    if (isDemo || !rawHoldings || !rawHoldings.length) return;
     refresh();
 
     let id;
@@ -108,12 +139,14 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
     start();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      generation.current++;
       stop();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [rawHoldings, refresh, refreshInterval]);
+  }, [rawHoldings, refresh, refreshInterval, isDemo]);
 
   const reset = useCallback(() => {
+    generation.current++;
     lastRef.current = {};
     setPrices({});
     setStatus('idle');
@@ -121,5 +154,5 @@ export function useLivePrices(rawHoldings, refreshInterval = 60) {
     setUpdatedTimestamp(null);
   }, []);
 
-  return { prices, status, updatedAt, updatedTimestamp, updatedKeys, refresh, reset };
+  return { prices: isDemo ? EMPTY_PRICES : prices, status: isDemo ? 'idle' : status, updatedAt: isDemo ? null : updatedAt, updatedTimestamp: isDemo ? null : updatedTimestamp, updatedKeys: isDemo ? EMPTY_KEYS : updatedKeys, refresh, reset };
 }

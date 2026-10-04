@@ -1,6 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import { safeUrl } from '../lib/utils';
 import { fetchWithTimeout, parallelMap } from '../lib/market';
+import { usePortfolio } from '../context/PortfolioCtx';
+import { LangCtx } from '../context/LangCtx';
+import { mkT } from '../data/translations';
 
 const CACHE_PREFIX = 'news_v1:';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -34,6 +37,9 @@ function loadRead() {
  * row the user already opened stays dimmed across visits.
  */
 export function useNews(holdings) {
+  const { isDemo } = usePortfolio();
+  const lang = useContext(LangCtx);
+  const t = useMemo(() => mkT(lang), [lang]);
   const key = useMemo(
     () => (holdings || []).map(h => h.isin || h.name).sort().join('|'),
     [holdings]
@@ -46,6 +52,12 @@ export function useNews(holdings) {
 
   useEffect(() => {
     if (!key) return;
+    if (isDemo) {
+      setPortfolioNews([1, 2, 3].map((i) => ({ kind: 'portfolio', demo: true, key: holdings[0]?.isin, title: t('demo_news_' + i), url: '#demo-news-' + i, source: t('sample_data'), ts: 1790985600, tag: 'DEMO' })));
+      setTrendingNews([]);
+      setLoading(false);
+      return;
+    }
     let alive = true;
 
     const cached = refreshKey === 0 ? readCache(key) : null;
@@ -121,7 +133,7 @@ export function useNews(holdings) {
     return () => { alive = false; };
     // `holdings` is read inside but the identity key is the real input.
      
-  }, [key, refreshKey]);
+  }, [key, refreshKey, isDemo, t]);
 
   const refresh = useCallback(() => setRefreshKey(n => n + 1), []);
 

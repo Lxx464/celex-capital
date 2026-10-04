@@ -10,13 +10,17 @@ import Donut from '../ui/Donut';
 import EmptyState from '../ui/EmptyState';
 import BarList from '../ui/BarList';
 import AppleSpinner from '../ui/AppleSpinner';
+import AllocationTargets from '../components/AllocationTargets';
+import RiskAnalysis from '../components/RiskAnalysis';
+import RebalancePreview from '../components/RebalancePreview';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 export default function AllocationScreen() {
   const t = useLang();
   const fmt = useFmt();
   const { holdings, metrics } = usePortfolio();
   const { sectors, regions, enriched, loading, refresh } = useInsights(holdings);
-  const [drill, setDrill] = useState(null);   // { type, key }
+  const [drill, setDrill] = useWorkspaceState('allocation.drill', null, value => value === null || (value && ['class', 'sector', 'region'].includes(value.type) && typeof value.key === 'string' && value.key.length <= 100));
   const [hoverClass, setHoverClass] = useState(null);   // donut ↔ legend
 
   const label = key => fmtLabel(key, t);
@@ -104,6 +108,9 @@ export default function AllocationScreen() {
         </div>
       </section>
 
+      <AllocationTargets />
+      <RebalancePreview />
+      <RiskAnalysis />
       <div className="u-grid-2">
         <section className="cx-panel">
           <header className="cx-panel__head">

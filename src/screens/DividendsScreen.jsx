@@ -9,6 +9,7 @@ import { safe } from '../lib/utils';
 
 import EmptyState from '../ui/EmptyState';
 import AppleSpinner from '../ui/AppleSpinner';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -27,7 +28,7 @@ export default function DividendsScreen() {
   const { isPrivacyMode } = usePrivacy();
   const { divData, loading, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
 
-  const [activeMonth, setActiveMonth] = useState(() => new Date().getMonth());
+  const [activeMonth, setActiveMonth] = useWorkspaceState('dividends.month', null, v => v === null || (Number.isInteger(v) && v >= 0 && v < 12));
   const [hoverMonth, setHoverMonth] = useState(null);   // bars ↔ calendar
   // Hooks stay above the early returns below: React needs the same hook
   // order on every render (loading → data used to add one and crash).
@@ -79,14 +80,17 @@ export default function DividendsScreen() {
       </section>
 
       <div className="u-grid-2">
-        <section className="cx-panel">
+        <section className="cx-panel s-div__distribution">
           <header className="cx-panel__head">
             <h2 className="cx-panel__title">{t('div_monthly_distribution')}</h2>
           </header>
           <div className="cx-panel__body">
             <div className="s-div__bars" onMouseLeave={() => setHoverMonth(null)}>
               {monthlyDist.map((v, i) => (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={activeMonth === i}
+                  aria-label={t('month_' + MONTHS[i])}
                   key={i}
                   className={`s-div__bar-col${monthState(i)}`}
                   title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
@@ -104,7 +108,7 @@ export default function DividendsScreen() {
                     <span className="s-div__bar-fill" style={{ height: `${(v / max) * 100}%` }} />
                   </span>
                   <span className="s-div__bar-label">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -117,7 +121,10 @@ export default function DividendsScreen() {
           <div className="cx-panel__body">
             <div className="s-div__heatmap" onMouseLeave={() => setHoverMonth(null)}>
               {monthlyDist.map((v, i) => (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={activeMonth === i}
+                  aria-label={t('month_' + MONTHS[i])}
                   key={i}
                   className={`s-div__cell${v > 0 ? '' : ' is-empty'}${monthState(i)}`}
                   onClick={() => setActiveMonth(m => m === i ? null : i)}
@@ -132,7 +139,7 @@ export default function DividendsScreen() {
                       style={{ width: `${(v / max) * 100}%`, background: seqStep(v, max) }}
                     />
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -189,8 +196,8 @@ export default function DividendsScreen() {
                 <th>{t('col_pos')}</th>
                 <th className="is-num">{t('col_freq')}</th>
                 <th className="is-num">{t('yield_lbl')}</th>
-                <th className="is-num">{t('per_share')}</th>
-                <th className="is-num">{t('col_amount')}</th>
+                <th className="is-num">{t('div_annual_per_share')}</th>
+                <th className="is-num">{t(activeMonth === null ? 'div_amount_annual' : 'div_amount_monthly')}</th>
               </tr>
             </thead>
             <tbody>
@@ -203,14 +210,14 @@ export default function DividendsScreen() {
                   <td className="is-num">{t(d.freq)}</td>
                   <td className="is-num num">{(safe(d.divYield) * 100).toFixed(2)}%</td>
                   <td className="is-num num" data-private>{fmt(safe(d.annualDiv))}</td>
-                  <td className="is-num num cx-table__primary" data-private>{fmt(safe(d.annualTotal))}</td>
+                  <td className="is-num num cx-table__primary" data-private>{fmt(activeMonth === null ? safe(d.annualTotal) : activeDetails.filter(item => item.name === d.name).reduce((sum, item) => sum + item.amount, 0))}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
                 <td colSpan={4}>{t('total_row')}</td>
-                <td className="is-num num" data-private>{fmt(totalAnnual)}</td>
+                <td className="is-num num" data-private>{fmt(activeMonth === null ? totalAnnual : monthlyDist[activeMonth])}</td>
               </tr>
             </tfoot>
           </table>
