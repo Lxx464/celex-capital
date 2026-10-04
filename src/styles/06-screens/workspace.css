@@ -1,4 +1,28 @@
 @layer screens {
+  .screen-intro { display: grid; gap: var(--s-2); }
+  .screen-intro h1, .screen-intro p { margin: 0; }
+  .filter-summary, .save-notice, .draft-notice { padding: var(--s-3) var(--panel-gutter); border: 1px solid var(--line-soft); border-radius: var(--r-md); overflow-wrap: anywhere; }
+  .data-state { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); }
+  .metric-help > summary { cursor: pointer; color: var(--ink-2); overflow-wrap: anywhere; }
+  .metric-help > p { margin-top: var(--s-2); max-width: 60ch; }
+  .payout-summary { display: grid; gap: var(--s-3); }
+  .payout-summary .analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payout-summary dd { overflow-wrap: anywhere; }
+  .cx-table th, .cx-table td { overflow-wrap: anywhere; }
+  @media (max-width: 399px) {
+    .payout-summary .analysis-stats { grid-template-columns: minmax(0, 1fr); }
+    .workspace-toolbar { align-items: flex-start; }
+    .workspace-toolbar > * { max-width: 100%; }
+    .screen-intro__action { flex-shrink: 1; }
+  }
+  .screen-intro__action { max-width: 100%; white-space: normal; }
+  .table-scroll-hint { display: none; }
+  .transaction-scroll:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .screen-intro > details > summary { cursor: pointer; color: var(--ink-2); }
+  .screen-intro__terms { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-panel); }
+  .screen-intro__terms dt { font-weight: var(--fw-semibold); }
+  .screen-intro__terms dd { margin: var(--s-1) 0 0; color: var(--ink-2); }
+  .s-set__delete { padding: var(--s-3); border: 1px solid var(--down); border-radius: var(--r-lg); }
   .workspace-note { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.6; }
   .workspace-error { margin: 0; color: var(--warning); font-size: var(--text-sm); line-height: 1.6; }
   .workspace-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); }
@@ -37,6 +61,11 @@
   .h-detail__src .quote-badge { white-space: normal; flex-wrap: wrap; }
   .h-detail__src .quote-badge__time { display: inline; }
   .h-card__meta { flex-wrap: wrap; }
+  .data-basis { padding: var(--s-2) var(--panel-gutter); border: 1px solid var(--line-soft); border-radius: var(--r-md); min-width: 0; }
+  .data-basis summary { cursor: pointer; color: var(--ink-2); }
+  .data-basis .workspace-note { overflow-wrap: anywhere; }
+  .advanced-tools > .u-stack { margin-top: var(--s-3); }
+  input[type="number"], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .s-scenarios .workspace-note { max-width: 80ch; }
   .scenario-cards { display: none; }
   .s-targets .cx-panel__head .cx-tag { flex: none; white-space: nowrap; }
@@ -46,6 +75,22 @@
   .cx-footer--terminal .cx-footer__resources { border-top: 1px solid var(--line-soft); }
   .cx-footer--terminal .cx-footer__resources:not([open]) { padding-bottom: 0; }
   @media (max-width: 767px) {
+    .contextbar { height: auto; min-height: 48px; }
+    .contextbar button { min-height: 44px; }
+    .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
+    .app-shell__inner button, .drawer button, .more-sheet button,
+    .app-shell__inner summary, .drawer summary { min-height: 44px; }
+    .app-shell__inner .cx-iconbtn { min-width: 44px; }
+    .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),
+    .app-shell__inner select, .drawer input:not([type="checkbox"]):not([type="file"]):not([type="range"]), .drawer select { min-height: 44px; }
+    .drawer .row { flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); }
+    .drawer .s-set__labels { flex-basis: 100%; }
+    .drawer .cx-seg { max-width: 100%; flex-wrap: wrap; }
+    .drawer .cx-seg__btn { min-height: 44px; flex: 1; }
+    .workspace-tabs { gap: var(--s-2); }
+    .workspace-tabs > button { flex: 1 1 140px; min-height: 44px; white-space: normal; }
+    .transaction-scroll { border: 1px solid var(--line); }
+    .table-scroll-hint { display: block; }
     .scenario-table { display: none; }
     .scenario-cards { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--panel-gutter) var(--s-4); }
     .scenario-card { border: 1px solid var(--line); border-left: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s-2); }

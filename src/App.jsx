@@ -34,7 +34,16 @@ import { useCashState } from './hooks/useCashState';
 import { useVisitDigest } from './hooks/useVisitDigest';
 import AccountsPanel from './components/AccountsPanel';
 import UndoBar from './components/UndoBar';
+import ScreenIntro from './components/ScreenIntro';
+import SaveNotice from './components/SaveNotice';
+import ScrollMemory from './components/ScrollMemory';
+import DraftNotice from './components/DraftNotice';
+import { confirmDraftLeave, clearDrafts } from './hooks/useFormDraft';
+import { clearWorkspaceSession } from './lib/workspace';
+import DataBasis from './components/DataBasis';
+import InputGuidance from './components/InputGuidance';
 import { clearUndo } from './lib/undo';
+import { writeWorkspace } from './lib/workspace';
 import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './overlays/SettingsPanel';
@@ -96,6 +105,7 @@ export default function App() {
   const [guideBroker, setGuideBroker] = useState(null);
   const [legalModal, setLegalModal] = useState(null);
   const [pendingTickerSearch, setPendingTickerSearch] = useState(null);
+  const [workspaceTarget, setWorkspaceTarget] = useState(null);
 
   const openGuide = useCallback((brokerId = null) => {
     setGuideBroker(brokerId);
@@ -137,17 +147,18 @@ export default function App() {
     setAccountsState(next);
     setIsDemo(false);
     setOverlay(null);
-    navigate('overview', false);
+    navigate('overview', false, true);
   };
-  const switchAccount = id => loadAccountState(activateAccount(accountsState, id));
+  const switchAccount = id => { if (id !== accountsState.active && !confirmDraftLeave()) return; loadAccountState(activateAccount(accountsState, id)); };
   const createAccount = name => {
     const clean = name.trim();
     if (!clean || clean.length > 80 || accountsState.accounts.length >= 20) throw Error('account_invalid');
+    if (!confirmDraftLeave()) return false;
     const id = crypto.randomUUID();
     const next = { ...accountsState, accounts: [...accountsState.accounts, { id, name: clean, data: {} }] };
     loadAccountState(activateAccount(next, id));
   };
-  const restoreBackup = data => { restoreFullBackup(data); window.location.assign('/'); };
+  const restoreBackup = data => { if (!confirmDraftLeave()) return false; restoreFullBackup(data); clearWorkspaceSession(); clearDrafts(); window.location.assign('/'); };
 
   // Dark-only: the theme class is gone, density is the only root switch.
   useEffect(() => {
@@ -186,6 +197,8 @@ export default function App() {
   }, [screen, isDemo, settings.lang, t]);
 
   const clearAll = useCallback(() => {
+    clearWorkspaceSession();
+    clearDrafts();
     clearUndo();
     setVisitEpoch(value => value + 1);
     setRawHoldings(null);
@@ -209,14 +222,15 @@ export default function App() {
   }, []);
 
   const loadDemo = useCallback((targetScreen = 'overview') => {
+    if (navigate(targetScreen, true) === false) return;
     setRawHoldings(DEMO_HOLDINGS);
     setSyncedAt('demo');
     setIsDemo(true);
-    navigate(targetScreen, true);
     setOverlay(null);
   }, [navigate]);
 
   const exitDemo = useCallback(() => {
+    if (navigate('overview', false) === false) return;
     setIsDemo(false);
     live.reset();
     try {
@@ -227,7 +241,6 @@ export default function App() {
       setRawHoldings(null);
       setSyncedAt(null);
     }
-    navigate('overview', false);
   }, [live, navigate]);
 
   // Entering on any /demo path loads the sample portfolio; sync with browser back/forward.
@@ -312,9 +325,36 @@ export default function App() {
       setTimeout(() => setLockedToast(false), 4500);
       return;
     }
-    navigate(next);
+    if (navigate(next) === false) return;
     setOverlay(null);
   }, [hasData, navigate]);
+
+  const openWorkspace = useCallback((view, target) => {
+    writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', view);
+    setWorkspaceTarget(target);
+    go('history');
+  }, [isDemo, go]);
+
+  useEffect(() => {
+    if (!workspaceTarget || screen !== 'history') return;
+    const root = document.getElementById('workspace-main');
+    const reveal = () => {
+      const target = document.getElementById(workspaceTarget);
+      if (!target || target.closest('[hidden]')) return;
+      observer.disconnect();
+      for (let node = target; node && node !== root; node = node.parentElement) {
+        if (node.tagName === 'DETAILS') node.open = true;
+      }
+      target.tabIndex = -1;
+      target.scrollIntoView({ block: 'start' });
+      target.focus({ preventScroll: true });
+      setWorkspaceTarget(null);
+    };
+    const observer = new MutationObserver(reveal);
+    if (root) observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    reveal();
+    return () => observer.disconnect();
+  }, [workspaceTarget, screen]);
 
   const handleImportFile = useCallback(file => {
     const request = ++importGeneration.current;
@@ -404,18 +444,19 @@ export default function App() {
     isDemo,
     defaultSort: settings.defaultSort,
     syncedAt,
-    accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest,
+    accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest, openWorkspace, navigate: go,
     setHoldings,
     clearAll,
     ...live,
     ...journalState,
-  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest]);
+  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
 
   const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
   const showImport = !hasData;
 
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
+      <InputGuidance />
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
         <PrivacyCtx.Provider value={privacy}>
           <BreakpointCtx.Provider value={breakpoint}>
@@ -448,11 +489,16 @@ export default function App() {
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
                       {/* Same wording as the no-JS heading in index.html so
                           the crawled headline is identical either way. */}
-                      <h1 className="sr-only">
+                      {showImport && <h1 className="sr-only">
                         Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden
-                      </h1>
+                      </h1>}
                       <ErrorBoundary>
-                        {(hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
+                        {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
+                        {hasData && <ScrollMemory screen={screen} />}
+                        {hasData && <SaveNotice />}
+                        {hasData && <DraftNotice />}
+                        {hasData && <DataBasis />}
+                        {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
                         {hasData && <UndoBar />}
                         <Suspense fallback={<p role="status">{t('workspace_loading')}</p>}>
                         {showImport
@@ -538,6 +584,7 @@ export default function App() {
                 onChange={updateSettings}
                 onClearCache={clearCache}
                 onClearAll={clearAll}
+                onOpenBackup={() => { if (hasData) { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', 'backup'); go('history'); } else requestAnimationFrame(() => document.getElementById('backup-panel')?.scrollIntoView({ block: 'start' })); }}
                 onRestoreSnapshot={restoreSnapshot}
                 onOpenLegal={setLegalModal}
                 onOpenChangelog={() => setOverlay('changelog')}

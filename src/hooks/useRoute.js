@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { confirmDraftLeave } from './useFormDraft';
 import { readWorkspace, writeWorkspace } from '../lib/workspace';
 
 /**
@@ -43,6 +44,7 @@ export function pathOf(screen, demo = false) {
 }
 
 export function useRoute(demo = false) {
+  const acceptedPath = useRef(window.location.pathname);
   const [screen, setScreen] = useState(() => {
     const path = window.location.pathname;
     if (path === '/') {
@@ -61,20 +63,24 @@ export function useRoute(demo = false) {
       if (!JSON.parse(localStorage.getItem('port_v2'))?.length) return;
       writeWorkspace('personal', 'route', screen);
       if (window.location.pathname === '/' && screen !== 'overview') window.history.replaceState(null, '', pathOf(screen));
+      acceptedPath.current = window.location.pathname;
     } catch {}
   }, [screen, demo]);
 
   useEffect(() => {
-    const onPop = () => setScreen(screenFromPath(window.location.pathname));
+    const onPop = () => { if (!confirmDraftLeave()) { window.history.pushState(null, '', acceptedPath.current); return; } acceptedPath.current = window.location.pathname; setScreen(screenFromPath(window.location.pathname)); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((next, demoOverride) => {
-    setScreen(next);
+  const navigate = useCallback((next, demoOverride, skipDraftGuard = false) => {
     const d = demoOverride !== undefined ? demoOverride : demo;
     const path = pathOf(next, d);
+    if (!skipDraftGuard && window.location.pathname !== path && !confirmDraftLeave()) return false;
+    setScreen(next);
+    acceptedPath.current = path;
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    return true;
   }, [demo]);
 
   return [screen, navigate];

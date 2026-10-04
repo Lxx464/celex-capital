@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
@@ -34,6 +34,8 @@ function Seg({ options, value, onChange }) {
       {options.map(([v, l]) => (
         <button
           key={v}
+          type="button"
+          aria-pressed={value === v}
           className={`cx-seg__btn${value === v ? ' cx-seg__btn--on' : ''}`}
           onClick={() => onChange(v)}
         >
@@ -44,10 +46,12 @@ function Seg({ options, value, onChange }) {
   );
 }
 
-export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onRestoreSnapshot, onOpenLegal, section }) {
+export default function SettingsPanel({ open, onClose, settings, onChange, onClearCache, onClearAll, onRestoreSnapshot, onOpenLegal, onOpenBackup, section }) {
   const t = useLang();
   const isMobile = useIsMobile();
   const { holdings } = usePortfolio();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  useEffect(() => { if (!open) setConfirmDelete(false); }, [open]);
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
   const hasSnapshot = typeof window !== 'undefined' && !!localStorage.getItem('port_snapshot_backup');
   const snapshotStamp = typeof window !== 'undefined' ? (localStorage.getItem('port_snapshot_stamp') || '') : '';
@@ -63,7 +67,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
 
   return (
     <Drawer open={open} onClose={onClose} title={t('settings')}>
-      <Group title={t('general_prefs')}>
+      <Group title={t('lang_label')}>
         <Row label={t('lang_label')} hint={t('lang_hint')}>
           <Seg
             options={[['de', t('lang_de')], ['en', t('lang_en')], ['zh', t('lang_zh')]]}
@@ -71,6 +75,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             onChange={v => set('lang', v)}
           />
         </Row>
+        <p className="workspace-note">{t('settings_language_hint')}</p>
+      </Group>
+
+      <Group title={t('group_display')}>
         <Row label={t('currency_label')} hint={t('currency_hint')}>
           <Seg
             options={[['EUR', 'EUR €'], ['USD', 'USD $']]}
@@ -88,9 +96,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             />
           </Row>
         )}
-      </Group>
-
-      <Group title={t('group_display')}>
+        <details className="workspace-details settings-advanced"><summary>{t('settings_advanced')}</summary>
         <Row label={t('default_sort')} hint={t('default_sort_hint')}>
           <Seg
             options={[['value', t('sort_value')], ['return', t('sort_return')], ['gain', t('sort_gain')]]}
@@ -114,9 +120,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             onChange={v => set('refreshInterval', v)}
           />
         </Row>
+        </details>
       </Group>
 
-      <Group title={t('data_cache')} groupRef={dataRef} focus={open && section === 'data'}>
+      <Group title={t('settings_data')} groupRef={dataRef} focus={open && section === 'data'}>
         {hasSnapshot && onRestoreSnapshot && (
           <Row label={t('restore_snapshot')} hint={t('restore_snapshot_hint', { stamp: snapshotStamp })}>
             <Button variant="secondary" onPress={() => { onRestoreSnapshot(); onClose(); }}>
@@ -125,22 +132,30 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             </Button>
           </Row>
         )}
-        <Row label={t('export_backup')} hint={t('export_backup_hint')}>
+        <Row label={t('ux_csv_export')} hint={t('ux_csv_hint')}>
           <Button variant="secondary" onPress={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />
             {t('export_csv_btn')}
           </Button>
         </Row>
+        {onOpenBackup && <Button variant="secondary" onPress={() => { onClose(); onOpenBackup(); }}>{t('ux_backup')}</Button>}
+        <details className="workspace-details settings-maintenance"><summary>{t('settings_maintenance')}</summary>
         <Row label={t('isin_cache')} hint={t('isin_cache_hint')}>
           <Button variant="secondary" onPress={() => { onClearCache(); onClose(); }}>
             {t('clear_cache')}
           </Button>
         </Row>
-        <Row label={t('delete_portfolio')} hint={t('delete_data_hint')}>
-          <Button variant="danger" onPress={() => { onClearAll(); onClose(); }}>
+        <Row label={t('ux_delete_scope')} hint={t('ux_delete_scope_hint')}>
+          <Button variant="danger" onPress={() => setConfirmDelete(true)}>
             {t('delete_data_btn')}
           </Button>
         </Row>
+        {confirmDelete && <section className="s-set__delete u-stack" aria-labelledby="delete-confirm-title">
+          <h3 id="delete-confirm-title">{t('ux_delete_title')}</h3>
+          <p role="alert">{t('ux_delete_warning')}</p>
+          <div className="workspace-toolbar"><Button variant="secondary" onPress={() => setConfirmDelete(false)}>{t('cancel')}</Button><Button variant="danger" onPress={() => { onClearAll(); setConfirmDelete(false); onClose(); }}>{t('ux_delete_confirm')}</Button></div>
+        </section>}
+        </details>
       </Group>
 
       {onOpenLegal && (

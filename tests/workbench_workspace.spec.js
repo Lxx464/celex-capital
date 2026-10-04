@@ -29,9 +29,10 @@ test('monthly savings plans forecast cash and do not create real transactions', 
 test('rebalancing previews overspending and fees without mutating the portfolio', async ({ page }) => {
   await seed(page); await page.goto('/allokation');
   const original = await page.evaluate(() => localStorage.getItem('port_v2'));
+  await page.getByText('Risk and rebalancing details', { exact: true }).click();
   await page.getByText('Plan buys and sells', { exact: true }).click();
   await page.getByLabel('Example stock · Quantity change (+ / −)').fill('6');
-  await expect(page.getByRole('alert')).toContainText('Assumed cash is insufficient');
+  await expect(page.getByRole('heading', { name: 'Try rebalancing' }).locator('../..').getByRole('alert')).toContainText('Assumed cash is insufficient');
   await page.getByLabel('Example stock · Quantity change (+ / −)').fill('-2'); await page.getByLabel('Fee per position (EUR)').fill('1');
   const panel = page.getByRole('heading', { name: 'Try rebalancing' }).locator('../..');
   await expect(panel.locator('.analysis-stats')).toContainText('69,00');

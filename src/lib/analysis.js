@@ -19,14 +19,24 @@ export function parseTransactions(text) {
   const headers = splitCSV(lines.shift(), delimiter).map(s => s.trim().toLowerCase());
   const required = ['id', 'date', 'type', 'isin', 'quantity', 'amount', 'fee', 'currency'];
   if (!required.every(k => headers.includes(k)) || lines.length > 5000 || !lines.length) throw Error('transactions_format');
-  const rows = lines.map(line => {
+  const fail = (line, field) => { throw Object.assign(Error('transactions_format'), { issues: [{ line, field, reason: field }] }); };
+  const rows = lines.map((line, index) => {
     const cells = splitCSV(line, delimiter);
     const r = Object.fromEntries(headers.map((k, i) => [k, (cells[i] || '').trim()]));
     const qty = Number(r.quantity), amount = Number(r.amount), fee = Number(r.fee);
-    if (!r.id || r.id.length > 97 || !validDate(r.date) || !['buy', 'sell', 'deposit', 'withdrawal', 'dividend', 'fee'].includes(r.type) || r.currency !== 'EUR' || ![qty, amount, fee].every(n => Number.isFinite(n) && n >= 0 && n <= 1e12) || amount <= 0 || (r.type === 'dividend' && fee > amount) || (['buy', 'sell'].includes(r.type) && (!r.isin || r.isin.length > 20 || qty <= 0))) throw Error('transactions_format');
+    if (cells.length !== headers.length) fail(index + 2, 'mapping');
+    if (!r.id || r.id.length > 97) fail(index + 2, 'id');
+    if (!validDate(r.date)) fail(index + 2, 'date');
+    if (!['buy', 'sell', 'deposit', 'withdrawal', 'dividend', 'fee'].includes(r.type)) fail(index + 2, 'type');
+    if (r.currency !== 'EUR') fail(index + 2, 'currency');
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1e12) fail(index + 2, 'amount');
+    if (!Number.isFinite(fee) || fee < 0 || fee > 1e12 || (r.type === 'dividend' && fee > amount)) fail(index + 2, 'fee');
+    if (!Number.isFinite(qty) || qty < 0 || qty > 1e12 || (['buy', 'sell'].includes(r.type) && qty <= 0)) fail(index + 2, 'quantity');
+    if (['buy', 'sell'].includes(r.type) && (!r.isin || r.isin.length > 20)) fail(index + 2, 'isin');
     return { id: r.id, date: r.date, type: r.type, isin: r.isin.slice(0, 20), quantity: qty, amount, fee, currency: 'EUR' };
   });
-  if (new Set(rows.map(r => r.id)).size !== rows.length) throw Error('transactions_format');
+  const seen = new Set();
+  rows.forEach((row, index) => { if (seen.has(row.id)) fail(index + 2, 'id'); seen.add(row.id); });
   return rows;
 }
 export function transactionFlows(rows, cashOpening = null) {

@@ -16,8 +16,9 @@ export default function UndoBar() {
     window.addEventListener('celex-undo-change', sync);
     return () => { window.removeEventListener('celex-undo-change', sync); clearUndo(); };
   }, [scope]);
+  if (!count && !error) return null;
   return <aside className="workspace-toolbar" aria-label={t('undo_title')}>
     <Button variant="secondary" isDisabled={!count} onPress={() => { try { undoChange(scope); } catch { setError(true); } }}>{t('undo_title')}</Button>
-    <span className="workspace-note" role="status">{error ? t('undo_error') : count ? t('undo_ready', { count }) : t('undo_hint')}</span>
+    {(error || count > 0) && <span className="workspace-note" role="status">{error ? t('undo_error') : t('undo_ready', { count })}</span>}
   </aside>;
 }

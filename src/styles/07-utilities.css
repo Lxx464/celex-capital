@@ -24,6 +24,7 @@
       mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
       -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     }
+    .transaction-scroll { mask-image: none; -webkit-mask-image: none; }
   }
   .u-ink-2 { color: var(--ink-2); }
   .u-ink-3 { color: var(--ink-3); }

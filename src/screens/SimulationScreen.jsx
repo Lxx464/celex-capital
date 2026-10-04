@@ -218,7 +218,7 @@ export default function SimulationScreen() {
           </div>
         </section>
 
-        <section className="cx-panel">
+        <section id="simulation-controls" className="cx-panel">
           <header className="cx-panel__head">
             <h2 className="cx-panel__title">{t('settings_nav')}</h2>
           </header>

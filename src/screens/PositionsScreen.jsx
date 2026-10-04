@@ -13,6 +13,8 @@ import { ETF_DOMICILE } from '../lib/market';
 import HoldingCard from '../components/HoldingCard';
 import QuoteBadge from '../components/QuoteBadge';
 import Pagination from '../components/Pagination';
+import EmptyState from '../ui/EmptyState';
+import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const isTyping = el =>
@@ -89,7 +91,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
   const [cursor, setCursor] = useState(-1);
-  const [pageState, setPage] = useState({ filter: '', page: 0 });
+  const [pageState, setPage] = useWorkspaceState('positions.page', { filter: '', page: 0 }, v => v && typeof v.filter === 'string' && Number.isInteger(v.page) && v.page >= 0);
   const searchRef = useRef(null);
   const previousDefaultSort = useRef(defaultSort);
   useEffect(() => {
@@ -229,6 +231,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     </div>
   );
 
+  const summary = <FilterSummary shown={allRows.length} total={holdings.length} filters={[search, filterChip === 'all' ? '' : t(({ gain_day: 'filter_gain_day', loss_day: 'filter_loss_day', gain: 'filter_gain', loss: 'filter_loss', stock: 'filter_stocks', etf: 'filter_etfs' })[filterChip])]} onClear={() => { setSearch(''); setFilterChip('all'); }} />;
   if (isMobile) {
     return (
       <section className="cx-panel">
@@ -238,7 +241,8 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         </header>
         <div className="cx-panel__body u-stack">
           {chips_}
-          {rows.length === 0 && <p className="workspace-note">{t('workspace_no_results')}</p>}
+          {summary}
+          {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
           <div className="s-pos__mobile-sort">
             <select className="cx-input" aria-label={t('default_sort')} value={sort.key} onChange={e => setSort(s => ({ ...s, key: e.target.value }))}>
               {COLUMNS.map(c => <option key={c.key} value={c.key}>{t(c.labelKey)}</option>)}
@@ -273,6 +277,8 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         {search_}
       </header>
 
+      {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
+      {summary}
       <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
         <table className="cx-table s-pos__table">
           <thead>

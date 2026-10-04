@@ -23,7 +23,7 @@ export default function AllocationTargets() {
     <div className="cx-panel__body u-stack">
       <p className="workspace-note">{t(targets ? 'targets_note' : 'targets_inactive_note')}</p>
       <form className="targets-form" onSubmit={e => { e.preventDefault(); if (valid) setTargets({ ...draft }); }}>
-        <div className="targets-form__fields">{ASSET_CLASSES.map(key => <label key={key}>{t(key)}<div className="targets-form__input"><input className="cx-input" type="number" min="0" max="100" step="0.1" value={draft[key]} onChange={e => setDraft(d => ({ ...d, [key]: e.target.value === '' ? '' : Number(e.target.value) }))} required /><span>%</span></div></label>)}</div>
+        <div className="targets-form__fields">{ASSET_CLASSES.map(key => <label key={key}>{t(key)}<div className="targets-form__input"><input aria-describedby="input-help" className="cx-input" type="number" min="0" max="100" step="0.1" value={draft[key]} onChange={e => setDraft(d => ({ ...d, [key]: e.target.value === '' ? '' : Number(e.target.value) }))} required /><span>%</span></div></label>)}</div>
         <div className="workspace-toolbar"><span className={valid ? 'workspace-note' : 'workspace-error'} role="status">{t('targets_sum')}: {total.toFixed(1)}% · {t('targets_require_100')}</span><div className="u-row"><Button type="submit" className="cx-btn" isDisabled={!valid}>{t('targets_save')}</Button><Button className="cx-btn cx-btn--ghost" isDisabled={!targets} onPress={() => setTargets(null)}>{t('targets_reset')}</Button></div></div>
       </form>
     </div>

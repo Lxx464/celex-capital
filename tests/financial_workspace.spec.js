@@ -21,6 +21,7 @@ test('recorded history separates deposits and actual dividends; confirmation gat
   await expect(page.getByRole('button', { name: 'Recorded portfolio states', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.chart-pct')).toContainText('Value change');
   await expect(metric(page, 'Estimated return')).toHaveText('—');
+  await page.getByText('Add portfolio values and cash flows manually', { exact: true }).click();
   const form = page.locator('.journal-form').nth(1);
   await form.getByLabel('Date (UTC)').fill(date(15));
   await form.getByLabel('Amount (EUR)').fill('100');
@@ -44,6 +45,7 @@ test('known snapshots replace one date and survive reload without invented earli
   await seed(page, null);
   await page.goto('/verlauf');
   await expect(page.locator('.chart-empty')).toContainText('At least two');
+  await page.getByText('Add portfolio values and cash flows manually', { exact: true }).click();
   const form = page.locator('.journal-form').first();
   await form.getByLabel('Date (UTC)').fill(date(30));
   await form.getByLabel('Portfolio value (EUR)').fill('1000');
@@ -113,6 +115,7 @@ test('valid backup merges records and demo edits cannot modify the personal jour
   await expect(metric(page, 'Net contributions')).toContainText('100');
   const before = await page.evaluate(() => localStorage.getItem('celex_journal_v1'));
   await page.goto('/demo/verlauf');
+  await page.getByText('Add portfolio values and cash flows manually', { exact: true }).click();
   const form = page.locator('.journal-form').nth(1);
   await form.getByLabel('Amount (EUR)').fill('999');
   await form.getByRole('button', { name: 'Save cash flow' }).click();
@@ -143,8 +146,10 @@ test('fresh quote labels expire when polling is disabled', async ({ page }) => {
   });
   await page.goto('/positionen');
   await expect(page.locator('.s-pos__table .quote-badge--fresh')).toBeVisible();
+  await expect(page.locator('.data-basis')).toContainText('Recently fetched: 1');
   await page.clock.fastForward(181000);
   await expect(page.locator('.s-pos__table .quote-badge--cached')).toBeVisible();
+  await expect(page.locator('.data-basis')).toContainText('Saved quotes: 1');
 });
 test('foreign quotes without conversion data preserve the CSV valuation', async ({ page }) => {
   await seed(page, null);

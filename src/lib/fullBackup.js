@@ -5,12 +5,13 @@ import { validTargets } from './allocationTargets';
 import { validPlans, validVisit } from './workbench';
 import { validBenchmark } from './customBenchmark';
 import { validGoals } from './savingsGoals';
+import { sessionPersonal } from './workspace';
 
 export const ACCOUNTS_KEY = 'celex_accounts_v1';
 const FIXED = ['port_v2', 'port_synced', 'celex_journal_v1', 'port_snapshot_backup', 'port_snapshot_stamp', 'port_journal_backup'];
 export const personalKey = key => FIXED.includes(key) || key.startsWith('celex_workspace_v1:personal:');
 export function capturePersonal(storage = localStorage) {
-  return Object.fromEntries(Object.keys(storage).filter(personalKey).map(key => [key, storage.getItem(key)]));
+  return { ...Object.fromEntries(Object.keys(storage).filter(personalKey).map(key => [key, storage.getItem(key)])), ...sessionPersonal(storage) };
 }
 export function validHoldings(rows) {
   return rows === null || (Array.isArray(rows) && rows.length <= 2000 && rows.every(h => h && typeof h.name === 'string' && h.name.length <= 200 && ['qty', 'price', 'value', 'buyCost'].every(k => Number.isFinite(h[k]) && h[k] >= 0 && h[k] <= 1e12)));

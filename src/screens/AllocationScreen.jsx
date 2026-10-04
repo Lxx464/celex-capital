@@ -109,8 +109,10 @@ export default function AllocationScreen() {
       </section>
 
       <AllocationTargets />
+      <details className="workspace-details advanced-tools"><summary>{t('advanced_allocation')}</summary><div className="u-stack"><p className="workspace-note">{t('advanced_allocation_hint')}</p>
       <RebalancePreview />
       <RiskAnalysis />
+      </div></details>
       <div className="u-grid-2">
         <section className="cx-panel">
           <header className="cx-panel__head">

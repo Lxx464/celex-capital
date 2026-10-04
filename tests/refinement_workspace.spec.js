@@ -12,7 +12,7 @@ async function seed(page, rows = [row], count = 1) {
 }
 test('global search opens a matching transaction locally and settings actions stay open', async ({ page }) => {
   await seed(page); const queries = []; await page.route('**/yf*/**', r => { queries.push(new URL(r.request().url()).searchParams.get('q')); return r.fulfill({ status: 503, body: '{}' }); });
-  await page.goto('/'); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeVisible(); await page.keyboard.press('Control+k');
+  await page.goto('/'); await expect(page.getByRole('main')).toBeVisible(); await page.keyboard.press('Control+k');
   await page.getByRole('searchbox', { name: 'Global search' }).fill('unique-payment');
   await page.getByRole('searchbox', { name: 'Global search' }).press('Enter');
   await expect(page.getByRole('tab', { name: 'Transactions', exact: true })).toHaveAttribute('aria-selected', 'true');
@@ -28,7 +28,7 @@ test('deleted transactions can be undone and session history does not persist', 
   await page.getByRole('button', { name: 'Remove unique-payment', exact: true }).click();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:transactions')))).toHaveLength(1);
-  await page.reload(); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  await page.reload(); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
 });
 test('savings goals show contributions, persist independently and deletion can be undone', async ({ page }) => {
   await seed(page); await page.goto('/verlauf'); await page.getByRole('tab', { name: 'Planning', exact: true }).click();
@@ -58,7 +58,7 @@ test('large ledgers and portfolios render bounded pages on a mobile CPU', async 
 test('keyboard skip link, reduced motion and deferred screens work', async ({ page }) => {
   await seed(page); await page.emulateMedia({ reducedMotion: 'reduce' });
   const loaded = []; page.on('request', r => loaded.push(r.url()));
-  await page.goto('/'); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeVisible(); await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
+  await page.goto('/'); await expect(page.getByRole('main')).toBeVisible(); await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter'); await expect(page.getByRole('main')).toBeFocused();
   expect(loaded.some(url => /SimulationScreen-.*\.js/.test(url))).toBe(false);
   await page.goto('/simulation'); await expect(page.locator('.s-sim__chart')).toBeVisible();
@@ -66,13 +66,14 @@ test('keyboard skip link, reduced motion and deferred screens work', async ({ pa
 });
 test('explicit personal journal edits are undoable without adding automatic valuations to history', async ({ page }) => {
   await seed(page); await page.goto('/verlauf');
-  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
+  await page.getByText('Add portfolio values and cash flows manually', { exact: true }).click();
   const form = page.locator('.journal-form').nth(1);
   await form.getByLabel('Amount (EUR)').fill('20'); await form.getByRole('button', { name: 'Save cash flow' }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_journal_v1')).events)).toHaveLength(1);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_journal_v1')).events)).toHaveLength(0);
-  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
 });
 test('account switching clears undo history and cannot restore another accountâ€™s data', async ({ page }) => {
   await seed(page);
@@ -82,6 +83,6 @@ test('account switching clears undo history and cannot restore another accountâ€
   await panel.getByLabel('Opening balance (EUR)').fill('123'); await panel.getByRole('button', { name: 'Save cash balance' }).click();
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   await page.getByLabel('Active portfolio').selectOption('second');
-  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('celex_workspace_v1:personal:cash.opening'))).toBeNull();
 });
