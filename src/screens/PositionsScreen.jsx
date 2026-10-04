@@ -11,6 +11,9 @@ import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/port
 import { exportPortfolioCSV } from '../lib/csv';
 import { ETF_DOMICILE } from '../lib/market';
 import HoldingCard from '../components/HoldingCard';
+import QuoteBadge from '../components/QuoteBadge';
+import Pagination from '../components/Pagination';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const isTyping = el =>
   !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
@@ -78,15 +81,22 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const t = useLang();
   const fmt = useFmt();
   const isMobile = useIsMobile();
-  const { holdings, metrics, updatedKeys } = usePortfolio();
+  const { holdings, metrics, updatedKeys, defaultSort } = usePortfolio();
 
-  const [search, setSearch] = useState('');
-  const [filterChip, setFilterChip] = useState('all');
-  const [sort, setSort] = useState({ key: 'value', dir: 'desc' });
+  const [search, setSearch] = useWorkspaceState('positions.search', '', v => typeof v === 'string' && v.length <= 200);
+  const [filterChip, setFilterChip] = useWorkspaceState('positions.filter', 'all', v => ['all', 'gain_day', 'loss_day', 'gain', 'loss', 'stock', 'etf'].includes(v));
+  const [sort, setSort] = useWorkspaceState('positions.sort', { key: ({ return: 'gainPct', gain: 'gainEur' })[defaultSort] || 'value', dir: 'desc' }, v => v && COLUMNS.some(c => c.key === v.key) && ['asc', 'desc'].includes(v.dir));
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
   const [cursor, setCursor] = useState(-1);
+  const [pageState, setPage] = useState({ filter: '', page: 0 });
   const searchRef = useRef(null);
+  const previousDefaultSort = useRef(defaultSort);
+  useEffect(() => {
+    if (previousDefaultSort.current === defaultSort) return;
+    previousDefaultSort.current = defaultSort;
+    setSort({ key: ({ return: 'gainPct', gain: 'gainEur' })[defaultSort] || 'value', dir: 'desc' });
+  }, [defaultSort]);
 
   useEffect(() => {
     if (pendingSearch) {
@@ -108,7 +118,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const rows = useMemo(() => {
+  const allRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     let base = (holdings || []);
     if (q) {
@@ -136,6 +146,10 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     const key = sort.key === 'weight' ? 'value' : sort.key;
     return sortHoldings(base, key, sort.dir);
   }, [holdings, search, filterChip, sort]);
+  const pageFilter = JSON.stringify([search, filterChip, sort]), totalPages = Math.max(1, Math.ceil(allRows.length / 100));
+  const page = pageState.filter === pageFilter ? Math.min(pageState.page, totalPages - 1) : 0;
+  const rows = useMemo(() => allRows.slice(page * 100, (page + 1) * 100), [allRows, page]);
+  const pagination = <Pagination page={page} total={totalPages} onChange={next => { setPage({ filter: pageFilter, page: next }); setCursor(-1); }} />;
 
   // j / k keyboard navigation, Enter opens Yahoo Finance, c copies ISIN
   useEffect(() => {
@@ -176,6 +190,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         className="cx-input s-pos__search"
         type="search"
         placeholder={`${t('search_hint')} ( / )`}
+        aria-label={t('search_hint')}
         value={search}
         onChange={e => setSearch(e.target.value)}
       />
@@ -203,6 +218,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       ].map(([v, l, Icon]) => (
         <button
           key={v}
+          aria-pressed={filterChip === v}
           className={`cx-seg__btn${filterChip === v ? ' cx-seg__btn--on' : ''}`}
           onClick={() => { setFilterChip(v); setCursor(-1); }}
         >
@@ -222,6 +238,14 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         </header>
         <div className="cx-panel__body u-stack">
           {chips_}
+          {rows.length === 0 && <p className="workspace-note">{t('workspace_no_results')}</p>}
+          <div className="s-pos__mobile-sort">
+            <select className="cx-input" aria-label={t('default_sort')} value={sort.key} onChange={e => setSort(s => ({ ...s, key: e.target.value }))}>
+              {COLUMNS.map(c => <option key={c.key} value={c.key}>{t(c.labelKey)}</option>)}
+            </select>
+            <button type="button" className="cx-btn" aria-label={t('sort_direction')} onClick={() => setSort(s => ({ ...s, dir: s.dir === 'asc' ? 'desc' : 'asc' }))}>{sort.dir === 'asc' ? '↑' : '↓'}</button>
+          </div>
+          {pagination}
           {rows.map(h => {
             const id = h.isin || h.name;
             return (
@@ -243,7 +267,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     <section className="cx-panel s-pos">
       <header className="cx-panel__head">
         <div className="u-row" style={{ gap: '12px', alignItems: 'center' }}>
-          <h2 className="cx-panel__title">{t('nav_positions')} · {rows.length}</h2>
+          <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
           {chips_}
         </div>
         {search_}
@@ -257,11 +281,12 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                 <th
                   key={c.key}
                   className={`is-sortable${c.num ? ' is-num' : ''}`}
-                  onClick={() => toggleSort(c.key)}
                   aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                 >
-                  {t(c.labelKey)}
-                  <span className="cx-sort">{sort.key === c.key ? (sort.dir === 'asc' ? '↑' : '↓') : ''}</span>
+                  <button type="button" className="s-pos__sort" onClick={() => toggleSort(c.key)}>
+                    {t(c.labelKey)}
+                    <span className="cx-sort" aria-hidden="true">{sort.key === c.key ? (sort.dir === 'asc' ? '↑' : '↓') : ''}</span>
+                  </button>
                 </th>
               ))}
             </tr>
@@ -285,6 +310,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                       <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{isEtf ? 'ETF' : t('tag_stock')}</span>
                     </div>
                     <IsinCopy isin={h.isin} />
+                    <QuoteBadge holding={h} />
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
                   <td className={`is-num num${flash}`} data-private>{safe(h.qty).toFixed(2)}</td>
@@ -313,6 +339,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           </tfoot>
         </table>
       </div>
+      {pagination}
     </section>
   );
 }

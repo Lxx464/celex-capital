@@ -1,12 +1,13 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
-import { useFmt, useCurrency } from '../context/CurrencyCtx';
+import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
-import { latestEurUsd } from '../lib/market';
 import { Slider } from 'primereact/slider';
-import { Switch } from '@heroui/react';
+import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
+import { buildScenarios } from '../lib/projection';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const W = 600, H = 220;
 
@@ -26,6 +27,8 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
           <input
             className="cx-input cx-input--num"
             type="number"
+            data-private={suffix === 'EUR' || undefined}
+            aria-label={label}
             value={str}
             min={min}
             max={max}
@@ -63,8 +66,6 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
 export default function SimulationScreen() {
   const t = useLang();
   const fmt = useFmt();
-  const currency = useCurrency();
-  const currSymbol = currency === 'USD' ? '$' : currency === 'GBP' ? '£' : '€';
   const { holdings } = usePortfolio();
 
   const initialValue = useMemo(
@@ -72,51 +73,42 @@ export default function SimulationScreen() {
     [holdings]
   );
 
-  const [monthly, setMonthly] = useState(500);
-  const [divYield, setDivYield] = useState(3.5);
-  const [growth, setGrowth] = useState(6);
-  const [years, setYears] = useState(25);
-  const [reinvest, setReinvest] = useState(true);
+  const number = (min, max) => v => Number.isFinite(v) && v >= min && v <= max;
+  const [monthly, setMonthly] = useWorkspaceState('simulation.monthly', 500, number(0, 5000));
+  const [divYield, setDivYield] = useWorkspaceState('simulation.dividendYield', 3.5, number(0, 12));
+  const [growth, setGrowth] = useWorkspaceState('simulation.growth', 6, number(-15, 20));
+  const [years, setYears] = useWorkspaceState('simulation.years', 25, v => Number.isInteger(v) && v >= 1 && v <= 50);
+  const [reinvest, setReinvest] = useWorkspaceState('simulation.reinvest', true, v => typeof v === 'boolean');
+  const [fees, setFees] = useWorkspaceState('simulation.fees', 0.4, number(0, 5));
+  const [inflation, setInflation] = useWorkspaceState('simulation.inflation', 2, number(0, 15));
+  const [includeFees, setIncludeFees] = useWorkspaceState('simulation.includeFees', false, v => typeof v === 'boolean');
+  const [realTerms, setRealTerms] = useWorkspaceState('simulation.realTerms', false, v => typeof v === 'boolean');
+  const [selectedScenario, setSelectedScenario] = useWorkspaceState('simulation.scenario', 'base', v => ['conservative', 'base', 'optimistic'].includes(v));
   const [hoverYear, setHoverYear] = useState(null);
+  useEffect(() => { setHoverYear(null); }, [years]);
 
-  const { points, finalWealth, finalContributions, finalDividends } = useMemo(() => {
-    // Normalize monthly contribution to base EUR if display currency is USD
-    const monthlyEur = (currency === 'USD' && latestEurUsd > 0) ? (monthly / latestEurUsd) : monthly;
-    let value = initialValue;
-    let invested = initialValue;
-    let dividends = 0;
-    const pts = [{ year: 0, wealth: value, contributions: invested }];
-    const rCap = growth / 100;
-    const rDiv = divYield / 100;
-
-    for (let y = 1; y <= years; y++) {
-      for (let m = 0; m < 12; m++) {
-        invested += monthlyEur;
-        value += monthlyEur;
-        value *= 1 + rCap / 12;
-        const payout = value * (rDiv / 12);
-        dividends += payout;
-        if (reinvest) value += payout;
-      }
-      pts.push({ year: y, wealth: value, contributions: invested });
-    }
-    return { points: pts, finalWealth: value, finalContributions: invested, finalDividends: dividends };
-  }, [initialValue, monthly, divYield, growth, years, reinvest, currency]);
+  const scenarios = useMemo(() => buildScenarios({ initial: initialValue, monthly, growth, dividendYield: divYield, years, reinvest, fees: includeFees ? fees : 0, inflation: realTerms ? inflation : 0 }), [initialValue, monthly, growth, divYield, years, reinvest, includeFees, fees, inflation, realTerms]);
+  const selected = scenarios.find(s => s.id === selectedScenario);
+  const { points, finalContributions, finalDividends } = selected;
+  const finalWealth = realTerms ? selected.realWealth : selected.finalWealth;
+  const wealth = point => realTerms ? point.realWealth : point.wealth;
+  const contributions = point => realTerms ? point.contributions / (1 + inflation / 100) ** point.year : point.contributions;
 
   // Both series are euro amounts, so they share one axis.
-  const maxVal = Math.max(...points.map(p => p.wealth), 1);
+  const maxVal = Math.max(...scenarios.flatMap(s => s.points.map(p => Math.max(wealth(p), contributions(p)))), 1);
   const x = yr => (yr / years) * W;
   const y = v => H - (v / maxVal) * (H - 16) - 8;
 
-  const wealthLine = points.map(p => `${x(p.year).toFixed(1)},${y(p.wealth).toFixed(1)}`).join(' ');
-  const contribLine = points.map(p => `${x(p.year).toFixed(1)},${y(p.contributions).toFixed(1)}`).join(' ');
+  const wealthLine = points => points.map(p => `${x(p.year).toFixed(1)},${y(wealth(p)).toFixed(1)}`).join(' ');
+  const contribLine = points.map(p => `${x(p.year).toFixed(1)},${y(contributions(p)).toFixed(1)}`).join(' ');
 
   return (
     <>
+      <p className="s-sim__disclaimer">{t('sim_assumptions')}</p>
       <section className="cx-panel">
         <div className="s-div__kpis">
           <div className="s-div__kpi">
-            <span className="kpibar__label">{t('sim_wealth')}</span>
+            <span className="kpibar__label">{t(realTerms ? 'scenario_real_wealth' : 'sim_wealth')} · {t('scenario_' + selectedScenario)}</span>
             <span className="kpibar__value" data-private><TweenNum value={finalWealth} render={fmt} duration={240} /></span>
           </div>
           <div className="s-div__kpi">
@@ -130,18 +122,42 @@ export default function SimulationScreen() {
         </div>
       </section>
 
+      <section className="cx-panel s-scenarios"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('scenario_title')}</h2></header>
+        <div className="cx-panel__body"><p className="workspace-note">{t('scenario_note')}</p></div>
+        <div className="scenario-cards">{scenarios.map(s => <article key={s.id} className={`scenario-card${s.id === selectedScenario ? ' is-selected' : ''}`}>
+          <header><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button><span className="num u-ink-3">{s.growth.toFixed(1)}%</span></header>
+          <div className="scenario-card__values">{[['scenario_nominal', s.finalWealth], ['scenario_real_wealth', realTerms ? s.realWealth : null], ['scenario_fees_paid', s.feesPaid]].map(([label, value]) => <div key={label}><span className="kpibar__label">{t(label)}</span><span className="num" data-private>{value == null ? '—' : fmt(value)}</span></div>)}</div>
+        </article>)}</div>
+        <div className="u-scroll-x scenario-table"><table className="cx-table"><thead><tr><th>{t('scenario_title')}</th><th className="is-num">{t('scenario_growth_column')}</th><th className="is-num">{t('scenario_nominal')}</th><th className="is-num">{t('scenario_real_wealth')}</th><th className="is-num">{t('scenario_fees_paid')}</th></tr></thead><tbody>
+          {scenarios.map(s => <tr key={s.id} className={s.id === selectedScenario ? 'is-selected' : ''}><td><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button></td><td className="is-num num">{s.growth.toFixed(1)}%</td><td className="is-num num" data-private>{fmt(s.finalWealth)}</td><td className="is-num num" data-private>{realTerms ? fmt(s.realWealth) : '—'}</td><td className="is-num num" data-private>{fmt(s.feesPaid)}</td></tr>)}
+        </tbody></table></div>
+      </section>
       <div className="u-grid-2 s-sim__grid">
         <section className="cx-panel">
           <header className="cx-panel__head">
             <h2 className="cx-panel__title">{t('sim_projection')} · {years} {t('years_short')}</h2>
           </header>
           <div className="cx-panel__body">
+            <div className="chart-frame">
+            <div className="chart-scale" data-private>{[maxVal, maxVal / 2, 0].map((v, i) => <span key={i}>{fmt(v)}</span>)}</div>
             <div className="chart-plot">
               <svg
                 className="s-sim__chart"
                 viewBox={`0 0 ${W} ${H}`}
                 preserveAspectRatio="none"
-                role="img"
+                role="slider"
+                tabIndex={0}
+                aria-valuemin={0}
+                aria-valuemax={years}
+                aria-valuenow={hoverYear ?? years}
+                aria-valuetext={`${hoverYear ?? years} ${t('years_short')}`}
+                onFocus={() => setHoverYear(years)}
+                onKeyDown={e => {
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                  e.preventDefault();
+                  setHoverYear(i => e.key === 'Home' ? 0 : e.key === 'End' ? years : Math.max(0, Math.min(years, (i ?? years) + (e.key === 'ArrowLeft' ? -1 : 1))));
+                }}
+                aria-label={t('sim_projection')}
                 onMouseMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const yr = Math.round(((e.clientX - rect.left) / rect.width) * years);
@@ -156,8 +172,9 @@ export default function SimulationScreen() {
                 }}
                 onTouchEnd={() => setHoverYear(null)}
               >
-                <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-                <polyline points={wealthLine} fill="none" stroke="var(--ink-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray="1 4" vectorEffect="non-scaling-stroke" />
+                {scenarios.filter(s => s.id !== selectedScenario).map(s => <polyline key={s.id} points={wealthLine(s.points)} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={s.id === 'conservative' ? '2 4' : '6 4'} vectorEffect="non-scaling-stroke" />)}
+                <polyline points={wealthLine(points)} fill="none" stroke="var(--ink-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               </svg>
               {hoverYear !== null && points[hoverYear] && (() => {
                 const pt = points[hoverYear];
@@ -165,35 +182,39 @@ export default function SimulationScreen() {
                 return (
                   <>
                     <div className="chart-crosshair" style={{ left: px }} />
-                    <div className="chart-marker chart-marker--bench" style={{ left: px, top: `${(y(pt.contributions) / H * 100).toFixed(3)}%` }} />
-                    <div className="chart-marker" style={{ left: px, top: `${(y(pt.wealth) / H * 100).toFixed(3)}%`, '--marker': 'var(--ink-1)' }} />
+                    <div className="chart-marker chart-marker--bench" style={{ left: px, top: `${(y(contributions(pt)) / H * 100).toFixed(3)}%` }} />
+                    <div className="chart-marker" style={{ left: px, top: `${(y(wealth(pt)) / H * 100).toFixed(3)}%`, '--marker': 'var(--ink-1)' }} />
                     <div className={`chart-tooltip${pt.year > years / 2 ? ' chart-tooltip--left' : ''}`} style={{ left: px }}>
                       <span className="chart-tooltip__date">{pt.year} {t('years_short')}</span>
                       <div className="chart-tooltip__row">
                         <span className="chart-tooltip__dot s-sim__swatch--wealth" />
                         <span className="chart-tooltip__label">{t('sim_wealth')}</span>
-                        <span className="chart-tooltip__val" data-private>{fmt(pt.wealth)}</span>
+                        <span className="chart-tooltip__val" data-private>{fmt(wealth(pt))}</span>
                       </div>
                       <div className="chart-tooltip__row">
                         <span className="chart-tooltip__dot chart-tooltip__dot--neutral" />
                         <span className="chart-tooltip__label">{t('sim_contributions')}</span>
-                        <span className="chart-tooltip__val" data-private>{fmt(pt.contributions)}</span>
+                        <span className="chart-tooltip__val" data-private>{fmt(contributions(pt))}</span>
                       </div>
                     </div>
                   </>
                 );
               })()}
             </div>
+            </div>
+            <div className="chart-dates"><span>0 {t('years_short')}</span><span>{years} {t('years_short')}</span></div>
             <ul className="chart-legend s-sim__legend">
               <li className="chart-legend__item">
                 <span className="chart-legend__swatch s-sim__swatch--wealth" />
-                {t('sim_wealth')}
+                {t('scenario_' + selectedScenario)} · {t(realTerms ? 'scenario_real_wealth' : 'scenario_nominal')}
               </li>
               <li className="chart-legend__item">
                 <span className="chart-legend__swatch s-sim__swatch--contrib" />
                 {t('sim_contributions')}
               </li>
             </ul>
+            <ul className="chart-legend s-sim__legend">{scenarios.filter(s => s.id !== selectedScenario).map(s => <li key={s.id} className="chart-legend__item"><span className={`scenario-line-key scenario-line-key--${s.id}`} />{t('scenario_' + s.id)}</li>)}</ul>
+            <p className="workspace-note">{t('scenario_dividends_note')}</p>
           </div>
         </section>
 
@@ -202,16 +223,20 @@ export default function SimulationScreen() {
             <h2 className="cx-panel__title">{t('settings_nav')}</h2>
           </header>
           <div className="cx-panel__body u-stack">
-            <Control label={t('sim_monthly')} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix={currSymbol} />
+            <Control label={t('sim_monthly') + ' (EUR)'} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="EUR" />
             <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%" />
-            <Control label={t('sim_growth')} value={growth} onChange={setGrowth} min={0} max={15} step={0.1} suffix="%" />
+            <Control label={t('scenario_growth')} value={growth} onChange={setGrowth} min={-15} max={20} step={0.1} suffix="%" />
             <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
             <div className="row">
               <span className="row__label">{t('sim_reinvest')}</span>
               <Switch isSelected={reinvest} onChange={setReinvest} aria-label={t('sim_reinvest')}>
-                <Switch.Control><Switch.Thumb /></Switch.Control>
+                <Switch.Content aria-label={t('sim_reinvest')}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
               </Switch>
             </div>
+            <div className="workspace-toggle"><span>{t('scenario_include_fees')}</span><Switch aria-label={t('scenario_include_fees')} isSelected={includeFees} onChange={setIncludeFees}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
+            <Control label={t('scenario_fee_rate')} value={fees} onChange={setFees} min={0} max={5} step={0.1} suffix="%" />
+            <div className="workspace-toggle"><span>{t('scenario_real_terms')}</span><Switch aria-label={t('scenario_real_terms')} isSelected={realTerms} onChange={setRealTerms}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
+            <Control label={t('scenario_inflation_rate')} value={inflation} onChange={setInflation} min={0} max={15} step={0.1} suffix="%" />
           </div>
         </section>
       </div>

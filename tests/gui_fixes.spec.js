@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function openDemo(page) {
   await page.goto('/demo');
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.contextbar')).toBeVisible();
 }
 
 test.describe('GUI Bug Fixes Verification', () => {

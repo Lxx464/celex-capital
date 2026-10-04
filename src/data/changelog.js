@@ -1,9 +1,53 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '61';
+export const APP_VERSION = '67';
 
 export const CHANGELOG = [
+  { version: 'v67', date: '2026-10-04', changes: {
+    de: ['Globale lokale Suche für Positionen, Buchungen, Unteransichten und Einstellungen; Marktsuche nur nach ausdrücklicher Aktivierung.', 'Sitzungsbezogene Rücknahme wichtiger Planungs- und Buchungsänderungen sowie eigene Sparziele mit Fortschritt und Monatsrate.', 'Tastatur-Sprung zum Hauptinhalt, reduzierte Bewegung, bedarfsgesteuertes Laden schwerer Ansichten und paginierte Datenlisten.'],
+    en: ['Global local search for positions, transactions, views and settings; market search requires explicit activation.', 'Session undo for important planning and transaction changes, plus savings goals with progress and monthly contributions.', 'Keyboard skip to main content, reduced motion, on-demand loading of heavy views and paginated data lists.'],
+    zh: ['全局本地搜索持仓、交易、视图及设置，市场搜索需主动启用。', '本次会话撤销重要规划与交易修改，储蓄目标展示进度与每月金额。', '键盘跳至主内容、减少动画、按需加载复杂视图及数据列表分页。'],
+  } },
+  { version: 'v66', date: '2026-10-04', changes: {
+    de: ['Gespeicherte Unteransichten für Journal, Transaktionen, Analysen, Planung und Sicherung; Übersicht der Änderungen seit dem letzten Besuch.', 'Sparplan-Kalender mit Cashbedarfsrechnung und Rebalancing-Vorschau für Käufe, Verkäufe und Gebühren.', 'Eigener Vergleichsmaßstab mit festen ETF-Proxygewichten, gemeinsamen historischen Kursdaten und transparenter Datenbasis.'],
+    en: ['Saved views for journal, transactions, analysis, planning and backup; summary of changes since the previous visit.', 'Savings plan calendar with cash forecasts and rebalancing preview for buys, sells and fees.', 'Custom benchmark with fixed ETF proxy weights, common historical prices and a transparent data basis.'],
+    zh: ['保存日志、交易、分析、规划及备份视图，并显示自上次访问的变化。', '定投日历提供现金需求预测，再平衡预览支持买卖及费用。', '自定义基准采用固定ETF权重、共同历史价格及透明数据依据。'],
+  } },
+  {
+    version: 'v65', date: '2026-10-04',
+    changes: {
+      de: ['Vollständige JSON-Sicherung und Wiederherstellung aller persönlichen Depots, Journale, Ziele, Importprofile und Einstellungen.', 'Broker-CSV-Spaltenzuordnung mit gespeicherten Profilen sowie getrennte Depots mit Gesamtübersicht.', 'Cashkonto mit Transaktionsabgleich, Datenprüfzentrum und Gebührenanalyse nach Zeitraum und Position. Cash-Dividenden werden nicht doppelt gezählt; uneinheitliche Renditebasen bleiben gesperrt.'],
+      en: ['Complete JSON backup and restore for all personal portfolios, journals, targets, import profiles and settings.', 'Broker CSV column mapping with saved profiles and separate portfolios with a combined overview.', 'Cash account reconciliation, data quality center and fee analysis by period and position. Cash dividends are not double-counted; inconsistent return bases remain unavailable.'],
+      zh: ['完整JSON备份及恢复所有个人组合、日志、目标、导入映射及设置。', '券商CSV列映射支持保存配置，各组合保持独立并提供总览。', '现金账户交易核对、数据检查中心及按期间与持仓分析费用。现金股息不重复计入，基准不一致时不显示收益率。'],
+    },
+  },
+  {
+    version: 'v64', date: '2026-10-04',
+    changes: {
+      de: ['Importvorschau mit Korrekturen und Rücknahme inklusive Depotjournal.', 'Lokales Transaktionsjournal mit CSV-Prüfung und expliziter Geldflussübernahme; Konzentrationsanalyse mit importierbaren Fondsbestandteilen.', 'Erklärung der Depotwertänderung mit Kurs-, FX- und Bestandsanteilen; einstellbare lokale Hinweise und anonymisierbarer PDF-Druckbericht.'],
+      en: ['Import preview with corrections and rollback including the portfolio journal.', 'Local transaction ledger with CSV validation and explicit cash flow transfer; concentration analysis with importable fund constituents.', 'Portfolio value change attribution for prices, FX and quantities; configurable local notices and anonymizable PDF print report.'],
+      zh: ['导入预览支持更正及包含组合日志的恢复。', '本地交易日志支持CSV验证及手动现金流同步，集中度分析支持导入基金成分。', '组合价值变化区分价格、汇率及数量影响；可配置本地提示及匿名PDF打印报告。'],
+    },
+  },
+  {
+    version: 'v63',
+    date: '2026-10-03',
+    changes: {
+      de: ['Lokales Depotjournal mit täglichen Ständen, Geldflüssen, Dividenden, JSON-Sicherung und nachvollziehbarer Modified-Dietz-Renditeschätzung.', 'Kursqualität pro Position mit CSV-, Cache-, Abruf- und Fehlerstatus sowie Zeitstempel.', 'Drei vergleichbare Simulationsszenarien mit optionalen Gebühren und Inflation; eigene Zielallokation mit Abweichungen und rechnerischer Anpassung.', 'Zeiträume, Filter und Arbeitsansichten werden lokal gespeichert. Hilfe und Footer-Links sind einklappbar; Demo und echtes Depot bleiben getrennt.'],
+      en: ['Local portfolio journal with daily states, cash flows, dividends, JSON backup and an explained Modified Dietz return estimate.', 'Per-position quote quality with CSV, cache, fetch and failure states plus timestamps.', 'Three simulation scenarios with optional fees and inflation; custom target allocation with deviations and illustrative adjustments.', 'Periods, filters and working views are stored locally. Help and footer links collapse; demo and personal portfolios stay isolated.'],
+      zh: ['本地投资组合日志支持每日状态、现金流、股息、JSON 备份及修正迪茨法收益率估算。', '逐持仓显示行情来源、缓存、获取及失败状态和时间戳。', '三种模拟情景可计入费用及通胀；自定义目标配置显示偏差与计算调整。', '期间、筛选及工作视图保存在本地。帮助与页脚链接可折叠，示例与个人组合保持隔离。'],
+    },
+  },
+  {
+    version: 'v62',
+    date: '2026-10-03',
+    changes: {
+      de: ['Demo- und Echtdaten sauber getrennt; fehlgeschlagene und teilweise Kursabfragen erhalten bestehende Werte und zeigen einen ehrlichen Status.', 'Gespeicherte Sortierung, monatliche Dividendensummen und Tastaturbedienung korrigiert.', 'Finanzbereich mit kompakterem Footer und klareren Bedienelementen überarbeitet; Datenschutzhinweise aktualisiert.'],
+      en: ['Separated sample and real portfolios; failed and partial quote requests preserve existing values and show an accurate status.', 'Fixed saved sorting, monthly dividend totals and keyboard controls.', 'Refined the terminal with a compact footer and clearer controls; updated privacy information.'],
+      zh: ['区分示例与真实投资组合；失败及不完整行情请求保留原有数据并显示准确状态。', '修复保存的排序、月度股息合计及键盘操作。', '优化金融界面页脚与控件，并更新隐私说明。'],
+    },
+  },
   {
     version: 'v61',
     date: '2026-10-03',

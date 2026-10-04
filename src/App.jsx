@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { FileUp } from 'lucide-react';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
@@ -8,6 +8,7 @@ import { BreakpointCtx, BREAKPOINTS } from './context/BreakpointCtx';
 import { mkT } from './data/translations';
 import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './hooks/useLivePrices';
+import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath, pathOf } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
@@ -25,6 +26,16 @@ import CommandPaletteModal from './overlays/CommandPaletteModal';
 import Footer from './shell/Footer';
 
 import Ticker from './components/Ticker';
+import ImportReview from './components/ImportReview';
+import { persistPortfolioImport } from './lib/importState';
+import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
+import { activateAccount } from './lib/accounts';
+import { useCashState } from './hooks/useCashState';
+import { useVisitDigest } from './hooks/useVisitDigest';
+import AccountsPanel from './components/AccountsPanel';
+import UndoBar from './components/UndoBar';
+import { clearUndo } from './lib/undo';
+import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './overlays/SettingsPanel';
 import GuidePanel from './overlays/GuidePanel';
@@ -35,11 +46,11 @@ import ChangelogModal from './overlays/ChangelogModal';
 import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
-import HistoryScreen from './screens/HistoryScreen';
-import AllocationScreen from './screens/AllocationScreen';
-import DividendsScreen from './screens/DividendsScreen';
-import SimulationScreen from './screens/SimulationScreen';
-import NewsScreen from './screens/NewsScreen';
+const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
+const AllocationScreen = lazy(() => import('./screens/AllocationScreen'));
+const DividendsScreen = lazy(() => import('./screens/DividendsScreen'));
+const SimulationScreen = lazy(() => import('./screens/SimulationScreen'));
+const NewsScreen = lazy(() => import('./screens/NewsScreen'));
 
 const SCREEN_COMPONENTS = {
   overview: OverviewScreen,
@@ -66,6 +77,9 @@ function useBreakpointValue() {
 }
 
 export default function App() {
+  const [accountsState, setAccountsState] = useState(readAccounts);
+  const [visitEpoch, setVisitEpoch] = useState(0);
+  const importGeneration = useRef(0);
   const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
   const [holdings, setRawHoldings] = useState(() => {
     if (isDemoPath(window.location.pathname)) return DEMO_HOLDINGS;
@@ -93,9 +107,12 @@ export default function App() {
   const t = mkT(settings.lang || 'de');
   const hasData = !!(holdings && holdings.length);
 
-  const live = useLivePrices(holdings, settings.refreshInterval);
+  const live = useLivePrices(holdings, settings.refreshInterval, isDemo);
   const enriched = useMemo(() => applyLivePrices(holdings, live.prices), [holdings, live.prices]);
   const metrics = useMemo(() => portfolioMetrics(enriched), [enriched]);
+  const cashState = useCashState(isDemo, accountsState.active);
+  const journalState = useJournal(holdings, enriched, isDemo, live.updatedTimestamp, live.status, syncedAt, cashState);
+  const visitDigest = useVisitDigest(isDemo, accountsState.active + ':' + visitEpoch, enriched, cashState, journalState.journal);
 
   const updateSettings = useCallback(next => {
     setSettings(prev => {
@@ -109,6 +126,28 @@ export default function App() {
     setRawHoldings(next);
     if (stamp !== undefined) setSyncedAt(stamp);
   }, []);
+
+  const loadAccountState = next => {
+    importGeneration.current++;
+    setPendingImport(null);
+    live.reset();
+    journalState.restorePersonalJournal(JSON.parse(localStorage.getItem('celex_journal_v1') || '{"snapshots":[],"events":[],"flowsConfirmed":false}'));
+    setRawHoldings(JSON.parse(localStorage.getItem('port_v2') || 'null'));
+    setSyncedAt(localStorage.getItem('port_synced') || null);
+    setAccountsState(next);
+    setIsDemo(false);
+    setOverlay(null);
+    navigate('overview', false);
+  };
+  const switchAccount = id => loadAccountState(activateAccount(accountsState, id));
+  const createAccount = name => {
+    const clean = name.trim();
+    if (!clean || clean.length > 80 || accountsState.accounts.length >= 20) throw Error('account_invalid');
+    const id = crypto.randomUUID();
+    const next = { ...accountsState, accounts: [...accountsState.accounts, { id, name: clean, data: {} }] };
+    loadAccountState(activateAccount(next, id));
+  };
+  const restoreBackup = data => { restoreFullBackup(data); window.location.assign('/'); };
 
   // Dark-only: the theme class is gone, density is the only root switch.
   useEffect(() => {
@@ -147,16 +186,23 @@ export default function App() {
   }, [screen, isDemo, settings.lang, t]);
 
   const clearAll = useCallback(() => {
+    clearUndo();
+    setVisitEpoch(value => value + 1);
     setRawHoldings(null);
     setSyncedAt(null);
     setIsDemo(false);
     live.reset();
+    journalState.resetJournal();
     navigate('overview', false);
     try {
-      ['port_v2', 'port_synced', 'live_prices_v1', 'live_updated_at_v1'].forEach(k => localStorage.removeItem(k));
+      ['port_v2', 'port_synced', 'live_prices_v1', 'live_updated_at_v1', 'live_updated_ts_v1'].forEach(k => localStorage.removeItem(k));
+      ['port_snapshot_backup', 'port_snapshot_stamp', 'port_journal_backup'].forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem(ACCOUNTS_KEY);
+      setAccountsState(readAccounts());
+      Object.keys(localStorage).filter(k => k.startsWith('celex_workspace_v1:personal:')).forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k));
     } catch {}
-  }, [live, navigate]);
+  }, [live, navigate, journalState.resetJournal]);
 
   const clearCache = useCallback(() => {
     try { Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k)); } catch {}
@@ -220,6 +266,7 @@ export default function App() {
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
+  const [pendingImport, setPendingImport] = useState(null);
   const showImportError = useCallback(key => {
     setImportError(key);
     setTimeout(() => setImportError(null), 5000);
@@ -232,12 +279,28 @@ export default function App() {
       if (!backup) return;
       const parsed = JSON.parse(backup);
       localStorage.setItem('port_v2', backup);
-      if (stamp) localStorage.setItem('port_synced', stamp);
+      if (stamp) localStorage.setItem('port_synced', stamp); else localStorage.removeItem('port_synced');
+      const journalBackup = localStorage.getItem('port_journal_backup');
+      if (journalBackup) journalState.restorePersonalJournal(JSON.parse(journalBackup));
+      live.reset();
       setHoldings(parsed, stamp);
       setIsDemo(false);
       navigate('overview', false);
     } catch {}
-  }, [setHoldings, navigate]);
+  }, [setHoldings, navigate, journalState, live]);
+
+  const confirmImport = rows => {
+    const stamp = new Date().toLocaleString('de-DE');
+    try {
+      persistPortfolioImport(rows, stamp);
+    } catch { showImportError('journal_storage_error'); return; }
+    live.reset();
+    setHoldings(rows, stamp);
+    setIsDemo(false);
+    setPendingImport(null);
+    setOverlay(null);
+    navigate('overview', false);
+  };
 
   const toggleDensity = useCallback(() => {
     updateSettings(s => ({ ...s, density: s.density === 'compact' ? 'comfortable' : 'compact' }));
@@ -254,41 +317,26 @@ export default function App() {
   }, [hasData, navigate]);
 
   const handleImportFile = useCallback(file => {
+    const request = ++importGeneration.current;
     const problem = validateImportFile(file);
     if (problem) { showImportError(problem); return; }
     const reader = new FileReader();
     reader.onerror = () => showImportError('import_err_file');
     reader.onload = ev => {
+      if (request !== importGeneration.current) return;
       try {
         const parsed = parsePortfolioCSV(ev.target.result);
         if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
-        if (parsed && parsed.length) {
-          const stamp = new Date().toLocaleString('de-DE', {
-            day: '2-digit', month: '2-digit', year: 'numeric',
-            hour: '2-digit', minute: '2-digit',
-          });
-          try {
-            const prev = localStorage.getItem('port_v2');
-            if (prev) {
-              localStorage.setItem('port_snapshot_backup', prev);
-              localStorage.setItem('port_snapshot_stamp', localStorage.getItem('port_synced') || stamp);
-            }
-            localStorage.setItem('port_v2', JSON.stringify(parsed));
-            localStorage.setItem('port_synced', stamp);
-          } catch {}
-          setHoldings(parsed, stamp);
-          setIsDemo(false);
-          setOverlay(null);
-          setGuideBroker(null);
-          navigate('overview', false);
-        }
+        setOverlay(null);
+        const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
+        setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
       } catch (err) {
         console.error('[Import] file error', err);
         showImportError('import_err_parse');
       }
     };
     reader.readAsText(file, 'utf-8');
-  }, [navigate, setHoldings, showImportError]);
+  }, [showImportError]);
 
   useEffect(() => {
     let counter = 0;
@@ -354,11 +402,14 @@ export default function App() {
     metrics,
     hasData,
     isDemo,
+    defaultSort: settings.defaultSort,
     syncedAt,
+    accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest,
     setHoldings,
     clearAll,
     ...live,
-  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live]);
+    ...journalState,
+  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest]);
 
   const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
   const showImport = !hasData;
@@ -369,7 +420,8 @@ export default function App() {
         <PrivacyCtx.Provider value={privacy}>
           <BreakpointCtx.Provider value={breakpoint}>
             <PortfolioCtx.Provider value={portfolio}>
-              <div className={`app-shell${settings.privacyMode ? ' privacy-on' : ''}`}>
+              <div key={accountsState.active} className={`app-shell${screen === 'overview' ? ' app-shell--overview' : ''}${settings.privacyMode ? ' privacy-on' : ''}`}>
+                <a className="skip-link" href="#workspace-main" onClick={() => document.getElementById('workspace-main')?.focus()}>{t('skip_content')}</a>
                 <div className="app-shell__sidebar">
                   <Sidebar
                     screen={screen}
@@ -384,7 +436,7 @@ export default function App() {
 
                 <div className="app-shell__main">
                   {hasData && <KpiBar />}
-                  {hasData && settings.showTicker && <div className="tickerband"><Ticker /></div>}
+                  {hasData && !isDemo && settings.showTicker && <div className="tickerband"><Ticker /></div>}
                   <ContextBar
                     screen={showImport ? 'import' : screen}
                     isDemo={isDemo}
@@ -393,15 +445,18 @@ export default function App() {
                     onOpenCommand={() => setOverlay('command')}
                   />
                   <div className="app-shell__scroll">
-                    <div className="app-shell__inner">
+                    <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
                       {/* Same wording as the no-JS heading in index.html so
                           the crawled headline is identical either way. */}
                       <h1 className="sr-only">
                         Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden
                       </h1>
                       <ErrorBoundary>
+                        {(hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
+                        {hasData && <UndoBar />}
+                        <Suspense fallback={<p role="status">{t('workspace_loading')}</p>}>
                         {showImport
-                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} />
+                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} />
                           : <Screen
                               onNavigate={go}
                               onOpenLegal={setLegalModal}
@@ -409,8 +464,10 @@ export default function App() {
                               pendingSearch={pendingTickerSearch}
                               onConsumeSearch={() => setPendingTickerSearch(null)}
                             />}
+                        </Suspense>
+                        {showImport && <FullBackup />}
                       </ErrorBoundary>
-                    </div>
+                    </main>
                     <Footer
                       currentScreen={showImport ? 'import' : screen}
                       hasData={hasData}
@@ -485,6 +542,7 @@ export default function App() {
                 onOpenLegal={setLegalModal}
                 onOpenChangelog={() => setOverlay('changelog')}
               />
+              {pendingImport && <ImportReview key={pendingImport.name} pending={pendingImport} previous={pendingImport.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} />}
               <GuidePanel
                 open={overlay === 'guide'}
                 initialBroker={guideBroker}

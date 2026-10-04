@@ -3,12 +3,13 @@ import { test, expect } from '@playwright/test';
 async function openDemo(page) {
   await page.goto('/demo');
   await expect(page.locator('.kpibar')).toBeVisible();
+  await page.locator('.cx-footer__resources > summary').click();
   await page.waitForTimeout(500);
 }
 
 test.describe('footer component', () => {
   test('renders footer with Taito and Agiloft elements', async ({ page }) => {
-    await openDemo(page);
+    await page.goto('/');
     await expect(page.locator('.cx-footer')).toBeVisible();
 
     // Taito elements: Hero CTA

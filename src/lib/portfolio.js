@@ -23,8 +23,13 @@ export function applyLivePrices(rawHoldings, livePrices) {
       gainPct: h.buyCost > 0 ? (gainEur / h.buyCost) * 100 : h.gainPct,
       liveSymbol: live.symbol,
       liveCurrency: live.currency,
+      nativePrice: live.nativePrice,
+      fxRate: live.fxRate,
       livePct: live.pct,
       isLive: true,
+      quoteQuality: live.stale ? 'stale' : Number.isFinite(live.fetchedAt) && Date.now() >= live.fetchedAt && Date.now() - live.fetchedAt < 180000 ? 'fresh' : 'cached',
+      quoteFetchedAt: live.fetchedAt || null,
+      quoteMarketAt: live.marketAt || null,
     };
   });
 }

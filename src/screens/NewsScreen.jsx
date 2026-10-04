@@ -7,6 +7,7 @@ import { direction, signedPct } from '../lib/portfolio';
 
 import EmptyState from '../ui/EmptyState';
 import AppleSpinner from '../ui/AppleSpinner';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
@@ -55,7 +56,7 @@ export default function NewsScreen() {
   const lang = useContext(LangCtx);
   const { holdings } = usePortfolio();
   const { portfolioNews, trendingNews, loading, refresh, read, markRead } = useNews(holdings);
-  const [tag, setTag] = useState(null);
+  const [tag, setTag] = useWorkspaceState('news.tag', null, v => v === null || (typeof v === 'string' && v.length <= 100));
   const [cursor, setCursor] = useState(-1);   // keyboard row, -1 = none
   const listRef = useRef(null);
 
@@ -108,7 +109,7 @@ export default function NewsScreen() {
     return new Date(s * 1000).toLocaleDateString(LOCALE[lang] || 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
   };
 
-  const openRow = n => { markRead(n.url); window.open(n.url, '_blank', 'noopener,noreferrer'); };
+  const openRow = n => { markRead(n.url); if (!n.demo) window.open(n.url, '_blank', 'noopener,noreferrer'); };
 
   // j / k move the cursor, Enter opens, Escape clears. Inert while typing.
   useEffect(() => {
@@ -217,7 +218,7 @@ export default function NewsScreen() {
                     href={n.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => markRead(n.url)}
+                    onClick={e => { if (n.demo) e.preventDefault(); markRead(n.url); }}
                     onAuxClick={() => markRead(n.url)}
                   >
                     <time className="s-news__age num">{age(n.ts)}</time>

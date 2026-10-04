@@ -55,6 +55,12 @@
     outline-offset: 1px;
     border-radius: var(--r-sm);
   }
+  .skip-link { position: fixed; top: var(--s-2); left: var(--s-2); z-index: 1000; transform: translateY(-200%); background: var(--bg-panel); color: var(--ink-1); padding: var(--s-3); border: 1px solid var(--line-hard); }
+  .skip-link:focus { transform: none; }
+  progress { width: 100%; height: var(--s-2); appearance: none; border: 0; background: var(--bg-sunken); color: var(--accent); }
+  progress::-webkit-progress-bar { background: var(--bg-sunken); }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
 
   ::selection {
     background: var(--signal-soft);

@@ -7,6 +7,7 @@ import {
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/changelog';
 import { useInView } from '../hooks/useInView';
@@ -32,6 +33,7 @@ export default function Footer({
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, refresh, metrics, syncedAt, isDemo } = usePortfolio();
+  const [resourcesOpen, setResourcesOpen] = useWorkspaceState('footer.resources', false, value => typeof value === 'boolean');
 
   // What the browser holds for this app, in bytes. Recomputed when the
   // portfolio changes; localStorage is the only store the app writes.
@@ -160,7 +162,7 @@ export default function Footer({
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer ref={footerRef} className="cx-footer" role="contentinfo" aria-label="Footer">
+    <footer ref={footerRef} className={`cx-footer${hasData ? ' cx-footer--terminal' : ''}`} role="contentinfo" aria-label="Footer">
       <div className="cx-footer__inner">
         
         {/* Taito Inspired: Top Hero CTA Teaser Strip */}
@@ -229,6 +231,9 @@ export default function Footer({
         </div>
 
         {/* Taito Inspired: 4-Column Structured Link Grid */}
+        <details className="cx-footer__resources" open={!hasData || resourcesOpen} onToggle={e => { if (hasData) setResourcesOpen(e.currentTarget.open); }}>
+        {hasData && <summary>{t('workspace_resources')}</summary>}
+        {hasData && <p className="workspace-note">{t('workspace_saved')}</p>}
         <div className="cx-footer__grid">
           {/* Column 1: Produkt */}
           <div className="cx-footer__col">
@@ -348,8 +353,9 @@ export default function Footer({
         </div>
 
         {/* Agiloft Inspired: Atmospheric Ghost Typography Watermark */}
+        </details>
         <div className="cx-footer__watermark-wrap" aria-hidden="true">
-          {seen && (
+          {!hasData && seen && (
             <Suspense fallback={null}>
               <MarketTerrain className="cx-footer__terrain" active={inView} />
             </Suspense>

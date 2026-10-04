@@ -104,7 +104,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
             onChange={v => set('showTicker', v)}
             aria-label={t('ticker_bar')}
           >
-            <Switch.Control><Switch.Thumb /></Switch.Control>
+            <Switch.Content aria-label={t('ticker_bar')}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
           </Switch>
         </Row>
         <Row label={t('auto_refresh')} hint={t('auto_refresh_hint')}>

@@ -4,6 +4,7 @@ import {
   ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap,
 } from '../lib/market';
 import { safe } from '../lib/utils';
+import { usePortfolio } from '../context/PortfolioCtx';
 
 const CACHE_KEY = 'sector_data_v3';
 
@@ -12,6 +13,8 @@ const CACHE_KEY = 'sector_data_v3';
  * Allocation screen can own the view and nothing else.
  */
 export function useInsights(holdings) {
+  const { isDemo } = usePortfolio();
+  const portfolioKey = JSON.stringify((holdings || []).map(h => [h.isin || h.name, safe(h.value)]));
   const [sectors, setSectors] = useState({});
   const [countries, setCountries] = useState({});
   const [loading, setLoading] = useState(false);
@@ -19,6 +22,19 @@ export function useInsights(holdings) {
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
+    if (isDemo) {
+      const demoSectors = {}, demoCountries = {};
+      holdings.forEach(h => {
+        const sector = sectorFromName(h.name) || (h.type === 'ETF' ? 'ETF' : 'Unknown');
+        const country = countryFromISIN(h.isin) || 'r_others';
+        demoSectors[sector] = (demoSectors[sector] || 0) + safe(h.value);
+        demoCountries[country] = (demoCountries[country] || 0) + safe(h.value);
+      });
+      setSectors(demoSectors);
+      setCountries(demoCountries);
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
 
@@ -26,9 +42,11 @@ export function useInsights(holdings) {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         const p = JSON.parse(cached);
-        setSectors(p.sectors || {});
-        setCountries(p.countries || {});
-        setLoading(false);
+        if (p.portfolioKey === portfolioKey) {
+          setSectors(p.sectors || {});
+          setCountries(p.countries || {});
+          setLoading(false);
+        }
       }
     } catch {}
 
@@ -96,11 +114,11 @@ export function useInsights(holdings) {
       setSectors(sec);
       setCountries(cnt);
       setLoading(false);
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ sectors: sec, countries: cnt })); } catch {}
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ sectors: sec, countries: cnt, portfolioKey })); } catch {}
     })();
 
     return () => { alive = false; };
-  }, [holdings, reload]);
+  }, [holdings, reload, isDemo, portfolioKey]);
 
   const enriched = useMemo(() => (holdings || []).map(h => {
     const sym = localStorage.getItem('isin_' + (h.isin || h.name)) || '';
@@ -156,7 +174,7 @@ export function toSegments(map, labelFn, limit = CAT_COLORS.length) {
   const rest = entries.slice(limit);
   if (rest.length) {
     const val = rest.reduce((s, [, v]) => s + v, 0);
-    head.push({ key: '__other__', label: labelFn('r_others'), val, pct: (val / total) * 100, color: 'var(--cat-other)', isOther: true });
+    head.push({ key: '__other__', label: labelFn('alloc_other_categories'), val, pct: (val / total) * 100, color: 'var(--cat-other)', isOther: true });
   }
   return head;
 }

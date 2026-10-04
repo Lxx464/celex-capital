@@ -1,0 +1,56 @@
+/* Shared terminal refinements. Marketing stays on the import page. */
+@layer layout {
+  .cx-footer--terminal { background: var(--bg-panel); }
+  .cx-footer--terminal .cx-footer__hero-title,
+  .cx-footer--terminal .cx-footer__eyebrow,
+  .cx-footer--terminal .cx-footer__hero-desc,
+  .cx-footer--terminal .cx-footer__cta-btn,
+  .cx-footer--terminal .cx-footer__trust-strip,
+  .cx-footer--terminal .cx-footer__watermark-wrap { display: none; }
+  .cx-footer--terminal .cx-footer__inner { padding-top: var(--s-4); }
+  .cx-footer--terminal .cx-footer__hero { padding: var(--s-2) 0; min-height: 0; }
+  .cx-footer--terminal .cx-footer__grid { padding: var(--s-4) 0; gap: var(--s-4); }
+  .cx-footer--terminal .cx-footer__bottom { padding-top: var(--s-3); }
+  @media (max-width: 767px) {
+    .app-shell--overview .kpibar { display: none; }
+  }
+}
+@layer screens {
+  .chart-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); }
+  .chart-frame--embedded { grid-template-columns: minmax(0, 1fr); }
+  .chart-scale { display: flex; flex-direction: column; justify-content: space-between; padding: var(--s-1) 0; color: var(--ink-3); font: var(--text-micro) var(--font-mono); white-space: nowrap; text-align: right; }
+  .chart-svg:focus-visible,
+  .s-sim__chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .s-pos__mobile-sort { display: flex; align-items: center; gap: var(--s-2); }
+  .s-pos__mobile-sort select { flex: 1; min-width: 0; }
+  .s-sim__disclaimer { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.6; }
+  .s-pos__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    min-height: 32px;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .s-div__bar-col { background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+  .s-div__cell { color: inherit; font: inherit; text-align: left; }
+  .s-pos__sort:focus-visible,
+  .s-div__cell:focus-visible,
+  .s-div__bar-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 767px) {
+    .s-div__distribution { display: none; }
+    .s-overview__hero-side { display: none; }
+    .s-overview__hero { padding: var(--s-4) var(--panel-gutter); }
+    .s-overview__deltas { gap: var(--s-3); }
+    .s-div__bars { height: 120px; }
+    .s-div__cell { min-height: 72px; }
+    .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .s-news__filters { flex-wrap: wrap; }
+    .s-news__filters .cx-seg { flex-wrap: wrap; }
+    .cx-footer--terminal .cx-footer__col-title { font-size: var(--text-label); }
+  }
+}

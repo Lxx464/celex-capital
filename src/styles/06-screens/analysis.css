@@ -1,0 +1,32 @@
+@layer screens {
+  .workspace-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-4); }
+  .workspace-view:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--s-4); }
+  .workspace-view > * { min-width: 0; }
+  .workspace-view[hidden] { display: none; }
+  .workspace-source { max-width: 100%; min-width: 0; }
+  .workspace-source .cx-seg__btn { white-space: normal; min-width: 0; flex: 1; }
+  .s-goals input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .benchmark-editor > summary { cursor: pointer; font-family: var(--font-mono); font-size: var(--text-label); text-transform: uppercase; }
+  .review-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--s-3); padding: var(--s-3) 0; border: 0; }
+  .review-fields label { display: grid; gap: var(--s-2); min-width: 0; }
+  .review-fields legend { color: var(--ink-1); }
+  .analysis-code { display: block; overflow-wrap: anywhere; font-size: var(--text-sm); padding: var(--s-3); background: var(--bg-sunken); }
+  .analysis-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin: 0; border: 1px solid var(--line); }
+  .analysis-stats > div { padding: var(--s-4); border-bottom: 1px solid var(--line); }
+  .analysis-stats dt { color: var(--ink-2); font-size: var(--text-sm); }
+  .analysis-stats dd { margin: var(--s-2) 0 0; font-family: var(--font-mono); }
+  .analysis-notices { margin: 0; padding-left: var(--s-4); display: grid; gap: var(--s-2); }
+  .portfolio-report h1 { font-family: var(--font-display); font-weight: 400; }
+  .portfolio-report h2 { margin-top: var(--s-6); }
+  .portfolio-report { overflow-x: auto; }
+  .celex-print-report { display: none; }
+}
+@media print {
+  .printing-report body > * { display: none; }
+  .printing-report body > .celex-print-report { display: block; padding: 12mm; background: var(--bg-void); color: var(--ink-1); print-color-adjust: exact; }
+  .printing-report .portfolio-report { overflow: visible; }
+  .printing-report .cx-table { min-width: 0; width: 100%; }
+  .printing-report tr { break-inside: avoid; }
+  .printing-report [data-private] { filter: none; }
+  @page { size: A4; margin: 10mm; }
+}

@@ -5,6 +5,7 @@ import { useFmt } from '../context/CurrencyCtx';
 import { dirClass, signed, signedPct } from '../lib/portfolio';
 import { ETF_DOMICILE } from '../lib/market';
 import { ChevronDown } from 'lucide-react';
+import QuoteBadge from './QuoteBadge';
 
 export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
   const t = useLang();
@@ -15,13 +16,13 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
   const typeLabel = isEtf ? 'ETF' : t('tag_stock');
 
   return (
-    <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`} onClick={onToggle}>
+    <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`} onClick={onToggle} role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
       <div className="h-card__row">
         <div className="h-card__left">
           <div className="h-card__name">{h.name || '—'}</div>
           <div className="h-card__meta">
             <span className="h-card__badge">{typeLabel}</span>
-            {h.isLive && <span className="h-card__live-dot">●</span>}
+            <QuoteBadge holding={h} />
             <span className="h-card__wt">{weight.toFixed(1)}%</span>
           </div>
         </div>
@@ -43,6 +44,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${dirClass(h.gainEur)}`}><span data-private>{signed(h.gainEur, fmt)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
+          <div className="h-detail__src"><QuoteBadge holding={h} /></div>
         </div>
       </div>
     </div>
