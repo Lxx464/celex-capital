@@ -107,3 +107,32 @@
     .workspace-toolbar .cx-seg { flex-wrap: wrap; }
   }
 }
+
+/* ── Type hierarchy ─────────────────────────────────────────────
+   Every screen used to open at the same 24px with every figure at the
+   same size. Three steps now: the screen title leads (serif, up to 36px),
+   the headline figure of each KPI row reads first, supporting figures
+   step back in size and colour. */
+@layer screens {
+  .screen-intro h1 {
+    font-size: clamp(28px, 2.6vw, 36px);
+    letter-spacing: var(--ls-display);
+    line-height: 1.05;
+  }
+  .screen-intro > .workspace-note { font-size: var(--text-body); max-width: 62ch; }
+
+  /* Journal: total gain is the answer, the rest explains it. */
+  .journal-metrics__item .kpibar__label { white-space: normal; overflow-wrap: anywhere; }
+  .journal-metrics__item .num { color: var(--ink-2); }
+  .journal-metrics__item .num.is-up { color: var(--up); }
+  .journal-metrics__item .num.is-down { color: var(--down); }
+  .journal-metrics__item .num.is-flat { color: var(--flat); }
+  .journal-metrics__item:nth-child(4) .num,
+  .journal-metrics__item:nth-child(5) .num { font-size: var(--text-h1); font-weight: var(--fw-medium); }
+
+  .payout-summary dd { font-family: var(--font-mono); font-size: var(--text-h2); font-variant-numeric: tabular-nums; }
+
+  /* Dividends: annual total leads, yield and next payout support it. */
+  .s-div__kpi:first-child .kpibar__value { font-size: var(--text-display); }
+  .s-div__kpi:not(:first-child) .kpibar__value { font-size: var(--text-h2); color: var(--ink-2); }
+}

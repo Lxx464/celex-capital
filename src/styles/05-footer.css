@@ -14,7 +14,7 @@
     width: 100%;
     flex-shrink: 0;
     margin-top: auto;
-    background: linear-gradient(180deg, var(--bg-void) 0%, var(--bg-panel) 100%);
+    background: var(--bg-panel);
     border-top: 1px solid var(--line);
     position: relative;
     overflow: hidden;

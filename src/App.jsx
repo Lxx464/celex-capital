@@ -55,6 +55,7 @@ import ChangelogModal from './overlays/ChangelogModal';
 import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
+import SkeletonPanel from './ui/Skeleton';
 const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
 const AllocationScreen = lazy(() => import('./screens/AllocationScreen'));
 const DividendsScreen = lazy(() => import('./screens/DividendsScreen'));
@@ -500,7 +501,7 @@ export default function App() {
                         {hasData && <DataBasis />}
                         {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
                         {hasData && <UndoBar />}
-                        <Suspense fallback={<p role="status">{t('workspace_loading')}</p>}>
+                        <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
                           ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} />
                           : <Screen

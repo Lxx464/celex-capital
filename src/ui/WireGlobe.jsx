@@ -7,7 +7,7 @@ import { REDUCED_MOTION } from '../lib/motion';
 /**
  * Line-art globe for the start page (DS §1, §13): wireframe sphere in
  * --line-hard with the major exchanges marked. Exchanges open right now
- * get a --signal spike (violet = live, DS §2); closed ones a quiet dot.
+ * get a --signal spike (sky = live, DS §2); closed ones a quiet dot.
  * The globe leans toward the pointer (GSAP quickTo) and turns at one
  * revolution per ~2 min. Static under prefers-reduced-motion.
  * Loaded lazily so Three.js never ships with the terminal screens.
@@ -93,7 +93,7 @@ export default function WireGlobe({ className }) {
   const colors = useMemo(() => ({
     line: token('--line-hard', '#363533'),
     ink: token('--ink-3', '#8A857E'),
-    signal: token('--signal', '#A78BFA'),
+    signal: token('--signal', '#7FB6E6'),
   }), []);
 
   // Pointer lean, eased by GSAP; read every frame by <Globe>.
