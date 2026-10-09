@@ -160,8 +160,10 @@ export function useInsights(holdings) {
  * Turn a {label: value} map into ranked segments. Categorical colours are
  * assigned in fixed order and never cycled — everything past the palette
  * folds into a single "Other" bucket rather than repeating a hue.
+ * Five hues: a sixth distinct, non-purple, non-red/green colour does not
+ * exist at the required separation, so slice 6+ is "Other".
  */
-export const CAT_COLORS = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--cat-4)', 'var(--cat-5)', 'var(--cat-6)'];
+export const CAT_COLORS = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--cat-4)', 'var(--cat-5)'];
 
 export function toSegments(map, labelFn, limit = CAT_COLORS.length) {
   const entries = Object.entries(map || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
