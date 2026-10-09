@@ -10,7 +10,7 @@ Derived 2026-09-13 from two references and merged into one system:
 
 | Source | What we took |
 |---|---|
-| **griffin.com** | Warm near-black substrate, cream ink, light-weight serif display, mono ALL-CAPS labels for nav/buttons/eyebrows, pill buttons, hairline + dashed dividers, numbered section indices with ring-dot markers, mint/violet/red as the only chromatic accents, line-art (never photos). |
+| **griffin.com** | Warm near-black substrate, cream ink, light-weight serif display, mono ALL-CAPS labels for nav/buttons/eyebrows, pill buttons, hairline + dashed dividers, numbered section indices with ring-dot markers, mint/sky/red as the only chromatic accents, line-art (never photos). |
 | **getquin.com** | Pure product density: net-worth hero numeral with small unit suffix + live dot, grouped account lists with header rows and sums, `↗ 14,42 %` deltas, masked identifiers `•••• 0302`, stacked opaque surfaces separated by 1px lines, small radii on data containers, white-on-black high contrast, floating bordered nav bar. |
 
 Source of truth for values is `src/styles/02-tokens.css`. If this document and the
@@ -55,12 +55,12 @@ measured against `--bg-void`.
 --down:    #F87171;   /* coral   7.2:1 */
 --flat:    #8F8A84;   /* exact 0.00 is neither gain nor loss — mandatory */
 --warning: #FFCB57;
---signal:  #A78BFA;   /* violet, selection / focus / "live" */
+--signal:  #7FB6E6;   /* sky, selection / focus / "live" — never purple */
 
 --up-soft:      rgba(133, 237, 165, 0.12);
 --down-soft:    rgba(248, 113, 113, 0.12);
 --warning-soft: rgba(255, 203, 87, 0.12);
---signal-soft:  rgba(167, 139, 250, 0.14);
+--signal-soft:  rgba(127, 182, 230, 0.14);
 
 /* Brand + accent */
 --celex-navy:  #141938;   /* logo field only — never a surface colour */
@@ -71,10 +71,12 @@ measured against `--bg-void`.
 Rules
 - One accent: cream. Chromatic colour appears only as `--up`, `--down`,
   `--signal`, `--warning` and the chart categorical palette.
-- Categorical chart palette (`--cat-1…6`, `--cat-other`) and sequential ramp
-  (`--seq-0…4`) carry over from DS-v1 (`--cat-3` lifted to `#A0339B` for the
-  lighter ground) and are validated by `node scripts/validate-palette.mjs`.
-  Run it after any colour edit.
+- Categorical chart palette (`--cat-1…6`: azure, ochre, teal, rust, steel,
+  magenta) and sequential ramp (`--seq-0…4`) are validated by
+  `node scripts/validate-palette.mjs`. Run it after any colour edit.
+- **No purple.** Violet/indigo read as generic AI styling. Purple is limited
+  to `--cat-6`, which only appears in charts with six or more slices.
+  No gradients anywhere (skeletons pulse, they do not shimmer).
 - Never place type on a `--seq-*` step. Never test direction with `>= 0`;
   use `dirClass()` from `lib/portfolio.js`.
 
@@ -213,7 +215,12 @@ green/red appear only in deltas and direction tags.
 `--dur-fast` 90ms · `--dur` 160ms · `--dur-slow` 240ms ·
 `--ease: cubic-bezier(0.2, 0, 0.2, 1)`.
 Motion only where it carries information (state change, reveal). Hover =
-colour step. No lift, no scale, no spring. `prefers-reduced-motion` reduces
+colour step. Nothing just appears: `src/styles/10-motion.css` gives every
+screen, panel, table row and chart one entry on mount (rise, fade, sweep,
+grow; staggered, transform/opacity only); footer and landing reveal on
+scroll. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
+opacity pulse) or the 2px `.cx-progress` line — never a bare spinner or a
+sentence. Crashes use the empty-state pattern (`components/ErrorBoundary`). No lift, no scale, no spring. `prefers-reduced-motion` reduces
 everything to opacity. Exception: the live dot pulse (2s, opacity only).
 
 ## 9. Privacy

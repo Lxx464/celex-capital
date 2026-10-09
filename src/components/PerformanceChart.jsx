@@ -9,6 +9,7 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { dateEnd } from '../lib/journal';
 import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark } from '../lib/customBenchmark';
+import { SkeletonChart } from '../ui/Skeleton';
 
 // The one-year label is the only one that differs by language.
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
@@ -181,7 +182,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     return result;
   }, [data, benchmarkData, selectedBenchmark]);
 
-  if (loading) return <div className="chart-loading">{t('chart_loading')}</div>;
+  if (loading) return <div className="chart-loading" role="status" aria-busy="true"><span className="sr-only">{t('chart_loading')}</span><SkeletonChart /></div>;
   if (!data.length || (recorded && data.length < 2)) return <div className="chart-empty"><p>{t(recorded ? 'journal_need_two' : 'chart_empty')}</p><div className="chart-pills">{RANGES.map(([r, l]) => <button key={r} className={`chart-pill${range === r ? ' chart-pill--on' : ''}`} aria-pressed={range === r} onClick={() => setRange(r)}>{rangeLabel(r, l, lang)}</button>)}</div></div>;
 
   const firstPortVal = data[0]?.val || 1;

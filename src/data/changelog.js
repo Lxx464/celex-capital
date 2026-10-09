@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '71';
+export const APP_VERSION = '72';
 
 export const CHANGELOG = [
+  {
+    version: 'v72',
+    date: '2026-10-09',
+    changes: {
+      de: [
+        'Farben: kein Lila mehr – Hervorhebungen, Fokus und „Live“ in ruhigem Himmelblau, Diagramme in Azur, Ocker, Petrol, Rost und Stahlblau, Verlauf im Footer entfernt',
+        'Echte Icons statt Emojis und Zeichen-Symbolen; neue Absturzseite mit klarer Aktion „Neu laden“',
+        'Klarere Hierarchie: größere Seitentitel, die wichtigste Kennzahl jeder Zeile steht vorn',
+        'Ladezustände als Platzhalter in Form der Inhalte statt Spinner oder Text',
+        'Bewegung: Seiten, Panels, Tabellenzeilen und Diagramme bauen sich beim Öffnen auf, Donut und Balken zeichnen sich ein',
+      ],
+      en: [
+        'Colours: no more purple – highlights, focus and "live" in a calm sky blue, charts in azure, ochre, teal, rust and steel, footer gradient removed',
+        'Real icons instead of emojis and glyphs; new crash screen with a clear "Reload" action',
+        'Clearer hierarchy: larger page titles, the key figure of each row leads',
+        'Loading states as placeholders shaped like the content instead of spinners or text',
+        'Motion: pages, panels, table rows and charts build up on open; donut and bars draw themselves in',
+      ],
+      zh: [
+        '配色：去除紫色——高亮、焦点与“实时”改为柔和天蓝，图表采用蔚蓝、赭石、青绿、铁锈与钢蓝，移除页脚渐变',
+        '以真实图标取代表情符号与字符图标；全新崩溃页面，提供明确的“重新加载”操作',
+        '层级更清晰：页面标题更大，每行最重要的指标居前',
+        '加载状态改为与内容形状一致的占位块，不再使用转圈或文字',
+        '动效：页面、面板、表格行与图表在打开时依次呈现，环形图与柱状图逐步绘制',
+      ],
+    },
+  },
   { version: 'v71', date: '2026-10-04', changes: {
     de: ['Kennzahlen und Begriffserklärungen näher am Inhalt; sichtbare Filterübersicht, gespeicherte Scrollpositionen und klare Lade-, Fehler- und Speichermeldungen.', 'Schutz ungespeicherter Eingaben, CSV-Diagnose mit Zeile und Feld sowie transparente Import-Ersetzungen.', 'Gebührenbasis erklärt, erwartete und erfasste Dividenden getrennt und letzter gestarteter Backup-Export sichtbar. Tastatur, schmale Zoomansichten und große Depots geprüft; unnötige Speicherlesevorgänge reduziert.'],
     en: ['Figures and explanations close to the content; visible filter summaries, remembered scroll positions and clear loading, failure and save feedback.', 'Protection for unsaved inputs, CSV diagnostics with row and field, and transparent import replacements.', 'Explained fee basis, separate expected and recorded dividends, and last started backup export. Keyboard, narrow zoom-equivalent layouts and large portfolios checked; unnecessary storage reads reduced.'],

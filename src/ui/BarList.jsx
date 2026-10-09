@@ -7,7 +7,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
 
   return (
     <ul className="chart-bars">
-      {segments.map(seg => {
+      {segments.map((seg, i) => {
         const dim = (selectedKey && selectedKey !== seg.key) || (hoverKey && hoverKey !== seg.key);
         return (
           <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
@@ -25,7 +25,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
               <span className="chart-bars__track">
                 <span
                   className="chart-bars__fill"
-                  style={{ width: `${(seg.pct / max) * 100}%`, background: seg.color }}
+                  style={{ width: `${(seg.pct / max) * 100}%`, background: seg.color, '--i': i }}
                 />
               </span>
               <span className="chart-bars__value num">

@@ -9,6 +9,7 @@ import EmptyState from '../ui/EmptyState';
 import DataState from '../components/DataState';
 import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import SkeletonPanel from '../ui/Skeleton';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
@@ -153,7 +154,7 @@ export default function NewsScreen() {
     return t('ago_days', { n: d, d });
   };
 
-  if (loading && !total) return <DataState loading label={t('nav_news')} />;
+  if (loading && !total) return <SkeletonPanel variant="rows" count={6} label={`${t('nav_news')}: ${t('data_loading')}`} />;
   if (!total) {
     return (
       <><DataState failed={failed} empty={!failed} label={t('nav_news')} /><FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} /><EmptyState
