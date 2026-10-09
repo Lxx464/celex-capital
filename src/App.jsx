@@ -173,15 +173,22 @@ export default function App() {
     const currentPath = pathOf(screen, isDemo);
     const fullUrl = `https://celexstrategy.com${currentPath === '/' ? '/' : currentPath}`;
 
+    // Search/share title: keyword first, ≤60 chars, one brand suffix.
     const titleText = isDemo
       ? (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
       : (t('seo_title_' + screen) || t('seo_title_overview'));
+    // Tab title: a Chrome tab shows ~25 characters, so while the app is in
+    // use the screen name leads ("Positionen · Celex") and tabs stay
+    // tellable apart. Never figures — they would leak into screen shares.
+    const tabTitle = !hasData
+      ? titleText
+      : [t('nav_' + screen), isDemo && 'Demo', 'Celex'].filter(Boolean).join(' · ');
 
     const descText = isDemo
       ? t('demo_meta_desc')
       : (t('seo_desc_' + screen) || t('seo_desc_overview'));
 
-    document.title = titleText;
+    document.title = tabTitle;
 
     const setAttr = (selector, attr, val) => {
       const el = document.querySelector(selector);
@@ -195,7 +202,7 @@ export default function App() {
     setAttr('meta[property="og:url"]', 'content', fullUrl);
     setAttr('meta[name="twitter:title"]', 'content', titleText);
     setAttr('meta[name="twitter:description"]', 'content', descText);
-  }, [screen, isDemo, settings.lang, t]);
+  }, [screen, isDemo, hasData, settings.lang, t]);
 
   const clearAll = useCallback(() => {
     clearWorkspaceSession();
