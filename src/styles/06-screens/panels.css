@@ -217,7 +217,7 @@
   }
   .guide-note {
     margin-top: var(--s-3);
-    padding: 10px var(--s-3);
+    padding: var(--s-2) var(--s-3);
     font-size: var(--text-micro);
     color: var(--ink-2);
     background: var(--warning-soft);
@@ -231,7 +231,7 @@
     justify-content: space-between;
     gap: var(--s-3);
     margin-top: var(--s-3);
-    padding: 10px var(--s-3);
+    padding: var(--s-2) var(--s-3);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
     border-radius: var(--r-md);

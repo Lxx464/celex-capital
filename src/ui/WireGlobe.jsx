@@ -92,7 +92,7 @@ const token = (name, fallback) =>
 export default function WireGlobe({ className }) {
   const colors = useMemo(() => ({
     line: token('--line-hard', '#363533'),
-    ink: token('--ink-3', '#8A857E'),
+    ink: token('--ink-3', '#928D86'),
     signal: token('--signal', '#7FB6E6'),
   }), []);
 
