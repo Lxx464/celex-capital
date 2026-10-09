@@ -14,7 +14,6 @@ import CustomBenchmarkEditor from '../components/CustomBenchmarkEditor';
 import SavingsGoals from '../components/SavingsGoals';
 import { useEffect, useState } from 'react';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
-import { Button } from '@heroui/react';
 import { Tabs as WorkspaceTabs } from 'radix-ui';
 
 /**
@@ -37,7 +36,7 @@ export default function HistoryScreen() {
     <WorkspaceTabs.Content forceMount value="journal" hidden={view !== 'journal'} className="workspace-view">
     {mounted('journal') && <>
     <div className="workspace-toolbar"><div className="cx-seg workspace-source" aria-label={t('history_source')}>
-      {['recorded', 'estimated'].map(value => <Button key={value} className={`cx-seg__btn${source === value ? ' cx-seg__btn--on' : ''}`} aria-pressed={source === value} onPress={() => setSource(value)}>{t('history_' + value)}</Button>)}
+      {['recorded', 'estimated'].map(value => <button type="button" key={value} className={`cx-seg__btn${source === value ? ' cx-seg__btn--on' : ''}`} aria-pressed={source === value} onClick={() => setSource(value)}>{t('history_' + value)}</button>)}
     </div></div>
     <PortfolioJournal />
     <section className="cx-panel s-history">

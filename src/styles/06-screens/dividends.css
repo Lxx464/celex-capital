@@ -101,7 +101,9 @@
     border-radius: var(--r-md);
   }
   .s-div__cell { transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
-  .s-div__cell.is-empty { opacity: 0.5; }
+  /* Empty months recede through the value, not the label: dimming the
+     whole cell pushed the month name below 4.5:1. */
+  .s-div__cell.is-empty .s-div__cell-value { color: var(--ink-3); }
   .s-div__cell.is-hover { background: var(--bg-hover); border-color: var(--line-hard); }
   .s-div__cell.is-active { border-color: var(--line-hard); box-shadow: inset 2px 0 0 var(--accent); }
   .s-div__cell-month {
