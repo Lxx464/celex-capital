@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '73';
+export const APP_VERSION = '74';
 
 export const CHANGELOG = [
+  {
+    version: 'v74',
+    date: '2026-10-09',
+    changes: {
+      de: ['Browser-Tabs: kurze, eindeutige Titel wie „Positionen · Celex“, damit mehrere offene Tabs unterscheidbar sind; Suchmaschinen-Titel gekürzt und vereinheitlicht – ohne Depotwerte im Titel'],
+      en: ['Browser tabs: short, distinct titles such as "Positions · Celex" so several open tabs can be told apart; search titles shortened and unified – no portfolio figures in the title'],
+      zh: ['浏览器标签：采用“持仓 · Celex”等简短且易区分的标题，便于识别多个标签页；搜索标题已缩短并统一，标题中不显示资产数值'],
+    },
+  },
   {
     version: 'v73',
     date: '2026-10-09',
