@@ -48,7 +48,6 @@ function IsinCopy({ isin }) {
       role="button"
       tabIndex={-1}
       className="cx-table__sub s-pos__isin"
-      style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
       onClick={e => {
         e.stopPropagation();
         navigator.clipboard.writeText(isin);
@@ -58,7 +57,7 @@ function IsinCopy({ isin }) {
       title={`${isin} (Kopieren)`}
     >
       {isin}
-      {copied ? <Check size={10} strokeWidth={2.5} style={{ color: 'var(--up)' }} /> : <Copy size={9} strokeWidth={1.8} style={{ opacity: 0.5 }} />}
+      {copied ? <Check size={10} strokeWidth={2.5} className="up" aria-hidden="true" /> : <Copy size={10} strokeWidth={1.8} aria-hidden="true" />}
     </span>
   );
 }
@@ -185,30 +184,31 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }
   );
 
-  const search_ = (
-    <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
-      <input
-        ref={searchRef}
-        className="cx-input s-pos__search"
-        type="search"
-        placeholder={`${t('search_hint')} ( / )`}
-        aria-label={t('search_hint')}
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-      />
-      <button
-        className="cx-btn"
-        onClick={() => exportPortfolioCSV(holdings)}
-        title={t('export_backup')}
-      >
-        <Download size={13} strokeWidth={2} />
-        {!isMobile && t('export_csv_btn')}
-      </button>
-    </div>
+  const searchField = (
+    <input
+      ref={searchRef}
+      className="cx-input s-pos__search"
+      type="search"
+      placeholder={isMobile ? t('search_hint') : `${t('search_hint')} ( / )`}
+      aria-label={t('search_hint')}
+      value={search}
+      onChange={e => setSearch(e.target.value)}
+    />
+  );
+  const exportBtn = (
+    <button
+      className="cx-btn s-pos__export"
+      onClick={() => exportPortfolioCSV(holdings)}
+      title={t('export_backup')}
+      aria-label={isMobile ? t('export_csv_btn') : undefined}
+    >
+      <Download size={13} strokeWidth={2} aria-hidden="true" />
+      {!isMobile && t('export_csv_btn')}
+    </button>
   );
 
   const chips_ = (
-    <div className="cx-seg s-pos__chips" style={{ marginBottom: '12px' }}>
+    <div className="s-pos__chips-wrap"><div className="cx-seg s-pos__chips">
       {[
         ['all', t('filter_all'), null],
         ['gain_day', t('filter_gain_day'), TrendingUp],
@@ -228,7 +228,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           {l}
         </button>
       ))}
-    </div>
+    </div></div>
   );
 
   const summary = <FilterSummary shown={allRows.length} total={holdings.length} filters={[search, filterChip === 'all' ? '' : t(({ gain_day: 'filter_gain_day', loss_day: 'filter_loss_day', gain: 'filter_gain', loss: 'filter_loss', stock: 'filter_stocks', etf: 'filter_etfs' })[filterChip])]} onClear={() => { setSearch(''); setFilterChip('all'); }} />;
@@ -236,10 +236,11 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     return (
       <section className="cx-panel">
         <header className="cx-panel__head">
-          <h2 className="cx-panel__title">{t('nav_positions')}</h2>
-          {search_}
+          <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
+          {exportBtn}
         </header>
         <div className="cx-panel__body u-stack">
+          {searchField}
           {chips_}
           {summary}
           {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
@@ -270,12 +271,13 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   return (
     <section className="cx-panel s-pos">
       <header className="cx-panel__head">
-        <div className="u-row" style={{ gap: '12px', alignItems: 'center' }}>
-          <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
-          {chips_}
+        <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
+        <div className="s-pos__actions">
+          {searchField}
+          {exportBtn}
         </div>
-        {search_}
       </header>
+      <div className="s-pos__toolbar">{chips_}</div>
 
       {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
       {summary}
