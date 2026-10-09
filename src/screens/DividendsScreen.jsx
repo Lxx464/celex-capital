@@ -11,6 +11,7 @@ import EmptyState from '../ui/EmptyState';
 import DataState from '../components/DataState';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SkeletonPanel from '../ui/Skeleton';
+import DividendTaxSummary from '../components/DividendTaxSummary';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -22,7 +23,7 @@ function seqStep(value, max) {
   return SEQ[idx];
 }
 
-export default function DividendsScreen() {
+export default function DividendsScreen({ onOpenGuide }) {
   const t = useLang();
   const fmt = useFmt();
   const { holdings, refresh, journal } = usePortfolio();
@@ -55,7 +56,9 @@ export default function DividendsScreen() {
         hint={t(failed ? 'data_retry' : 'empty_div_hint')}
         actionLabel={t('empty_action_refresh')}
         onAction={refresh}
-      /></>
+        secondaryLabel={onOpenGuide ? t('guide_title') : undefined}
+        onSecondary={onOpenGuide ? () => onOpenGuide() : undefined}
+      /><DividendTaxSummary /></>
     );
   }
 
@@ -97,12 +100,14 @@ export default function DividendsScreen() {
                 <button
                   type="button"
                   aria-pressed={activeMonth === i}
-                  aria-label={t('month_' + MONTHS[i])}
+                  aria-label={isPrivacyMode ? t('month_' + MONTHS[i]) : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
                   key={i}
                   className={`s-div__bar-col${monthState(i)}`}
                   title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
                   onClick={() => setActiveMonth(m => m === i ? null : i)}
                   onMouseEnter={() => setHoverMonth(i)}
+                  onFocus={() => setHoverMonth(i)}
+                  onBlur={() => setHoverMonth(null)}
                   style={{ cursor: 'pointer' }}
                 >
                   {hoverMonth === i && (
@@ -230,6 +235,7 @@ export default function DividendsScreen() {
           </table>
         </div>
       </section>
+      <DividendTaxSummary />
     </>
   );
 }

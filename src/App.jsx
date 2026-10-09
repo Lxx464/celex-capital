@@ -21,8 +21,6 @@ import KpiBar from './shell/KpiBar';
 import StatusBar from './shell/StatusBar';
 import ContextBar from './shell/ContextBar';
 import MoreSheet from './shell/MoreSheet';
-import ShortcutsDialog from './overlays/ShortcutsDialog';
-import CommandPaletteModal from './overlays/CommandPaletteModal';
 import Footer from './shell/Footer';
 
 import Ticker from './components/Ticker';
@@ -46,21 +44,30 @@ import { clearUndo } from './lib/undo';
 import { writeWorkspace } from './lib/workspace';
 import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
-import SettingsPanel from './overlays/SettingsPanel';
-import GuidePanel from './overlays/GuidePanel';
-import FeedbackPanel from './overlays/FeedbackPanel';
-import LegalModal from './overlays/LegalModal';
-import ChangelogModal from './overlays/ChangelogModal';
 
 import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
+// Overlays load on first open and stay mounted afterwards (keeps exit motion).
+const SettingsPanel = lazy(() => import('./overlays/SettingsPanel'));
+const GuidePanel = lazy(() => import('./overlays/GuidePanel'));
+const FeedbackPanel = lazy(() => import('./overlays/FeedbackPanel'));
+const ShortcutsDialog = lazy(() => import('./overlays/ShortcutsDialog'));
+const CommandPaletteModal = lazy(() => import('./overlays/CommandPaletteModal'));
+const LegalModal = lazy(() => import('./overlays/LegalModal'));
+const ChangelogModal = lazy(() => import('./overlays/ChangelogModal'));
 const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
 const AllocationScreen = lazy(() => import('./screens/AllocationScreen'));
 const DividendsScreen = lazy(() => import('./screens/DividendsScreen'));
 const SimulationScreen = lazy(() => import('./screens/SimulationScreen'));
 const NewsScreen = lazy(() => import('./screens/NewsScreen'));
+
+function LazyOverlay({ when, children }) {
+  const [seen, setSeen] = useState(false);
+  if (when && !seen) setSeen(true);
+  return when || seen ? <Suspense fallback={null}>{children}</Suspense> : null;
+}
 
 const SCREEN_COMPONENTS = {
   overview: OverviewScreen,
@@ -513,6 +520,7 @@ export default function App() {
                           ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} />
                           : <Screen
                               onNavigate={go}
+                              onOpenGuide={openGuide}
                               onOpenLegal={setLegalModal}
                               onOpenChangelog={() => setOverlay('changelog')}
                               pendingSearch={pendingTickerSearch}
@@ -584,27 +592,33 @@ export default function App() {
                 </div>
               )}
 
-              <SettingsPanel
-                open={overlay === 'settings'}
-                section={settingsSection}
-                onClose={() => { setOverlay(null); setSettingsSection(null); }}
-                settings={settings}
-                onChange={updateSettings}
-                onClearCache={clearCache}
-                onClearAll={clearAll}
-                onOpenBackup={() => { if (hasData) { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', 'backup'); go('history'); } else requestAnimationFrame(() => document.getElementById('backup-panel')?.scrollIntoView({ block: 'start' })); }}
-                onRestoreSnapshot={restoreSnapshot}
-                onOpenLegal={setLegalModal}
-                onOpenChangelog={() => setOverlay('changelog')}
-              />
+              <LazyOverlay when={overlay === 'settings'}>
+                <SettingsPanel
+                  open={overlay === 'settings'}
+                  section={settingsSection}
+                  onClose={() => { setOverlay(null); setSettingsSection(null); }}
+                  settings={settings}
+                  onChange={updateSettings}
+                  onClearCache={clearCache}
+                  onClearAll={clearAll}
+                  onOpenBackup={() => { if (hasData) { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', 'backup'); go('history'); } else requestAnimationFrame(() => document.getElementById('backup-panel')?.scrollIntoView({ block: 'start' })); }}
+                  onRestoreSnapshot={restoreSnapshot}
+                  onOpenLegal={setLegalModal}
+                  onOpenChangelog={() => setOverlay('changelog')}
+                />
+              </LazyOverlay>
               {pendingImport && <ImportReview key={pendingImport.name} pending={pendingImport} previous={pendingImport.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} />}
-              <GuidePanel
-                open={overlay === 'guide'}
-                initialBroker={guideBroker}
-                onClose={() => { setOverlay(null); setGuideBroker(null); }}
-                onImportFile={handleImportFile}
-              />
-              <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />
+              <LazyOverlay when={overlay === 'guide'}>
+                <GuidePanel
+                  open={overlay === 'guide'}
+                  initialBroker={guideBroker}
+                  onClose={() => { setOverlay(null); setGuideBroker(null); }}
+                  onImportFile={handleImportFile}
+                />
+              </LazyOverlay>
+              <LazyOverlay when={overlay === 'feedback'}>
+                <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />
+              </LazyOverlay>
               <MoreSheet
                 open={overlay === 'more'}
                 onClose={() => setOverlay(null)}
@@ -615,27 +629,35 @@ export default function App() {
                 onOpenGuide={openGuide}
                 onOpenFeedback={() => setOverlay('feedback')}
               />
-              <ShortcutsDialog open={overlay === 'shortcuts'} onClose={() => setOverlay(null)} />
-              <CommandPaletteModal
-                open={overlay === 'command'}
-                onClose={() => setOverlay(null)}
-                onNavigate={go}
-                onAction={(act, payload) => {
-                  if (act === 'privacy') updateSettings(s => ({ ...s, privacyMode: !s.privacyMode }));
-                  else if (act === 'refresh') live.refresh();
-                  else if (act === 'density') toggleDensity();
-                  else if (act === 'export') exportPortfolioCSV(enriched);
-                  else if (act === 'searchTicker') setPendingTickerSearch(payload);
-                  else if (act === 'settings') setOverlay('settings');
-                  else if (act === 'shortcuts') setOverlay('shortcuts');
-                  else if (act === 'changelog') setOverlay('changelog');
-                  else if (act === 'feedback') setOverlay('feedback');
-                  else if (act === 'guide') openGuide();
-                  else if (act === 'currency') updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }));
-                }}
-              />
-              <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
-              <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />
+              <LazyOverlay when={overlay === 'shortcuts'}>
+                <ShortcutsDialog open={overlay === 'shortcuts'} onClose={() => setOverlay(null)} />
+              </LazyOverlay>
+              <LazyOverlay when={overlay === 'command'}>
+                <CommandPaletteModal
+                  open={overlay === 'command'}
+                  onClose={() => setOverlay(null)}
+                  onNavigate={go}
+                  onAction={(act, payload) => {
+                    if (act === 'privacy') updateSettings(s => ({ ...s, privacyMode: !s.privacyMode }));
+                    else if (act === 'refresh') live.refresh();
+                    else if (act === 'density') toggleDensity();
+                    else if (act === 'export') exportPortfolioCSV(enriched);
+                    else if (act === 'searchTicker') setPendingTickerSearch(payload);
+                    else if (act === 'settings') setOverlay('settings');
+                    else if (act === 'shortcuts') setOverlay('shortcuts');
+                    else if (act === 'changelog') setOverlay('changelog');
+                    else if (act === 'feedback') setOverlay('feedback');
+                    else if (act === 'guide') openGuide();
+                    else if (act === 'currency') updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }));
+                  }}
+                />
+              </LazyOverlay>
+              <LazyOverlay when={!!legalModal}>
+                <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+              </LazyOverlay>
+              <LazyOverlay when={overlay === 'changelog'}>
+                <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />
+              </LazyOverlay>
             </PortfolioCtx.Provider>
           </BreakpointCtx.Provider>
         </PrivacyCtx.Provider>
