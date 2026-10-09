@@ -71,12 +71,14 @@ measured against `--bg-void`.
 Rules
 - One accent: cream. Chromatic colour appears only as `--up`, `--down`,
   `--signal`, `--warning` and the chart categorical palette.
-- Categorical chart palette (`--cat-1…6`: azure, ochre, teal, rust, steel,
-  magenta) and sequential ramp (`--seq-0…4`) are validated by
+- Categorical chart palette (`--cat-1…5`: azure, ochre, teal, rust, steel;
+  slice 6+ folds into `--cat-other`) and sequential ramp (`--seq-0…4`) are validated by
   `node scripts/validate-palette.mjs`. Run it after any colour edit.
-- **No purple.** Violet/indigo read as generic AI styling. Purple is limited
-  to `--cat-6`, which only appears in charts with six or more slices.
-  No gradients anywhere (skeletons pulse, they do not shimmer).
+- **No purple, anywhere.** Violet, indigo and magenta read as generic AI
+  styling and are not part of any token.
+  No gradients anywhere (skeletons pulse, they do not shimmer; textures are
+  SVG tiles). Sole exception: the colourless transparency mask that fades a
+  horizontally scrollable edge (`07-utilities.css`) — a scroll cue, not paint.
 - Never place type on a `--seq-*` step. Never test direction with `>= 0`;
   use `dirClass()` from `lib/portfolio.js`.
 

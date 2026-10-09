@@ -21,7 +21,7 @@ const token = name => {
 };
 
 const SURFACE = token('bg-void');
-const CATS = Array.from({ length: 6 }, (_, i) => token(`cat-${i + 1}`));
+const CATS = Array.from({ length: 5 }, (_, i) => token(`cat-${i + 1}`));
 const SIGNALS = { up: token('up'), down: token('down'), flat: token('flat'), warning: token('warning'), signal: token('signal') };
 const INKS = { 'ink-1': token('ink-1'), 'ink-2': token('ink-2'), 'ink-3': token('ink-3') };
 
