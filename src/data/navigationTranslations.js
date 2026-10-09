@@ -25,5 +25,15 @@ const rows = [
   ['no_matches_hint', 'Die Suche oder Filter blenden alle Einträge aus. Deine gespeicherten Daten bleiben erhalten.', 'Search or filters hide every entry. Your saved data is still there.', '搜索或筛选隐藏了所有条目，已保存数据仍在。'],
   ['table_scroll', 'Tabelle seitlich wischen oder mit den Pfeiltasten bewegen.', 'Swipe the table sideways or use the arrow keys.', '横向滑动表格或使用方向键。'],
   ['table_region', 'Buchungstabelle, seitlich scrollbar', 'Transaction table, scrollable horizontally', '交易表格，可横向滚动'],
+  ['tax_title', 'Steuerübersicht Dividenden', 'Dividend tax overview', '股息税务概览'],
+  ['tax_hint', 'Erfasste Auszahlungen je Kalenderjahr. Quellensteuer stammt aus der Gebührenspalte importierter Buchungen; Journal-Einträge zählen netto. Keine Steuerberatung.', 'Recorded payouts per calendar year. Withholding comes from the fee column of imported transactions; journal entries count as net. Not tax advice.', '按日历年统计已记录的派息。预扣税取自导入交易的费用列；日志条目按净额计。不构成税务建议。'],
+  ['tax_year', 'Jahr', 'Year', '年份'],
+  ['tax_count', 'Zahlungen', 'Payments', '笔数'],
+  ['tax_gross', 'Brutto', 'Gross', '税前'],
+  ['tax_withheld', 'Quellensteuer', 'Withholding tax', '预扣税'],
+  ['tax_net', 'Netto', 'Net', '税后'],
+  ['tax_export', 'Als CSV exportieren', 'Export as CSV', '导出为CSV'],
+  ['tax_empty', 'Noch keine Auszahlungen erfasst', 'No payouts recorded yet', '尚无派息记录'],
+  ['tax_empty_hint', 'Importiere Buchungen mit Dividenden oder trage Auszahlungen im Journal ein.', 'Import transactions with dividends or add payouts in the journal.', '导入含股息的交易，或在日志中录入派息。'],
 ];
 export const NAVIGATION_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));

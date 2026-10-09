@@ -1,0 +1,55 @@
+/* Celex service worker — installable app shell, offline after first visit.
+   Portfolio data never passes through here: it lives in localStorage.
+   - Navigations: network first, cached shell when offline.
+   - /assets/* (content-hashed) and /fonts/*: cache first.
+   - Quotes (/yf1, /yf2), /api and cross-origin requests: never cached. */
+const VERSION = 'celex-v1';
+const SHELL = ['/', '/manifest.json', '/celex-mark.svg', '/icon-512.png'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Hashed assets from older builds pile up across deploys; keep the newest 150.
+const trim = async () => {
+  const cache = await caches.open(VERSION);
+  const assets = (await cache.keys()).filter(k => new URL(k.url).pathname.startsWith('/assets/'));
+  await Promise.all(assets.slice(0, Math.max(0, assets.length - 150)).map(k => cache.delete(k)));
+};
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (/^\/(yf1|yf2|api)\//.test(url.pathname)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/', copy)); }
+          return res;
+        })
+        .catch(() => caches.match('/'))
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) {
+    event.respondWith(
+      caches.match(request).then(hit => hit || fetch(request).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(request, copy)).then(trim); }
+        return res;
+      }))
+    );
+  }
+});

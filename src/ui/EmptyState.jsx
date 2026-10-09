@@ -6,7 +6,7 @@ import { Button } from '@heroui/react';
  * one sentence and one primary pill — never a bare sentence on its own,
  * the reader should always know what to do next.
  */
-export default function EmptyState({ icon: Icon, title, hint, actionLabel, onAction, actionIcon: ActionIcon = RefreshCw, compact = false, actionId }) {
+export default function EmptyState({ icon: Icon, title, hint, actionLabel, onAction, actionIcon: ActionIcon = RefreshCw, compact = false, actionId, secondaryLabel, onSecondary }) {
   return (
     <div className={`cx-empty${compact ? ' cx-empty--compact' : ' cx-empty--textured'}`}>
       {Icon && (
@@ -16,12 +16,17 @@ export default function EmptyState({ icon: Icon, title, hint, actionLabel, onAct
       )}
       {title && <h3 className="cx-empty__title">{title}</h3>}
       {hint && <p className="cx-empty__hint">{hint}</p>}
-      {actionLabel && onAction && (
-        <Button id={actionId} variant="primary" onPress={onAction}>
-          {ActionIcon && <ActionIcon size={12} strokeWidth={2} />}
-          {actionLabel}
-        </Button>
-      )}
+      {(actionLabel && onAction) || (secondaryLabel && onSecondary) ? (
+        <div className="cx-empty__actions">
+          {actionLabel && onAction && (
+            <Button id={actionId} variant="primary" onPress={onAction}>
+              {ActionIcon && <ActionIcon size={12} strokeWidth={2} />}
+              {actionLabel}
+            </Button>
+          )}
+          {secondaryLabel && onSecondary && <Button variant="ghost" onPress={onSecondary}>{secondaryLabel}</Button>}
+        </div>
+      ) : null}
     </div>
   );
 }

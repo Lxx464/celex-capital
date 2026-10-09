@@ -13,7 +13,9 @@
 @import 'tw-animate-css';
 
 @import '@heroui/styles/base/base.css' layer(heroui.base);
-@import '@heroui/styles/components/index.css' layer(heroui.components);
+/* Only the HeroUI components the app renders (Button, Switch). */
+@import '@heroui/styles/components/button.css' layer(heroui.components);
+@import '@heroui/styles/components/switch.css' layer(heroui.components);
 @import '@heroui/styles/themes/default' layer(heroui.theme);
 @import '@heroui/styles/utilities';
 @import '@heroui/styles/variants';

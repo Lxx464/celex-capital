@@ -409,12 +409,17 @@ export function exportPortfolioCSV(holdings) {
     lines.push(row.join(','));
   });
 
-  const content = lines.join('\n');
+  downloadCSV(`Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`, lines);
+}
+
+/** Download rows (arrays of cells) or prebuilt lines as a UTF-8 CSV file. */
+export function downloadCSV(filename, lines) {
+  const content = lines.map(l => Array.isArray(l) ? l.map(c => typeof c === 'number' ? c.toFixed(2) : csvCell(c)).join(',') : l).join('\n');
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
