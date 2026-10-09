@@ -133,7 +133,7 @@
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--s-2);
     min-width: 168px;
     padding: var(--s-2) var(--s-3);
     background: var(--bg-raised);
@@ -146,7 +146,7 @@
   }
   .chart-tooltip--left { transform: translateX(calc(-100% - var(--s-3))); }
   .chart-tooltip__date {
-    padding-bottom: 6px;
+    padding-bottom: var(--s-2);
     border-bottom: 1px solid var(--line);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
@@ -223,4 +223,13 @@
 
 @layer screens {
   .chart-loading > .cx-skel-chart { width: 100%; height: 100%; }
+}
+
+@layer screens {
+  /* Phones: the label takes its own row so the benchmark choices keep one
+     line inside the 16px page margin instead of breaking mid-control. */
+  @media (max-width: 599px) {
+    .chart-compare { flex-wrap: wrap; row-gap: var(--s-1); }
+    .chart-compare__lbl { flex-basis: 100%; }
+  }
 }

@@ -257,7 +257,7 @@
     align-items: center;
     justify-content: center;
     height: 16px;
-    padding: 0 5px;
+    padding: 0 var(--s-1);
     font-family: var(--font-mono);
     font-size: 9px;
     font-weight: var(--fw-bold);
@@ -295,7 +295,7 @@
     align-items: center;
     justify-content: center;
     margin-top: var(--s-6);
-    margin-bottom: -15px;
+    margin-bottom: calc(-1 * var(--s-4));
     pointer-events: none;
     user-select: none;
   }
@@ -418,7 +418,7 @@
   .cx-footer__back-to-top {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--s-2);
     height: 24px;
     padding: 0 var(--s-3);
     font-family: var(--font-mono);

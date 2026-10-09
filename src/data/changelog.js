@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '74';
+export const APP_VERSION = '75';
 
 export const CHANGELOG = [
+  {
+    version: 'v75',
+    date: '2026-10-09',
+    changes: {
+      de: ['Feinschliff nach UI-Grundlagen: alle Abstände im 4/8-px-Raster, 16 px Seitenrand auf dem Handy, Sekundärtext mit mindestens 4,5:1 Kontrast auf jeder Fläche, Vergleichsauswahl im Verlauf bricht mobil nicht mehr um'],
+      en: ['Polish per UI fundamentals: all spacing on the 4/8 px grid, 16 px side margin on phones, secondary text at least 4.5:1 contrast on every surface, benchmark picker no longer breaks on phones'],
+      zh: ['依据 UI 基础规范优化：所有间距符合 4/8 px 网格，手机端两侧留白 16 px，次要文字在所有背景上对比度至少 4.5:1，走势图对比选项在手机端不再断行'],
+    },
+  },
   {
     version: 'v74',
     date: '2026-10-09',
