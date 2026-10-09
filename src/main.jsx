@@ -26,3 +26,10 @@ setTimeout(() => {
     setTimeout(() => splash.remove(), 420);
   }
 }, 120);
+
+// Installable PWA + offline shell (production builds only).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

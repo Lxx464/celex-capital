@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '@heroui/react';
+import { FileUp } from 'lucide-react';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useLang } from '../context/LangCtx';
@@ -49,7 +50,7 @@ export default function Transactions() {
     <p className="u-ink-2">{t('transactions_hint')}</p><details><summary>{t('transactions_schema')}</summary><code className="analysis-code">id,date,type,isin,quantity,amount,fee,currency<br />example-1,2026-01-02,buy,US0378331005,2,400,1,EUR</code><p>{t('transactions_types')}</p></details>
     <input ref={input} tabIndex={-1} aria-hidden="true" type="file" className="sr-only" accept=".csv" aria-label={t('transactions_import')} onChange={e => { load(e.target.files[0]); e.target.value = ''; }} />
     <div className="workspace-toolbar"><Button id="transactions-upload" variant="secondary" onPress={() => input.current.click()}>{t('transactions_import')}</Button><Button variant="secondary" isDisabled={!rows.length} onPress={synchronize}>{t('transactions_sync')}</Button></div>
-    {!rows.length && !pending && !mappingCSV && <EmptyState compact title={t('blank_transactions')} hint={t('blank_transactions_hint')} />}
+    {!rows.length && !pending && !mappingCSV && <EmptyState compact title={t('blank_transactions')} hint={t('blank_transactions_hint')} actionLabel={t('transactions_import')} actionIcon={FileUp} onAction={() => input.current.click()} />}
     {mappingCSV && <BrokerMapper key={mappingCSV.signature} csv={mappingCSV} onMapped={rows => { setPending(rows); setMappingCSV(null); }} onCancel={() => setMappingCSV(null)} />}
     <ImportProblems issues={issues} />
     {pending && <p className="workspace-note">{t('import_merge', { added, replaced, unchanged })}</p>}
@@ -59,7 +60,7 @@ export default function Transactions() {
     {journalStorageError && <p role="alert">{t('journal_storage_error')}</p>}
     {journalLimitReached && <p role="alert">{t('journal_limit')}</p>}
     {!!rows.length && <FilterSummary shown={filtered.length} total={rows.length} filters={[search]} onClear={() => setSearch('')} />}
-    {!!rows.length && !filtered.length && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')}  />}
+    {!!rows.length && !filtered.length && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
     {!!rows.length && <details open={search ? true : undefined}><summary>{t('transactions_records')} ({rows.length})</summary><label>{t('records_search')}<input className="cx-input" type="search" maxLength={200} value={search} onChange={e => setSearch(e.target.value)} /></label><TransactionTable key={search} rows={filtered} t={t} fmt={fmt} onRemove={id => { setRows(old => old.filter(r => r.id !== id)); setMessage('transactions_resync'); }} /></details>}
   </div></section>;
 }

@@ -389,6 +389,13 @@
     color: var(--ink-2);
   }
   .cx-empty > .cx-btn { margin-top: var(--s-1); }
+  .cx-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-1);
+  }
 }
 
 @layer primitives {

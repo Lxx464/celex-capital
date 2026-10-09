@@ -17,6 +17,10 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
   const c = 2 * Math.PI * r;
   const gap = 2;
 
+  // Screen readers get the whole distribution as one sentence; the bar
+  // list or legend next to every donut carries the interactive version.
+  const summary = `${centerLabel ? centerLabel + ': ' : ''}${segments.map(s => `${s.label} ${s.pct.toFixed(1)}%`).join(', ')}`;
+
   let offset = 0;
 
   return (
@@ -25,7 +29,7 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
       style={{ width: size, height: size }}
       onMouseLeave={() => setHover(null)}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={summary}>
         <circle
           cx={size / 2} cy={size / 2} r={r}
           fill="none" stroke="var(--bg-raised)" strokeWidth={thickness}
