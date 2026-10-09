@@ -47,7 +47,7 @@ measured against `--bg-void`.
 /* Ink — cream, never pure white; all ≥ 4.5:1 on --bg-void */
 --ink-1: #F9F5EF;   /* 18.2:1  primary */
 --ink-2: #A9A49C;   /*  8.0:1  secondary */
---ink-3: #8A857E;   /*  5.4:1  tertiary, eyebrows, placeholders */
+--ink-3: #928D86;   /*  6.0:1  tertiary, eyebrows, placeholders — ≥4.5:1 on every surface */
 --ink-on-accent: #0C0C0B;
 
 /* Direction — reserved, never used as categorical series colours */
@@ -134,6 +134,11 @@ Never mix: a pill never holds data, a card never has a pill radius.
 
 ## 5. Spacing & layout
 
+Every margin, padding and gap is a multiple of 4 (prefer 8) and uses the
+`--s-*` tokens; only positional nudges (`top`/`left` of a 6px dot) may be
+finer. Phones keep a 16px side margin. Text contrast is checked against the
+surface it actually sits on, not just `--bg-void`.
+
 4px grid: `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-6` 24 ·
 `--s-8` 32 · `--s-12` 48 · `--s-16` 64.
 
@@ -156,7 +161,7 @@ Never mix: a pill never holds data, a card never has a pill radius.
 
 **Button**
 - Primary: cream fill `--accent`, ink `--ink-on-accent`, pill, mono label
-  11px uppercase 0.06em, padding 8px 14px, height `--control-h`. Optional
+  11px uppercase 0.06em, padding 8px 16px, height `--control-h`. Optional
   trailing `→`.
 - Secondary: transparent, 1px `--line-hard` border, `--ink-1`, pill.
 - Ghost: transparent, `--ink-2`, pill; hover → `--bg-hover`.

@@ -31,7 +31,7 @@
     color: var(--signal);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
-    padding: 6px 16px;
+    padding: var(--s-2) 16px;
     border-radius: var(--r-full);
   }
 
@@ -101,7 +101,7 @@
     color: var(--ink-2);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
-    padding: 6px 14px;
+    padding: var(--s-2) var(--s-4);
     border-radius: var(--r-full);
     transition: all var(--dur-fast);
   }
@@ -168,7 +168,7 @@
     background: var(--bg-panel);
     border: 1px solid var(--line);
     border-radius: var(--r-xl);
-    padding: 30px 28px;
+    padding: var(--s-8) 28px;
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
@@ -242,8 +242,8 @@
   .s-import-pillar-card__spec {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px 18px;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-4);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
@@ -280,7 +280,7 @@
     color: var(--ink-3);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
-    padding: 4px 10px;
+    padding: 4px var(--s-2);
     border-radius: var(--r-full);
   }
 

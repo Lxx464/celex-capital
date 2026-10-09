@@ -15,7 +15,7 @@
     /* ── Ink (all >= 4.5:1 on --bg-void) ─────────────── */
     --ink-1: #F9F5EF;   /* 18.24:1 */
     --ink-2: #A9A49C;   /*  8.00:1 */
-    --ink-3: #8A857E;   /*  5.41:1 */
+    --ink-3: #928D86;   /*  6.01:1 · 4.78:1 on --bg-active, the lightest surface */
     --ink-on-accent: #0C0C0B;
 
     /* ── Reserved signal colours ─────────────────────── */

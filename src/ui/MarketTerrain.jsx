@@ -61,7 +61,7 @@ export default function MarketTerrain({ className, active = true }) {
     const css = getComputedStyle(document.documentElement);
     return {
       line: css.getPropertyValue('--line-hard').trim() || '#363533',
-      front: css.getPropertyValue('--ink-3').trim() || '#8A857E',
+      front: css.getPropertyValue('--ink-3').trim() || '#928D86',
     };
   }, []);
   return (
