@@ -350,11 +350,13 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image: radial-gradient(var(--line-hard) 1px, transparent 1.5px);
+    /* Dot grain as an inline SVG tile in --line-hard (#363533): a pattern,
+       not a gradient. Inset keeps it off the edges instead of a fade mask. */
+    inset: var(--s-6);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='1' fill='%23363533'/%3E%3C/svg%3E");
     background-size: 16px 16px;
     background-position: center;
-    mask-image: radial-gradient(ellipse 60% 70% at center, #000 20%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 60% 70% at center, #000 20%, transparent 100%);
+    opacity: 0.8;
     pointer-events: none;
   }
   .cx-empty--textured > * { position: relative; z-index: 1; }
@@ -391,7 +393,7 @@
 
 @layer primitives {
   /* Crash screen (components/ErrorBoundary) — empty-state pattern + details. */
-  .cx-error { min-height: 60vh; }
+  .cx-error { min-height: 60vh; width: 100%; align-self: stretch; box-sizing: border-box; }
   .cx-error .cx-empty__icon { color: var(--down); }
   .cx-error__details { margin-top: var(--s-4); max-width: 72ch; text-align: left; }
   .cx-error__details summary {

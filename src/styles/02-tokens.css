@@ -33,13 +33,13 @@
     /* ── Categorical palette ─────────────────────────────
        Validated dark / surface #06070B / --pairs all: ALL PASS.
        Red + green hue ranges excluded so signal colours stay
-       reserved. Series 7+ folds into "Other" — never generated. */
+       reserved. Slice 6+ folds into "Other" — never generated.
+       No purple: violet, indigo and magenta are excluded by design. */
     --cat-1: #0095FC;  /* azure */
     --cat-2: #B68B16;  /* ochre */
     --cat-3: #00998A;  /* teal */
     --cat-4: #9D4616;  /* rust */
     --cat-5: #3C62A1;  /* steel */
-    --cat-6: #A0339B;  /* magenta — rare 6th slot only */
     --cat-other: #4A5060;
 
     /* ── Sequential ramp (magnitude), single hue, light → dark ─────
