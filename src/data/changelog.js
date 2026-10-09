@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '75';
+export const APP_VERSION = '76';
 
 export const CHANGELOG = [
+  {
+    version: 'v76',
+    date: '2026-10-09',
+    changes: {
+      de: ['Neu: Steuerübersicht Dividenden je Jahr (brutto, Quellensteuer, netto) mit CSV-Export', 'Installierbar als App und offline nutzbar nach dem ersten Besuch', 'Schnellerer Start: deutlich kleineres CSS, Panels laden erst beim Öffnen, Schriften vorab geladen', 'Leere Ansichten bieten jetzt direkt die nächste Aktion (CSV importieren, Import-Anleitung)', 'Barrierefreiheit: Diagramme mit Screenreader-Beschreibung, Monatsbalken per Tastatur bedienbar', 'Sicherheit: Server läuft ohne Root-Rechte, keine Drittanbieter-Skripte mehr erlaubt'],
+      en: ['New: dividend tax overview per year (gross, withholding, net) with CSV export', 'Installable as an app and usable offline after the first visit', 'Faster start: much smaller CSS, panels load on first open, fonts preloaded', 'Empty views now offer the next action directly (import CSV, import guide)', 'Accessibility: charts described for screen readers, month bars usable by keyboard', 'Security: server runs without root, no third-party scripts allowed any more'],
+      zh: ['新增：按年份的股息税务概览（税前、预扣税、税后），支持导出 CSV', '可安装为应用，首次访问后可离线使用', '启动更快：CSS 大幅缩小，面板首次打开时才加载，字体预加载', '空白视图现在直接提供下一步操作（导入 CSV、导入指南）', '无障碍：图表提供屏幕阅读器描述，月度柱状图可用键盘操作', '安全：服务器不再以 root 运行，不再允许第三方脚本'],
+    },
+  },
   {
     version: 'v75',
     date: '2026-10-09',

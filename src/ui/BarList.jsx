@@ -16,13 +16,15 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}
               onMouseEnter={() => onHover && onHover(seg.key)}
               onMouseLeave={() => onHover && onHover(null)}
+              onFocus={() => onHover && onHover(seg.key)}
+              onBlur={() => onHover && onHover(null)}
               aria-pressed={selectedKey === seg.key}
             >
               <span className="chart-bars__label">
-                <span className="chart-bars__swatch" style={{ background: seg.color }} />
+                <span className="chart-bars__swatch" aria-hidden="true" style={{ background: seg.color }} />
                 {seg.label}
               </span>
-              <span className="chart-bars__track">
+              <span className="chart-bars__track" aria-hidden="true">
                 <span
                   className="chart-bars__fill"
                   style={{ width: `${(seg.pct / max) * 100}%`, background: seg.color, '--i': i }}
