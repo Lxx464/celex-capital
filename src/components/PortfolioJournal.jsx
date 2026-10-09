@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useState, useRef, useMemo } from 'react';
 import { Button, Switch } from '@heroui/react';
 import { useLang } from '../context/LangCtx';
@@ -103,8 +104,8 @@ export default function PortfolioJournal() {
       </div></details>
       <details className="workspace-details"><summary>{t('journal_records')} · {journal.snapshots.length + journal.events.length}</summary>
         <div className="u-scroll-x"><table className="cx-table"><thead><tr><th>{t('journal_date')}</th><th>{t('journal_type')}</th><th className="is-num">{t('journal_amount_eur')}</th><th>{t('journal_remove')}</th></tr></thead><tbody>
-          {journal.snapshots.map(s => <tr key={s.id}><td>{s.date}</td><td>{t('journal_snapshot')} · {t('journal_source_' + s.source)}{s.holdings.length > 0 && <details className="journal-holdings"><summary>{s.holdings.length} {t('positions_count')}</summary><ul>{s.holdings.map((h, i) => <li key={i}>{h.name} · <span data-private>{h.qty} · {fmt(h.value)}</span></li>)}</ul></details>}</td><td className="is-num num" data-private>{fmt(s.value)}</td><td><Button className="cx-btn cx-btn--ghost" aria-label={t('journal_remove') + ' ' + s.date} onPress={() => updateJournal(j => ({ ...j, snapshots: j.snapshots.filter(row => row.id !== s.id), flowsConfirmed: false }))}>×</Button></td></tr>)}
-          {journal.events.map(e => <tr key={e.id}><td>{e.date}</td><td>{t('journal_' + e.type)}</td><td className="is-num num" data-private>{fmt(e.amount)}</td><td><Button className="cx-btn cx-btn--ghost" aria-label={t('journal_remove') + ' ' + e.date} onPress={() => updateJournal(j => ({ ...j, events: j.events.filter(row => row.id !== e.id), flowsConfirmed: false }))}>×</Button></td></tr>)}
+          {journal.snapshots.map(s => <tr key={s.id}><td>{s.date}</td><td>{t('journal_snapshot')} · {t('journal_source_' + s.source)}{s.holdings.length > 0 && <details className="journal-holdings"><summary>{s.holdings.length} {t('positions_count')}</summary><ul>{s.holdings.map((h, i) => <li key={i}>{h.name} · <span data-private>{h.qty} · {fmt(h.value)}</span></li>)}</ul></details>}</td><td className="is-num num" data-private>{fmt(s.value)}</td><td><Button className="cx-btn cx-btn--ghost" aria-label={t('journal_remove') + ' ' + s.date} onPress={() => updateJournal(j => ({ ...j, snapshots: j.snapshots.filter(row => row.id !== s.id), flowsConfirmed: false }))}><X size={14} strokeWidth={2} aria-hidden="true" /></Button></td></tr>)}
+          {journal.events.map(e => <tr key={e.id}><td>{e.date}</td><td>{t('journal_' + e.type)}</td><td className="is-num num" data-private>{fmt(e.amount)}</td><td><Button className="cx-btn cx-btn--ghost" aria-label={t('journal_remove') + ' ' + e.date} onPress={() => updateJournal(j => ({ ...j, events: j.events.filter(row => row.id !== e.id), flowsConfirmed: false }))}><X size={14} strokeWidth={2} aria-hidden="true" /></Button></td></tr>)}
         </tbody></table></div>
         <p className="workspace-note">{t('journal_import_hint')}</p>
       </details>

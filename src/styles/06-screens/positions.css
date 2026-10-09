@@ -1,5 +1,5 @@
 @layer screens {
-  .s-pos__search { width: 220px; height: var(--control-h-sm); }
+  .s-pos__search { width: 300px; height: var(--control-h); }
 
   .s-pos__table { min-width: 900px; }
   .s-pos__table td:first-child { min-width: 220px; white-space: normal; }
@@ -7,7 +7,8 @@
     .s-pos__table { min-width: 760px; }
     .s-pos__table td:first-child { min-width: 160px; }
   }
-  .s-pos__isin { display: block; }
+  .s-pos__isin { display: inline-flex; align-items: center; gap: var(--s-1); cursor: pointer; }
+  .s-pos__isin:hover { color: var(--ink-2); }
 
   .s-pos__copy {
     display: inline-flex;
@@ -17,31 +18,39 @@
   }
   .s-pos__copy:hover { color: var(--ink-1); }
 
+  /* Head: title left, search + export right. Filters get their own row
+     below, so the head never has to squeeze seven chips next to a field. */
+  .s-pos__actions { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .s-pos .cx-panel__title { white-space: nowrap; }
+  .s-pos__toolbar {
+    padding: var(--s-3) var(--panel-gutter);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  /* Chips scroll sideways when they do not fit; the edge fades show
+     that more are hidden instead of cutting a label in half. */
+  .s-pos__chips-wrap {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
   .s-pos__chips {
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
   }
+  .s-pos__chips > * { scroll-snap-align: start; }
   .s-pos__chips::-webkit-scrollbar { display: none; }
-
-  /* The head row holds title, chips and search; the chips strip must
-     be allowed to shrink (and scroll) instead of pushing the search
-     field out of the panel. */
-  .s-pos .cx-panel__head > .u-row { min-width: 0; flex: 1 1 auto; }
-  .s-pos .cx-panel__title { white-space: nowrap; }
-
-  @media (max-width: 1279px) {
-    .s-pos .cx-panel__head {
-      flex-wrap: wrap;
-      height: auto;
-      min-height: var(--contextbar-h);
-      padding-block: var(--s-2);
-    }
-    .s-pos .cx-panel__head > .u-row { flex-basis: 100%; }
+  @media (max-width: 899px) {
+    .s-pos__chips { mask-image: linear-gradient(to right, #000 calc(100% - var(--s-8)), transparent); }
+    /* Spacer so the last chip can scroll clear of the fade. */
+    .s-pos__chips::after { content: ""; flex: 0 0 var(--s-6); }
   }
 
   @media (max-width: 599px) {
-    .s-pos__search { width: 130px; }
+    .s-pos__search { width: 100%; height: var(--control-h); }
+    .s-pos__export { width: var(--control-h); padding: 0; justify-content: center; }
   }
 }

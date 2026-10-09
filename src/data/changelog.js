@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '76';
+export const APP_VERSION = '77';
 
 export const CHANGELOG = [
+  {
+    version: 'v77',
+    date: '2026-10-09',
+    changes: {
+      de: ['Positionen: Kopfzeile aufgeräumt – Suche und Export rechts, Filter in eigener Zeile; auf dem Handy volle Suchbreite und sichtbarer Hinweis auf weitere Filter', 'Kontrast: Monatsnamen der Dividenden-Heatmap, Verlauf-Umschalter, ISIN-Kopiersymbol und Footer-Trenner jetzt mindestens 4,5:1 bzw. 3:1', 'Buttons: einheitliche Höhen im Footer, Guide-Button bündig zum Inhalt, Löschen-Symbol im Journal statt Textzeichen'],
+      en: ['Positions: tidier header – search and export on the right, filters on their own row; full-width search on phones with a visible hint that more filters scroll', 'Contrast: dividend heatmap month names, history source toggle, ISIN copy icon and footer separators now at least 4.5:1 or 3:1', 'Buttons: consistent heights in the footer, guide button aligned with content, journal delete uses an icon instead of a text glyph'],
+      zh: ['持仓：标题栏更整洁——搜索与导出位于右侧，筛选单独一行；手机端搜索全宽，并提示可滑动查看更多筛选', '对比度：股息热力图月份、历史数据来源切换、ISIN 复制图标及页脚分隔符现至少达到 4.5:1 或 3:1', '按钮：页脚按钮高度统一，指南按钮与内容对齐，日志删除改用图标而非文字符号'],
+    },
+  },
   {
     version: 'v76',
     date: '2026-10-09',
