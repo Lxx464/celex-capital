@@ -10,6 +10,7 @@ import { safe } from '../lib/utils';
 import EmptyState from '../ui/EmptyState';
 import DataState from '../components/DataState';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import SkeletonPanel from '../ui/Skeleton';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -45,7 +46,7 @@ export default function DividendsScreen() {
 
   const monthState = i => `${activeMonth === i ? ' is-active' : ''}${hoverMonth === i ? ' is-hover' : ''}`;
 
-  if (loading && !divData.length) return <>{payouts}<DataState loading label={t('nav_dividends')} /></>;
+  if (loading && !divData.length) return <>{payouts}<SkeletonPanel variant="chart" label={`${t('nav_dividends')}: ${t('data_loading')}`} /></>;
   if (!divData.length) {
     return (
       <>{payouts}<DataState failed={failed} empty={!failed} label={t('nav_dividends')} /><EmptyState

@@ -23,23 +23,23 @@
     --down:    #F87171;  /*  7.16:1 */
     --flat:    #8F8A84;  /*  5.79:1 */
     --warning: #FFCB57;  /* 13.36:1 */
-    --signal:  #A78BFA;  /*  7.28:1 */
+    --signal:  #7FB6E6;  /*  9.18:1  sky — live / focus / selection, never purple */
 
     --up-soft:      rgba(133, 237, 165, 0.12);
     --down-soft:    rgba(248, 113, 113, 0.12);
     --warning-soft: rgba(255, 203, 87, 0.12);
-    --signal-soft:  rgba(167, 139, 250, 0.14);
+    --signal-soft:  rgba(127, 182, 230, 0.14);
 
     /* ── Categorical palette ─────────────────────────────
        Validated dark / surface #06070B / --pairs all: ALL PASS.
        Red + green hue ranges excluded so signal colours stay
        reserved. Series 7+ folds into "Other" — never generated. */
-    --cat-1: #0095FC;  /* azure   */
-    --cat-2: #4F50DE;  /* indigo  */
-    --cat-3: #A0339B;  /* magenta */
-    --cat-4: #00998A;  /* teal    */
-    --cat-5: #A28D00;  /* gold    */
-    --cat-6: #9D4700;  /* rust    */
+    --cat-1: #0095FC;  /* azure */
+    --cat-2: #B68B16;  /* ochre */
+    --cat-3: #00998A;  /* teal */
+    --cat-4: #9D4616;  /* rust */
+    --cat-5: #3C62A1;  /* steel */
+    --cat-6: #A0339B;  /* magenta — rare 6th slot only */
     --cat-other: #4A5060;
 
     /* ── Sequential ramp (magnitude), single hue, light → dark ─────

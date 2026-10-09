@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 
 /**
  * Donut for part-to-whole with few slices only. Anything with more than a
@@ -8,6 +8,7 @@ import { useState } from 'react';
 export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, formatValue, onSelect, selectedKey, hoverKey, onHover }) {
   // Hover is local unless the parent links it to a legend or list
   // (`hoverKey` + `onHover`), so both sides highlight the same slice.
+  const maskId = `donut-${useId().replace(/:/g, '')}`;
   const [localHover, setLocalHover] = useState(null);
   const hover = hoverKey !== undefined ? hoverKey : localHover;
   const setHover = key => { setLocalHover(key); if (onHover) onHover(key); };
@@ -29,6 +30,19 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
           cx={size / 2} cy={size / 2} r={r}
           fill="none" stroke="var(--bg-raised)" strokeWidth={thickness}
         />
+        {/* Draw-in: a mask ring sweeps open once per mount (CSS
+            stroke-dashoffset), so segments appear in reading order. */}
+        <defs>
+          <mask id={maskId}>
+            <circle
+              cx={size / 2} cy={size / 2} r={r}
+              fill="none" stroke="#fff" strokeWidth={thickness + 2}
+              className="chart-donut__reveal"
+              style={{ '--c': c }}
+            />
+          </mask>
+        </defs>
+        <g mask={`url(#${maskId})`}>
         {segments.map(seg => {
           const len = Math.max((seg.pct / 100) * c - gap, 0.5);
           const dash = `${len} ${c - len}`;
@@ -52,6 +66,7 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
             />
           );
         })}
+        </g>
       </svg>
       <div className="chart-donut__center">
         <span className="chart-donut__label">{hovered ? hovered.label : centerLabel}</span>
