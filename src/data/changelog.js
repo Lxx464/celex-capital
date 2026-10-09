@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '72';
+export const APP_VERSION = '73';
 
 export const CHANGELOG = [
+  {
+    version: 'v73',
+    date: '2026-10-09',
+    changes: {
+      de: ['Farben: auch die letzte lila Diagrammfarbe entfernt – ab der sechsten Kategorie fasst „Andere“ zusammen; verbliebene Verläufe durch Muster ersetzt; Absturzseite füllt die volle Breite'],
+      en: ['Colours: the last purple chart colour removed – from the sixth category on, "Other" groups the rest; remaining gradients replaced with patterns; crash screen fills the full width'],
+      zh: ['配色：移除最后一种紫色图表颜色——第六个类别起归入“其他”；剩余渐变改为图案；崩溃页面铺满全宽'],
+    },
+  },
   {
     version: 'v72',
     date: '2026-10-09',

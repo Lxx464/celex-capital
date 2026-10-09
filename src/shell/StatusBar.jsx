@@ -69,7 +69,7 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
 
       <button className="statusbar__btn" onClick={refresh} disabled={!hasData} title="r">
         <RefreshCw size={11} strokeWidth={2} />
-        {t('refresh').replace('↻ ', '')}
+        {t('refresh')}
       </button>
 
       <button className="statusbar__btn" onClick={onToggleDensity} title="d">
