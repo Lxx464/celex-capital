@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '79';
+export const APP_VERSION = '80';
 
 export const CHANGELOG = [
+  {
+    version: 'v80',
+    date: '2026-10-11',
+    changes: {
+      de: ['Mehr Luft: Text klebt nicht mehr am Rand von Buttons, Pills, Tags und Karten (mindestens 12 px seitlich, 8 px bei kleinen Tags)', 'Panel-Kopfzeilen wachsen mit, wenn der Titel auf dem Handy umbricht, statt über den Rand zu laufen'],
+      en: ['More breathing room: text no longer hugs the edge of buttons, pills, tags and cards (at least 12 px at the sides, 8 px on small tags)', 'Panel headers grow when a title wraps on phones instead of spilling over their border'],
+      zh: ['更舒展：按钮、胶囊标签、标签和卡片中的文字不再紧贴边缘（两侧至少 12 px，小标签至少 8 px）', '手机端标题换行时，面板标题栏会随之增高，不再溢出边框'],
+    },
+  },
   {
     version: 'v79',
     date: '2026-10-11',
