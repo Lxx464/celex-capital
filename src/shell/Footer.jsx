@@ -232,7 +232,9 @@ export default function Footer({
 
         {/* Taito Inspired: 4-Column Structured Link Grid */}
         <details className="cx-footer__resources" open={!hasData || resourcesOpen} onToggle={e => { if (hasData) setResourcesOpen(e.currentTarget.open); }}>
-        {hasData && <summary>{t('workspace_resources')}</summary>}
+        {/* Always render a summary: without one the browser injects its own
+            "Details" label above the columns on the landing page. */}
+        {hasData ? <summary>{t('workspace_resources')}</summary> : <summary hidden />}
         {hasData && <p className="workspace-note">{t('workspace_saved')}</p>}
         <div className="cx-footer__grid">
           {/* Column 1: Produkt */}
