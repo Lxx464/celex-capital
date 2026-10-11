@@ -105,8 +105,15 @@
   .s-import-pillars-section__title { font-size: 36px; }
   .s-import-pillars { gap: 0; border-block: 1px solid var(--line); }
   .s-import-pillar-card { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; padding: 28px 24px; transition: background var(--dur); }
-  .s-import-pillar-card:first-child { padding-left: 0; }
-  .s-import-pillar-card:last-child { border-right: 0; padding-right: 0; }
+  /* Asymmetric, not three equal cards: privacy is the promise everything
+     else rests on, so it takes the tall left column; prices and insights
+     stack on the right. */
+  .s-import-pillars { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto auto; }
+  .s-import-pillar-card:first-child { grid-row: 1 / span 2; padding: 40px 40px 40px 0; }
+  .s-import-pillar-card:first-child .s-import-pillar-card__title { font-size: clamp(32px, 3vw, 44px); line-height: 1.05; max-width: 14ch; }
+  .s-import-pillar-card:first-child .s-import-pillar-card__desc { font-size: 17px; max-width: 46ch; }
+  .s-import-pillar-card:not(:first-child) { border-right: 0; padding-right: 0; padding-left: 32px; }
+  .s-import-pillar-card:nth-child(2) { border-bottom: 1px solid var(--line); }
   .s-import-pillar-card:hover { transform: none; }
   .s-import-pillar-card__badge { color: var(--ink-3); }
   .s-import-pillar-card__title { font-size: 26px; }
@@ -133,7 +140,7 @@
     .landing-preview__value { font-size: 36px; }
     .landing-preview__return > span { display: inline; margin-left: 6px; }
     .s-import-pillars { grid-template-columns: 1fr; }
-    .s-import-pillar-card, .s-import-pillar-card:first-child, .s-import-pillar-card:last-child { padding: 28px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+    .s-import-pillar-card, .s-import-pillar-card:first-child, .s-import-pillar-card:not(:first-child) { grid-row: auto; padding: 28px 0; border-right: 0; border-bottom: 1px solid var(--line); }
     .s-import-pillar-card:last-child { border-bottom: 0; }
     .landing-intro { column-gap: 24px; }
   }

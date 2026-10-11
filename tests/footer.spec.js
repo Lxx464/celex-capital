@@ -13,14 +13,14 @@ test.describe('footer component', () => {
     await expect(page.locator('.cx-footer')).toBeVisible();
 
     // Taito elements: Hero CTA
-    await expect(page.locator('.cx-footer__hero-title')).toHaveText(/Autopilot/i);
+    await expect(page.locator('.cx-footer__hero-title')).toHaveText(/CSV/);
     await expect(page.locator('.cx-footer__cta-btn')).toBeVisible();
     await expect(page.locator('.cx-footer__guide-btn')).toBeVisible();
 
     // Agiloft elements: Trust & status badges
     await expect(page.locator('.cx-footer__trust-strip')).toBeVisible();
     await expect(page.locator('.cx-footer__trust-strip')).toContainText(/Yahoo Finance/i);
-    await expect(page.locator('.cx-footer__trust-strip')).toContainText(/Client-Side/i);
+    await expect(page.locator('.cx-footer__trust-strip')).toContainText(/Browser/i);
 
     // 4 Columns
     const cols = page.locator('.cx-footer__col');
