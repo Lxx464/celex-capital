@@ -99,7 +99,7 @@
     .table-scroll-hint { display: block; }
     .scenario-table { display: none; }
     .scenario-cards { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--panel-gutter) var(--s-4); }
-    .scenario-card { border: 1px solid var(--line); border-left: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s-2); }
+    .scenario-card { border: 1px solid var(--line); border-left: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
     .scenario-card.is-selected { border-left-color: var(--accent); background: var(--bg-active); }
     .scenario-card header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
     .scenario-card__values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-2); }
@@ -108,7 +108,7 @@
     .journal-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .journal-metrics__item { padding: var(--s-3); }
     .targets-form__fields { gap: var(--s-2); }
-    .targets-form__fields input { padding-inline: var(--s-2); }
+    .targets-form__fields input { padding-inline: var(--s-3); }
     .s-journal .cx-panel__head > .u-row { flex-wrap: wrap; }
     .workspace-toolbar .cx-seg { flex-wrap: wrap; }
   }

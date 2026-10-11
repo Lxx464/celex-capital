@@ -71,7 +71,7 @@
   .landing-preview__return > span { color: var(--ink-3); font: 11px var(--font-sans); margin-left: 8px; }
   .landing-preview__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 20px; }
   .landing-preview__periods { display: flex; flex-wrap: wrap; gap: 2px; }
-  .landing-preview__toolbar button { display: inline-flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--r-pill); color: var(--ink-3); font: 10px/1.5 var(--font-mono); text-transform: uppercase; }
+  .landing-preview__toolbar button { display: inline-flex; align-items: center; gap: 8px; padding: var(--s-2) var(--s-3); border-radius: var(--r-pill); color: var(--ink-3); font: 10px/1.5 var(--font-mono); text-transform: uppercase; }
   .landing-preview__toolbar button:hover { background: var(--bg-hover); color: var(--ink-1); }
   .landing-preview__toolbar button[aria-pressed='true'] { background: var(--bg-active); color: var(--ink-1); }
   .landing-preview__chart { height: 208px; margin: 4px 8px 0; }
@@ -118,7 +118,7 @@
   .s-import-pillar-card__badge { color: var(--ink-3); }
   .s-import-pillar-card__title { font-size: var(--text-h1); }
   .s-import-pillar-card__spec { border: 0; padding: 16px 0 0; border-top: 1px dashed var(--line-hard); border-radius: 0; background: none; }
-  .s-import-pillar-card__pill { font-size: var(--text-micro); padding: var(--s-1) var(--s-2); }
+  .s-import-pillar-card__pill { font-size: var(--text-micro); padding: var(--s-1) var(--s-3); }
   .s-import__features { padding: 28px 0; }
   .s-import .faq-section { padding-top: 24px; }
   .s-import .faq-header { font-family: var(--font-mono); }
