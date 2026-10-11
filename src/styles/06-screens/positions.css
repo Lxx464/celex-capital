@@ -51,6 +51,6 @@
 
   @media (max-width: 599px) {
     .s-pos__search { width: 100%; height: var(--control-h); }
-    .s-pos__export { width: var(--control-h); padding: 0; justify-content: center; }
+    .s-pos__export { width: 44px; padding: 0; justify-content: center; }
   }
 }

@@ -382,7 +382,7 @@
     line-height: 1.15;
     color: var(--ink-1);
   }
-  .cx-empty--compact .cx-empty__title { font-size: 18px; }
+  .cx-empty--compact .cx-empty__title { font-size: var(--text-h2); }
   .cx-empty__hint {
     margin: 0;
     max-width: 36ch;

@@ -6,7 +6,7 @@
   .button {
     border-radius: var(--r-pill);
     height: var(--control-h);
-    padding: 0 14px;
+    padding: 0 16px;
     font-family: var(--font-mono);
     font-size: var(--text-label);
     font-weight: var(--fw-medium);
@@ -14,7 +14,7 @@
     text-transform: uppercase;
     transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
-  .button--sm { height: var(--control-h-sm); padding: 0 10px; }
+  .button--sm { height: var(--control-h-sm); padding: 0 8px; }
   .button:active,
   .button[data-pressed='true'] { transform: scale(0.98); }
 

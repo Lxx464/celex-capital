@@ -54,7 +54,7 @@
   .s-news__group-label { color: var(--ink-2); }
   .s-news__group-count { letter-spacing: 0; }
 
-  .s-news__chip-count { margin-left: 5px; color: var(--ink-3); letter-spacing: 0; }
+  .s-news__chip-count { margin-left: 4px; color: var(--ink-3); letter-spacing: 0; }
   .cx-seg__btn--on .s-news__chip-count { color: var(--ink-2); }
 
   .s-news__day {
@@ -109,7 +109,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .s-news__tag { flex: none; gap: 6px; }
+  .s-news__tag { flex: none; gap: 8px; }
   .s-news__tag-delta { letter-spacing: 0; text-transform: none; }
   .s-news__tag--up .s-news__tag-delta { color: var(--up); }
   .s-news__tag--down .s-news__tag-delta { color: var(--down); }

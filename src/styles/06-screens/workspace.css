@@ -2,6 +2,8 @@
   .screen-intro { display: grid; gap: var(--s-2); }
   .screen-intro h1, .screen-intro p { margin: 0; }
   .filter-summary, .save-notice, .draft-notice { padding: var(--s-3) var(--panel-gutter); border: 1px solid var(--line-soft); border-radius: var(--r-md); overflow-wrap: anywhere; }
+  /* Inside a panel the summary is a row, not a box within a box. */
+  .cx-panel > .filter-summary { border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; }
   .data-state { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); }
   .metric-help > summary { cursor: pointer; color: var(--ink-2); overflow-wrap: anywhere; }
   .metric-help > p { margin-top: var(--s-2); max-width: 60ch; }
@@ -77,10 +79,14 @@
   @media (max-width: 767px) {
     .contextbar { height: auto; min-height: 48px; }
     .contextbar button { min-height: 44px; }
+    /* The screen title repeats the h1 right below it and was being
+       truncated next to the actions; the actions get the row instead. */
+    .contextbar__title { display: none; }
+    .contextbar__actions { margin-left: auto; }
     .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
     .app-shell__inner button, .drawer button, .more-sheet button,
     .app-shell__inner summary, .drawer summary { min-height: 44px; }
-    .app-shell__inner .cx-iconbtn { min-width: 44px; }
+    .app-shell__inner .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
     .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),
     .app-shell__inner select, .drawer input:not([type="checkbox"]):not([type="file"]):not([type="range"]), .drawer select { min-height: 44px; }
     .drawer .row { flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); }

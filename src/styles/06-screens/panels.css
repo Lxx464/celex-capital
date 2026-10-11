@@ -15,8 +15,8 @@
     text-align: left;
   }
   .h-card__row:hover { background: var(--bg-hover); }
-  .h-card__left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .h-card__right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .h-card__left { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .h-card__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .h-card__name {
     font-size: var(--text-data);
     font-weight: var(--fw-medium);
