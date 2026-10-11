@@ -68,8 +68,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    height: var(--contextbar-h);
-    padding: 0 var(--panel-gutter);
+    /* min-height, not height: a title that wraps on a phone grows the
+       head instead of spilling over its bottom border. */
+    min-height: var(--contextbar-h);
+    padding: var(--s-2) var(--panel-gutter);
     border-bottom: 1px solid var(--line);
   }
   .cx-panel__title {

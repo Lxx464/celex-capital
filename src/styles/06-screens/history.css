@@ -58,7 +58,7 @@
   }
   .chart-pill:hover { color: var(--ink-1); }
   .chart-pill--on { background: var(--bg-raised); color: var(--ink-1); }
-  .chart-pill--sm { padding: 0 var(--s-2); font-size: var(--text-micro); }
+  .chart-pill--sm { padding: 0 var(--s-3); font-size: var(--text-micro); }
 
   .chart-compare { display: flex; align-items: center; gap: var(--s-2); }
   .chart-compare__lbl {
