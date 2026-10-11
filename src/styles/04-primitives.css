@@ -21,11 +21,13 @@
     line-height: 1;
     transition: background var(--dur-fast) var(--ease),
                 border-color var(--dur-fast) var(--ease),
-                color var(--dur-fast) var(--ease);
+                color var(--dur-fast) var(--ease),
+                transform var(--dur-fast) var(--ease);
   }
   .cx-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--ink-3); color: var(--ink-1); }
   .cx-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-  .cx-btn:active:not(:disabled) { background: var(--bg-active); }
+  /* Tactile press: a 2% shrink confirms the click without moving layout. */
+  .cx-btn:active:not(:disabled) { background: var(--bg-active); transform: scale(0.98); }
   .cx-btn:disabled { opacity: 0.4; }
 
   .cx-btn--primary {
