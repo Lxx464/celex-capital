@@ -12,11 +12,11 @@
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
-    transition: background-color var(--dur-fast) var(--ease);
+    transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
   .button--sm { height: var(--control-h-sm); padding: 0 10px; }
   .button:active,
-  .button[data-pressed='true'] { transform: none; }
+  .button[data-pressed='true'] { transform: scale(0.98); }
 
   .button--secondary,
   .button--outline {

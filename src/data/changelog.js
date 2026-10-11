@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '77';
+export const APP_VERSION = '78';
 
 export const CHANGELOG = [
+  {
+    version: 'v78',
+    date: '2026-10-11',
+    changes: {
+      de: ['Startseite: Grundprinzipien als asymmetrisches Raster statt drei gleicher Karten, Privatsphäre als Hauptkarte', 'Klarere Texte: konkrete Aussagen statt Werbefloskeln, durchgehende Abschnittsnummern, weniger „100 %“', 'Footer: kein verirrtes „Details“-Label mehr über den Spalten', 'Buttons geben beim Klicken spürbar nach'],
+      en: ['Start page: core principles in an asymmetric grid instead of three equal cards, with privacy as the lead card', 'Clearer copy: concrete statements instead of marketing phrases, consistent section numbers, fewer “100%” claims', 'Footer: no stray “Details” label above the columns', 'Buttons now give a subtle press on click'],
+      zh: ['首页：核心原则改为非对称布局，不再是三张相同的卡片，隐私作为主卡片', '文案更清晰：用具体描述代替营销用语，章节编号连贯，减少“100%”字样', '页脚：栏目上方不再出现多余的“Details”标签', '按钮点击时有轻微按压反馈'],
+    },
+  },
   {
     version: 'v77',
     date: '2026-10-09',
