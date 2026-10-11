@@ -43,14 +43,14 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
 
   return (
     <div className="statusbar">
-      <span className="statusbar__item" style={{ gap: '6px' }}>
+      <span className="statusbar__item" style={{ gap: '8px' }}>
         {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${DOT[status] || ''}`} />}
         {label}
       </span>
 
       <span
         className="statusbar__item"
-        style={{ gap: '5px' }}
+        style={{ gap: '4px' }}
         title="XETRA: 09:00–17:30 CET · NYSE: 15:30–22:00 CET"
       >
         <span className={`dot ${market.isOpen ? 'dot--ok' : market.isPre ? 'dot--stale' : ''}`} />

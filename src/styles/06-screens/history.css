@@ -23,7 +23,7 @@
   .chart-val {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
-    font-size: 22px;
+    font-size: var(--text-h1);
     font-weight: var(--fw-medium);
     color: var(--ink-1);
   }
@@ -188,7 +188,7 @@
     position: relative;
     z-index: 1;
     background: var(--bg-sunken);
-    display: flex; align-items: center; gap: 6px; flex: none;
+    display: flex; align-items: center; gap: 8px; flex: none;
     padding: 0 var(--s-3);
     height: 100%;
     border-right: 1px solid var(--line);

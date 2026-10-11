@@ -171,7 +171,6 @@ export default function NewsScreen() {
   return (
     <section className="cx-panel s-news">
       <DataState loading={loading} failed={failed} label={t('nav_news')} />
-      <FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} />
       <header className="cx-panel__head">
         <h2 className="cx-panel__title">
           {t('nav_news')} · {total}
@@ -195,6 +194,7 @@ export default function NewsScreen() {
           </button>
         </div>
       </header>
+      <FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} />
 
       <div ref={listRef}>
       {groups.map((g, gi) => (
