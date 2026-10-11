@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '78';
+export const APP_VERSION = '79';
 
 export const CHANGELOG = [
+  {
+    version: 'v79',
+    date: '2026-10-11',
+    changes: {
+      de: ['Typografie: alle Schriftgrößen auf der festen Skala, nichts mehr unter 10 px', 'Abstände: alle Lücken und Innenabstände im 4/8-px-Raster', 'Touch-Ziele auf dem Handy mindestens 44 px (Zeitraum-Auswahl, Export)', 'Aufgeräumt: Filterzeile in Panels ohne Kasten im Kasten, News-Filter unter der Kopfzeile, Verlauf-Umschalter einzeilig, Kennzahlen mit mehr Luft, auf dem Handy kein abgeschnittener Bereichsname mehr'],
+      en: ['Typography: every font size on the fixed scale, nothing below 10 px', 'Spacing: all gaps and paddings on the 4/8 px grid', 'Touch targets on phones at least 44 px (period picker, export)', 'Tidied: filter row inside panels no longer a box within a box, news filter below the header, history toggle on one line, more room around key figures, no truncated screen name on phones'],
+      zh: ['字体：所有字号统一到固定字号体系，不再小于 10 px', '间距：所有间隙与内边距符合 4/8 px 网格', '手机端触控区域至少 44 px（时间段选择、导出）', '整理：面板内筛选行不再框中套框，新闻筛选位于标题下方，历史切换按钮单行显示，关键数字留白更充足，手机端不再显示被截断的页面名称'],
+    },
+  },
   {
     version: 'v78',
     date: '2026-10-11',

@@ -187,7 +187,7 @@ export default function DividendsScreen({ onOpenGuide }) {
 
       <section className="cx-panel">
         <header className="cx-panel__head">
-          <div className="u-row" style={{ gap: '10px', alignItems: 'center' }}>
+          <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
             <h2 className="cx-panel__title">{t('nav_dividends')} · {displayedDivData.length}</h2>
             {activeMonth !== null && (
               <span className="cx-tag cx-tag--signal">

@@ -223,7 +223,7 @@
     white-space: nowrap;
     overflow-x: auto;
   }
-  .statusbar__item { display: flex; align-items: center; gap: 6px; }
+  .statusbar__item { display: flex; align-items: center; gap: 8px; }
   .statusbar__spacer { flex: 1; }
   .statusbar__btn {
     display: flex;
@@ -810,7 +810,7 @@
        value. Saves ~60px of chrome above the content on a phone. */
     .kpibar { height: auto; min-height: 52px; }
     .kpibar__cell { flex: 1 1 0; min-width: 0; padding: var(--s-2) var(--s-3); gap: 2px; }
-    .kpibar__label { font-size: 9px; white-space: normal; line-height: 1.2; }
+    .kpibar__label { font-size: var(--text-micro); white-space: normal; line-height: 1.2; }
     .kpibar__value { font-size: 14px; }
     .kpibar__row { flex-wrap: wrap; row-gap: 2px; }
     .kpibar__spacer { display: none; }

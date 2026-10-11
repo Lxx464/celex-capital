@@ -313,7 +313,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   onMouseEnter={() => setCursor(i)}
                 >
                   <td>
-                    <div className="u-row" style={{ gap: '6px', alignItems: 'center' }}>
+                    <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
                       <span className="cx-table__primary">{h.name}</span>
                       <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{isEtf ? 'ETF' : t('tag_stock')}</span>
                     </div>
