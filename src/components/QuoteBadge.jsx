@@ -1,7 +1,7 @@
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useEffect, useState } from 'react';
-import { quoteState, displayTime } from '../lib/displayData';
+import { quoteState, displayTime, FRESH_MS } from '../lib/displayData';
 
 export default function QuoteBadge({ holding }) {
   const t = useLang();
@@ -10,7 +10,7 @@ export default function QuoteBadge({ holding }) {
   useEffect(() => {
     setNow(Date.now());
     if (isDemo || holding.quoteQuality !== 'fresh' || !Number.isFinite(holding.quoteFetchedAt)) return;
-    const delay = holding.quoteFetchedAt + 180000 - Date.now();
+    const delay = holding.quoteFetchedAt + FRESH_MS - Date.now();
     if (delay <= 0) return;
     const id = setTimeout(() => setNow(Date.now()), delay);
     return () => clearTimeout(id);

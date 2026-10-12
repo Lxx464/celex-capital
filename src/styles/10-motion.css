@@ -1,7 +1,6 @@
 /* ── Entry motion ────────────────────────────────────────────────
-   Nothing should just appear. Each surface plays one short entry the
-   moment it mounts — screen change, data arriving, a lazy chunk landing
-   — and never again on re-render. Transform + opacity only; durations
+   Entries stay at or under ~160ms with no staggered delays: motion should
+   confirm a change, never make the user wait for content. Transform + opacity only; durations
    derive from the motion tokens, which collapse to 1ms under
    prefers-reduced-motion (02-tokens.css), so reduced motion is instant.
    DS-v2 §8: motion carries the state change; no loops, no bounce. */
@@ -12,47 +11,28 @@
   @keyframes cx-grow-y { from { transform: scaleY(0); } }
   @keyframes cx-sweep { from { stroke-dashoffset: var(--c); } to { stroke-dashoffset: 0; } }
 
-  /* Screen content: title first, then panels in reading order. */
+  /* Screen content: one quick fade for the whole view, no stagger. A
+     terminal is used by switching views constantly; anything longer than
+     a frame or two reads as lag. Data tables appear instantly. */
   .app-shell__scroll .screen-intro,
   .app-shell__scroll .cx-panel,
   .app-shell__scroll .cx-empty {
-    animation: cx-rise calc(var(--dur-slow) * 1.6) var(--ease) both;
+    animation: cx-fade var(--dur-fast) var(--ease) both;
   }
-  .app-shell__scroll .cx-panel:nth-of-type(2) { animation-delay: calc(var(--dur-fast) * 0.6); }
-  .app-shell__scroll .cx-panel:nth-of-type(3) { animation-delay: calc(var(--dur-fast) * 1.2); }
-  .app-shell__scroll .cx-panel:nth-of-type(4) { animation-delay: calc(var(--dur-fast) * 1.8); }
-  .app-shell__scroll .cx-panel:nth-of-type(n+5) { animation-delay: calc(var(--dur-fast) * 2.4); }
-
-  /* Table rows arrive in a short wave (first 12; the rest with the last). */
-  .cx-table tbody tr { animation: cx-fade var(--dur-slow) var(--ease) both; }
-  .cx-table tbody tr:nth-child(2) { animation-delay: 25ms; }
-  .cx-table tbody tr:nth-child(3) { animation-delay: 50ms; }
-  .cx-table tbody tr:nth-child(4) { animation-delay: 75ms; }
-  .cx-table tbody tr:nth-child(5) { animation-delay: 100ms; }
-  .cx-table tbody tr:nth-child(6) { animation-delay: 125ms; }
-  .cx-table tbody tr:nth-child(7) { animation-delay: 150ms; }
-  .cx-table tbody tr:nth-child(8) { animation-delay: 175ms; }
-  .cx-table tbody tr:nth-child(9) { animation-delay: 200ms; }
-  .cx-table tbody tr:nth-child(10) { animation-delay: 225ms; }
-  .cx-table tbody tr:nth-child(11) { animation-delay: 250ms; }
-  .cx-table tbody tr:nth-child(n+12) { animation-delay: 275ms; }
 
   /* Charts draw themselves: donut ring sweeps, bars grow from their base. */
   .chart-donut__reveal {
     stroke-dasharray: var(--c);
-    animation: cx-sweep calc(var(--dur-slow) * 3) var(--ease) both;
+    animation: cx-sweep var(--dur-slow) var(--ease) both;
   }
   .chart-bars__fill {
     transform-origin: left center;
-    animation: cx-grow-x calc(var(--dur-slow) * 2) var(--ease) both;
-    animation-delay: calc(var(--i, 0) * 40ms);
+    animation: cx-grow-x var(--dur) var(--ease) both;
   }
   .s-div__bar-fill {
     transform-origin: center bottom;
-    animation: cx-grow-y calc(var(--dur-slow) * 2) var(--ease) both;
+    animation: cx-grow-y var(--dur) var(--ease) both;
   }
-  .s-div__bar-col:nth-child(2n) .s-div__bar-fill { animation-delay: 30ms; }
-  .s-div__bar-col:nth-child(3n) .s-div__bar-fill { animation-delay: 60ms; }
 
   /* Landing pillars rise as they scroll into view (scroll-driven, no JS).
      Browsers without view timelines simply show them. */
@@ -67,6 +47,6 @@
   @media (prefers-reduced-motion: reduce) {
     .s-import-pillar-card { animation: none; }
     .app-shell__scroll .screen-intro, .app-shell__scroll .cx-panel, .app-shell__scroll .cx-empty,
-    .cx-table tbody tr, .chart-donut__reveal, .chart-bars__fill, .s-div__bar-fill { animation: none; }
+    .chart-donut__reveal, .chart-bars__fill, .s-div__bar-fill { animation: none; }
   }
 }

@@ -6,7 +6,9 @@ import { importDate } from '../src/lib/journal.js';
 test('quote sources distinguish imports, cached, expired, failed and fresh values', () => {
   const now = 200000;
   expect(dataBasis([{}, { quoteQuality: 'fresh', quoteFetchedAt: now - 1 }, { quoteQuality: 'fresh', quoteFetchedAt: now - 180000 }, { quoteQuality: 'stale' }], now)).toEqual({ csv: 1, fresh: 1, cached: 1, stale: 1 });
-  expect(quoteState({ quoteQuality: 'fresh', quoteFetchedAt: now + 1 }, now)).toBe('cached');
+  // Small clock steps backwards are tolerated; a stamp further in the future is not trusted.
+  expect(quoteState({ quoteQuality: 'fresh', quoteFetchedAt: now + 1 }, now)).toBe('fresh');
+  expect(quoteState({ quoteQuality: 'fresh', quoteFetchedAt: now + 5001 }, now)).toBe('cached');
   expect(displayTime(null, 'de')).toBe('—');
   expect(displayTime(1e20, 'de')).toBe('—');
   expect(importDate('4.10.2026, 12:15:00')).toBe('2026-10-04');
