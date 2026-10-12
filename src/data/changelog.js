@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '80';
+export const APP_VERSION = '81';
 
 export const CHANGELOG = [
+  {
+    version: 'v81',
+    date: '2026-10-12',
+    changes: {
+      de: ['Deutlich schneller: Bereiche sind nach einem Wechsel in unter 0,3 s fertig statt bis zu 1 s – keine gestaffelten Einblendungen mehr, Tabellen erscheinen sofort', 'Alle Bereiche und Panels werden nach dem Start im Hintergrund vorgeladen, kein Ladeplatzhalter mehr beim ersten Öffnen', 'Ladebildschirm verschwindet nach 0,4 s statt 1,8 s', 'Zahlen springen schneller auf den neuen Wert; Simulationsergebnisse folgen dem Regler ohne Verzögerung'],
+      en: ['Much snappier: views are ready in under 0.3 s after a switch instead of up to 1 s – no staggered entrances, tables appear instantly', 'All views and panels are preloaded in the background after start, no loading placeholder on first open', 'Loading screen clears after 0.4 s instead of 1.8 s', 'Figures reach their new value faster; simulation results follow the slider without lag'],
+      zh: ['明显更快：切换页面后 0.3 秒内即可完成显示，此前最长 1 秒——取消逐个淡入效果，表格即时出现', '启动后在后台预加载所有页面与面板，首次打开不再显示加载占位', '加载画面 0.4 秒后消失，此前为 1.8 秒', '数字更快更新到新值；模拟结果随滑块即时变化'],
+    },
+  },
   {
     version: 'v80',
     date: '2026-10-11',

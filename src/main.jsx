@@ -16,16 +16,13 @@ createRoot(document.getElementById('app')).render(
   </StrictMode>
 );
 
-// Dismiss Apple initial loading splash screen with smooth scale & blur transition
-setTimeout(() => {
+// Dismiss the loading splash as soon as React has painted the first frame.
+requestAnimationFrame(() => {
   const splash = document.getElementById('cx-apple-splash');
-  if (splash) {
-    splash.style.opacity = '0';
-    splash.style.transform = 'scale(1.03)';
-    splash.style.filter = 'blur(10px)';
-    setTimeout(() => splash.remove(), 420);
-  }
-}, 120);
+  if (!splash) return;
+  splash.style.opacity = '0';
+  setTimeout(() => splash.remove(), 160);
+});
 
 // Installable PWA + offline shell (production builds only).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

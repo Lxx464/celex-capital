@@ -49,19 +49,59 @@ import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
-// Overlays load on first open and stay mounted afterwards (keeps exit motion).
-const SettingsPanel = lazy(() => import('./overlays/SettingsPanel'));
-const GuidePanel = lazy(() => import('./overlays/GuidePanel'));
-const FeedbackPanel = lazy(() => import('./overlays/FeedbackPanel'));
-const ShortcutsDialog = lazy(() => import('./overlays/ShortcutsDialog'));
-const CommandPaletteModal = lazy(() => import('./overlays/CommandPaletteModal'));
-const LegalModal = lazy(() => import('./overlays/LegalModal'));
-const ChangelogModal = lazy(() => import('./overlays/ChangelogModal'));
-const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
-const AllocationScreen = lazy(() => import('./screens/AllocationScreen'));
-const DividendsScreen = lazy(() => import('./screens/DividendsScreen'));
-const SimulationScreen = lazy(() => import('./screens/SimulationScreen'));
-const NewsScreen = lazy(() => import('./screens/NewsScreen'));
+// Screens and overlays are split out of the first bundle, then fetched while
+// the browser is idle right after start, so the first switch to any of
+// them is instant instead of showing a skeleton while the chunk loads.
+const LOADERS = {
+  SettingsPanel: () => import('./overlays/SettingsPanel'),
+  GuidePanel: () => import('./overlays/GuidePanel'),
+  FeedbackPanel: () => import('./overlays/FeedbackPanel'),
+  ShortcutsDialog: () => import('./overlays/ShortcutsDialog'),
+  CommandPaletteModal: () => import('./overlays/CommandPaletteModal'),
+  LegalModal: () => import('./overlays/LegalModal'),
+  ChangelogModal: () => import('./overlays/ChangelogModal'),
+  HistoryScreen: () => import('./screens/HistoryScreen'),
+  AllocationScreen: () => import('./screens/AllocationScreen'),
+  DividendsScreen: () => import('./screens/DividendsScreen'),
+  SimulationScreen: () => import('./screens/SimulationScreen'),
+  NewsScreen: () => import('./screens/NewsScreen'),
+};
+/** React.lazy suspends on its first render even when the chunk is already
+ *  in memory, and React then holds the fallback for its throttle window.
+ *  Once preloaded, render the module directly so the switch is instant. */
+const PRELOADED = [];
+function preloadable(load) {
+  let mod;
+  const Lazy = lazy(() => load().then(m => (mod = m)));
+  function Preloadable(props) {
+    // Pick once per mount: switching from Lazy to the resolved module on a
+    // later render would be a different component type and remount the
+    // screen (losing open forms and disclosures).
+    const [Comp] = useState(() => mod?.default || Lazy);
+    return <Comp {...props} />;
+  }
+  Preloadable.preload = () => load().then(m => { mod = m; }).catch(() => {});
+  PRELOADED.push(Preloadable);
+  return Preloadable;
+}
+const SettingsPanel = preloadable(LOADERS.SettingsPanel);
+const GuidePanel = preloadable(LOADERS.GuidePanel);
+const FeedbackPanel = preloadable(LOADERS.FeedbackPanel);
+const ShortcutsDialog = preloadable(LOADERS.ShortcutsDialog);
+const CommandPaletteModal = preloadable(LOADERS.CommandPaletteModal);
+const LegalModal = preloadable(LOADERS.LegalModal);
+const ChangelogModal = preloadable(LOADERS.ChangelogModal);
+const HistoryScreen = preloadable(LOADERS.HistoryScreen);
+const AllocationScreen = preloadable(LOADERS.AllocationScreen);
+const DividendsScreen = preloadable(LOADERS.DividendsScreen);
+const SimulationScreen = preloadable(LOADERS.SimulationScreen);
+const NewsScreen = preloadable(LOADERS.NewsScreen);
+
+function preloadChunks() {
+  const run = () => PRELOADED.forEach(c => c.preload());
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+  else setTimeout(run, 1200);
+}
 
 function LazyOverlay({ when, children }) {
   const [seen, setSeen] = useState(false);
@@ -90,6 +130,7 @@ function useBreakpointValue() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+  useEffect(preloadChunks, []);
   return bp;
 }
 

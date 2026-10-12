@@ -23,7 +23,7 @@ export const REDUCED_MOTION = typeof window !== 'undefined'
  * initial count-up (hero reveal). Driven by GSAP (power2.out = the cubic
  * ease-out this used before); honors prefers-reduced-motion.
  */
-export function useTween(value, duration = 480, { fromZero = false } = {}) {
+export function useTween(value, duration = 200, { fromZero = false } = {}) {
   const target = Number.isFinite(value) ? value : 0;
   const [shown, setShown] = useState(fromZero ? 0 : target);
   const proxy = useRef({ v: fromZero ? 0 : target });   // last rendered value

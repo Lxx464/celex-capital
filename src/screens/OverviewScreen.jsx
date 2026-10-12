@@ -1,4 +1,4 @@
-import { useMemo, useContext, useEffect } from 'react';
+import { useMemo, useContext } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
@@ -17,7 +17,6 @@ import { useTween, useChangeFlash, useRelativeTime, flashClass } from '../lib/mo
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
 
-let revealedKey = null;   // which portfolio the hero has already counted up for
 
 function greetingKey(hour) {
   if (hour < 5) return 'greet_night';
@@ -32,14 +31,9 @@ export default function OverviewScreen({ onNavigate }) {
   const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { holdings, metrics, status, syncedAt, isDemo, updatedTimestamp } = usePortfolio();
-  // The hero numeral counts up from zero the first time a portfolio
-  // appears (import or demo) and ticks on every later price update.
-  // Switching screens and back must not replay the count-up, so the
-  // reveal is remembered per portfolio for the life of the page.
-  const revealKey = isDemo ? 'demo' : (syncedAt || 'own');
-  const fromZero = revealedKey !== revealKey;
-  useEffect(() => { revealedKey = revealKey; }, [revealKey]);
-  const netWorth = useTween(metrics.totalValue, 720, { fromZero });
+  // The hero shows the real figure at once (no count-up from zero): the
+  // value is what the user came for, so it must not arrive late.
+  const netWorth = useTween(metrics.totalValue, 240);
   const netDir = useChangeFlash(metrics.totalValue);
   const ago = useRelativeTime(updatedTimestamp);
 
