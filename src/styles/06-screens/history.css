@@ -100,7 +100,7 @@
   /* Draw-in: the clip rect over the series opens left to right once
      per mount. Transform only, so it costs nothing on the line itself. */
   @keyframes chart-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .chart-wipe { transform-origin: 0 0; animation: chart-wipe 600ms var(--ease) both; }
+  .chart-wipe { transform-origin: 0 0; animation: chart-wipe var(--dur-slow) var(--ease) both; }
   @media (prefers-reduced-motion: reduce) { .chart-wipe { animation: none; } }
 
   .chart-crosshair {

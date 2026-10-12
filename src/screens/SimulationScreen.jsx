@@ -109,15 +109,15 @@ export default function SimulationScreen() {
         <div className="s-div__kpis">
           <div className="s-div__kpi">
             <span className="kpibar__label">{t(realTerms ? 'scenario_real_wealth' : 'sim_wealth')} · {t('scenario_' + selectedScenario)}</span>
-            <span className="kpibar__value" data-private><TweenNum value={finalWealth} render={fmt} duration={240} /></span>
+            <span className="kpibar__value" data-private><TweenNum value={finalWealth} render={fmt} duration={0} /></span>
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('sim_contributions')}</span>
-            <span className="kpibar__value" data-private><TweenNum value={finalContributions} render={fmt} duration={240} /></span>
+            <span className="kpibar__value" data-private><TweenNum value={finalContributions} render={fmt} duration={0} /></span>
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('sim_dividends')}</span>
-            <span className="kpibar__value" data-private><TweenNum value={finalDividends} render={fmt} duration={240} /></span>
+            <span className="kpibar__value" data-private><TweenNum value={finalDividends} render={fmt} duration={0} /></span>
           </div>
         </div>
       </section>

@@ -25,8 +25,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile }) 
     gsap.from('.s-import-hero__copy > *, .landing-preview', {
       opacity: 0,
       y: reduced ? 0 : 14,
-      duration: reduced ? 0 : 0.6,
-      stagger: reduced ? 0 : 0.07,
+      duration: reduced ? 0 : 0.24,
+      stagger: reduced ? 0 : 0.03,
       ease: 'power2.out',
       clearProps: 'all',
     });

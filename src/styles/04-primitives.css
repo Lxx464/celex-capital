@@ -250,11 +250,7 @@
   /* Reveal — sections of a freshly loaded screen fade in, staggered
      60ms apart. Opacity only: no translation, no scale. */
   @keyframes cx-reveal { from { opacity: 0; } to { opacity: 1; } }
-  .cx-reveal { animation: cx-reveal var(--dur-slow) var(--ease) both; }
-  .cx-reveal:nth-child(2) { animation-delay: 60ms; }
-  .cx-reveal:nth-child(3) { animation-delay: 120ms; }
-  .cx-reveal:nth-child(4) { animation-delay: 180ms; }
-  .cx-reveal:nth-child(5) { animation-delay: 240ms; }
+  .cx-reveal { animation: cx-reveal var(--dur-fast) var(--ease) both; }
   @media (prefers-reduced-motion: reduce) { .cx-reveal { animation: none; } }
 
   /* ── Apple-style Activity Spinner ──────────────────── */
