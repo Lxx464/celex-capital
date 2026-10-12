@@ -1,7 +1,15 @@
 export const LOCALES = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
+// A quote counts as fresh for 3 minutes. Clocks can step back a little
+// (NTP correction, throttled timers), so a fetch stamped up to 5 s "in the
+// future" is still fresh rather than flipping straight to cached.
+export const FRESH_MS = 180000;
+export const CLOCK_SKEW_MS = 5000;
+export function isFresh(fetchedAt, now = Date.now()) {
+  return Number.isFinite(fetchedAt) && now - fetchedAt < FRESH_MS && fetchedAt - now <= CLOCK_SKEW_MS;
+}
 export function quoteState(holding, now = Date.now()) {
   if (!holding.quoteQuality) return 'csv';
-  if (holding.quoteQuality === 'fresh' && (!Number.isFinite(holding.quoteFetchedAt) || now - holding.quoteFetchedAt >= 180000 || now < holding.quoteFetchedAt)) return 'cached';
+  if (holding.quoteQuality === 'fresh' && !isFresh(holding.quoteFetchedAt, now)) return 'cached';
   return ['fresh', 'cached', 'stale'].includes(holding.quoteQuality) ? holding.quoteQuality : 'csv';
 }
 export function dataBasis(holdings, now = Date.now()) {

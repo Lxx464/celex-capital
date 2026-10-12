@@ -1,4 +1,5 @@
 import { safe } from './utils';
+import { isFresh } from './displayData';
 
 /**
  * Pure portfolio maths. No React, no DOM, no network — so it can be
@@ -27,7 +28,7 @@ export function applyLivePrices(rawHoldings, livePrices) {
       fxRate: live.fxRate,
       livePct: live.pct,
       isLive: true,
-      quoteQuality: live.stale ? 'stale' : Number.isFinite(live.fetchedAt) && Date.now() >= live.fetchedAt && Date.now() - live.fetchedAt < 180000 ? 'fresh' : 'cached',
+      quoteQuality: live.stale ? 'stale' : isFresh(live.fetchedAt) ? 'fresh' : 'cached',
       quoteFetchedAt: live.fetchedAt || null,
       quoteMarketAt: live.marketAt || null,
     };
