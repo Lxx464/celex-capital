@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLang } from '../context/LangCtx';
 import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
@@ -6,6 +6,7 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { exportPortfolioCSV } from '../lib/csv';
 import { Download, RotateCcw } from 'lucide-react';
 import { Button, Switch } from '@heroui/react';
+import SlideMark from '../ui/SlideMark';
 
 function Group({ title, children, groupRef, focus }) {
   return (
@@ -29,6 +30,7 @@ function Row({ label, hint, children }) {
 }
 
 function Seg({ options, value, onChange }) {
+  const markId = useId();
   return (
     <div className="cx-seg">
       {options.map(([v, l]) => (
@@ -39,6 +41,7 @@ function Seg({ options, value, onChange }) {
           className={`cx-seg__btn${value === v ? ' cx-seg__btn--on' : ''}`}
           onClick={() => onChange(v)}
         >
+          {value === v && <SlideMark id={markId} />}
           {l}
         </button>
       ))}

@@ -135,6 +135,22 @@
   @media (max-width: 599px) { .cx-seg__btn { height: 30px; } }
   .cx-seg__btn--on { background: var(--bg-active); color: var(--ink-1); }
 
+  /* ── Slide mark (ui/SlideMark, Framer Motion layoutId) ─────────
+     The selected fill sits behind the label and slides between items.
+     Where a mark is present it replaces the item's own static fill, so
+     the old fill does not blink out while the mark travels. */
+  .cx-seg__btn, .chart-pill { position: relative; isolation: isolate; }
+  .cx-mark {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--bg-active);
+    pointer-events: none;
+  }
+  .cx-seg__btn--on:has(> .cx-mark), .chart-pill--on:has(> .cx-mark) { background: transparent; }
+  .chart-pill > .cx-mark { background: var(--bg-raised); }
+
   /* ── Tag / badge ──────────────────────────────────── */
   .cx-tag {
     display: inline-flex;

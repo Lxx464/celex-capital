@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { FileUp } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { TOAST } from './lib/fm';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
 import { PrivacyCtx } from './context/PrivacyCtx';
@@ -624,14 +626,16 @@ export default function App() {
                 </div>
               )}
 
-              {lockedToast && (
-                <div className="cx-toast cx-toast--warning">
-                  <span>{t('locked_toast_msg')}</span>
-                  <button className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { loadDemo(); setLockedToast(false); }}>
-                    {t('demo_load')}
-                  </button>
-                </div>
-              )}
+              <AnimatePresence>
+                {lockedToast && (
+                  <motion.div key="locked-toast" className="cx-toast cx-toast--warning" {...TOAST} initial={{ opacity: 0, y: -8 }} exit={{ opacity: 0, y: -8 }}>
+                    <span>{t('locked_toast_msg')}</span>
+                    <button className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { loadDemo(); setLockedToast(false); }}>
+                      {t('demo_load')}
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <LazyOverlay when={overlay === 'settings'}>
                 <SettingsPanel

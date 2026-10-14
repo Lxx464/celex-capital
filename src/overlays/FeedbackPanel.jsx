@@ -3,6 +3,7 @@ import { useState, useContext } from 'react';
 import { LangCtx } from '../context/LangCtx';
 import { X, MessageSquare, Check, Clipboard, Mail, Loader2 } from 'lucide-react';
 import { Switch } from '@heroui/react';
+import SlideMark from '../ui/SlideMark';
 
 const T = {
   de: {
@@ -206,6 +207,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                       onClick={() => setCategory(v)}
                       disabled={sending}
                     >
+                      {category === v && <SlideMark id="feedback-category" />}
                       {l}
                     </button>
                   ))}

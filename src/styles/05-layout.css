@@ -116,6 +116,20 @@
     background: var(--accent);
     border-radius: var(--r-full);
   }
+  /* With a slide mark (ui/SlideMark) the fill and the accent edge travel
+     to the newly selected screen instead of jumping. */
+  .navitem { isolation: isolate; }
+  .navitem--on:has(> .cx-mark) { background: transparent; }
+  .navitem--on:has(> .cx-mark)::before { content: none; }
+  .cx-mark--nav { border-radius: var(--r-md); }
+  .cx-mark--nav::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 6px; bottom: 6px;
+    width: 2px;
+    background: var(--accent);
+    border-radius: var(--r-full);
+  }
   .navitem:disabled { color: var(--ink-3); cursor: default; }
   .navitem__icon { display: flex; flex: none; width: 16px; }
   .navitem__key {
@@ -298,16 +312,11 @@
     box-shadow: var(--shadow-lg);
     font-size: var(--text-sm);
     color: var(--ink-1);
-    animation: slide-down 0.2s var(--ease);
+    /* enter/exit: Framer Motion (TOAST preset in lib/fm.js) */
   }
   .cx-toast--warning {
     border-color: var(--warning);
   }
-  @keyframes slide-down {
-    from { transform: translateY(-100%); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-
   /* ── Command Palette ───────────────────────────────── */
   .s-cmd {
     display: flex;
@@ -805,6 +814,18 @@
       color: var(--ink-3);
     }
     .mobilenav__item--on { color: var(--signal); }
+    /* Active tab: a short --signal line on the top edge that slides
+       between tabs (ui/SlideMark). */
+    .mobilenav__item { position: relative; }
+    .cx-mark--tab {
+      inset: 0 auto auto 50%;
+      width: var(--s-6);
+      height: 2px;
+      margin-left: calc(var(--s-6) / -2);
+      z-index: 0;
+      border-radius: 0 0 var(--r-sm) var(--r-sm);
+      background: var(--signal);
+    }
 
     /* One compact row: three cells, the delta tag drops under its
        value. Saves ~60px of chrome above the content on a phone. */

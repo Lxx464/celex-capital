@@ -5,6 +5,7 @@ import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../data/brokerGuides';
 import { ChevronRight, Copy, Check, UploadCloud } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
+import SlideMark from '../ui/SlideMark';
 
 // Brand tiles are rendered locally. An earlier version fetched favicons
 // from google.com/s2/favicons, which leaked the visitor's broker choice to
@@ -115,18 +116,21 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
               className={`cx-seg__btn cx-seg__btn--flex${tab==='de'?' cx-seg__btn--on':''}`}
               onClick={() => handleTabChange('de')}
             >
+              {tab === 'de' && <SlideMark id="guide-tab" />}
               {t('guide_tab_de')}
             </button>
             <button
               className={`cx-seg__btn cx-seg__btn--flex${tab==='us'?' cx-seg__btn--on':''}`}
               onClick={() => handleTabChange('us')}
             >
+              {tab === 'us' && <SlideMark id="guide-tab" />}
               {t('guide_tab_us')}
             </button>
             <button
               className={`cx-seg__btn cx-seg__btn--flex${tab==='intl'?' cx-seg__btn--on':''}`}
               onClick={() => handleTabChange('intl')}
             >
+              {tab === 'intl' && <SlideMark id="guide-tab" />}
               {t('guide_tab_intl')}
             </button>
           </div>

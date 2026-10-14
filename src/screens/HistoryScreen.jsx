@@ -15,6 +15,7 @@ import SavingsGoals from '../components/SavingsGoals';
 import { useEffect, useState } from 'react';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { Tabs as WorkspaceTabs } from 'radix-ui';
+import SlideMark from '../ui/SlideMark';
 
 /**
  * Portfolio and benchmark are plotted as percentage change from the start
@@ -36,7 +37,7 @@ export default function HistoryScreen() {
     <WorkspaceTabs.Content forceMount value="journal" hidden={view !== 'journal'} className="workspace-view">
     {mounted('journal') && <>
     <div className="workspace-toolbar"><div className="cx-seg workspace-source" aria-label={t('history_source')}>
-      {['recorded', 'estimated'].map(value => <button type="button" key={value} className={`cx-seg__btn${source === value ? ' cx-seg__btn--on' : ''}`} aria-pressed={source === value} onClick={() => setSource(value)}>{t('history_' + value)}</button>)}
+      {['recorded', 'estimated'].map(value => <button type="button" key={value} className={`cx-seg__btn${source === value ? ' cx-seg__btn--on' : ''}`} aria-pressed={source === value} onClick={() => setSource(value)}>{source === value && <SlideMark id="history-source" />}{t('history_' + value)}</button>)}
     </div></div>
     <PortfolioJournal />
     <section className="cx-panel s-history">

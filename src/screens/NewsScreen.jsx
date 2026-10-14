@@ -10,6 +10,7 @@ import DataState from '../components/DataState';
 import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SkeletonPanel from '../ui/Skeleton';
+import SlideMark from '../ui/SlideMark';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
@@ -180,10 +181,12 @@ export default function NewsScreen() {
           {tags.length > 0 && (
             <div className="cx-seg">
               <button className={`cx-seg__btn${!tag ? ' cx-seg__btn--on' : ''}`} onClick={() => setTag(null)}>
+                {!tag && <SlideMark id="news-tag" />}
                 {t('show_all')}
               </button>
               {tags.slice(0, 6).map(x => (
                 <button key={x} className={`cx-seg__btn${tag === x ? ' cx-seg__btn--on' : ''}`} onClick={() => setTag(x)}>
+                  {tag === x && <SlideMark id="news-tag" />}
                   {x}<span className="s-news__chip-count num">{tagCounts[x]}</span>
                 </button>
               ))}

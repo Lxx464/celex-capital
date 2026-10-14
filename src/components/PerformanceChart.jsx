@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useContext } from 'react';
+import { useState, useEffect, useMemo, useContext, useId } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd, isinToSymbol } from '../lib/market';
@@ -10,6 +10,7 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { dateEnd } from '../lib/journal';
 import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark } from '../lib/customBenchmark';
 import { SkeletonChart } from '../ui/Skeleton';
+import SlideMark from '../ui/SlideMark';
 
 // The one-year label is the only one that differs by language.
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
@@ -56,6 +57,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
+  const markId = useId();   // keeps each chart's sliding pill marks separate
   const { isPrivacyMode } = usePrivacy();
   const { isDemo, journal } = usePortfolio();
   const recorded = (source || (isDemo ? 'estimated' : 'recorded')) === 'recorded';
@@ -277,7 +279,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
         <div className="chart-header__right">
           <div className="chart-pills">
             {RANGES.map(([r,l]) => (
-              <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{rangeLabel(r, l, lang)}</button>
+              <button key={r} className={`chart-pill${range===r?' chart-pill--on':''}`} onClick={() => setRange(r)}>{range === r && <SlideMark id={`${markId}-range`} />}{rangeLabel(r, l, lang)}</button>
             ))}
           </div>
           <div className="chart-compare">
@@ -294,6 +296,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                   className={`chart-pill chart-pill--sm${((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id ? ' chart-pill--on' : ''}`}
                   onClick={() => setSelectedBenchmark(b.id)}
                 >
+                  {((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id && <SlideMark id={`${markId}-bench`} />}
                   {b.label}
                 </button>
               ))}

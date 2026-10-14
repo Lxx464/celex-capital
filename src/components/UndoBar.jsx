@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@heroui/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { TOAST } from '../lib/fm';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useLang } from '../context/LangCtx';
 import { clearUndo, undoChange, undoCount } from '../lib/undo';
@@ -16,9 +18,8 @@ export default function UndoBar() {
     window.addEventListener('celex-undo-change', sync);
     return () => { window.removeEventListener('celex-undo-change', sync); clearUndo(); };
   }, [scope]);
-  if (!count && !error) return null;
-  return <aside className="workspace-toolbar" aria-label={t('undo_title')}>
+  return <AnimatePresence>{(count > 0 || error) && <motion.aside key="undo" {...TOAST} className="workspace-toolbar" aria-label={t('undo_title')}>
     <Button variant="secondary" isDisabled={!count} onPress={() => { try { undoChange(scope); } catch { setError(true); } }}>{t('undo_title')}</Button>
     {(error || count > 0) && <span className="workspace-note" role="status">{error ? t('undo_error') : t('undo_ready', { count })}</span>}
-  </aside>;
+  </motion.aside>}</AnimatePresence>;
 }
