@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { SCREENS } from '../hooks/useRoute';
+import SlideMark from '../ui/SlideMark';
 
 const ICONS = {
   overview: LayoutDashboard,
@@ -74,6 +75,7 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
                 className={`navitem${screen === id ? ' navitem--on' : ''}${locked ? ' navitem--locked' : ''}`}
                 onClick={locked ? undefined : () => onNavigate(id)}
               >
+                {screen === id && <SlideMark id="nav-active" className="cx-mark--nav" />}
                 <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
                 <span className="navitem__label">{t(LABEL_KEY[id])}</span>
                 <span className="navitem__key">{i + 1}</span>

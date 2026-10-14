@@ -557,13 +557,8 @@
   }
   .faq-item--open .faq-chevron { transform: rotate(180deg); }
 
-  .faq-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--dur-slow) var(--ease);
-  }
-  .faq-item--open .faq-body { grid-template-rows: 1fr; }
-  .faq-body__inner { overflow: hidden; }
+  /* Height and fade are driven by Framer Motion (components/FAQSection). */
+  .faq-body { overflow: hidden; }
   .faq-item--open .faq-trigger { padding-bottom: var(--s-2); }
   .faq-answer {
     padding: var(--s-3) var(--panel-gutter) var(--s-4);
