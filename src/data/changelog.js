@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '82';
+export const APP_VERSION = '83';
 
 export const CHANGELOG = [
+  {
+    version: 'v83',
+    date: '2026-10-14',
+    changes: {
+      de: ['Framer Motion: die Auswahl in Umschaltern, Filtern, Diagramm-Zeiträumen und der Navigation gleitet jetzt zum neuen Eintrag', 'Positionen gleiten beim Sortieren und Filtern an ihren neuen Platz', 'Hinweise und die Rückgängig-Leiste blenden weich ein und aus; FAQ-Antworten klappen fließend auf'],
+      en: ['Framer Motion: the selection in toggles, filters, chart periods and navigation now slides to the new item', 'Positions glide to their new place when sorting and filtering', 'Notices and the undo bar fade in and out smoothly; FAQ answers expand fluidly'],
+      zh: ['Framer Motion：切换按钮、筛选、图表时间段与导航中的选中标记会平滑滑动到新选项', '排序与筛选时，持仓会平滑移动到新位置', '提示与撤销栏平滑淡入淡出；常见问题答案流畅展开'],
+    },
+  },
   {
     version: 'v82',
     date: '2026-10-14',

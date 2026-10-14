@@ -1,6 +1,8 @@
 import { useState, useId } from 'react';
 import { useLang } from '../context/LangCtx';
 import { ChevronDown } from 'lucide-react';
+import { motion } from 'motion/react';
+import { SNAP } from '../lib/fm';
 
 function FAQItem({ question, answer, index }) {
   const [open, setOpen] = useState(false);
@@ -23,16 +25,18 @@ function FAQItem({ question, answer, index }) {
           <ChevronDown className="faq-chevron" size={16} strokeWidth={2.5} />
         </button>
       </h3>
-      <div
+      <motion.div
         id={panelId}
         role="region"
         aria-labelledby={triggerId}
         className="faq-body"
+        initial={false}
+        animate={open ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+        transition={SNAP}
+        inert={!open}
       >
-        <div className="faq-body__inner">
-          <p className="faq-answer">{answer}</p>
-        </div>
-      </div>
+        <p className="faq-answer">{answer}</p>
+      </motion.div>
     </div>
   );
 }

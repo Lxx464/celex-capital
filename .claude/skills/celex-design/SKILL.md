@@ -232,7 +232,14 @@ colour step. Motion must never make the user wait: a view enters with one
 `--dur-fast` fade (`src/styles/10-motion.css`), no staggered delays, tables
 appear instantly, chart draw-ins ≤ `--dur-slow`, number tweens ≤ 240ms.
 Screens and overlays are preloaded on idle so switching never shows a
-fallback. Scroll-driven reveals (section seams, landing pillars, footer)
+fallback. State changes inside a view use **Framer Motion** (`motion/react`,
+presets in `src/lib/fm.js`: `SNAP` = spring, bounce 0, 240ms; `FADE`;
+`TOAST`): the selected fill of segmented controls, chip rows, chart pills
+and both navs is a `ui/SlideMark` that slides between items via a shared
+`layoutId`; position rows/cards glide to their new place on sort/filter
+(`layout="position"`); toasts and notices enter/exit through
+`AnimatePresence`; the FAQ accordion animates height. `MotionConfig
+reducedMotion="user"` (main.jsx) honours reduced motion. Scroll-driven reveals (section seams, landing pillars, footer)
 are fine because they never block content. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
 opacity pulse) or the 2px `.cx-progress` line — never a bare spinner or a
 sentence. Crashes use the empty-state pattern (`components/ErrorBoundary`). No lift, no scale, no spring. `prefers-reduced-motion` reduces
@@ -284,6 +291,7 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **Radix UI** (`radix-ui`) | Headless primitives; `ui/Overlay` (Drawer, Dialog) and the guide panel accordion | Style with `cx-*` classes or Tailwind token utilities |
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
+| **Framer Motion** (`motion` package, `motion/react`) | UI state changes: sliding selection marks (`ui/SlideMark`), list reorder, toast enter/exit, accordion height | Presets in `src/lib/fm.js` (no overshoot, ≤ 240ms); `MotionConfig reducedMotion="user"` |
 | **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum`, the start-page intro, the footer reveal and the globe's pointer lean | Defaults 160ms / power2.out; reduced motion → instant |
 | **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy, exchanges marked; open ones as `--signal` spikes) on the start page, `ui/MarketTerrain` (lazy, paused off-screen) behind the footer wordmark | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
 
@@ -294,6 +302,8 @@ Rules
   §9 forbids any third-party host.
 - `bg-muted` from shadcn resolves to HeroUI's `--muted` (a text colour):
   replace it with `bg-secondary`.
+- Framer Motion and GSAP never animate the same element; Framer Motion owns
+  UI state changes, GSAP owns tweens of numbers, intros and canvas scenes.
 - Only import a library where it is used; nothing loads globally except the
   CSS and the PrimeReact provider.
 
