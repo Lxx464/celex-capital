@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '81';
+export const APP_VERSION = '82';
 
 export const CHANGELOG = [
+  {
+    version: 'v82',
+    date: '2026-10-14',
+    changes: {
+      de: ['Startseite: Abschnitte werden jetzt durch eine Achsen-Naht getrennt – Nummer und Name links, ein Maßstab mit Tick-Marken, der sich beim Scrollen aufzeichnet, und ein Zähler „01 / 05“ rechts', 'Doppelte Abschnittslabels entfernt; Abstände zwischen den Abschnitten vereinheitlicht'],
+      en: ['Start page: sections are now divided by an axis seam – index and name on the left, a tick ruler that draws itself as you scroll, and a “01 / 05” counter on the right', 'Duplicate section labels removed; spacing between sections made consistent'],
+      zh: ['首页：各区块之间改用坐标轴式分隔——左侧为编号与名称，中间是随滚动绘制的刻度尺，右侧显示“01 / 05”计数', '移除重复的区块标签；统一区块间距'],
+    },
+  },
   {
     version: 'v81',
     date: '2026-10-12',

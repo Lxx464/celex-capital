@@ -89,8 +89,7 @@
   .landing-preview__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 16px 20px; }
   .landing-preview__bottom > span { font-size: 11px; color: var(--ink-3); }
 
-  .landing-intro { padding: 64px 0 32px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: end; }
-  .landing-intro .landing-label { grid-column: 1 / -1; margin-bottom: 16px; }
+  .landing-intro { padding: 0 0 32px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: end; }
   .landing-intro h2 { font: 400 clamp(30px, 3.3vw, 46px)/1.1 var(--font-display); letter-spacing: -0.02em; max-width: 16ch; }
   .landing-intro p { color: var(--ink-2); font-size: 14px; line-height: 1.7; max-width: 44ch; }
   .s-import-dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; row-gap: 16px; padding: 32px; max-width: none; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-panel); }
@@ -100,7 +99,7 @@
   .s-import__actions { justify-content: flex-start; }
   .s-import__error, .s-import__note { grid-column: 1 / -1; margin: 0; }
   .s-import__note { text-align: left; }
-  .s-import-pillars-section { margin: 0; padding: 64px 0 0; }
+  .s-import-pillars-section { margin: 0; padding: 0; }
   .s-import-pillars-section__header { align-items: flex-start; text-align: left; margin-bottom: 8px; }
   .s-import-pillars-section__title { font-size: var(--text-display); }
   .s-import-pillars { gap: 0; border-block: 1px solid var(--line); }
@@ -119,9 +118,11 @@
   .s-import-pillar-card__title { font-size: var(--text-h1); }
   .s-import-pillar-card__spec { border: 0; padding: 16px 0 0; border-top: 1px dashed var(--line-hard); border-radius: 0; background: none; }
   .s-import-pillar-card__pill { font-size: var(--text-micro); padding: var(--s-1) var(--s-3); }
-  .s-import__features { padding: 28px 0; }
-  .s-import .faq-section { padding-top: 24px; }
-  .s-import .faq-header { font-family: var(--font-mono); }
+  .s-import__features { padding: 0 0 var(--s-6); }
+  .s-import .faq-section { padding-top: 0; }
+  /* The section seam above already names this block; keep the h2 for
+     screen readers only. */
+  .s-import .faq-header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .s-import .faq-trigger { min-height: 60px; }
   .s-import button:focus-visible, .s-import input:focus-visible, .s-import__zone:focus-visible, .s-import-dock:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 
@@ -165,9 +166,58 @@
     .landing-intro h2 { font-size: var(--text-display); }
     .s-import-dock { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
     .s-import-dock__header { grid-row: auto; }
-    .s-import-pillars-section { padding-top: 40px; }
+    .s-import-pillars-section { padding-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .s-import *, .s-import *::before, .s-import *::after { animation: none; transition: none; scroll-behavior: auto; }
+  }
+
+  /* ── Section seam (ui/SectionSeam) ─────────────────────────────
+     Start-page sections are divided like a chart axis rather than by a
+     plain rule: ring-dot index + mono label, a tick ruler (SVG mask in
+     --line-hard, no gradient) and a running count. The ruler draws in
+     from the left as it scrolls into view. */
+  .cx-seam {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-16) 0 var(--s-6);
+    font: var(--fw-medium) var(--text-label) / 1 var(--font-mono);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .cx-seam__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--ink-2);
+    border-radius: var(--r-pill);
+  }
+  .cx-seam__index { color: var(--ink-1); letter-spacing: var(--ls-mono); }
+  .cx-seam__label { white-space: nowrap; }
+  .cx-seam__rule {
+    flex: 1 1 auto;
+    min-width: var(--s-8);
+    height: 12px;
+    background-color: var(--line-hard);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12'%3E%3Crect x='0' y='11' width='64' height='1'/%3E%3Crect x='0' y='0' width='1' height='12'/%3E%3Crect x='32' y='5' width='1' height='7'/%3E%3Crect x='8' y='8' width='1' height='4'/%3E%3Crect x='16' y='8' width='1' height='4'/%3E%3Crect x='24' y='8' width='1' height='4'/%3E%3Crect x='40' y='8' width='1' height='4'/%3E%3Crect x='48' y='8' width='1' height='4'/%3E%3Crect x='56' y='8' width='1' height='4'/%3E%3C/svg%3E") left bottom / 64px 12px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12'%3E%3Crect x='0' y='11' width='64' height='1'/%3E%3Crect x='0' y='0' width='1' height='12'/%3E%3Crect x='32' y='5' width='1' height='7'/%3E%3Crect x='8' y='8' width='1' height='4'/%3E%3Crect x='16' y='8' width='1' height='4'/%3E%3Crect x='24' y='8' width='1' height='4'/%3E%3Crect x='40' y='8' width='1' height='4'/%3E%3Crect x='48' y='8' width='1' height='4'/%3E%3Crect x='56' y='8' width='1' height='4'/%3E%3C/svg%3E") left bottom / 64px 12px repeat-x;
+    transform-origin: left center;
+  }
+  .cx-seam__count { color: var(--ink-3); letter-spacing: var(--ls-mono); white-space: nowrap; }
+  /* The dot fills once its section is reached — the DS "active index". */
+  @supports (animation-timeline: view()) {
+    @keyframes cx-seam-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes cx-seam-dot { to { background: var(--ink-1); border-color: var(--ink-1); } }
+    .cx-seam__rule { animation: cx-seam-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .cx-seam__dot { animation: cx-seam-dot linear both; animation-timeline: view(); animation-range: entry 60% cover 35%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cx-seam__rule, .cx-seam__dot { animation: none; }
+  }
+  @media (max-width: 599px) {
+    .cx-seam { padding-top: var(--s-12); gap: var(--s-2); }
+    .cx-seam__count { display: none; }
   }
 }
