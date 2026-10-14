@@ -16,6 +16,9 @@ import Pagination from '../components/Pagination';
 import EmptyState from '../ui/EmptyState';
 import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import SlideMark from '../ui/SlideMark';
+import { motion } from 'motion/react';
+import { SNAP } from '../lib/fm';
 
 const isTyping = el =>
   !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
@@ -224,6 +227,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           className={`cx-seg__btn${filterChip === v ? ' cx-seg__btn--on' : ''}`}
           onClick={() => { setFilterChip(v); setCursor(-1); }}
         >
+          {filterChip === v && <SlideMark id="positions-filter" />}
           {Icon && <Icon size={12} strokeWidth={1.9} aria-hidden="true" />}
           {l}
         </button>
@@ -254,13 +258,15 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           {rows.map(h => {
             const id = h.isin || h.name;
             return (
-              <HoldingCard
-                key={id}
-                h={h}
-                totalValue={metrics.totalValue}
-                isExpanded={expanded === id}
-                onToggle={() => setExpanded(expanded === id ? null : id)}
-              />
+              // Cards glide to their new place when sorting or filtering.
+              <motion.div key={id} layout="position" transition={SNAP}>
+                <HoldingCard
+                  h={h}
+                  totalValue={metrics.totalValue}
+                  isExpanded={expanded === id}
+                  onToggle={() => setExpanded(expanded === id ? null : id)}
+                />
+              </motion.div>
             );
           })}
         </div>
@@ -306,7 +312,9 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
               const flash = flashClass(updatedKeys.get(id));
               const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
               return (
-                <tr
+                <motion.tr
+                  layout="position"
+                  transition={SNAP}
                   key={id}
                   className={`${selected === id ? 'is-selected' : ''}${cursor === i ? ' is-selected is-cursor' : ''}`}
                   onClick={() => setSelected(selected === id ? null : id)}
@@ -330,7 +338,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
                     {h.isLive ? signedPct(h.livePct) : '—'}
                   </td>
-                </tr>
+                </motion.tr>
               );
             })}
           </tbody>
