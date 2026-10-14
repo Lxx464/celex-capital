@@ -35,5 +35,9 @@ const rows = [
   ['tax_export', 'Als CSV exportieren', 'Export as CSV', '导出为CSV'],
   ['tax_empty', 'Noch keine Auszahlungen erfasst', 'No payouts recorded yet', '尚无派息记录'],
   ['tax_empty_hint', 'Importiere Buchungen mit Dividenden oder trage Auszahlungen im Journal ein.', 'Import transactions with dividends or add payouts in the journal.', '导入含股息的交易，或在日志中录入派息。'],
+  ['seam_start', 'Loslegen', 'Get started', '开始使用'],
+  ['seam_principles', 'Grundprinzipien', 'Principles', '核心原则'],
+  ['seam_glance', 'Auf einen Blick', 'At a glance', '一览'],
+  ['seam_faq', 'Fragen', 'Questions', '常见问题'],
 ];
 export const NAVIGATION_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));

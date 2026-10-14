@@ -151,6 +151,12 @@ surface it actually sits on, not just `--bg-void`.
   section fills the dot with `--ink-1`.
 - **Dividers:** 1px solid `--line` between rows; 1px dashed `--line-hard`
   between groups; never a double line, never a shadow as separator.
+- **Section seam** (`ui/SectionSeam`, start page): page-level sections are
+  divided like a chart axis — ring-dot + `01` index + mono label left, a tick
+  ruler across (SVG mask in `--line-hard`, major tick every 64px, minor every
+  8px), running count `01 / 05` right. The ruler draws in on scroll, the dot
+  fills when reached. The seam *is* the section eyebrow: do not repeat the
+  index or label inside the section.
 - **Grid strips** (logo walls, KPI tiles): every cell has a full 1px border,
   cells share edges (collapse), no gap.
 - Density: `<html data-density="comfortable|compact">` switches exactly
@@ -166,8 +172,8 @@ surface it actually sits on, not just `--bg-void`.
 - Secondary: transparent, 1px `--line-hard` border, `--ink-1`, pill.
 - Ghost: transparent, `--ink-2`, pill; hover → `--bg-hover`.
 - Danger: `--down-soft` fill, `--down` ink, 1px `--down` at 30%.
-- No press scale, no lift. Hover is a background step; focus is a 2px
-  `--signal` ring at `--r-pill`.
+- Press: `scale(0.98)` on `:active` as tactile confirmation; no lift. Hover
+  is a background step; focus is a 2px `--signal` ring at `--r-pill`.
 
 **Nav** (sidebar): mono uppercase 11px, `--ink-2`; active → `--ink-1`,
 `--bg-active`, 2px left edge in `--accent`.
@@ -222,10 +228,12 @@ green/red appear only in deltas and direction tags.
 `--dur-fast` 90ms · `--dur` 160ms · `--dur-slow` 240ms ·
 `--ease: cubic-bezier(0.2, 0, 0.2, 1)`.
 Motion only where it carries information (state change, reveal). Hover =
-colour step. Nothing just appears: `src/styles/10-motion.css` gives every
-screen, panel, table row and chart one entry on mount (rise, fade, sweep,
-grow; staggered, transform/opacity only); footer and landing reveal on
-scroll. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
+colour step. Motion must never make the user wait: a view enters with one
+`--dur-fast` fade (`src/styles/10-motion.css`), no staggered delays, tables
+appear instantly, chart draw-ins ≤ `--dur-slow`, number tweens ≤ 240ms.
+Screens and overlays are preloaded on idle so switching never shows a
+fallback. Scroll-driven reveals (section seams, landing pillars, footer)
+are fine because they never block content. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
 opacity pulse) or the 2px `.cx-progress` line — never a bare spinner or a
 sentence. Crashes use the empty-state pattern (`components/ErrorBoundary`). No lift, no scale, no spring. `prefers-reduced-motion` reduces
 everything to opacity. Exception: the live dot pulse (2s, opacity only).
@@ -291,4 +299,5 @@ Rules
 
 ---
 Act as an expert designer. Output HTML/CSS or React using these tokens and
-patterns exactly. When a value is missing here, read `src/styles/02-tokens.css`.
+patterns exactly. The owner allows adapting this system when a change needs
+it: change the tokens/code and this document together, never one alone. When a value is missing here, read `src/styles/02-tokens.css`.
