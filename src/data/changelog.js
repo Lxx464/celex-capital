@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '90';
+export const APP_VERSION = '91';
 
 export const CHANGELOG = [
+  {
+    version: 'v91',
+    date: '2026-10-22',
+    changes: {
+      de: ['Startseite spricht gezielt Anleger mit mehreren Depots an: „Für alle mit mehr als einem Depot“ und „Sparplan in der einen App, Aktien in der anderen?“'],
+      en: ['Start page now speaks directly to investors with several brokers: “For anyone with more than one broker” and “Savings plan in one app, stocks in another?”'],
+      zh: ['首页直接面向拥有多个证券账户的投资者：“适合拥有多个证券账户的您”与“定投在一个应用，个股在另一个？”'],
+    },
+  },
   {
     version: 'v90',
     date: '2026-10-22',
