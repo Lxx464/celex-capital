@@ -82,6 +82,16 @@ for hero and slides). For every marketing surface:
   brokers, so the hero does not).
 - Prefer label/value rows and chips over paragraphs.
 
+## Copy rule — the investor is the hero
+
+Celex is the bridge, not the hero. Describe what the investor gets, not what
+the product has:
+- Not "Echtzeit-Kurse via Yahoo Finance" but "Kurse aktualisieren sich selbst,
+  kein Abtippen".
+- Not "Bereit für dein persönliches Terminal?" but "In zwei Minuten weißt du,
+  was du hast."
+- Test every line: is it about Celex, or about the investor winning?
+
 ## Assets in this repo
 
 - Start page hero copy: `landing_*` keys in `src/data/translations.js`.
