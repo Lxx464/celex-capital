@@ -144,8 +144,8 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
           className="guide-body"
         >
           {brokers.map(b => {
-            const steps = lang === 'en' ? b.en : b.de;
-            const note = lang === 'en' ? b.noteEN : b.noteDE;
+            const steps = lang === 'en' ? b.en : lang === 'zh' ? b.zh : b.de;
+            const note = lang === 'en' ? b.noteEN : lang === 'zh' ? b.noteZH : b.noteDE;
             return (
               <Accordion.Item
                 key={b.id}
