@@ -118,6 +118,32 @@ situation in the first line:
 - Mirror question: "Sparplan in der einen App, Aktien in der anderen?"
 - Day traders and bank-sync seekers are not addressed — that is fine.
 
+## Buying psychology — which triggers Celex uses, and how
+
+Six common triggers, checked against the rule "only say it if it is true".
+Celex is free, sells nothing and collects no usage data, so several of
+them do not apply.
+
+| Trigger | Use? | Honest Celex version |
+|---|---|---|
+| Halo effect (great free content = great product) | Yes | Publish the broker CSV export guides (29 brokers in `src/data/brokerGuides.js`) as standalone posts: "So exportierst du dein Depot bei Trade Republic". Useful even without Celex. |
+| Mere exposure (seen often = trusted) | Yes | Fixed posting rhythm, see plan below. |
+| Loss aversion | Yes, carefully | Frame what investors already lose, never fake urgency: "Weißt du, wie viel deine Depots zusammen an Gebühren kosten?" (Fee analysis exists in the app). No "nur heute", no countdowns. |
+| Anchoring | Only with sourced numbers | Compare to the investor's own effort ("statt jeden Sonntag drei Apps und eine Tabelle"), not to invented competitor prices. Name a competitor price only with a dated source. |
+| Social proof | Not yet | No user counts exist (no tracking) and none may be invented. Collect real quotes with permission (Reddit, feedback form) and label them as such. |
+| Scarcity | No | Celex is unlimited and free; "only 2 spots left" would be false. |
+
+### Posting plan (mere exposure + halo)
+
+Three posts a week, same visual system as `docs/marketing/carousel/`:
+- Monday — broker export guide (one broker per week, from `brokerGuides.js`).
+- Wednesday — one investor problem as a mirror question, one answer
+  ("Sparplan in der einen App, Aktien in der anderen?").
+- Saturday — one Celex screen, one benefit, demo link.
+
+Track only what platforms show anyway (views, saves, shares); no tracking
+in the app.
+
 ## Assets in this repo
 
 - Start page hero copy: `landing_*` keys in `src/data/translations.js`.
