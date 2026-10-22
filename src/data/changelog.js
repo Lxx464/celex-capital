@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '84';
+export const APP_VERSION = '85';
 
 export const CHANGELOG = [
+  {
+    version: 'v85',
+    date: '2026-10-22',
+    changes: {
+      de: ['Suchmaschinen- und Vorschautexte nennen jetzt korrekt 20+ unterstützte Broker statt 30+'],
+      en: ['Search and link-preview descriptions now correctly state 20+ supported brokers instead of 30+'],
+      zh: ['搜索与链接预览描述现已更正为支持 20+ 家券商（原为 30+）'],
+    },
+  },
   {
     version: 'v84',
     date: '2026-10-22',
