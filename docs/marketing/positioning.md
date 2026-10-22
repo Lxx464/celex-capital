@@ -53,7 +53,7 @@ Core promise:
 - EN: **Every account. One screen.** No sign-up, your import stays in the browser.
 
 Proof points, in order of importance:
-1. CSV import from 20+ brokers (zero, Scalable, Trade Republic, Smartbroker+,
+1. CSV import from 20+ brokers (zero, Scalable, Smartbroker+,
    Flatex, DKB, ING, IBKR, …).
 2. No account, free, holdings processed only in the browser.
 3. Live prices, dividends calendar, allocation by sector and region,
@@ -126,7 +126,7 @@ them do not apply.
 
 | Trigger | Use? | Honest Celex version |
 |---|---|---|
-| Halo effect (great free content = great product) | Yes | Publish the broker CSV export guides (29 brokers in `src/data/brokerGuides.js`) as standalone posts: "So exportierst du dein Depot bei Trade Republic". Useful even without Celex. |
+| Halo effect (great free content = great product) | Yes | Publish the broker CSV export guides (29 brokers in `src/data/brokerGuides.js`) as standalone posts, one broker per post. Useful even without Celex. **Verify each guide against the broker's current app before posting** — the Trade Republic guide was wrong (no positions export exists; its transaction export is not supported yet). |
 | Mere exposure (seen often = trusted) | Yes | Fixed posting rhythm, see plan below. |
 | Loss aversion | Yes, carefully | Frame what investors already lose, never fake urgency: "Weißt du, wie viel deine Depots zusammen an Gebühren kosten?" (Fee analysis exists in the app). No "nur heute", no countdowns. |
 | Anchoring | Only with sourced numbers | Compare to the investor's own effort ("statt jeden Sonntag drei Apps und eine Tabelle"), not to invented competitor prices. Name a competitor price only with a dated source. |
