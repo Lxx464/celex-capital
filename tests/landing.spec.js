@@ -52,9 +52,9 @@ test('spatial view fails gracefully without WebGL and chart remains usable', asy
 });
 
 for (const [lang, heading, sample] of [
-  ['de', 'Dein Portfolio. Eine neue Perspektive.', 'Beispieldaten'],
-  ['en', 'Your portfolio. A new perspective.', 'Sample data'],
-  ['zh', '您的投资组合。 全新的视角。', '示例数据'],
+  ['de', 'Alle Depots. Ein Bildschirm.', 'Beispieldaten'],
+  ['en', 'Every account. One screen.', 'Sample data'],
+  ['zh', '所有证券账户。 一屏尽览。', '示例数据'],
 ]) {
   test(`mobile landing is localized and usable with reduced motion: ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
