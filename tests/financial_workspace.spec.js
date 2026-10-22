@@ -217,6 +217,8 @@ test('periods, position searches and footer expansion are remembered', async ({ 
   await page.goto('/demo/verlauf');
   await page.getByRole('button', { name: '1Y', exact: true }).click();
   await page.locator('.cx-footer__resources > summary').click();
+  // <details> fires `toggle` asynchronously; wait until Footer has persisted it before reloading.
+  await page.waitForFunction(() => Object.keys(localStorage).some(k => k.endsWith('demo:footer.resources') && localStorage.getItem(k) === 'true'));
   await page.reload();
   await expect(page.getByRole('button', { name: '1Y', exact: true })).toHaveClass(/chart-pill--on/);
   await expect(page.locator('.cx-footer__resources')).toHaveAttribute('open', '');
