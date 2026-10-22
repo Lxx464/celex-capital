@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '87';
+export const APP_VERSION = '88';
 
 export const CHANGELOG = [
+  {
+    version: 'v88',
+    date: '2026-10-22',
+    changes: {
+      de: ['Startseite: Kursaktualisierung als „Automatisch jede Minute“ beschrieben statt „in Echtzeit“', 'FAQ korrigiert: Kurse kommen über einen eigenen Proxy von Yahoo Finance, nur Ticker und ISINs werden übertragen; das Intervall ist einstellbar'],
+      en: ['Start page: price updates described as “Automatic, every minute” instead of “real-time”', 'FAQ corrected: prices come from Yahoo Finance through our own proxy, only tickers and ISINs are sent; the interval is adjustable'],
+      zh: ['首页：行情更新改为“每分钟自动更新”，不再称“实时”', '更正常见问题：行情经自有代理从 Yahoo Finance 获取，仅传输股票代码和 ISIN；更新间隔可调整'],
+    },
+  },
   {
     version: 'v87',
     date: '2026-10-22',
