@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '93';
+export const APP_VERSION = '94';
 
 export const CHANGELOG = [
+  {
+    version: 'v94',
+    date: '2026-10-22',
+    changes: {
+      de: ['Broker-Anleitungen ehrlicher: Für Broker ohne Positions-Export (u. a. Scalable, Robinhood, Trading 212, Revolut) führt die Anleitung jetzt über die CSV-Vorlage; nicht geprüfte Wege sind gekennzeichnet', 'Interactive Brokers: Flex-Query-Dateien werden jetzt korrekt gelesen (Kurs, Wert und Kaufkurs fehlten bisher)', 'CSV-Spalten in der Anleitung als übersichtliche Liste, Buttons „Vorlage kopieren“ und „CSV importieren“ neu gestaltet', 'Keine „20+ Broker“-Angabe mehr; stattdessen: Exporte vieler Broker, jeder andere über die Vorlage'],
+      en: ['More honest broker guides: for brokers without a positions export (incl. Scalable, Robinhood, Trading 212, Revolut) the guide now uses the CSV template; unverified steps are labelled', 'Interactive Brokers: Flex Query files are now read correctly (price, value and buy price were missing)', 'CSV columns in the guide shown as a clear list; “Copy template” and “Import CSV” buttons redesigned', 'No more “20+ brokers” claim; instead: exports from many brokers, any other via the template'],
+      zh: ['券商指南更如实：对不提供持仓导出的券商（如 Scalable、Robinhood、Trading 212、Revolut），指南改为使用 CSV 模板；未经核实的步骤已标注', 'Interactive Brokers：现可正确读取 Flex Query 文件（此前缺少价格、市值与买入价）', '指南中的 CSV 列以清晰列表显示，“复制模板”与“导入 CSV”按钮重新设计', '不再宣称“20+ 家券商”，改为：可读取多家券商导出，其他券商使用模板'],
+    },
+  },
   {
     version: 'v93',
     date: '2026-10-22',

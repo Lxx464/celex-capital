@@ -157,6 +157,13 @@ function parseRows(text) {
   const isFutu = (headers.includes('Holding Shares') && headers.includes('Cost Price')) ||
     (headers.includes('Avg Cost') && headers.includes('Mkt Value'));
   const isLightyear = headers.includes('Instrument') && headers.includes('Average price') && headers.includes('Current price');
+  // IBKR Flex Query (Open Positions section): plain CSV whose headers are either the
+  // display names ("Mark Price") or the field names ("MarkPrice"), depending on the query.
+  const flexCol = re => headers.find(h => re.test(h.replace(/\s+/g, '')));
+  const flex = { sym: flexCol(/^symbol$/i), desc: flexCol(/^description$/i), qty: flexCol(/^quantity$/i),
+    price: flexCol(/^markprice$/i), value: flexCol(/^(markvalue|positionvalue)$/i),
+    buyPrice: flexCol(/^(costprice|costbasisprice)$/i), buyCost: flexCol(/^(costbasis|costbasismoney)$/i) };
+  const isIBKRFlex = Boolean(flex.sym && flex.qty && flex.price && (flex.buyPrice || flex.buyCost));
 
   return lines.slice(1).map(line => {
     if (!line.trim()) return null;
@@ -164,6 +171,17 @@ function parseRows(text) {
     const r = {};
     headers.forEach((h, i) => { r[h] = cells[i] ?? ''; });
 
+    if (isIBKRFlex) {
+      const sym = r[flex.sym];
+      if (!sym || sym === flex.sym || sym === 'Total') return null;
+      const qty = parseDE(r[flex.qty]), price = parseDE(r[flex.price]);
+      const value = flex.value ? parseDE(r[flex.value]) : qty * price;
+      const buyPrice = flex.buyPrice ? parseDE(r[flex.buyPrice]) : 0;
+      const buyCost = flex.buyCost ? parseDE(r[flex.buyCost]) : qty * buyPrice;
+      return { name: (flex.desc && r[flex.desc]) || sym, isin: '', wkn: sym, type: 'Asset',
+        qty, buyPrice: buyPrice || (qty ? buyCost / qty : 0), buyCost, price, priceDate: '', value,
+        gainEur: value - buyCost, gainPct: buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0 };
+    }
     if (isZero) {
       if (!r['Name']) return null;
       return { name:r['Name'], isin:r['ISIN'], wkn:r['WKN'], type:r['Art'],

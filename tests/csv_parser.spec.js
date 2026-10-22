@@ -66,3 +66,18 @@ Apple Inc.;US0378331005;865985;10;150,00;1500,00;175,50;1755,00`;
     expect(result[0].buyCost).toBe(1500.00);
   });
 });
+
+test.describe('CSV Parser - IBKR Flex Query', () => {
+  for (const [label, header] of [
+    ['display names', '"Symbol","Description","Quantity","Mark Price","Mark Value","Cost Price","Cost Basis"'],
+    ['field names', '"Symbol","Description","Quantity","MarkPrice","PositionValue","CostBasisPrice","CostBasisMoney"'],
+  ]) {
+    test(`reads open positions with ${label}`, () => {
+      const result = parsePortfolioCSV(`${header}\n"AAPL","APPLE INC","3","230.1","690.3","150","450"\n${header}\n"MSFT","MICROSOFT CORP","2","420","840","300","600"`);
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({ name: 'APPLE INC', wkn: 'AAPL', qty: 3, price: 230.1, value: 690.3, buyPrice: 150, buyCost: 450 });
+      expect(result[0].gainEur).toBeCloseTo(240.3);
+      expect(result[1]).toMatchObject({ wkn: 'MSFT', qty: 2, price: 420 });
+    });
+  }
+});
