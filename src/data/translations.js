@@ -317,7 +317,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: 'Portfolio Tracker für Aktien, ETFs & Dividenden | Celex',
-    seo_desc_overview: 'Kostenloser Portfolio Tracker für Aktien, ETFs & Dividenden. Echtzeit-Kurse, CSV-Import von 30+ Brokern, 100% lokal & ohne Registrierung.',
+    seo_desc_overview: 'Kostenloser Portfolio Tracker für Aktien, ETFs & Dividenden. Echtzeit-Kurse, CSV-Import von 20+ Brokern, 100% lokal & ohne Registrierung.',
     seo_title_positions: 'Depot-Positionen im Überblick | Celex',
     seo_desc_positions: 'Übersicht all deiner Aktien, ETFs und Bestände mit Live-Kursen, Kaufkursen, Gewinn/Verlust und Renditeberechnung. Kostenlos & privat.',
     seo_title_history: 'Portfolio-Verlauf & Performance | Celex',
@@ -686,7 +686,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: 'Portfolio Tracker for Stocks, ETFs & Dividends | Celex',
-    seo_desc_overview: 'Free, private portfolio tracker for stocks, ETFs & dividends. Live prices, CSV import for 30+ brokers, 100% local in browser, no sign-up.',
+    seo_desc_overview: 'Free, private portfolio tracker for stocks, ETFs & dividends. Live prices, CSV import for 20+ brokers, 100% local in browser, no sign-up.',
     seo_title_positions: 'Portfolio Holdings at a Glance | Celex',
     seo_desc_positions: 'Track all your stock and ETF positions with live prices, cost basis, unrealized P&L, and returns. 100% private, no server upload.',
     seo_title_history: 'Portfolio History & Performance | Celex',
@@ -1053,7 +1053,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: '股票、ETF 与股息投资组合追踪器 | Celex',
-    seo_desc_overview: '完全免费且私密的股票、ETF 与股息投资组合追踪工具。支持实时行情、30+ 家券商 CSV 导入，本地存储，无需注册。',
+    seo_desc_overview: '完全免费且私密的股票、ETF 与股息投资组合追踪工具。支持实时行情、20+ 家券商 CSV 导入，本地存储，无需注册。',
     seo_title_positions: '持仓总览 | Celex',
     seo_desc_positions: '查看所有股票和 ETF 持仓，实时行情、持仓成本、未实现盈亏与收益率一目了然。数据本地存储，安全私密。',
     seo_title_history: '投资组合走势与收益 | Celex',
