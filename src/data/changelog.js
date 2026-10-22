@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '92';
+export const APP_VERSION = '93';
 
 export const CHANGELOG = [
+  {
+    version: 'v93',
+    date: '2026-10-22',
+    changes: {
+      de: ['Broker-Anleitungen jetzt auch auf Chinesisch: Schritte und Hinweise für alle 29 Broker (bisher wurde auf Deutsch zurückgegriffen)'],
+      en: ['Broker guides now also in Chinese: steps and notes for all 29 brokers (previously fell back to German)'],
+      zh: ['券商导出指南现已提供中文：全部 29 家券商的步骤与提示（此前显示为德语）'],
+    },
+  },
   {
     version: 'v92',
     date: '2026-10-22',

@@ -79,6 +79,16 @@ test.describe('footer component', () => {
     await expect(page.locator('#guide-broker-ibkr .guide-format')).toBeVisible();
   });
 
+  test('broker guide steps and notes are shown in Chinese', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'zh' })));
+    await openDemo(page);
+    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Trade Republic' });
+    await brokerBtn.scrollIntoViewIfNeeded();
+    await brokerBtn.click();
+    await expect(page.locator('#guide-broker-tr[data-state="open"] .guide-steps')).toContainText('另存为 CSV 并在此上传');
+    await expect(page.locator('#guide-broker-tr')).toContainText('Trade Republic 不提供持仓列表导出');
+  });
+
   test('clicking product screen in footer on empty state loads demo and navigates to screen', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(500);
