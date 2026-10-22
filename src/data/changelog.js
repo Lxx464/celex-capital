@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '88';
+export const APP_VERSION = '89';
 
 export const CHANGELOG = [
+  {
+    version: 'v89',
+    date: '2026-10-22',
+    changes: {
+      de: ['Keine „Echtzeit“-Versprechen mehr: Texte, Suchmaschinen-Beschreibungen und App-Manifest sprechen von aktuellen bzw. minütlich aktualisierten Kursen'],
+      en: ['No more “real-time” promises: copy, search descriptions and the app manifest now say current or minute-by-minute prices'],
+      zh: ['不再宣称“实时”：界面文字、搜索描述与应用清单改为“最新行情”或“每分钟更新”'],
+    },
+  },
   {
     version: 'v88',
     date: '2026-10-22',

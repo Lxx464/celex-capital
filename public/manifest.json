@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Celex Strategy – Portfolio Tracker",
   "short_name": "Celex Strategy",
-  "description": "Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden. Echtzeit-Kurse, CSV-Import und Dividendenanalyse.",
+  "description": "Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden. Aktuelle Kurse, CSV-Import und Dividendenanalyse.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
