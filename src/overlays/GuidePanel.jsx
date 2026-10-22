@@ -36,22 +36,9 @@ function CopyTemplate({ template, t }) {
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <button
-      onClick={handleCopy}
-      className="guide-format__copy-btn"
-      title="Copy CSV header row to clipboard"
-    >
-      {copied ? (
-        <>
-          <Check size={11} strokeWidth={3} className="guide-format__copied" />
-          <span className="guide-format__copied-label">{t('copied')}</span>
-        </>
-      ) : (
-        <>
-          <Copy size={11} strokeWidth={2.5} />
-          <span>{t('copy')}</span>
-        </>
-      )}
+    <button type="button" onClick={handleCopy} className="cx-btn" aria-live="polite">
+      {copied ? <Check size={13} strokeWidth={2.5} className="guide-format__copied" /> : <Copy size={13} strokeWidth={2} />}
+      {copied ? t('copied') : t('guide_copy_template')}
     </button>
   );
 }
@@ -167,30 +154,30 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
                     <ol className="guide-steps">
                       {steps.map((step, i) => <li key={i} className="guide-step">{step}</li>)}
                     </ol>
+                    {b.status === 'unverified' && <p className="guide-status">{t('guide_status_unverified')}</p>}
+                    {note && <div className="guide-note">{note}</div>}
                     <div className="guide-format">
-                      <div className="guide-format__left">
-                        <span className="guide-format__label">{t('guide_format_lbl')}</span>
-                        <span className="guide-format__val">{b.fmt}</span>
-                      </div>
+                      <span className="guide-format__label">{t('guide_format_lbl')}</span>
+                      <ul className="guide-format__cols">
+                        {b.fmt.split(' · ').map(col => <li key={col}>{col}</li>)}
+                      </ul>
                       <div className="guide-format__actions">
                         {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
                         {onImportFile && (
                           <button
                             type="button"
-                            className="guide-format__upload-btn"
+                            className="cx-btn cx-btn--primary"
                             onClick={(e) => {
                               e.stopPropagation();
                               fileInputRef.current?.click();
                             }}
-                            title={t('import_csv')}
                           >
-                            <UploadCloud size={12} strokeWidth={2.5} />
-                            <span>{t('import_csv')}</span>
+                            <UploadCloud size={13} strokeWidth={2} />
+                            {t('guide_import')}
                           </button>
                         )}
                       </div>
                     </div>
-                    {note && <div className="guide-note">{note}</div>}
                   </div>
                 </Accordion.Content>
               </Accordion.Item>

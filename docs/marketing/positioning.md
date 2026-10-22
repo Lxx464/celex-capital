@@ -53,8 +53,8 @@ Core promise:
 - EN: **Every account. One screen.** No sign-up, your import stays in the browser.
 
 Proof points, in order of importance:
-1. CSV import from 20+ brokers (zero, Scalable, Smartbroker+,
-   Flatex, DKB, ING, IBKR, …).
+1. CSV import: reads exports from brokers such as zero, Comdirect,
+   Smartbroker+, Fidelity and IBKR; any other broker via the CSV template.
 2. No account, free, holdings processed only in the browser.
 3. Live prices, dividends calendar, allocation by sector and region,
    rebalancing preview, savings-plan simulation.
@@ -104,7 +104,7 @@ false, and DS-v2 §10 rules out marketing fluff. The Celex word list:
 | Echtzeit / real-time | jede Minute, aktuell | Default refresh is 60 s |
 | verschlüsselt, sicher gespeichert | bleibt auf deinem Gerät | localStorage is not encrypted |
 | nichts verlässt den Browser | dein Import bleibt im Browser | Tickers go to the price proxy |
-| 30+ Broker | 20+ Broker | Matches the supported formats |
+| 20+ / 30+ Broker | Exporte vieler Broker, jeder andere über die Vorlage | Only Fidelity and IBKR export paths are verified; many brokers have no positions export |
 | Kunden, User | du, Anleger | The investor is the hero |
 | wir denken, vielleicht | a concrete number or fact | Hedging reads as doubt |
 | Jetzt kaufen, Deal | Demo öffnen, CSV laden | Nothing is sold |

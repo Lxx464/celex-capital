@@ -71,7 +71,7 @@ export const TRANSLATIONS = {
     positions: 'Positionen', sort_value: 'Wert', sort_return: 'Rendite %', sort_gain: 'Gewinn',
     updating: 'Aktualisiere…', csv_snapshot: 'CSV-Snapshot', refresh: 'Refresh',
     drop_title: 'Portfolio-CSV hier ablegen', drop_hint: 'oder antippen zum Durchsuchen',
-    drop_sub: 'Unterstützt 20+ Broker: zero, Scalable, Trade Republic, Smartbroker+, Flatex, DKB, ING, Robinhood, Fidelity, Schwab …',
+    drop_sub: 'Liest u. a. Exporte von zero, Comdirect, Smartbroker+, Fidelity und IBKR. Jeder andere Broker über die CSV-Vorlage.',
     pull: 'Zum Aktualisieren ziehen', release: 'Loslassen zum Aktualisieren',
     qty: 'Anzahl', buy_price: 'Kaufkurs', live_price_lbl: 'Kurs live', csv_price_lbl: 'Kurs CSV',
     invested: 'Investiert', gain_loss: 'Gewinn/Verlust', via_live: 'Live via', clear_btn: 'Alles löschen',
@@ -103,7 +103,7 @@ export const TRANSLATIONS = {
     delete_portfolio_hint: 'Alle Daten, CSV und Kurse werden entfernt', delete_btn: 'Löschen',
     guide_btn: 'Anleitung / Guide', guide_title: 'Export-Anleitung',
     broker_icons_credit: 'Broker-Icons: Arcticons (CC BY-SA 4.0). Marken gehören ihren jeweiligen Inhabern.',
-    guide_tab_de: 'Deutschland', guide_tab_us: 'USA', guide_tab_intl: 'International', guide_format_lbl: 'CSV:',
+    guide_tab_de: 'Deutschland', guide_tab_us: 'USA', guide_tab_intl: 'International', guide_format_lbl: 'CSV-Spalten', guide_copy_template: 'Vorlage kopieren', guide_import: 'CSV importieren', guide_status_unverified: 'Dieser Weg ist nicht geprüft. Findest du keinen Export deiner Positionen, nutze die Vorlage der generischen CSV.',
     guide_note_usd: 'Preise in USD — werden automatisch in EUR umgerechnet.',
     div_empty: 'Keine Dividenden-Daten — erst Refresh in der Statusleiste (Taste R)', total_div_lbl: 'Gesamte Dividende',
     monthly_lbl: 'Ø Monatlich', per_share_lbl: '€/Aktie', per_year_lbl: '€/Jahr', per_month_lbl: '€/Monat',
@@ -124,7 +124,7 @@ export const TRANSLATIONS = {
     
     // New additions for full localization
     import_csv: 'Portfolio CSV Importieren',
-    supported_brokers: 'Unterstützt:',
+    supported_brokers: 'Export-Anleitungen:',
     and_more: '+ weitere',
     drop_hint_long: 'Zieh deine Datei hierher oder klicke zum Durchsuchen',
     view_guide: 'Import-Anleitung ansehen',
@@ -317,7 +317,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: 'Portfolio Tracker für Aktien, ETFs & Dividenden | Celex',
-    seo_desc_overview: 'Kostenloser Portfolio Tracker für Aktien, ETFs & Dividenden. Minütlich aktualisierte Kurse, CSV-Import von 20+ Brokern, 100% lokal & ohne Registrierung.',
+    seo_desc_overview: 'Kostenloser Portfolio Tracker für Aktien, ETFs & Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Vorlage für jeden Broker, 100% lokal & ohne Registrierung.',
     seo_title_positions: 'Depot-Positionen im Überblick | Celex',
     seo_desc_positions: 'Übersicht all deiner Aktien, ETFs und Bestände mit Live-Kursen, Kaufkursen, Gewinn/Verlust und Renditeberechnung. Kostenlos & privat.',
     seo_title_history: 'Portfolio-Verlauf & Performance | Celex',
@@ -439,7 +439,7 @@ export const TRANSLATIONS = {
     positions: 'Positions', sort_value: 'Value', sort_return: 'Return %', sort_gain: 'Gain',
     updating: 'Updating…', csv_snapshot: 'CSV Snapshot', refresh: 'Refresh',
     drop_title: 'Drop your portfolio CSV here', drop_hint: 'or tap to browse',
-    drop_sub: 'Supports 20+ brokers: zero, Scalable, Trade Republic, Smartbroker+, Flatex, DKB, ING, Robinhood, Fidelity, Schwab …',
+    drop_sub: 'Reads exports from zero, Comdirect, Smartbroker+, Fidelity, IBKR and more. Any other broker via the CSV template.',
     pull: 'Pull to refresh', release: 'Release to refresh',
     qty: 'Quantity', buy_price: 'Buy Price', live_price_lbl: 'Live Price', csv_price_lbl: 'CSV Price',
     invested: 'Invested', gain_loss: 'Gain / Loss', via_live: 'Live via', clear_btn: 'Clear all',
@@ -471,7 +471,7 @@ export const TRANSLATIONS = {
     delete_portfolio_hint: 'All data, CSV and prices will be removed', delete_btn: 'Delete',
     guide_btn: 'Guide / Instructions', guide_title: 'Export Guide',
     broker_icons_credit: 'Broker icons: Arcticons (CC BY-SA 4.0). Trademarks belong to their respective owners.',
-    guide_tab_de: 'Germany', guide_tab_us: 'USA', guide_tab_intl: 'International', guide_format_lbl: 'CSV:',
+    guide_tab_de: 'Germany', guide_tab_us: 'USA', guide_tab_intl: 'International', guide_format_lbl: 'CSV columns', guide_copy_template: 'Copy template', guide_import: 'Import CSV', guide_status_unverified: 'These steps are not verified. If you cannot find a positions export, use the generic CSV template.',
     guide_note_usd: 'Prices in USD — automatically converted to EUR.',
     market_watch: 'MARKET WATCH', overview: 'Overview', portfolios: 'Portfolios',
     settings_nav: 'Settings', profile: 'Profile', portfolio_manager: 'PORTFOLIO MANAGER',
@@ -493,7 +493,7 @@ export const TRANSLATIONS = {
 
     // New additions for full localization
     import_csv: 'Import Portfolio CSV',
-    supported_brokers: 'Supported:',
+    supported_brokers: 'Export guides:',
     and_more: '+ and more',
     drop_hint_long: 'Drag and drop your file here or click to browse',
     view_guide: 'View import instructions',
@@ -686,7 +686,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: 'Portfolio Tracker for Stocks, ETFs & Dividends | Celex',
-    seo_desc_overview: 'Free, private portfolio tracker for stocks, ETFs & dividends. Live prices, CSV import for 20+ brokers, 100% local in browser, no sign-up.',
+    seo_desc_overview: 'Free, private portfolio tracker for stocks, ETFs & dividends. Live prices, CSV import with a template for any broker, 100% local in browser, no sign-up.',
     seo_title_positions: 'Portfolio Holdings at a Glance | Celex',
     seo_desc_positions: 'Track all your stock and ETF positions with live prices, cost basis, unrealized P&L, and returns. 100% private, no server upload.',
     seo_title_history: 'Portfolio History & Performance | Celex',
@@ -808,7 +808,7 @@ export const TRANSLATIONS = {
     positions: '持仓', sort_value: '价值', sort_return: '回报率 %', sort_gain: '收益',
     updating: '更新中…', csv_snapshot: 'CSV 快照', refresh: '刷新',
     drop_title: '将投资组合CSV拖放到此处', drop_hint: '或点击浏览',
-    drop_sub: '支持20+经纪商：zero、Scalable、Trade Republic、Smartbroker+、Flatex、DKB、ING、Robinhood、Fidelity、Schwab…',
+    drop_sub: '可读取 zero、Comdirect、Smartbroker+、Fidelity、IBKR 等券商的导出文件，其他券商可使用 CSV 模板。',
     pull: '下拉刷新', release: '松开以刷新',
     qty: '数量', buy_price: '买入价', live_price_lbl: '最新价格', csv_price_lbl: 'CSV价格',
     invested: '已投资', gain_loss: '盈亏', via_live: '行情来源', clear_btn: '清除全部',
@@ -840,7 +840,7 @@ export const TRANSLATIONS = {
     delete_portfolio_hint: '所有数据、CSV和价格将被删除', delete_btn: '删除',
     guide_btn: '导入指南', guide_title: '导出指南',
     broker_icons_credit: '券商图标：Arcticons（CC BY-SA 4.0）。商标归各自所有者所有。',
-    guide_tab_de: '德国', guide_tab_us: '美国', guide_tab_intl: '国际', guide_format_lbl: 'CSV:',
+    guide_tab_de: '德国', guide_tab_us: '美国', guide_tab_intl: '国际', guide_format_lbl: 'CSV 列', guide_copy_template: '复制模板', guide_import: '导入 CSV', guide_status_unverified: '以上步骤未经核实。如找不到持仓导出，请使用通用 CSV 模板。',
     guide_note_usd: '价格以美元计 — 自动换算为欧元。',
     div_empty: '无股息数据 — 请先点击状态栏 刷新或按 R 键', total_div_lbl: '总股息',
     monthly_lbl: '月均', per_share_lbl: '€/股', per_year_lbl: '€/年', per_month_lbl: '€/月',
@@ -859,7 +859,7 @@ export const TRANSLATIONS = {
     gesamtportfolio: '总投资组合', total_wert: '总价值', daychange: '当日涨跌',
     datenimport: '数据导入 & CSV上传', col_pnl_day: '日盈亏', col_pnl_total: '总盈亏',
     import_csv: '导入投资组合CSV',
-    supported_brokers: '支持：',
+    supported_brokers: '导出指南：',
     and_more: '+ 更多',
     drop_hint_long: '拖放文件至此或点击浏览',
     view_guide: '查看导入指南',
@@ -1053,7 +1053,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: '股票、ETF 与股息投资组合追踪器 | Celex',
-    seo_desc_overview: '完全免费且私密的股票、ETF 与股息投资组合追踪工具。支持每分钟更新的行情、20+ 家券商 CSV 导入，本地存储，无需注册。',
+    seo_desc_overview: '完全免费且私密的股票、ETF 与股息投资组合追踪工具。支持每分钟更新的行情、CSV 导入（任何券商均可使用模板），本地存储，无需注册。',
     seo_title_positions: '持仓总览 | Celex',
     seo_desc_positions: '查看所有股票和 ETF 持仓，最新行情、持仓成本、未实现盈亏与收益率一目了然。数据本地存储，安全私密。',
     seo_title_history: '投资组合走势与收益 | Celex',
