@@ -57,6 +57,8 @@ test('large ledgers and portfolios render bounded pages on a mobile CPU', async 
 });
 test('keyboard skip link, reduced motion and deferred screens work', async ({ page }) => {
   await seed(page); await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Hold the idle preload (App.jsx preloadChunks) so the check below sees only the start bundle, not a race with it.
+  await page.addInitScript(() => { window.requestIdleCallback = () => 0; });
   const loaded = []; page.on('request', r => loaded.push(r.url()));
   await page.goto('/'); await expect(page.getByRole('main')).toBeVisible(); await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter'); await expect(page.getByRole('main')).toBeFocused();
