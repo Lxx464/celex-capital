@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '91';
+export const APP_VERSION = '92';
 
 export const CHANGELOG = [
+  {
+    version: 'v92',
+    date: '2026-10-22',
+    changes: {
+      de: ['Anleitung Trade Republic korrigiert: Die App bietet keinen Positions-Export. Der Transaktionsexport wird noch nicht unterstützt; bis dahin Positionen über die CSV-Vorlage eintragen'],
+      en: ['Trade Republic guide corrected: the app offers no positions export. Its transaction export is not supported yet; until then, enter positions using the CSV template'],
+      zh: ['更正 Trade Republic 导出指南：该应用不提供持仓导出，其交易导出暂不支持；在此之前请使用 CSV 模板录入持仓'],
+    },
+  },
   {
     version: 'v91',
     date: '2026-10-22',
