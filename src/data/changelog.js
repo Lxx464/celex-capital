@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '86';
+export const APP_VERSION = '87';
 
 export const CHANGELOG = [
+  {
+    version: 'v87',
+    date: '2026-10-22',
+    changes: {
+      de: ['Startseite spricht über deinen Nutzen statt über Funktionen: z. B. „Nie wieder Kurse abtippen“ und „Sehen, wann welche Dividende kommt“', 'Kursaktualisierung korrekt beschrieben: einmal pro Minute'],
+      en: ['Start page talks about what you get instead of features, e.g. “Never type in a price again” and “See which dividend arrives when”', 'Price updates described accurately: once a minute'],
+      zh: ['首页从功能介绍改为讲述您的收益，例如“再也不用手动录入行情”和“清楚每笔股息何时到账”', '准确描述行情更新频率：每分钟一次'],
+    },
+  },
   {
     version: 'v86',
     date: '2026-10-22',
