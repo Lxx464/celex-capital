@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '83';
+export const APP_VERSION = '84';
 
 export const CHANGELOG = [
+  {
+    version: 'v84',
+    date: '2026-10-22',
+    changes: {
+      de: ['Startseite: klarere Kernaussage „Alle Depots. Ein Bildschirm.“ – nennt jetzt direkt unterstützte Broker und dass dein Import im Browser bleibt'],
+      en: ['Start page: clearer core message “Every account. One screen.” – now names supported brokers and that your import stays in the browser'],
+      zh: ['首页：更清晰的核心信息“所有证券账户。一屏尽览。”——直接列出支持的券商，并说明导入数据保留在浏览器中'],
+    },
+  },
   {
     version: 'v83',
     date: '2026-10-14',

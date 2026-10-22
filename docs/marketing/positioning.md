@@ -1,0 +1,79 @@
+# Celex Terminal — Positioning
+
+Working document, 2026-10-22. Based on the "research, audience, then spend"
+framework: no paid promotion until all three sections below are settled and
+the core message has been tested for free (organic posts, Reddit, friends).
+
+> Ads amplify a plan. They don't replace one.
+
+## 1. Research — market and alternatives
+
+What people use today to see their portfolio across brokers:
+
+| Alternative | Model | Strength | Gap Celex fills |
+|---|---|---|---|
+| Broker apps (Trade Republic, Scalable, …) | Free, one broker each | Zero setup | No combined view across brokers |
+| Cloud trackers (Parqet, getquin, Finanzfluss Copilot) | Account + cloud sync, freemium | Automatic sync, community | Requires an account; holdings live on someone else's server |
+| Portfolio Performance | Free desktop app, local | Very complete, local data | Steep learning curve, desktop only, dated UI |
+| Excel / Google Sheets | DIY | Full control | Manual upkeep, no live prices, no dividends view |
+
+Positioning gap: **local and private like Portfolio Performance, but as quick
+and good-looking as a cloud app** — in the browser, no install, no account.
+
+Open research tasks before spending:
+- Read 20 threads in r/Finanzen, r/eupersonalfinance and the Finanzfluss
+  forum about "Depot-Tracker" — note the exact words people use.
+- Note the top 3 complaints about cloud trackers (privacy, paywall, sync bugs).
+- Check which broker CSV exports people struggle with most.
+
+## 2. Audience — who buys first
+
+Primary: **German-speaking DIY investors, 20–40, with two or more brokers**
+(e.g. Trade Republic for the savings plan, Scalable or zero for single stocks).
+
+- Age, location, interests: 20–40, DACH, ETF savings plans, dividends,
+  Finanzfluss / Finanztip audience, tech-affine.
+- Problem that keeps them up: "I don't know what my whole portfolio is worth
+  or how it is spread, because it's split across apps." Second: "I don't want
+  to hand my holdings to yet another startup."
+- Words they use: *Depot*, *Sparplan*, *Gesamtvermögen*, *alle Depots auf
+  einen Blick*, *ohne Anmeldung*, *Datenschutz*, *CSV-Export*.
+
+Secondary: privacy-minded investors outside DACH (IBKR, Robinhood, Fidelity,
+Schwab exports are supported), served by the English UI.
+
+Not the audience: active day traders (Celex shows no order books or
+intraday charts) and people who want automatic bank sync.
+
+## 3. Message — one sentence, tested before spending
+
+Core promise:
+
+- DE: **Alle Depots. Ein Bildschirm.** Ohne Konto, dein Import bleibt im Browser.
+- EN: **Every account. One screen.** No sign-up, your import stays in the browser.
+
+Proof points, in order of importance:
+1. CSV import from 20+ brokers (zero, Scalable, Trade Republic, Smartbroker+,
+   Flatex, DKB, ING, IBKR, …).
+2. No account, free, holdings processed only in the browser.
+3. Live prices, dividends calendar, allocation by sector and region,
+   rebalancing preview, savings-plan simulation.
+
+Claims to avoid: "bank-grade security", "AI", return forecasts, "nothing ever
+leaves the browser" (ticker symbols are sent to the price proxy — say
+"your import stays in the browser" instead).
+
+### Free test plan (before any paid ad)
+
+1. Post the carousel in `docs/marketing/carousel/` on TikTok / Instagram and
+   a text version on r/Finanzen ("I built…" posts are allowed on Saturdays).
+2. Measure: saves and shares per view, demo opens, CSV imports (count only
+   locally, no tracking — ask in comments instead).
+3. Rewrite the hook once if saves < 1 % of views. Only then consider a small
+   paid boost (€5–10/day) on the best-performing organic post.
+
+## Assets in this repo
+
+- Start page hero copy: `landing_*` keys in `src/data/translations.js`.
+- Carousel: `docs/marketing/carousel/` (HTML source + rendered PNGs,
+  1080×1350, Celex DS-v2).
