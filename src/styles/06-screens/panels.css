@@ -225,52 +225,44 @@
     border-radius: 0 var(--r-sm) var(--r-sm) 0;
   }
 
+  .guide-status {
+    margin-top: var(--s-3);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  /* Columns as chips (exact header names, so no uppercase), actions as pills below. */
   .guide-format {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
+    flex-direction: column;
+    gap: var(--s-2);
     margin-top: var(--s-3);
-    padding: var(--s-2) var(--s-3);
+    padding: var(--s-3);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
   }
-  .guide-format__left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .guide-format__label {
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
+    font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--ink-3);
   }
-  .guide-format__val {
+  .guide-format__cols { display: flex; flex-wrap: wrap; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+  .guide-format__cols li {
+    padding: 2px var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
-    color: var(--ink-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .guide-format__actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
-  .guide-format__upload-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding: 0 var(--s-2);
-    background: var(--accent);
-    border: none;
+    color: var(--ink-1);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    color: var(--ink-on-accent);
-    font-size: var(--text-micro);
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-    transition: opacity var(--dur-fast) var(--ease);
   }
-  .guide-format__upload-btn:hover { opacity: 0.88; }
-  .guide-format__copy-btn { color: var(--ink-3); flex: none; }
-  .guide-format__copy-btn:hover { color: var(--ink-1); }
+  .guide-format__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
+  .guide-format__actions .cx-btn { flex: 1 1 auto; height: var(--control-h-sm); padding: 0 var(--s-3); gap: var(--s-1); font-size: var(--text-micro); }
   .guide-format__copied { color: var(--up); }
-  .guide-format__copied-label { font-size: var(--text-micro); color: var(--up); }
 
   /* ── Feedback panel ───────────────────────────────── */
   .feedback-form { display: flex; flex-direction: column; gap: var(--s-4); }
