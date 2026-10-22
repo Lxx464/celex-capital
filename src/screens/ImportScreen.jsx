@@ -247,7 +247,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile }) 
             </div>
           </article>
 
-          {/* Card 02: Real-time Market Data */}
+          {/* Card 02: Market Data */}
           <article className="s-import-pillar-card">
             <div className="s-import-pillar-card__header">
               <div className="s-import-pillar-card__index">
