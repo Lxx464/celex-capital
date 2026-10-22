@@ -109,6 +109,15 @@ false, and DS-v2 §10 rules out marketing fluff. The Celex word list:
 | wir denken, vielleicht | a concrete number or fact | Hedging reads as doubt |
 | Jetzt kaufen, Deal | Demo öffnen, CSV laden | Nothing is sold |
 
+## Copy rule — speak to one group, like a mirror
+
+Write for the primary audience only (investors with two or more brokers),
+not for "everyone who invests". The investor should recognise their own
+situation in the first line:
+- Eyebrow: "Für alle mit mehr als einem Depot".
+- Mirror question: "Sparplan in der einen App, Aktien in der anderen?"
+- Day traders and bank-sync seekers are not addressed — that is fine.
+
 ## Assets in this repo
 
 - Start page hero copy: `landing_*` keys in `src/data/translations.js`.
