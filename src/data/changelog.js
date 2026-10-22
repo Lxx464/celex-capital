@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '89';
+export const APP_VERSION = '90';
 
 export const CHANGELOG = [
+  {
+    version: 'v90',
+    date: '2026-10-22',
+    changes: {
+      de: ['FAQ „Wo werden meine Daten gespeichert?“ ehrlicher: Daten liegen unverschlüsselt im Browser-Speicher, mit Hinweis für geteilte Geräte'],
+      en: ['FAQ “Where is my data stored?” made more honest: data sits unencrypted in browser storage, with a note for shared devices'],
+      zh: ['常见问题“我的数据存储在哪里？”表述更如实：数据未加密保存在浏览器存储中，并附共用设备提示'],
+    },
+  },
   {
     version: 'v89',
     date: '2026-10-22',

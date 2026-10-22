@@ -92,6 +92,23 @@ the product has:
   was du hast."
 - Test every line: is it about Celex, or about the investor winning?
 
+## Copy rule — choose words on purpose, only say what is true
+
+Words shape how people feel about Celex, so they are chosen deliberately.
+But Celex is free and has no "offer": sales swaps like "exclusive
+opportunity", "special offer" or "our experts confirm" would be fluff or
+false, and DS-v2 §10 rules out marketing fluff. The Celex word list:
+
+| Never say | Say instead | Why |
+|---|---|---|
+| Echtzeit / real-time | jede Minute, aktuell | Default refresh is 60 s |
+| verschlüsselt, sicher gespeichert | bleibt auf deinem Gerät | localStorage is not encrypted |
+| nichts verlässt den Browser | dein Import bleibt im Browser | Tickers go to the price proxy |
+| 30+ Broker | 20+ Broker | Matches the supported formats |
+| Kunden, User | du, Anleger | The investor is the hero |
+| wir denken, vielleicht | a concrete number or fact | Hedging reads as doubt |
+| Jetzt kaufen, Deal | Demo öffnen, CSV laden | Nothing is sold |
+
 ## Assets in this repo
 
 - Start page hero copy: `landing_*` keys in `src/data/translations.js`.
