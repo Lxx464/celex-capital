@@ -7,7 +7,7 @@ Celex Tracker (developed by Celex Strategy) is a free web application for managi
 
 ## Key Features / Kernfunktionen
 
-- **Echtzeit-Kurse / Live Market Data**: Real-time stock, ETF, and crypto quotes via Yahoo Finance.
+- **Aktuelle Kurse / Market Data**: Stock, ETF, and crypto quotes via Yahoo Finance, refreshed every minute by default.
 - **CSV-Import (30+ Broker)**: Instant import without manual retyping from Trade Republic, Scalable Capital, Smartbroker+, ING, Comdirect, Flatex, DKB, Consorsbank, DEGIRO, Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Interactive Brokers, Webull, Revolut, Trading 212, and others.
 - **Dividenden-Tracker**: Automatic dividend income calculation, payout calendar, and monthly cashflow projections.
 - **Asset-Allokation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
