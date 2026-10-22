@@ -72,6 +72,16 @@ leaves the browser" (ticker symbols are sent to the price proxy — say
 3. Rewrite the hook once if saves < 1 % of views. Only then consider a small
    paid boost (€5–10/day) on the best-performing organic post.
 
+## Copy rule — make it scannable
+
+People don't read pages or ads, they scan them (F pattern for text, Z pattern
+for hero and slides). For every marketing surface:
+- Lead each line with the key word (*Gesamtwert*, *Dividenden*, *ohne Konto*).
+- One idea per line; hero sub-line at most two lines on desktop.
+- Never repeat what the next element already says (the broker strip lists
+  brokers, so the hero does not).
+- Prefer label/value rows and chips over paragraphs.
+
 ## Assets in this repo
 
 - Start page hero copy: `landing_*` keys in `src/data/translations.js`.

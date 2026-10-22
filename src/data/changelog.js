@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '85';
+export const APP_VERSION = '86';
 
 export const CHANGELOG = [
+  {
+    version: 'v86',
+    date: '2026-10-22',
+    changes: {
+      de: ['Startseite schneller erfassbar: kürzere Texte mit dem Wichtigsten zuerst, keine doppelte Broker-Liste mehr im Einstieg', 'Privatsphäre-Text korrigiert: Daten bleiben auf deinem Gerät (die frühere Angabe „verschlüsselt“ traf nicht zu)'],
+      en: ['Start page easier to scan: shorter copy that leads with what matters, no duplicate broker list in the hero', 'Privacy copy simplified: your portfolio stays on your device'],
+      zh: ['首页更易浏览：文字更简短、重点前置，首屏不再重复券商列表', '简化隐私说明：您的投资组合保留在您的设备上'],
+    },
+  },
   {
     version: 'v85',
     date: '2026-10-22',
