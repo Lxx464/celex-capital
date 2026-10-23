@@ -317,6 +317,22 @@
   .cx-toast--warning {
     border-color: var(--warning);
   }
+  /* Persistent message with a next step: text above, actions below. */
+  .cx-toast--stack {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: min(440px, calc(100vw - 2 * var(--s-4)));
+    line-height: 1.5;
+  }
+  .cx-toast__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  @media (max-width: 599px) {
+    .cx-toast--stack { left: var(--s-4); right: var(--s-4); max-width: none; }
+    .cx-toast__actions .cx-btn { min-height: 44px; }
+  }
   /* ── Command Palette ───────────────────────────────── */
   .s-cmd {
     display: flex;

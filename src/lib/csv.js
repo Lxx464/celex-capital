@@ -95,7 +95,24 @@ export function parsePortfolioCSV(text) {
   // A file past the size cap is refused by validateImportFile; this
   // guards direct callers and pasted text.
   if (text.length > MAX_FILE_BYTES) text = text.slice(0, MAX_FILE_BYTES);
+  // The example row of a downloaded template is never a holding.
+  if (text.includes(TEMPLATE_EXAMPLE_NAME)) text = text.split(/\r?\n/).filter(l => !l.includes(TEMPLATE_EXAMPLE_NAME)).join('\n');
   return parseRows(text).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
+}
+
+/**
+ * True when the first line reads like a booking list (date + booking type):
+ * such a file belongs in the transaction import, not in the holdings
+ * import. Only consulted after no holding was recognised, to word the error.
+ */
+export function looksLikeTransactions(text) {
+  if (typeof text !== 'string') return false;
+  const head = (text.replace(/^\uFEFF/, '').trim().split(/\r?\n/)[0] || '').toLowerCase();
+  const cols = head.split(/[;,\t]/).map(c => c.trim().replace(/^"(.*)"$/, '$1'));
+  const has = re => cols.some(c => re.test(c));
+  const date = has(/^(datum|date|buchungstag|valuta|wertstellung|trade date|time|zeit)$/);
+  const kind = has(/^(typ|type|art|buchungsart|transaktion|transaction|transaction type|action|aktion|vorgang)$/);
+  return date && kind;
 }
 
 function parseRows(text) {
@@ -134,7 +151,8 @@ function parseRows(text) {
   const lines = rawLines.slice(startIdx);
   const headerLine = lines[0];
   const sc = (headerLine.match(/;/g)||[]).length, cc = (headerLine.match(/,/g)||[]).length;
-  const delimiter = sc >= cc ? ';' : ',';
+  const tc = (headerLine.match(/\t/g)||[]).length;
+  const delimiter = tc > sc && tc > cc ? '\t' : sc >= cc ? ';' : ',';
   const headers = splitCSV(headerLine, delimiter).map(h => h.replace(/^﻿/, ''));
 
   const isZero = headers.includes('Kaufkurs') && headers.includes('Erfolg [EUR]');
@@ -372,11 +390,11 @@ function parseRows(text) {
         gainEur:value-buyCost, gainPct:buyCost>0?(value-buyCost)/buyCost*100:0 };
     }
 
-    const nameKey = headers.find(h => /^(name|bezeichnung|instrument|titel|description|symbol|produkt|holding|wertpapier|security\s*description)$/i.test(h));
+    const nameKey = headers.find(h => /^(name|bezeichnung|instrument|titel|titel\s*\/\s*fonds|description|symbol|produkt|holding|wertpapier|security\s*description)$/i.test(h));
     const isinKey = headers.find(h => /^isin$/i.test(h));
-    const qtyKey = headers.find(h => /^(anzahl|quantity|qty|st[üu]ck|shares?|bestand|position|nom\.)$/i.test(h)||/stk\.\s*\/\s*nom/i.test(h));
-    const priceKey = headers.find(h => /^(kurs|price|last\s*price|market\s*price|quote|share\s*price)$/i.test(h));
-    const buyPriceKey = headers.find(h => /^(kaufkurs|einstandskurs|einstandspreis|buy\s*price|avg\.?\s*(buy\s*)?price|average\s*(buy|cost)\s*(basis|price)?|cost\s*(\/|per)\s*share)$/i.test(h));
+    const qtyKey = headers.find(h => /^(anzahl|quantity|qty|st[üu]ck|stk\.?|units|shares?|bestand|position|nom\.)$/i.test(h)||/stk\.\s*\/\s*nom/i.test(h));
+    const priceKey = headers.find(h => /^(kurs|price|last\s*price|last\s*traded|current\s*price|market\s*price|quote|share\s*price)$/i.test(h));
+    const buyPriceKey = headers.find(h => /^(kaufkurs|einstandskurs|einstandspreis|buy\s*price|(average\s*)?open\s*price|avg\.?\s*(buy\s*)?price|average\s*(buy|cost)\s*(basis|price)?|cost\s*(\/|per)\s*share)$/i.test(h));
     const buyCostKey = headers.find(h => /^(kaufwert|einstandswert|cost(\s*basis)?(\s*total)?|total\s*cost|gesamter\s*einstand)$/i.test(h));
     const valueKey = headers.find(h => /^(wert|kurswert|value|current\s*value|market\s*value|equity|total\s*value|gesamt)$/i.test(h));
     const gainEKey = headers.find(h => /^(erfolg\s*\[eur\]|gewinn|gain\s*\/\s*loss\s*\$?|unrealized\s*p&l|gesamtergebnis|kursgewinn)$/i.test(h));
@@ -438,6 +456,33 @@ export function exportPortfolioCSV(holdings) {
   });
 
   downloadCSV(`Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`, lines);
+}
+
+/**
+ * The broker template as a ready CSV file: header row plus one example row
+ * marked as such, so the column format (decimal comma, ISIN) is visible.
+ * Semicolon-separated so spreadsheet apps with German locale split it.
+ */
+export const TEMPLATE_EXAMPLE_NAME = 'Beispielzeile – vor dem Import ersetzen';
+
+export function templateCSVLines(header) {
+  const cols = String(header || '').split(',').map(c => c.trim()).filter(Boolean);
+  const example = cols.map(c => {
+    const k = c.toLowerCase();
+    if (/^(name|bezeichnung|description|produkt|titel|instrument)/.test(k)) return TEMPLATE_EXAMPLE_NAME;
+    if (k === 'isin') return 'IE00B4L5Y983';
+    if (k === 'wkn') return 'A0RPWH';
+    if (/symbol|ticker/.test(k)) return 'EUNL';
+    if (/anzahl|stück|stk|bestand|menge|quantity|qty|shares|units/.test(k)) return '10';
+    if (/gain|gewinn|erfolg/.test(k)) return '200,00';
+    if (/wert|value|cost basis money|^cost basis$/.test(k)) return /cost/.test(k) ? '800,00' : '1000,00';
+    if (/kauf|einstand|cost|buy|open/.test(k)) return '80,00';
+    if (/kurs|price|preis|traded/.test(k)) return '100,00';
+    if (/währung|currency/.test(k)) return 'EUR';
+    return '';
+  });
+  const cell = v => (/[;"\r\n]|^[=+\-@]/.test(v) ? csvCell(v) : v);
+  return [cols.map(cell).join(';'), example.map(cell).join(';')];
 }
 
 /** Download rows (arrays of cells) or prebuilt lines as a UTF-8 CSV file. */

@@ -15,7 +15,7 @@ import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
-import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile } from './lib/csv';
+import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile, looksLikeTransactions } from './lib/csv';
 import { parsePortfolioPdf } from './lib/pdf';
 
 import Sidebar from './shell/Sidebar';
@@ -416,10 +416,8 @@ export default function App() {
   const [lockedToast, setLockedToast] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
   const [pendingImport, setPendingImport] = useState(null);
-  const showImportError = useCallback(key => {
-    setImportError(key);
-    setTimeout(() => setImportError(null), 5000);
-  }, []);
+  // Stays until closed or the next import starts: the message names the next step.
+  const showImportError = useCallback(key => setImportError(key), []);
 
   const restoreSnapshot = useCallback(() => {
     try {
@@ -498,6 +496,7 @@ export default function App() {
 
   const handleImportFile = useCallback(file => {
     const request = ++importGeneration.current;
+    setImportError(null);
     const problem = validateImportFile(file);
     if (problem) { showImportError(problem); return; }
     const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
@@ -509,7 +508,7 @@ export default function App() {
         try {
           const parsed = await parsePortfolioPdf(ev.target.result);
           if (request !== importGeneration.current) return;
-          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
+          if (!parsed || !parsed.length) { showImportError('import_err_pdf_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
           setPendingImport({ rows: parsed, name: file.name, source: 'pdf-statements', mode: 'add', previous: Array.isArray(previous) ? previous : [] });
@@ -524,7 +523,7 @@ export default function App() {
         if (request !== importGeneration.current) return;
         try {
           const parsed = parsePortfolioCSV(ev.target.result);
-          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
+          if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(ev.target.result) ? 'import_err_transactions' : 'import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
           setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), previous: Array.isArray(previous) ? previous : [] });
@@ -733,8 +732,20 @@ export default function App() {
               )}
 
               {importError && (
-                <div className="cx-toast cx-toast--warning" role="alert">
+                <div className="cx-toast cx-toast--warning cx-toast--stack" role="alert">
                   <span>{t(importError)}</span>
+                  <div className="cx-toast__actions">
+                    {importError === 'import_err_transactions' && hasData && (
+                      <button type="button" className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { setImportError(null); openWorkspace('transactions', 'transactions-panel'); }}>{t('import_err_open_transactions')}</button>
+                    )}
+                    {importError.startsWith('import_err_') && (
+                      <button type="button" className={`cx-btn cx-btn--sm${importError === 'import_err_transactions' && hasData ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openGuide(); }}>{t('import_err_open_guide')}</button>
+                    )}
+                    {['import_err_empty', 'import_err_parse', 'import_err_pdf_empty'].includes(importError) && (
+                      <button type="button" className="cx-btn cx-btn--sm" onClick={() => { setImportError(null); openManualEntry(); }}>{t('import_err_manual')}</button>
+                    )}
+                    <button type="button" className="cx-btn cx-btn--sm cx-btn--ghost" onClick={() => setImportError(null)}>{t('import_err_dismiss')}</button>
+                  </div>
                 </div>
               )}
 

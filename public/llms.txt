@@ -1,33 +1,33 @@
 # Celex Strategy – Portfolio Tracker & Manager
 
-> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – 100% lokal, ohne Registrierung, ohne Datenweitergabe.
-> Free, privacy-first portfolio tracker for stocks, ETFs, and dividends – no account required, all data stays in the browser.
+> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – Depotdaten im Browser gespeichert, ohne Registrierung.
+> Free portfolio tracker for stocks, ETFs, and dividends – no account required, holdings are stored in the browser.
 
-Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. All personal portfolio holdings, transactions, and values are stored exclusively in the user's browser via localStorage / IndexedDB. No portfolio data is ever sent to external databases or servers.
+Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. Portfolio holdings, transactions, and values are stored in the user's browser via localStorage / IndexedDB; there is no server database for portfolio data. To fetch prices, the app sends security identifiers (ISIN, WKN or ticker; the security name as a search fallback) through its own server proxy to Yahoo Finance. Quantities and values are not sent.
 
 ## Key Features / Kernfunktionen
 
 - **Aktuelle Kurse / Market Data**: Stock, ETF, and crypto quotes via Yahoo Finance, refreshed every minute by default.
-- **CSV-Import**: Reads position exports from brokers such as finanzen.net zero, Comdirect, Smartbroker+, Fidelity and Interactive Brokers (Flex Query). Brokers without a positions export (e.g. Trade Republic, Scalable Capital, Robinhood, Trading 212) are entered with a CSV template; the in-app guide covers 29 brokers.
+- **CSV-Import**: The in-app guide covers 26 brokers, each marked as *direct* (export path confirmed by public sources: Fidelity, Interactive Brokers Flex Query), *unverified* (Celex reads the expected export format, but the path is not confirmed, e.g. finanzen.net zero, Comdirect, Smartbroker+, DEGIRO) or *template* (no readable positions export, e.g. Trade Republic, Scalable Capital, Robinhood, Trading 212: enter positions in the downloadable CSV template or manually). Accepted files: CSV, TXT, TSV, and PDF statements from Trade Republic and Scalable (purchases are added).
 - **Dividenden-Tracker**: Automatic dividend income calculation, payout calendar, and monthly cashflow projections.
 - **Asset-Allokation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
 - **Performance & Verlauf**: Total return, unrealized P&L, day change, and historical chart visualization.
 - **Sparplan-Simulation**: Compound interest and recurring savings plan projection tool.
 - **Finanznachrichten / News**: Live market news curated for the user's holdings.
-- **100% Datenschutz / Privacy**: Zero backend storage, zero analytics tracking of portfolio content, Privacy Mode to blur numbers in public.
+- **Privacy**: No backend storage of portfolio data, no account, Privacy Mode to blur numbers in public.
 
-## Supported Brokers / Unterstützte Broker (CSV)
+## Broker guides / Export-Anleitungen (CSV)
 
-- **Deutschland / DACH**: Trade Republic, Scalable Capital, Smartbroker+, Baader Bank, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero, Onvista.
+- **Deutschland / DACH**: Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero.
 - **USA**: Robinhood, Charles Schwab, Fidelity, Vanguard, E*TRADE, Merrill Edge, Interactive Brokers, Webull.
 - **International**: DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, XTB, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛).
 
 ## Technical Architecture
 
-- Frontend: React 18, Vite, CSS Design System DS-v1, Lucide icons.
-- Storage: 100% client-side (browser localStorage).
+- Frontend: React 19, Vite, CSS Design System DS-v2, Lucide icons.
+- Storage: client-side (browser localStorage); price lookups via a same-origin proxy to Yahoo Finance.
 - Deployment: Nginx, Docker.
-- Privacy: GDPR compliant, no cookies, Umami cookieless analytics.
+- Privacy: the app sets no cookies and includes no analytics or advertising scripts.
 
 ## Canonical URLs / Application Screens
 
