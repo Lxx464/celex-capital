@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight } from 'lucide-react';
+import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight, PencilLine } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { Button } from '@heroui/react';
 import { gsap, useGSAP } from '../lib/gsap';
@@ -9,7 +9,7 @@ import LandingPreview from '../components/LandingPreview';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
-export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile }) {
+export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, onManualEntry }) {
   const t = useLang();
   const inputRef = useRef(null);
   const rootRef = useRef(null);
@@ -192,6 +192,10 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile }) 
           <Button variant="secondary" onPress={() => onLoadDemo()}>
             <Play size={13} strokeWidth={2} />
             {t('demo_load')}
+          </Button>
+          <Button variant="secondary" onPress={() => onManualEntry()}>
+            <PencilLine size={13} strokeWidth={2} />
+            {t('manual_entry')}
           </Button>
           <Button variant="ghost" onPress={() => onOpenGuide()}>
             {t('nav_guide')}

@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '94';
+export const APP_VERSION = '95';
 
 export const CHANGELOG = [
+  {
+    version: 'v95',
+    date: '2026-10-23',
+    changes: {
+      de: ['Neu: „Positionen eintragen“ – Wertpapier nach Name, ISIN oder Ticker suchen, der Kurs in EUR wird übernommen, du ergänzt nur Anzahl und Kaufkurs. Ideal für Broker ohne Positions-Export wie Trade Republic oder Scalable', 'Sicherheit: strengere Content Security Policy ohne „unsafe-inline“ für Styles', 'Fallback-Seite ohne JavaScript nennt keine „über 30 Broker“ mehr'],
+      en: ['New: “Enter positions” – search a security by name, ISIN or ticker, the EUR price is filled in, you only add quantity and buy price. Ideal for brokers without a positions export such as Trade Republic or Scalable', 'Security: stricter Content Security Policy without “unsafe-inline” for styles', 'The no-JavaScript fallback page no longer claims “over 30 brokers”'],
+      zh: ['新功能：“手动录入持仓”——按名称、ISIN 或代码搜索证券，自动填入欧元价格，您只需补充数量与买入价。适用于 Trade Republic、Scalable 等不提供持仓导出的券商', '安全：更严格的内容安全策略，样式不再允许 “unsafe-inline”', '无 JavaScript 的备用页面不再宣称“超过 30 家券商”'],
+    },
+  },
   {
     version: 'v94',
     date: '2026-10-22',
