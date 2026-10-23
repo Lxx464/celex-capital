@@ -6,6 +6,7 @@ import { validPlans, validVisit } from './workbench';
 import { validBenchmark } from './customBenchmark';
 import { validGoals } from './savingsGoals';
 import { sessionPersonal } from './workspace';
+import { validCorrections } from './portfolioImport';
 
 export const ACCOUNTS_KEY = 'celex_accounts_v1';
 const FIXED = ['port_v2', 'port_synced', 'celex_journal_v1', 'port_snapshot_backup', 'port_snapshot_stamp', 'port_journal_backup'];
@@ -22,6 +23,7 @@ export function validatePersonal(data) {
     if (!personalKey(key) || key.length > 200 || typeof value !== 'string' || value.length > 10 * 1024 * 1024) throw Error('backup_invalid');
     if (['port_synced', 'port_snapshot_stamp'].includes(key)) { if (value.length > 100) throw Error('backup_invalid'); return; }
     const parsed = JSON.parse(value);
+    if (key === 'celex_workspace_v1:personal:import.corrections' && !validCorrections(parsed)) throw Error('backup_invalid');
     if (key === 'celex_workspace_v1:personal:savings.goals' && !validGoals(parsed)) throw Error('backup_invalid');
     if (key === 'celex_workspace_v1:personal:savings.plans' && !validPlans(parsed)) throw Error('backup_invalid');
     if (key === 'celex_workspace_v1:personal:visits.last' && parsed !== null && !validVisit(parsed)) throw Error('backup_invalid');

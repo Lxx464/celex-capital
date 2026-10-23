@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '96';
+export const APP_VERSION = '97';
 
 export const CHANGELOG = [
+  {
+    version: 'v97',
+    date: '2026-10-23',
+    changes: {
+      de: ['Import mit Bestandsvergleich: Stückzahl und Wert vorher/nachher prüfen, Bestand ersetzen oder Käufe ergänzen', 'ISIN- und Kursticker-Korrekturen pro Depot und Importformat merken; vollständige Sicherungen enthalten die Zuordnungen', 'Positionsänderungen und Löschungen in dieser Sitzung rückgängig machen, auch bei der letzten Position', 'Geführter Gerätewechsel mit vollständigem Export, Dateiprüfung und Wiederherstellungsanleitung'],
+      en: ['Import comparison: review quantities and values before/after, replace holdings or add purchases', 'Remember ISIN and quote ticker corrections per portfolio and import format; complete backups include the mappings', 'Undo position edits and deletions during this session, including the final position', 'Guided device transfer with complete export, file verification and restore instructions'],
+      zh: ['导入对比：检查前后数量及金额，替换持仓或追加买入', '按组合及导入格式记住 ISIN 与行情代码更正，完整备份包含映射', '本次会话可撤销持仓编辑及删除，包括最后一个持仓', '引导设备迁移：完整导出、文件验证及恢复说明'],
+    },
+  },
   {
     version: 'v96',
     date: '2026-10-23',

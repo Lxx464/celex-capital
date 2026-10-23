@@ -55,7 +55,7 @@ export function useInsights(holdings) {
       const symValue = {};
 
       await parallelMap(holdings, 5, async h => {
-        let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+        let sym = h.quoteSymbol || localStorage.getItem('isin_' + (h.isin || h.name));
         if (!sym || sym === '__NONE__') sym = await isinToSymbol(h.isin || h.wkn || h.name);
         if (sym && sym !== '__NONE__') {
           symList.push({ sym, isin: h.isin || '' });

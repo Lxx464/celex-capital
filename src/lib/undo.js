@@ -19,6 +19,7 @@ export function undoChange(scope, storage = localStorage) {
   if (entry.before === null) storage.removeItem(entry.key);
   else storage.setItem(entry.key, entry.before);
   history.pop();
+  if (entry.key === 'port_v2' || entry.key === 'celex_workspace_v1:demo:holdings') window.dispatchEvent(new Event('celex-holdings-restore'));
   if (entry.key === 'celex_journal_v1') window.dispatchEvent(new Event('celex-journal-restore'));
   window.dispatchEvent(new Event('celex-workspace-change'));
   window.dispatchEvent(new Event('celex-undo-change'));

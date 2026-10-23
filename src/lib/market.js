@@ -188,7 +188,7 @@ export function convertToEur(price, currency) {
 }
 
 export async function fetchLiveForHolding(h) {
-  let symbol = await isinToSymbol(h.isin);
+  let symbol = h.quoteSymbol || await isinToSymbol(h.isin);
   if (!symbol && h.wkn) symbol = await isinToSymbol(h.wkn);
   if (!symbol && h.name) symbol = await isinToSymbol(h.name);
   if (!symbol) return null;
