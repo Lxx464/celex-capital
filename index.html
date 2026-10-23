@@ -22,7 +22,7 @@
 <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <link rel="manifest" href="/manifest.json" />
 <title>Portfolio Tracker für Aktien, ETFs &amp; Dividenden | Celex</title>
-<meta name="description" content="Celex Strategy: Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Vorlage für jeden Broker, 100% lokal &amp; ohne Registrierung." />
+<meta name="description" content="Celex Strategy: Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Broker-Anleitungen und Vorlage, Speicherung im Browser &amp; ohne Registrierung." />
 <meta name="keywords" content="portfolio tracker, portfolio tracker kostenlos, depot tracker, aktien tracker, ETF tracker, dividenden tracker, portfolio manager, portfolio verwalten, free portfolio tracker, dividend tracker, celex strategy, celex tracker, aktien portfolio, Trade Republic Portfolio, Scalable Capital Portfolio, dividendenkalender, depot analyse" />
 <link rel="canonical" href="https://celexstrategy.com/" />
 <link rel="alternate" hreflang="de" href="https://celexstrategy.com/" />
@@ -35,7 +35,7 @@
 <meta property="og:url" content="https://celexstrategy.com/" />
 <meta property="og:site_name" content="Celex Strategy" />
 <meta property="og:title" content="Portfolio Tracker für Aktien, ETFs &amp; Dividenden | Celex" />
-<meta property="og:description" content="Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Vorlage für jeden Broker. 100% lokal, privat &amp; ohne Registrierung." />
+<meta property="og:description" content="Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Broker-Anleitungen und Vorlage. Speicherung im Browser, ohne Registrierung." />
 <meta property="og:image" content="https://celexstrategy.com/og-image.png" />
 <meta property="og:image:secure_url" content="https://celexstrategy.com/og-image.png" />
 <meta property="og:image:type" content="image/png" />
@@ -50,7 +50,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:url" content="https://celexstrategy.com/" />
 <meta name="twitter:title" content="Portfolio Tracker für Aktien, ETFs &amp; Dividenden | Celex" />
-<meta name="twitter:description" content="Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Vorlage für jeden Broker. 100% lokal &amp; ohne Registrierung." />
+<meta name="twitter:description" content="Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden. Minütlich aktualisierte Kurse, CSV-Import mit Broker-Anleitungen und Vorlage. Speicherung im Browser &amp; ohne Registrierung." />
 <meta name="twitter:image" content="https://celexstrategy.com/og-image.png" />
 <meta name="twitter:image:alt" content="Celex Strategy – Portfolio Tracker für Aktien, ETFs &amp; Dividenden" />
 
@@ -100,7 +100,7 @@
       "@id": "https://celexstrategy.com/#website",
       "url": "https://celexstrategy.com/",
       "name": "Celex Strategy",
-      "description": "Kostenloser Portfolio Tracker für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen, Dividendenkalender und CSV-Import mit Vorlage für jeden Broker.",
+      "description": "Kostenloser Portfolio Tracker für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen, Dividendenkalender und CSV-Import mit Broker-Anleitungen und Vorlage.",
       "inLanguage": ["de-DE", "en-US", "zh-CN"],
       "publisher": {
         "@id": "https://celexstrategy.com/#organization"
@@ -206,7 +206,7 @@
       "operatingSystem": "All",
       "browserRequirements": "Requires modern Web Browser (Chrome, Safari, Firefox, Edge) with JavaScript enabled",
       "softwareVersion": "2.1.0",
-      "description": "Kostenloser Portfolio Tracker & Manager für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Vorlage für jeden Broker und 100% lokaler Datenspeicherung.",
+      "description": "Kostenloser Portfolio Tracker & Manager für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Broker-Anleitungen und Vorlage und Speicherung der Depotdaten im Browser.",
       "inLanguage": ["de", "en", "zh"],
       "screenshot": {
         "@type": "ImageObject",
@@ -228,12 +228,12 @@
         "Minütlich aktualisierte Aktienkurse & Bewertung via Yahoo Finance",
         "Automatische Dividendenberechnung & Jahres-Cashflow-Übersicht",
         "Asset-Allokation nach Anlageklassen, Regionen und Branchen",
-        "CSV-Import von Broker-Exporten (u. a. finanzen.net zero, Comdirect, Smartbroker+, Fidelity, Interactive Brokers), jeder andere Broker über die CSV-Vorlage",
+        "CSV-Import: Direktimport von Positionsexporten (Exportweg belegt für Fidelity und Interactive Brokers, für weitere Broker ungeprüft); sonst CSV-Vorlage oder manuelle Erfassung",
         "Historischer Performance-Verlauf & Rendite-Diagramme",
         "Währungsumrechnung (EUR / USD)",
         "Sparplan- & Zinseszins-Simulation",
         "Finanz- und Markt-News für Depotwerte",
-        "100% Datenschutz: Alle Daten bleiben lokal im Browser (LocalStorage)",
+        "Depotdaten im Browser gespeichert (LocalStorage), ohne Benutzerkonto",
         "Privatsphäre-Modus zum Ausblenden von Beträgen",
         "PWA-fähig und responsiv für Smartphone, Tablet und Desktop"
       ]
@@ -263,7 +263,7 @@
           "name": "Welche Broker werden beim CSV-Import unterstützt?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Celex liest Exporte u. a. von finanzen.net zero, Comdirect, Smartbroker+, Fidelity und Interactive Brokers (Flex Query). Broker ohne Export der Positionen, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage ein. Die Anleitung in der App beschreibt 29 Broker."
+            "text": "Die Anleitung in der App beschreibt 26 Broker. Bei Fidelity und Interactive Brokers (Flex Query) ist der Exportweg durch öffentliche Quellen belegt (Direktimport). Für weitere Broker, etwa finanzen.net zero, Comdirect oder Smartbroker+, liest Celex das erwartete Exportformat, der Weg ist aber ungeprüft. Broker ohne lesbaren Positionsexport, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage oder manuell ein."
           }
         },
         {
@@ -271,7 +271,7 @@
           "name": "Wo werden meine Depotdaten gespeichert?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ausschließlich lokal in deinem Browser (LocalStorage / IndexedDB). Deine Bestände, Transaktionen und Werte verlassen niemals dein Gerät – es gibt keine Server-Datenbank und kein Backend für Nutzerdaten. Maximaler Datenschutz nach DSGVO."
+            "text": "Im Speicher deines Browsers (LocalStorage / IndexedDB) auf deinem Gerät. Es gibt keine Server-Datenbank und kein Benutzerkonto. Für Kurse werden Wertpapierkennungen (ISIN, WKN oder Ticker, ersatzweise der Name) über unseren Server bei Yahoo Finance abgefragt; Stückzahlen und Werte werden nicht übertragen."
           }
         },
         {
@@ -303,7 +303,7 @@
           "name": "Which international brokers are supported for CSV import?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Celex Tracker reads exports from brokers such as Fidelity and Interactive Brokers directly. For any other broker, including Robinhood, Schwab, Vanguard, E*TRADE, Webull, DEGIRO, Revolut, Trading 212, eToro, Lightyear and Saxo Bank, you can enter positions with the CSV template; the in-app guide explains each broker."
+            "text": "For Fidelity and Interactive Brokers the export path is confirmed by public sources (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Brokers without a readable positions export, such as Robinhood, Vanguard, E*TRADE, Webull, Revolut, Trading 212 or Lightyear, are entered with the CSV template or manually. The in-app guide covers 26 brokers."
           }
         },
         {
@@ -311,7 +311,7 @@
           "name": "Where is my portfolio data stored?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All data stays 100% locally on your own device inside browser storage. No financial holdings or transactions are ever transmitted to any remote database. Zero tracking, zero ads."
+            "text": "In your browser's storage on your device. There is no server database and no account. To look up prices, security identifiers (ISIN, WKN or ticker, or the name as a fallback) are sent through our server to Yahoo Finance; quantities and values are not sent. No ads."
           }
         }
       ]
@@ -330,7 +330,7 @@
 <body>
 <noscript>
   <div class="noscript-note">
-    Hinweis: Für interaktive Live-Aktienkurse und den automatischen CSV-Import wird JavaScript benötigt. Alle Berechnungen und Portfoliodaten verbleiben lokal in Ihrem Browser.
+    Hinweis: Für interaktive Live-Aktienkurse und den automatischen CSV-Import wird JavaScript benötigt. Portfoliodaten werden in Ihrem Browser gespeichert.
   </div>
 </noscript>
 <div id="cx-apple-splash">
@@ -360,8 +360,8 @@
 <div id="js-error"></div>
 <div id="app"><div id="app-fallback">
 <h1>Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden</h1>
-<p>Dein kostenloser, privater Portfolio Tracker für Aktien, ETFs, Kryptowährungen und Dividenden. Verwalte dein Depot mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Vorlage für jeden Broker, detaillierter Dividendenanalyse und Asset-Allokation – komplett ohne Registrierung und 100% datenschutzkonform.</p>
-<p>Free, privacy-first portfolio tracker and investment manager for stocks, ETFs, and dividends. Market prices updated every minute, automated dividend tracking, and CSV import with a template for any broker with zero account sign-up.</p>
+<p>Dein kostenloser, privater Portfolio Tracker für Aktien, ETFs, Kryptowährungen und Dividenden. Verwalte dein Depot mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Broker-Anleitungen und Vorlage, detaillierter Dividendenanalyse und Asset-Allokation – ohne Registrierung, Depotdaten bleiben im Browser gespeichert.</p>
+<p>Free, privacy-first portfolio tracker and investment manager for stocks, ETFs, and dividends. Market prices updated every minute, automated dividend tracking, and CSV import with broker guides and a template, with no account sign-up.</p>
 <nav aria-label="Seitenbereiche">
   <a href="/">Portfolio Übersicht</a>
   <a href="/demo">Interaktive Demo</a>
@@ -378,17 +378,17 @@
 <li><strong>Aktuelle Kurse:</strong> jede Minute via Yahoo Finance</li>
 <li><strong>Dividenden-Tracker:</strong> Automatische Jahresprognose &amp; Cashflow</li>
 <li><strong>Asset-Allokation:</strong> Diagramme nach Anlageklasse, Sektor &amp; Region</li>
-<li><strong>CSV-Import:</strong> Exporte vieler Broker, jeder andere über die Vorlage</li>
+<li><strong>CSV-Import:</strong> Direktimport, ungeprüfte Exportwege oder CSV-Vorlage – je Broker gekennzeichnet</li>
 <li><strong>Performance-Verlauf:</strong> Gesamtrendite, G/V und Historie</li>
 <li><strong>Währungsumrechnung:</strong> Automatischer Wechsel EUR / USD</li>
-<li><strong>100% Datenschutz:</strong> Lokale Speicherung im Browser</li>
+<li><strong>Ohne Konto:</strong> Depotdaten im Browser gespeichert</li>
 <li><strong>Dauerhaft kostenlos:</strong> Kein Abo, keine Paywall, werbefrei</li>
 </ul>
 </section>
 <section class="fb-sec">
 <h2>Export-Anleitungen für Broker</h2>
 <p>Die Anleitung in der App beschreibt, wie du dein Depot bei diesen Brokern exportierst oder über die CSV-Vorlage einträgst:</p>
-<p><strong>Deutschland &amp; DACH:</strong> Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero, Baader Bank, Onvista</p>
+<p><strong>Deutschland &amp; DACH:</strong> Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero</p>
 <p><strong>USA &amp; International:</strong> Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Merrill Edge, Interactive Brokers, Webull, DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛)</p>
 </section>
 <section class="fb-sec">
@@ -403,11 +403,11 @@
 </div>
 <div>
 <h3>Welche Broker werden beim CSV-Import unterstützt?</h3>
-<p>Celex liest Exporte u. a. von finanzen.net zero, Comdirect, Smartbroker+, Fidelity und Interactive Brokers. Broker ohne Positions-Export, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage ein. Die Anleitung in der App beschreibt 29 Broker.</p>
+<p>Die Anleitung in der App beschreibt 26 Broker. Bei Fidelity und Interactive Brokers ist der Exportweg belegt (Direktimport). Für weitere Broker, etwa finanzen.net zero, Comdirect oder Smartbroker+, liest Celex das erwartete Exportformat, der Weg ist aber ungeprüft. Broker ohne lesbaren Positionsexport, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage oder manuell ein.</p>
 </div>
 <div>
 <h3>Wo werden meine Depotdaten gespeichert?</h3>
-<p>Ausschließlich lokal in deinem Browser (LocalStorage / IndexedDB). Deine Portfoliodaten verlassen nie dein Gerät – es gibt keine Server-Datenbank und kein Backend für Nutzerdaten. Maximaler Datenschutz für dein Depot.</p>
+<p>Im Speicher deines Browsers (LocalStorage / IndexedDB) auf deinem Gerät. Es gibt keine Server-Datenbank und kein Benutzerkonto. Für Kurse werden Wertpapierkennungen über unseren Server bei Yahoo Finance abgefragt; Stückzahlen und Werte werden nicht übertragen.</p>
 </div>
 <div>
 <h3>Wie funktioniert die Dividendenberechnung?</h3>

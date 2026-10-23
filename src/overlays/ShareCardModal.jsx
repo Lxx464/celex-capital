@@ -191,7 +191,7 @@ export default function ShareCardModal({ open, onClose }) {
     // Footer note
     ctx.fillStyle = '#5A564F';
     ctx.font = '10px "Martian Mono", monospace';
-    ctx.fillText('100% lokal im Browser gespeichert · Keine Server-Verbindung · celexstrategy.com', 36, height - 28);
+    ctx.fillText('Depotdaten im Browser gespeichert · ohne Konto · celexstrategy.com', 36, height - 28);
   }, [holdings, metrics, totalValue, gainEur, gainPct, dayGainEur, dayGainPct, stockWeight, etfWeight, otherWeight, topHoldings, hideAmounts, isPrivacyMode, fmt]);
 
   useEffect(() => {
