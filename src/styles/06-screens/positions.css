@@ -51,6 +51,10 @@
 
   @media (max-width: 599px) {
     .s-pos__search { width: 100%; height: var(--control-h); }
-    .s-pos__export { width: 44px; padding: 0; justify-content: center; }
+    .s-pos__export, .s-pos__share { width: 44px; padding: 0; justify-content: center; }
   }
+
+  .s-pos__col-actions { width: 64px; }
+  .s-pos__actions-cell { width: 64px; text-align: right; }
+  .s-pos__del-btn:hover { color: var(--down); background: var(--down-soft); }
 }

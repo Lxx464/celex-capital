@@ -16,6 +16,7 @@ import { useRoute, SCREENS, isDemoPath, pathOf } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile } from './lib/csv';
+import { parsePortfolioPdf } from './lib/pdf';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -189,6 +190,51 @@ export default function App() {
     setRawHoldings(next);
     if (stamp !== undefined) setSyncedAt(stamp);
   }, []);
+
+  const updateHolding = useCallback((identifier, fields) => {
+    setRawHoldings(prev => {
+      if (!prev || !prev.length) return prev;
+      const next = prev.map(h => {
+        const id = h.isin || h.wkn || h.symbol || h.name;
+        if (id !== identifier && h.isin !== identifier && h.name !== identifier) return h;
+        const qty = fields.qty !== undefined ? Number(fields.qty) : (h.qty ?? 0);
+        const buyPrice = fields.buyPrice !== undefined ? Number(fields.buyPrice) : (h.buyPrice ?? 0);
+        const price = fields.price !== undefined ? Number(fields.price) : (h.price ?? buyPrice);
+        const name = fields.name !== undefined ? fields.name : h.name;
+        const buyCost = qty * buyPrice;
+        const value = qty * price;
+        const gainEur = buyCost > 0 ? value - buyCost : 0;
+        const gainPct = buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0;
+        return { ...h, name, qty, buyPrice, buyCost, price, value, gainEur, gainPct };
+      });
+      if (!isDemo) {
+        try { localStorage.setItem('port_v2', JSON.stringify(next)); } catch {}
+      }
+      return next;
+    });
+  }, [isDemo]);
+
+  const deleteHolding = useCallback(identifier => {
+    setRawHoldings(prev => {
+      if (!prev || !prev.length) return prev;
+      const next = prev.filter(h => {
+        const id = h.isin || h.wkn || h.symbol || h.name;
+        return id !== identifier && h.isin !== identifier && h.name !== identifier;
+      });
+      if (!isDemo) {
+        if (!next.length) {
+          try {
+            localStorage.removeItem('port_v2');
+            localStorage.removeItem('port_synced');
+          } catch {}
+          setSyncedAt(null);
+        } else {
+          try { localStorage.setItem('port_v2', JSON.stringify(next)); } catch {}
+        }
+      }
+      return next.length ? next : null;
+    });
+  }, [isDemo]);
 
   const loadAccountState = next => {
     importGeneration.current++;
@@ -420,22 +466,40 @@ export default function App() {
     const request = ++importGeneration.current;
     const problem = validateImportFile(file);
     if (problem) { showImportError(problem); return; }
+    const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
     const reader = new FileReader();
     reader.onerror = () => showImportError('import_err_file');
-    reader.onload = ev => {
-      if (request !== importGeneration.current) return;
-      try {
-        const parsed = parsePortfolioCSV(ev.target.result);
-        if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
-        setOverlay(null);
-        const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-        setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
-      } catch (err) {
-        console.error('[Import] file error', err);
-        showImportError('import_err_parse');
-      }
-    };
-    reader.readAsText(file, 'utf-8');
+    if (isPdf) {
+      reader.onload = async ev => {
+        if (request !== importGeneration.current) return;
+        try {
+          const parsed = await parsePortfolioPdf(ev.target.result);
+          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
+          setOverlay(null);
+          const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
+          setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
+        } catch (err) {
+          console.error('[Import] PDF error', err);
+          showImportError('import_err_parse');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      reader.onload = ev => {
+        if (request !== importGeneration.current) return;
+        try {
+          const parsed = parsePortfolioCSV(ev.target.result);
+          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
+          setOverlay(null);
+          const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
+          setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
+        } catch (err) {
+          console.error('[Import] file error', err);
+          showImportError('import_err_parse');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
   }, [showImportError]);
 
   const openManualEntry = useCallback(() => setOverlay('manual'), []);
@@ -515,10 +579,12 @@ export default function App() {
     syncedAt,
     accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest, openWorkspace, navigate: go,
     setHoldings,
+    updateHolding,
+    deleteHolding,
     clearAll,
     ...live,
     ...journalState,
-  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
+  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, updateHolding, deleteHolding, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
 
   const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
   const showImport = !hasData;

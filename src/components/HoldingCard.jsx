@@ -7,7 +7,7 @@ import { ETF_DOMICILE } from '../lib/market';
 import { ChevronDown } from 'lucide-react';
 import QuoteBadge from './QuoteBadge';
 
-export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
+export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdit, onDelete }) {
   const t = useLang();
   const fmt = useFmt();
   const { isPrivacyMode } = usePrivacy();
@@ -45,6 +45,28 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle }) {
           <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
           <div className="h-detail__src"><QuoteBadge holding={h} /></div>
+          {(onEdit || onDelete) && (
+            <div className="h-detail__actions u-row" style={{ gridColumn: '1 / -1', justifyContent: 'flex-end', gap: 'var(--s-2)', marginTop: 'var(--s-2)', paddingTop: 'var(--s-2)', borderTop: '1px solid var(--line-soft)' }}>
+              {onEdit && (
+                <button
+                  type="button"
+                  className="cx-btn cx-btn--ghost cx-btn--sm"
+                  onClick={e => { e.stopPropagation(); onEdit(h); }}
+                >
+                  {t('edit_position')}
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  className="cx-btn cx-btn--danger cx-btn--sm"
+                  onClick={e => { e.stopPropagation(); onDelete(h); }}
+                >
+                  {t('delete_position')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

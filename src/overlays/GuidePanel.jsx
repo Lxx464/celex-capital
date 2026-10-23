@@ -83,7 +83,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,text/csv,text/plain,application/vnd.ms-excel"
+            accept=".csv,.pdf,text/csv,text/plain,application/vnd.ms-excel,application/pdf"
             aria-label={t('import_csv')}
             style={{ display: 'none' }}
             onChange={(e) => {
