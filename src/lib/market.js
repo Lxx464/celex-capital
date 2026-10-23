@@ -22,10 +22,18 @@ export function fetchWithTimeout(url, opts = {}, ms = 10000) {
 
 
 async function fetchSingleChart(sym, ts) {
-  const url = `/yf2/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
-  const r = await fetchWithTimeout(url, {}, 8000);
-  if (!r.ok) return null;
-  const j = await r.json();
+  // Primary: /yf2/ (query2)
+  let url = `/yf2/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
+  let r = await fetchWithTimeout(url, {}, 6000).catch(() => null);
+
+  // Fallback: /yf1/ (query1) if query2 is unreachable or rate limited
+  if (!r || !r.ok) {
+    url = `/yf1/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
+    r = await fetchWithTimeout(url, {}, 6000).catch(() => null);
+  }
+
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null);
   const meta = j?.chart?.result?.[0]?.meta;
   if (!meta || !meta.regularMarketPrice) return null;
   const prev = meta.chartPreviousClose || meta.regularMarketPreviousClose || meta.regularMarketPrice;
@@ -64,26 +72,67 @@ export async function fetchBulkQuotes(symbols) {
 
 const EUR_EXCH_RE = /\.(DE|F|MU|HM|HA|BE|DU|SG|VI|MI|AS|PA|LS|MC|SW|BR|HE|CO|ST|OL|TG|TI)$/i;
 
+const KNOWN_ISIN_FALLBACK = {
+  'IE00B4L5Y983': 'EUNL.DE', // iShares Core MSCI World
+  'IE00BK5BQT80': 'VWCE.DE', // Vanguard FTSE All-World Acc
+  'IE00B3RBWM25': 'VGWL.DE', // Vanguard FTSE All-World Dist
+  'IE00B5BMR087': 'SXR8.DE', // iShares Core S&P 500
+  'LU1681045370': 'AMUNDI.PA', // Amundi MSCI World
+  'IE0002XZSH01': 'EXUS.DE', // Xtrackers MSCI World ex USA
+  'DE0002635307': 'EXS1.DE', // iShares Core DAX
+};
+
 export async function isinToSymbol(query) {
   if (!query) return null;
-  const cacheKey = 'isin_' + query;
+  const normalized = query.trim().toUpperCase();
+  const cacheKey = 'isin_' + normalized;
   try { const c = localStorage.getItem(cacheKey); if (c && c !== '__NONE__') return c; } catch {}
   try {
     const ts = Date.now();
-    const r = await fetchWithTimeout(
-      `/yf1/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=5&newsCount=0&_=${ts}`
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    const quotes = (d.quotes || []).filter(q => q && q.symbol && q.quoteType !== 'MUTUALFUND');
+    // Primary search on /yf1/
+    let r = await fetchWithTimeout(
+      `/yf1/v1/finance/search?q=${encodeURIComponent(normalized)}&quotesCount=5&newsCount=0&_=${ts}`,
+      {},
+      5000
+    ).catch(() => null);
+
+    // Secondary fallback on /yf2/
+    if (!r || !r.ok) {
+      r = await fetchWithTimeout(
+        `/yf2/v1/finance/search?q=${encodeURIComponent(normalized)}&quotesCount=5&newsCount=0&_=${ts}`,
+        {},
+        5000
+      ).catch(() => null);
+    }
+
+    if (!r || !r.ok) {
+      // Check hardcoded popular ETF table before giving up
+      const fallback = KNOWN_ISIN_FALLBACK[normalized];
+      if (fallback) {
+        try { localStorage.setItem(cacheKey, fallback); } catch {}
+        return fallback;
+      }
+      return null;
+    }
+
+    const d = await r.json().catch(() => null);
+    const quotes = (d?.quotes || []).filter(q => q && q.symbol && q.quoteType !== 'MUTUALFUND');
     if (!quotes.length) {
+      const fallback = KNOWN_ISIN_FALLBACK[normalized];
+      if (fallback) {
+        try { localStorage.setItem(cacheKey, fallback); } catch {}
+        return fallback;
+      }
       try { localStorage.setItem(cacheKey, '__NONE__'); } catch {}
       return null;
     }
     const eurFirst = quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes[0];
     try { localStorage.setItem(cacheKey, eurFirst.symbol); } catch {}
     return eurFirst.symbol;
-  } catch { return null; }
+  } catch {
+    const fallback = KNOWN_ISIN_FALLBACK[normalized];
+    return fallback || null;
+  }
 }
 
 const tickerSearchCache = new Map();
@@ -94,12 +143,23 @@ export async function searchTickers(query) {
   if (tickerSearchCache.has(term)) return tickerSearchCache.get(term);
   try {
     const ts = Date.now();
-    const r = await fetchWithTimeout(
-      `/yf1/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=10&newsCount=0&_=${ts}`
-    );
-    if (!r.ok) return [];
-    const d = await r.json();
-    const results = (d.quotes || [])
+    let r = await fetchWithTimeout(
+      `/yf1/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=10&newsCount=0&_=${ts}`,
+      {},
+      5000
+    ).catch(() => null);
+
+    if (!r || !r.ok) {
+      r = await fetchWithTimeout(
+        `/yf2/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=10&newsCount=0&_=${ts}`,
+        {},
+        5000
+      ).catch(() => null);
+    }
+
+    if (!r || !r.ok) return [];
+    const d = await r.json().catch(() => null);
+    const results = (d?.quotes || [])
       .filter(q => q && q.symbol && (q.shortname || q.longname || q.symbol) && q.quoteType !== 'OPTION')
       .map(q => ({
         symbol: q.symbol,

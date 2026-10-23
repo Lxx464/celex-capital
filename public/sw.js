@@ -3,8 +3,8 @@
    - Navigations: network first, cached shell when offline.
    - /assets/* (content-hashed) and /fonts/*: cache first.
    - Quotes (/yf1, /yf2), /api and cross-origin requests: never cached. */
-const VERSION = 'celex-v1';
-const SHELL = ['/', '/manifest.json', '/celex-mark.svg', '/icon-512.png'];
+const VERSION = 'celex-v2';
+const SHELL = ['/', '/manifest.json', '/critical.css', '/celex-mark.svg', '/icon-512.png', '/icon-48.png', '/favicon.ico'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -44,7 +44,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname === '/critical.css') {
     event.respondWith(
       caches.match(request).then(hit => hit || fetch(request).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(request, copy)).then(trim); }

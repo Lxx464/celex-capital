@@ -1,5 +1,5 @@
-import { useMemo, useContext } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useMemo, useContext, useState } from 'react';
+import { ArrowRight, Share2 } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -14,6 +14,7 @@ import Donut from '../ui/Donut';
 import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
 import { useTween, useChangeFlash, useRelativeTime, flashClass } from '../lib/motion';
+import ShareCardModal from '../overlays/ShareCardModal';
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
 
@@ -31,6 +32,7 @@ export default function OverviewScreen({ onNavigate }) {
   const lang = useContext(LangCtx);
   const fmt = useFmt();
   const { holdings, metrics, status, syncedAt, isDemo, updatedTimestamp } = usePortfolio();
+  const [shareOpen, setShareOpen] = useState(false);
   // The hero shows the real figure at once (no count-up from zero): the
   // value is what the user came for, so it must not arrive late.
   const netWorth = useTween(metrics.totalValue, 240);
@@ -57,7 +59,7 @@ export default function OverviewScreen({ onNavigate }) {
 
   return (
     <>
-      <header className="s-overview__greet cx-reveal">
+      <header className="s-overview__greet cx-reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <h2 className="s-overview__hello">{greeting}</h2>
           <p className="s-overview__date">
@@ -65,6 +67,15 @@ export default function OverviewScreen({ onNavigate }) {
             {syncedAt && !isDemo && <span className="s-overview__sync">{t('last_sync')} {syncedAt}</span>}
           </p>
         </div>
+        <button
+          type="button"
+          className="cx-btn cx-btn--ghost"
+          onClick={() => setShareOpen(true)}
+          title={t('share_card')}
+        >
+          <Share2 size={13} strokeWidth={2} />
+          {t('share_card')}
+        </button>
       </header>
 
       <section className="cx-panel s-overview__hero cx-reveal">
@@ -183,6 +194,7 @@ export default function OverviewScreen({ onNavigate }) {
           </div>
         </section>
       </div>
+      <ShareCardModal open={shareOpen} onClose={() => setShareOpen(false)} />
     </>
   );
 }

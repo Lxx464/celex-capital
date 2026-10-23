@@ -38,6 +38,10 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
 
   const refresh = useCallback(async () => {
     if (isDemo || !rawHoldings || !rawHoldings.length) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setStatus(Object.keys(lastRef.current).length ? 'stale' : 'offline');
+      return;
+    }
     const request = ++generation.current;
     setStatus('loading');
     try {

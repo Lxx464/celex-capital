@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers } from 'lucide-react';
+import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers, Pencil, Trash2, Share2 } from 'lucide-react';
 import { flashClass } from '../lib/motion';
 import TweenNum from '../ui/TweenNum';
 import { useLang } from '../context/LangCtx';
@@ -19,6 +19,9 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SlideMark from '../ui/SlideMark';
 import { motion } from 'motion/react';
 import { SNAP } from '../lib/fm';
+import { Dialog } from '../ui/Overlay';
+import EditPositionModal from '../overlays/EditPositionModal';
+import ShareCardModal from '../overlays/ShareCardModal';
 
 const isTyping = el =>
   !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
@@ -85,7 +88,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const t = useLang();
   const fmt = useFmt();
   const isMobile = useIsMobile();
-  const { holdings, metrics, updatedKeys, defaultSort } = usePortfolio();
+  const { holdings, metrics, updatedKeys, defaultSort, updateHolding, deleteHolding } = usePortfolio();
 
   const [search, setSearch] = useWorkspaceState('positions.search', '', v => typeof v === 'string' && v.length <= 200);
   const [filterChip, setFilterChip] = useWorkspaceState('positions.filter', 'all', v => ['all', 'gain_day', 'loss_day', 'gain', 'loss', 'stock', 'etf'].includes(v));
@@ -93,6 +96,9 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const [selected, setSelected] = useState(null);
   const [expanded, setExpanded] = useState(null);
   const [cursor, setCursor] = useState(-1);
+  const [editingHolding, setEditingHolding] = useState(null);
+  const [deletingHolding, setDeletingHolding] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [pageState, setPage] = useWorkspaceState('positions.page', { filter: '', page: 0 }, v => v && typeof v.filter === 'string' && Number.isInteger(v.page) && v.page >= 0);
   const searchRef = useRef(null);
   const previousDefaultSort = useRef(defaultSort);
@@ -209,6 +215,18 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       {!isMobile && t('export_csv_btn')}
     </button>
   );
+  const shareBtn = (
+    <button
+      type="button"
+      className="cx-btn s-pos__share"
+      onClick={() => setShareOpen(true)}
+      title={t('share_card')}
+      aria-label={isMobile ? t('share_card') : undefined}
+    >
+      <Share2 size={13} strokeWidth={2} aria-hidden="true" />
+      {!isMobile && t('share_card')}
+    </button>
+  );
 
   const chips_ = (
     <div className="s-pos__chips-wrap"><div className="cx-seg s-pos__chips">
@@ -241,7 +259,10 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       <section className="cx-panel">
         <header className="cx-panel__head">
           <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
-          {exportBtn}
+          <div className="u-row" style={{ gap: 'var(--s-2)' }}>
+            {shareBtn}
+            {exportBtn}
+          </div>
         </header>
         <div className="cx-panel__body u-stack">
           {searchField}
@@ -265,11 +286,57 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   totalValue={metrics.totalValue}
                   isExpanded={expanded === id}
                   onToggle={() => setExpanded(expanded === id ? null : id)}
+                  onEdit={setEditingHolding}
+                  onDelete={setDeletingHolding}
                 />
               </motion.div>
             );
           })}
         </div>
+
+        <EditPositionModal
+          open={!!editingHolding}
+          holding={editingHolding}
+          onClose={() => setEditingHolding(null)}
+          onSave={fields => {
+            if (editingHolding) {
+              const id = editingHolding.isin || editingHolding.wkn || editingHolding.name;
+              updateHolding?.(id, fields);
+            }
+          }}
+        />
+
+        <Dialog
+          open={!!deletingHolding}
+          onClose={() => setDeletingHolding(null)}
+          title={t('delete_position')}
+        >
+          <div className="u-stack" style={{ gap: 'var(--s-4)' }}>
+            <p style={{ color: 'var(--ink-2)', fontSize: 'var(--text-sm)', margin: 0 }}>
+              {t('delete_position_msg')}: <strong>{deletingHolding?.name}</strong>?
+            </p>
+            <div className="u-row" style={{ justifyContent: 'flex-end', gap: 'var(--s-2)' }}>
+              <button type="button" className="cx-btn" onClick={() => setDeletingHolding(null)}>
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                className="cx-btn cx-btn--danger"
+                onClick={() => {
+                  if (deletingHolding) {
+                    const id = deletingHolding.isin || deletingHolding.wkn || deletingHolding.name;
+                    deleteHolding?.(id);
+                    setDeletingHolding(null);
+                  }
+                }}
+              >
+                {t('delete')}
+              </button>
+            </div>
+          </div>
+        </Dialog>
+
+        <ShareCardModal open={shareOpen} onClose={() => setShareOpen(false)} />
       </section>
     );
   }
@@ -280,6 +347,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         <h2 className="cx-panel__title">{t('nav_positions')} · {allRows.length}</h2>
         <div className="s-pos__actions">
           {searchField}
+          {shareBtn}
           {exportBtn}
         </div>
       </header>
@@ -303,6 +371,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   </button>
                 </th>
               ))}
+              <th className="s-pos__col-actions" style={{ width: '64px' }} aria-label={t('actions')} />
             </tr>
           </thead>
 
@@ -338,6 +407,28 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
                     {h.isLive ? signedPct(h.livePct) : '—'}
                   </td>
+                  <td className="s-pos__actions-cell" onClick={e => e.stopPropagation()}>
+                    <div className="u-row" style={{ gap: '2px', justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        className="cx-iconbtn"
+                        title={t('edit_position')}
+                        aria-label={`${t('edit_position')}: ${h.name}`}
+                        onClick={() => setEditingHolding(h)}
+                      >
+                        <Pencil size={12} strokeWidth={2} />
+                      </button>
+                      <button
+                        type="button"
+                        className="cx-iconbtn s-pos__del-btn"
+                        title={t('delete_position')}
+                        aria-label={`${t('delete_position')}: ${h.name}`}
+                        onClick={() => setDeletingHolding(h)}
+                      >
+                        <Trash2 size={12} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </td>
                 </motion.tr>
               );
             })}
@@ -351,11 +442,56 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
               <td className={`is-num num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</td>
               <td className={`is-num num ${dirClass(metrics.totalGainPct)}`}>{signedPct(metrics.totalGainPct)}</td>
               <td className={`is-num num ${dirClass(metrics.dayChangePct)}`}>{signedPct(metrics.dayChangePct)}</td>
+              <td />
             </tr>
           </tfoot>
         </table>
       </div>
       {pagination}
+
+      <EditPositionModal
+        open={!!editingHolding}
+        holding={editingHolding}
+        onClose={() => setEditingHolding(null)}
+        onSave={fields => {
+          if (editingHolding) {
+            const id = editingHolding.isin || editingHolding.wkn || editingHolding.name;
+            updateHolding?.(id, fields);
+          }
+        }}
+      />
+
+      <Dialog
+        open={!!deletingHolding}
+        onClose={() => setDeletingHolding(null)}
+        title={t('delete_position')}
+      >
+        <div className="u-stack" style={{ gap: 'var(--s-4)' }}>
+          <p style={{ color: 'var(--ink-2)', fontSize: 'var(--text-sm)', margin: 0 }}>
+            {t('delete_position_msg')}: <strong>{deletingHolding?.name}</strong>?
+          </p>
+          <div className="u-row" style={{ justifyContent: 'flex-end', gap: 'var(--s-2)' }}>
+            <button type="button" className="cx-btn" onClick={() => setDeletingHolding(null)}>
+              {t('cancel')}
+            </button>
+            <button
+              type="button"
+              className="cx-btn cx-btn--danger"
+              onClick={() => {
+                if (deletingHolding) {
+                  const id = deletingHolding.isin || deletingHolding.wkn || deletingHolding.name;
+                  deleteHolding?.(id);
+                  setDeletingHolding(null);
+                }
+              }}
+            >
+              {t('delete')}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+
+      <ShareCardModal open={shareOpen} onClose={() => setShareOpen(false)} />
     </section>
   );
 }
