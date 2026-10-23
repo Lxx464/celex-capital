@@ -406,6 +406,16 @@ function csvCell(v) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
+/** Holdings from the manual entry form: { name, symbol, isin, qty, buyPrice, price } with prices in EUR. */
+export function manualHoldings(rows) {
+  return (rows || []).slice(0, MAX_ROWS).map(r => {
+    const qty = Number(r.qty) || 0, price = Number(r.price) || 0, buyPrice = Number(r.buyPrice) || 0;
+    const value = qty * price, buyCost = qty * buyPrice;
+    return sanitizeHolding({ name: r.name, isin: r.isin, wkn: r.symbol, type: 'Asset', qty, buyPrice, buyCost, price,
+      priceDate: '', value, gainEur: buyCost ? value - buyCost : 0, gainPct: buyCost ? (value - buyCost) / buyCost * 100 : 0 });
+  }).filter(Boolean);
+}
+
 export function exportPortfolioCSV(holdings) {
   if (!holdings || !holdings.length) return;
   const headers = ['Name', 'ISIN', 'WKN', 'Anzahl', 'Kaufkurs', 'Kaufwert', 'Kurs', 'Kurswert', 'Gewinn/Verlust (EUR)', 'Gewinn/Verlust (%)'];

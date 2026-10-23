@@ -264,6 +264,39 @@
   .guide-format__actions .cx-btn { flex: 1 1 auto; height: var(--control-h-sm); padding: 0 var(--s-3); gap: var(--s-1); font-size: var(--text-micro); }
   .guide-format__copied { color: var(--up); }
 
+  /* ── Manual entry ─────────────────────────────────── */
+  .manual { display: flex; flex-direction: column; gap: var(--s-3); }
+  .manual__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .manual__search { position: relative; display: flex; align-items: center; }
+  .manual__search svg { position: absolute; left: var(--s-3); color: var(--ink-3); pointer-events: none; }
+  .manual__search .cx-input { width: 100%; padding-left: var(--s-8); }
+  .manual__note, .manual__meta { font-size: var(--text-sm); color: var(--ink-3); }
+  .manual__results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-raised); }
+  .manual__results li + li { border-top: 1px solid var(--line); }
+  .manual__results li.manual__meta { padding: var(--s-2) var(--s-3); }
+  .manual__results button {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+    padding: var(--s-2) var(--s-3); text-align: left; color: var(--ink-1);
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .manual__results button:hover, .manual__results button:focus-visible { background: var(--bg-hover); }
+  .manual__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+  .manual__row { padding: var(--s-3); background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .manual__row-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); }
+  .manual__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-2); }
+  .manual__fields label { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); }
+  .manual__fields .cx-input { width: 100%; font-family: var(--font-mono); }
+  .manual__warn { margin-top: var(--s-2); font-size: var(--text-sm); color: var(--warning); }
+  .manual__actions { display: flex; justify-content: flex-end; }
+  @media (max-width: 480px) { .manual__fields { grid-template-columns: 1fr 1fr; } }
+
   /* ── Feedback panel ───────────────────────────────── */
   .feedback-form { display: flex; flex-direction: column; gap: var(--s-4); }
   .feedback-field { display: flex; flex-direction: column; gap: var(--s-2); }

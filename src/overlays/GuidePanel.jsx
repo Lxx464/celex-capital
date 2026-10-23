@@ -3,7 +3,7 @@ import { BROKER_ICONS } from '../data/brokerIcons';
 import { Accordion } from 'radix-ui';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../data/brokerGuides';
-import { ChevronRight, Copy, Check, UploadCloud } from 'lucide-react';
+import { ChevronRight, Copy, Check, UploadCloud, PencilLine } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 import SlideMark from '../ui/SlideMark';
 
@@ -43,7 +43,7 @@ function CopyTemplate({ template, t }) {
   );
 }
 
-export default function GuidePanel({ open, onClose, initialBroker, onImportFile }) {
+export default function GuidePanel({ open, onClose, initialBroker, onImportFile, onManualEntry }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const [tab, setTab] = useState('de');
@@ -162,6 +162,12 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile 
                         {b.fmt.split(' · ').map(col => <li key={col}>{col}</li>)}
                       </ul>
                       <div className="guide-format__actions">
+                        {b.status === 'template' && onManualEntry && (
+                          <button type="button" className="cx-btn" onClick={e => { e.stopPropagation(); onManualEntry(); }}>
+                            <PencilLine size={13} strokeWidth={2} />
+                            {t('manual_entry')}
+                          </button>
+                        )}
                         {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
                         {onImportFile && (
                           <button
