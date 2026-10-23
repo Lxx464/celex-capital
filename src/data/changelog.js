@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '97';
+export const APP_VERSION = '98';
 
 export const CHANGELOG = [
+  {
+    version: 'v98',
+    date: '2026-10-23',
+    changes: {
+      de: [
+        'Rechtssicherheit & Live-Launch: Vollständiges Impressum nach § 5 DDG (Digitale-Dienste-Gesetz), § 18 Abs. 2 MStV sowie Verbraucherstreitbeilegung',
+        'Direkt verlinkbare Rechtsseiten: /impressum, /datenschutz und /terms können direkt aufgerufen und geteilt werden',
+        'Aktualisierte Datenschutzerklärung nach DSGVO und § 25 TDDDG mit Dokumentation der Client-First-Architektur, Hosting und Server-Logs',
+        'Schnellnavigation im Rechtsdialog: Nahtloses Umschalten zwischen Impressum, Datenschutz und Nutzungsbedingungen per Reiter direkt im Dialog',
+        'Sitemap-Aktualisierung: Alle Rechtsseiten und aktuelle Änderungsdaten für Suchmaschinen hinterlegt',
+      ],
+      en: [
+        'Compliance & launch readiness: Complete imprint pursuant to § 5 DDG (Digital Services Act), § 18 (2) MStV, and dispute resolution',
+        'Directly linkable legal routes: /impressum, /datenschutz, and /terms can be accessed, bookmarked, and shared directly',
+        'Updated privacy policy under GDPR and § 25 TDDDG documenting client-first local storage, hosting, and server logs',
+        'In-dialog legal tab navigation: Switch seamlessly between Imprint, Privacy Policy, and Terms of Service',
+        'Sitemap update: Includes all legal URLs and fresh modification dates for search engines',
+      ],
+      zh: [
+        '合规与上线准备：根据 DDG § 5（数字服务法）、MStV 第 18 条第 2 款及消费者争议解决条款提供完整的法律声明',
+        '可直接链接的法律页面：/impressum、/datenschutz 和 /terms 支持直接访问、书签收藏与分享',
+        '依据 GDPR 与 § 25 TDDDG 更新隐私政策，详细说明客户端优先本地存储、托管与服务器日志处理',
+        '法律对话框标签切换：可在法律声明、隐私政策与服务条款之间即时无缝切换',
+        '站点地图更新：包含所有法律页面及最新修改日期，便于搜索引擎索引',
+      ],
+    },
+  },
   {
     version: 'v97',
     date: '2026-10-23',

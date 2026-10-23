@@ -89,6 +89,53 @@
 
   /* ── Reader surfaces (legal, changelog) ───────────── */
   .reader-style { max-width: 72ch; }
+  .legal-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: var(--s-4);
+    background: var(--bg-sunken);
+    padding: 3px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+  }
+  .legal-tab-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: var(--s-1) var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-radius: var(--r-pill);
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .legal-tab-btn:hover {
+    color: var(--ink-1);
+  }
+  .legal-tab-btn--active {
+    background: var(--bg-active);
+    color: var(--ink-1);
+    font-weight: var(--fw-medium);
+  }
+  .legal-link {
+    color: var(--ink-1);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .legal-link:hover {
+    color: var(--accent);
+  }
   .legal-section { padding-bottom: var(--s-4); }
   .legal-heading {
     display: flex;

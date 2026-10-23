@@ -350,6 +350,33 @@ export default function Footer({
                   </span>
                 </button>
               </li>
+              <li>
+                <a
+                  href="/datenschutz"
+                  className="cx-footer__link"
+                  onClick={e => { e.preventDefault(); onOpenLegal?.('privacy'); }}
+                >
+                  {t('privacy_policy')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/terms"
+                  className="cx-footer__link"
+                  onClick={e => { e.preventDefault(); onOpenLegal?.('terms'); }}
+                >
+                  {t('terms_of_service')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/impressum"
+                  className="cx-footer__link"
+                  onClick={e => { e.preventDefault(); onOpenLegal?.('imprint'); }}
+                >
+                  {t('imprint')}
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -386,27 +413,27 @@ export default function Footer({
           </button>
 
           <div className="cx-footer__bottom-nav">
-            <button
-              type="button"
+            <a
+              href="/datenschutz"
               className="cx-footer__meta-btn"
-              onClick={() => onOpenLegal?.('privacy')}
+              onClick={e => { e.preventDefault(); onOpenLegal?.('privacy'); }}
             >
               {t('privacy_policy')}
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/terms"
               className="cx-footer__meta-btn"
-              onClick={() => onOpenLegal?.('terms')}
+              onClick={e => { e.preventDefault(); onOpenLegal?.('terms'); }}
             >
               {t('terms_of_service')}
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/impressum"
               className="cx-footer__meta-btn"
-              onClick={() => onOpenLegal?.('imprint')}
+              onClick={e => { e.preventDefault(); onOpenLegal?.('imprint'); }}
             >
               {t('imprint')}
-            </button>
+            </a>
             <button
               type="button"
               className="cx-footer__version-tag"

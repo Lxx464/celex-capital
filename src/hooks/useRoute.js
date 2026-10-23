@@ -28,6 +28,27 @@ const BY_PATH = Object.fromEntries(Object.entries(PATHS).map(([k, v]) => [v, k])
 
 export const DEMO_PREFIX = '/demo';
 
+export const LEGAL_ROUTES = {
+  imprint: ['/impressum', '/imprint'],
+  privacy: ['/datenschutz', '/privacy'],
+  terms: ['/terms', '/nutzungsbedingungen', '/agb'],
+};
+
+export function legalFromPath(pathname = typeof window !== 'undefined' ? window.location.pathname : '') {
+  const p = (pathname || '').toLowerCase();
+  for (const [type, paths] of Object.entries(LEGAL_ROUTES)) {
+    if (paths.includes(p)) return type;
+  }
+  return null;
+}
+
+export function pathToLegal(type) {
+  if (type === 'imprint') return '/impressum';
+  if (type === 'privacy') return '/datenschutz';
+  if (type === 'terms') return '/terms';
+  return '/';
+}
+
 export function isDemoPath(pathname) {
   return pathname === DEMO_PREFIX || pathname.startsWith(DEMO_PREFIX + '/');
 }
