@@ -7,9 +7,11 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
   const [name, setName] = useState('');
   const [qty, setQty] = useState('');
   const [buyPrice, setBuyPrice] = useState('');
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     if (holding) {
+      setSaveError(false);
       setName(holding.name || '');
       setQty(String(holding.qty ?? ''));
       setBuyPrice(String(holding.buyPrice ?? ''));
@@ -23,11 +25,12 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
   const handleSubmit = e => {
     e.preventDefault();
     if (!valid) return;
-    onSave({
+    const saved = onSave({
       name: name.trim() || holding.name,
       qty: Number(qty),
       buyPrice: Number(buyPrice),
     });
+    if (saved === false) { setSaveError(true); return; }
     onClose();
   };
 
@@ -50,6 +53,7 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
             <label className="manual__label" htmlFor="edit-pos-qty">{t('col_qty')}</label>
             <input
               id="edit-pos-qty"
+              data-private
               className="cx-input"
               type="number"
               step="any"
@@ -64,6 +68,7 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
             <label className="manual__label" htmlFor="edit-pos-buy">{t('buy_price')} (€)</label>
             <input
               id="edit-pos-buy"
+              data-private
               className="cx-input"
               type="number"
               step="any"
@@ -75,12 +80,13 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
           </div>
         </div>
 
+        {saveError && <p role="alert">{t('journal_storage_error')}</p>}
         <div className="u-row" style={{ justifyContent: 'flex-end', gap: 'var(--s-2)', marginTop: 'var(--s-2)' }}>
           <button type="button" className="cx-btn" onClick={onClose}>
             {t('cancel')}
           </button>
           <button type="submit" className="cx-btn cx-btn--primary" disabled={!valid}>
-            {t('save')}
+            {t('care_save')}
           </button>
         </div>
       </form>

@@ -301,7 +301,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           onSave={fields => {
             if (editingHolding) {
               const id = editingHolding.isin || editingHolding.wkn || editingHolding.name;
-              updateHolding?.(id, fields);
+              return updateHolding?.(id, fields);
             }
           }}
         />
@@ -456,7 +456,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         onSave={fields => {
           if (editingHolding) {
             const id = editingHolding.isin || editingHolding.wkn || editingHolding.name;
-            updateHolding?.(id, fields);
+            return updateHolding?.(id, fields);
           }
         }}
       />

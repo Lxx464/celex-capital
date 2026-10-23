@@ -46,7 +46,7 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
     setStatus('loading');
     try {
       const symbols = await parallelMap(rawHoldings, 10, async h => {
-        let sym = await isinToSymbol(h.isin);
+        let sym = h.quoteSymbol || await isinToSymbol(h.isin);
         if (!sym && h.wkn) sym = await isinToSymbol(h.wkn);
         if (!sym && h.name) sym = await isinToSymbol(h.name);
         return sym;

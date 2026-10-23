@@ -29,6 +29,7 @@ import Footer from './shell/Footer';
 import Ticker from './components/Ticker';
 import ImportReview from './components/ImportReview';
 import { persistPortfolioImport } from './lib/importState';
+import { importSource } from './lib/portfolioImport';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
 import { activateAccount } from './lib/accounts';
 import { useCashState } from './hooks/useCashState';
@@ -43,7 +44,7 @@ import { confirmDraftLeave, clearDrafts } from './hooks/useFormDraft';
 import { clearWorkspaceSession } from './lib/workspace';
 import DataBasis from './components/DataBasis';
 import InputGuidance from './components/InputGuidance';
-import { clearUndo } from './lib/undo';
+import { clearUndo, rememberChange } from './lib/undo';
 import { writeWorkspace } from './lib/workspace';
 import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -191,10 +192,29 @@ export default function App() {
     if (stamp !== undefined) setSyncedAt(stamp);
   }, []);
 
+  const savePositionChange = useCallback(next => {
+    try {
+      const key = isDemo ? 'celex_workspace_v1:demo:holdings' : 'port_v2';
+      const before = isDemo ? JSON.stringify(holdings) : localStorage.getItem(key), after = JSON.stringify(next);
+      localStorage.setItem(key, after);
+      rememberChange(isDemo ? 'demo' : 'personal', key, before, after);
+    } catch { setImportError('journal_storage_error'); return false; }
+    setRawHoldings(next);
+    return true;
+  }, [isDemo, holdings]);
+
+  useEffect(() => {
+    const restore = () => {
+      const key = isDemo ? 'celex_workspace_v1:demo:holdings' : 'port_v2';
+      try { setRawHoldings(JSON.parse(localStorage.getItem(key) || 'null')); live.reset(); } catch { setImportError('journal_storage_error'); }
+    };
+    window.addEventListener('celex-holdings-restore', restore);
+    return () => window.removeEventListener('celex-holdings-restore', restore);
+  }, [isDemo, live]);
+
   const updateHolding = useCallback((identifier, fields) => {
-    setRawHoldings(prev => {
-      if (!prev || !prev.length) return prev;
-      const next = prev.map(h => {
+      if (!holdings?.length) return false;
+      const next = holdings.map(h => {
         const id = h.isin || h.wkn || h.symbol || h.name;
         if (id !== identifier && h.isin !== identifier && h.name !== identifier) return h;
         const qty = fields.qty !== undefined ? Number(fields.qty) : (h.qty ?? 0);
@@ -207,34 +227,17 @@ export default function App() {
         const gainPct = buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0;
         return { ...h, name, qty, buyPrice, buyCost, price, value, gainEur, gainPct };
       });
-      if (!isDemo) {
-        try { localStorage.setItem('port_v2', JSON.stringify(next)); } catch {}
-      }
-      return next;
-    });
-  }, [isDemo]);
+      return savePositionChange(next);
+  }, [holdings, savePositionChange]);
 
   const deleteHolding = useCallback(identifier => {
-    setRawHoldings(prev => {
-      if (!prev || !prev.length) return prev;
-      const next = prev.filter(h => {
+      if (!holdings?.length) return false;
+      const next = holdings.filter(h => {
         const id = h.isin || h.wkn || h.symbol || h.name;
         return id !== identifier && h.isin !== identifier && h.name !== identifier;
       });
-      if (!isDemo) {
-        if (!next.length) {
-          try {
-            localStorage.removeItem('port_v2');
-            localStorage.removeItem('port_synced');
-          } catch {}
-          setSyncedAt(null);
-        } else {
-          try { localStorage.setItem('port_v2', JSON.stringify(next)); } catch {}
-        }
-      }
-      return next.length ? next : null;
-    });
-  }, [isDemo]);
+      return savePositionChange(next);
+  }, [holdings, savePositionChange]);
 
   const loadAccountState = next => {
     importGeneration.current++;
@@ -408,11 +411,15 @@ export default function App() {
     } catch {}
   }, [setHoldings, navigate, journalState, live]);
 
-  const confirmImport = rows => {
+  const confirmImport = (rows, corrections) => {
     const stamp = new Date().toLocaleString('de-DE');
     try {
+      const current = JSON.parse(localStorage.getItem('port_v2') || 'null');
+      if (JSON.stringify(current || []) !== JSON.stringify(pendingImport.previous)) { showImportError('care_import_stale'); return; }
       persistPortfolioImport(rows, stamp);
     } catch { showImportError('journal_storage_error'); return; }
+    clearUndo();
+    if (corrections && !writeWorkspace('personal', 'import.corrections', corrections)) showImportError('care_mapping_session');
     live.reset();
     setHoldings(rows, stamp);
     setIsDemo(false);
@@ -474,10 +481,11 @@ export default function App() {
         if (request !== importGeneration.current) return;
         try {
           const parsed = await parsePortfolioPdf(ev.target.result);
+          if (request !== importGeneration.current) return;
           if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-          setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
+          setPendingImport({ rows: parsed, name: file.name, source: 'pdf-statements', mode: 'add', previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] PDF error', err);
           showImportError('import_err_parse');
@@ -492,7 +500,7 @@ export default function App() {
           if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-          setPendingImport({ rows: parsed, name: file.name, previous: Array.isArray(previous) ? previous : [] });
+          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');
@@ -508,7 +516,7 @@ export default function App() {
     setOverlay(null);
     let previous = null;
     try { previous = JSON.parse(localStorage.getItem('port_v2') || 'null'); } catch { previous = null; }
-    setPendingImport({ rows, name: t('manual_source'), previous: Array.isArray(previous) ? previous : [] });
+    setPendingImport({ rows, name: t('manual_source'), source: 'manual', mode: 'add', previous: Array.isArray(previous) ? previous : [] });
   }, [t]);
 
   useEffect(() => {
@@ -634,7 +642,7 @@ export default function App() {
                         {hasData && <DraftNotice />}
                         {hasData && <DataBasis />}
                         {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
-                        {hasData && <UndoBar />}
+                        <UndoBar key={accountsState.active} />
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
                           ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} />

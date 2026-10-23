@@ -6,6 +6,7 @@ import { USABILITY_TRANSLATIONS } from './usabilityTranslations';
 import { TASK_TRANSLATIONS } from './taskTranslations';
 import { NAVIGATION_TRANSLATIONS } from './navigationTranslations';
 import { CLARITY_TRANSLATIONS } from './clarityTranslations';
+import { CARE_TRANSLATIONS } from './careTranslations';
 
 export const TRANSLATIONS = {
   de: {
@@ -18,6 +19,7 @@ export const TRANSLATIONS = {
     ...TASK_TRANSLATIONS.de,
     ...NAVIGATION_TRANSLATIONS.de,
     ...CLARITY_TRANSLATIONS.de,
+    ...CARE_TRANSLATIONS.de,
     journal_limit: 'Die Grenze von 5.000 Depotständen oder Geldflüssen ist erreicht. Neue Einträge wurden nicht gespeichert; bestehende Daten bleiben erhalten. Exportiere zuerst eine Sicherung.',
     scenario_growth_column: 'Kurswachstum',
     journal_provisional: 'Vorläufig · Geldflüsse prüfen',
@@ -388,6 +390,7 @@ export const TRANSLATIONS = {
     ...TASK_TRANSLATIONS.en,
     ...NAVIGATION_TRANSLATIONS.en,
     ...CLARITY_TRANSLATIONS.en,
+    ...CARE_TRANSLATIONS.en,
     journal_limit: 'The limit of 5,000 portfolio states or cash flows has been reached. New records were not saved; existing data is preserved. Export a backup first.',
     scenario_growth_column: 'Price growth',
     journal_provisional: 'Provisional · review cash flows',
@@ -759,6 +762,7 @@ export const TRANSLATIONS = {
     ...TASK_TRANSLATIONS.zh,
     ...NAVIGATION_TRANSLATIONS.zh,
     ...CLARITY_TRANSLATIONS.zh,
+    ...CARE_TRANSLATIONS.zh,
     journal_limit: '已达到 5,000 个组合状态或现金流的上限。新记录未保存，已有数据保持不变。请先导出备份。',
     scenario_growth_column: '价格增长',
     journal_provisional: '暂定值 · 请核对现金流',

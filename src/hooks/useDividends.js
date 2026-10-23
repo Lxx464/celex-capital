@@ -28,7 +28,7 @@ export function useDividends(holdings) {
     (async () => {
       const results = await parallelMap(holdings, 3, async h => {
         // Proactive symbol resolution
-        let sym = localStorage.getItem('isin_' + (h.isin || h.name));
+        let sym = h.quoteSymbol || localStorage.getItem('isin_' + (h.isin || h.name));
         if (!sym || sym === '__NONE__') {
           sym = await isinToSymbol(h.isin || h.wkn || h.name);
         }
