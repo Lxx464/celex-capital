@@ -12,7 +12,7 @@ import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
-import { useRoute, SCREENS, isDemoPath, pathOf } from './hooks/useRoute';
+import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile } from './lib/csv';
@@ -158,7 +158,34 @@ export default function App() {
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [settingsSection, setSettingsSection] = useState(null);   // group to scroll to when settings open
   const [guideBroker, setGuideBroker] = useState(null);
-  const [legalModal, setLegalModal] = useState(null);
+  const [legalModal, setLegalModal] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    return legalFromPath(window.location.pathname);
+  });
+
+  const openLegal = useCallback((type) => {
+    if (!type) {
+      setLegalModal(null);
+      if (legalFromPath(window.location.pathname)) {
+        window.history.replaceState(null, '', pathOf(screen, isDemo));
+      }
+      return;
+    }
+    const path = pathToLegal(type);
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    setLegalModal(type);
+  }, [screen, isDemo]);
+
+  useEffect(() => {
+    const onPop = () => {
+      setLegalModal(legalFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const [pendingTickerSearch, setPendingTickerSearch] = useState(null);
   const [workspaceTarget, setWorkspaceTarget] = useState(null);
 
@@ -649,7 +676,7 @@ export default function App() {
                           : <Screen
                               onNavigate={go}
                               onOpenGuide={openGuide}
-                              onOpenLegal={setLegalModal}
+                              onOpenLegal={openLegal}
                               onOpenChangelog={() => setOverlay('changelog')}
                               pendingSearch={pendingTickerSearch}
                               onConsumeSearch={() => setPendingTickerSearch(null)}
@@ -662,7 +689,7 @@ export default function App() {
                       currentScreen={showImport ? 'import' : screen}
                       hasData={hasData}
                       onNavigate={go}
-                      onOpenLegal={setLegalModal}
+                      onOpenLegal={openLegal}
                       onOpenGuide={openGuide}
                       onOpenSettings={section => { setSettingsSection(section || null); setOverlay('settings'); }}
                       onOpenChangelog={() => setOverlay('changelog')}
@@ -681,7 +708,7 @@ export default function App() {
                     currency={settings.displayCurrency || 'EUR'}
                     onCycleCurrency={() => updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }))}
                     syncedAt={syncedAt}
-                    onOpenLegal={setLegalModal}
+                    onOpenLegal={openLegal}
                     onOpenChangelog={() => setOverlay('changelog')}
                     onOpenShortcuts={() => setOverlay('shortcuts')}
                   />
@@ -733,7 +760,7 @@ export default function App() {
                   onClearAll={clearAll}
                   onOpenBackup={() => { if (hasData) { writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', 'backup'); go('history'); } else requestAnimationFrame(() => document.getElementById('backup-panel')?.scrollIntoView({ block: 'start' })); }}
                   onRestoreSnapshot={restoreSnapshot}
-                  onOpenLegal={setLegalModal}
+                  onOpenLegal={openLegal}
                   onOpenChangelog={() => setOverlay('changelog')}
                 />
               </LazyOverlay>
@@ -787,7 +814,7 @@ export default function App() {
                 />
               </LazyOverlay>
               <LazyOverlay when={!!legalModal}>
-                <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+                <LegalModal type={legalModal} onSelectType={openLegal} onClose={() => openLegal(null)} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'changelog'}>
                 <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />

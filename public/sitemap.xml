@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://celexstrategy.com/</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/"/>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/demo</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo"/>
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/dividenden</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/dividenden"/>
@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/positionen</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/positionen"/>
@@ -43,7 +43,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/allokation</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/allokation"/>
@@ -53,7 +53,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/verlauf</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/verlauf"/>
@@ -63,7 +63,7 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/simulation</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/simulation"/>
@@ -73,12 +73,42 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/news</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/news"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/news"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://celexstrategy.com/news"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/news"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/impressum</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/impressum"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/impressum"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://celexstrategy.com/impressum"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/impressum"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/datenschutz</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/datenschutz"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/datenschutz"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://celexstrategy.com/datenschutz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/datenschutz"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/terms</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://celexstrategy.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/terms"/>
   </url>
 </urlset>
