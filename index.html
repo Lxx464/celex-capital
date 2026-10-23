@@ -221,7 +221,7 @@
         "Minütlich aktualisierte Aktienkurse & Bewertung via Yahoo Finance",
         "Automatische Dividendenberechnung & Jahres-Cashflow-Übersicht",
         "Asset-Allokation nach Anlageklassen, Regionen und Branchen",
-        "CSV-Import für über 30 Broker (Trade Republic, Scalable Capital, ING, Comdirect, Flatex, DKB, Consorsbank, Smartbroker+, Robinhood, Schwab etc.)",
+        "CSV-Import von Broker-Exporten (u. a. finanzen.net zero, Comdirect, Smartbroker+, Fidelity, Interactive Brokers), jeder andere Broker über die CSV-Vorlage",
         "Historischer Performance-Verlauf & Rendite-Diagramme",
         "Währungsumrechnung (EUR / USD)",
         "Sparplan- & Zinseszins-Simulation",
@@ -256,7 +256,7 @@
           "name": "Welche Broker werden beim CSV-Import unterstützt?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Celex Tracker unterstützt über 30 Broker weltweit: Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, DEGIRO, finanzen.net zero, Onvista (Deutschland/Europa), Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Merrill Edge, Interactive Brokers, Webull (USA), Revolut, Trading 212, eToro, Lightyear, Saxo Bank, Tiger Brokers (老虎证券) und Futu/Moomoo (富途牛牛)."
+            "text": "Celex liest Exporte u. a. von finanzen.net zero, Comdirect, Smartbroker+, Fidelity und Interactive Brokers (Flex Query). Broker ohne Export der Positionen, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage ein. Die Anleitung in der App beschreibt 29 Broker."
           }
         },
         {
@@ -316,47 +316,13 @@
 <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/martian-mono-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
-<style>
-/* Critical shell paint — the bundled stylesheet arrives with the JS.
-   Fonts are self-hosted; nothing here reaches a third party. */
-html{background:#0A0A09;color-scheme:dark}
-body{margin:0;background:#0A0A09;color:#F9F5EF;font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
-#cx-apple-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0A0A09;transition:opacity 160ms cubic-bezier(0.16,1,0.3,1)}
-.cx-splash-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
-.cx-splash-logo{animation:cx-splash-pulse 2s ease-in-out infinite alternate}
-@keyframes cx-splash-pulse{0%{transform:scale(0.96);opacity:0.85}100%{transform:scale(1.04);opacity:1}}
-.cx-splash-spinner{position:relative;width:22px;height:22px}
-.cx-splash-spinner div{position:absolute;top:35%;left:42%;width:16%;height:30%;background:#F9F5EF;border-radius:999px;transform-origin:center bottom;animation:cx-splash-fade 0.8s linear infinite}
-.cx-splash-spinner div:nth-child(1){transform:rotate(0deg) translate(0,-145%);animation-delay:-0.7s}
-.cx-splash-spinner div:nth-child(2){transform:rotate(45deg) translate(0,-145%);animation-delay:-0.6s}
-.cx-splash-spinner div:nth-child(3){transform:rotate(90deg) translate(0,-145%);animation-delay:-0.5s}
-.cx-splash-spinner div:nth-child(4){transform:rotate(135deg) translate(0,-145%);animation-delay:-0.4s}
-.cx-splash-spinner div:nth-child(5){transform:rotate(180deg) translate(0,-145%);animation-delay:-0.3s}
-.cx-splash-spinner div:nth-child(6){transform:rotate(225deg) translate(0,-145%);animation-delay:-0.2s}
-.cx-splash-spinner div:nth-child(7){transform:rotate(270deg) translate(0,-145%);animation-delay:-0.1s}
-.cx-splash-spinner div:nth-child(8){transform:rotate(315deg) translate(0,-145%);animation-delay:0s}
-@keyframes cx-splash-fade{0%{opacity:1}100%{opacity:0.15}}
-.cx-splash-title{font-family:'Martian Mono',ui-monospace,'SF Mono',monospace;font-size:11px;font-weight:500;letter-spacing:0.06em;color:#928D86;text-transform:uppercase}
-#app-fallback{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:60px 20px 80px;text-align:center;box-sizing:border-box}
-#app-fallback h1{font-size:22px;font-weight:600;margin:0 0 14px;letter-spacing:-0.01em;color:#F9F5EF}
-#app-fallback p{font-size:13px;line-height:1.6;max-width:640px;margin:0 0 12px;color:#A9A49C}
-#app-fallback .fb-sec{max-width:640px;width:100%;text-align:left;margin:0 0 36px}
-#app-fallback h2{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#928D86;margin:0 0 16px;border-bottom:1px solid #262524;padding-bottom:8px}
-#app-fallback h3{font-size:13px;font-weight:600;margin:16px 0 6px;color:#F9F5EF}
-#app-fallback .fb-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
-#app-fallback li{font-size:12px;color:#A9A49C;padding:6px 0;border-bottom:1px solid #262524}
-#app-fallback nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 32px;max-width:640px}
-#app-fallback nav a{color:#D0CBBF;text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid #33312E;border-radius:6px;background:#141312}
-#app-fallback nav a:hover{color:#FFFFFF;border-color:#555}
-</style>
+<!-- The id tells React Aria its pressable rule is already present (it lives in critical.css),
+     so it does not inject an inline <style> that the CSP would block. -->
+<link rel="stylesheet" href="/critical.css" id="react-aria-pressable-style" />
 </head>
 <body>
 <noscript>
-  <style>
-    #cx-apple-splash { display: none !important; }
-    #app-fallback { display: flex !important; }
-  </style>
-  <div style="background:#1C1508;border:1px solid #7A4E0B;color:#F5D9A5;padding:12px 16px;border-radius:8px;margin:20px auto;max-width:640px;font-size:13px;text-align:center;">
+  <div class="noscript-note">
     Hinweis: Für interaktive Live-Aktienkurse und den automatischen CSV-Import wird JavaScript benötigt. Alle Berechnungen und Portfoliodaten verbleiben lokal in Ihrem Browser.
   </div>
 </noscript>
@@ -384,10 +350,10 @@ body{margin:0;background:#0A0A09;color:#F9F5EF;font-family:'Instrument Sans',-ap
     <div class="cx-splash-title">CELEX STRATEGY</div>
   </div>
 </div>
-<div id="js-error" style="display:none;padding:40px 20px;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;min-height:100vh"></div>
+<div id="js-error"></div>
 <div id="app"><div id="app-fallback">
 <h1>Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden</h1>
-<p>Dein kostenloser, privater Portfolio Tracker für Aktien, ETFs, Kryptowährungen und Dividenden. Verwalte dein Depot mit Live-Kursen via Yahoo Finance, automatischem CSV-Import von über 30 Brokern, detaillierter Dividendenanalyse und Asset-Allokation – komplett ohne Registrierung und 100% datenschutzkonform.</p>
+<p>Dein kostenloser, privater Portfolio Tracker für Aktien, ETFs, Kryptowährungen und Dividenden. Verwalte dein Depot mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Vorlage für jeden Broker, detaillierter Dividendenanalyse und Asset-Allokation – komplett ohne Registrierung und 100% datenschutzkonform.</p>
 <p>Free, privacy-first portfolio tracker and investment manager for stocks, ETFs, and dividends. Market prices updated every minute, automated dividend tracking, and CSV import with a template for any broker with zero account sign-up.</p>
 <nav aria-label="Seitenbereiche">
   <a href="/">Portfolio Übersicht</a>
@@ -413,8 +379,8 @@ body{margin:0;background:#0A0A09;color:#F9F5EF;font-family:'Instrument Sans',-ap
 </ul>
 </section>
 <section class="fb-sec">
-<h2>Unterstützte Broker beim CSV-Import</h2>
-<p>Importiere dein Portfolio sekundenschnell per CSV-Export deines Brokers:</p>
+<h2>Export-Anleitungen für Broker</h2>
+<p>Die Anleitung in der App beschreibt, wie du dein Depot bei diesen Brokern exportierst oder über die CSV-Vorlage einträgst:</p>
 <p><strong>Deutschland &amp; DACH:</strong> Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero, Baader Bank, Onvista</p>
 <p><strong>USA &amp; International:</strong> Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Merrill Edge, Interactive Brokers, Webull, DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛)</p>
 </section>
@@ -430,7 +396,7 @@ body{margin:0;background:#0A0A09;color:#F9F5EF;font-family:'Instrument Sans',-ap
 </div>
 <div>
 <h3>Welche Broker werden beim CSV-Import unterstützt?</h3>
-<p>Über 30 Broker weltweit: Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, DEGIRO, Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Merrill Edge, Interactive Brokers, Webull, Revolut, Trading 212 und viele mehr.</p>
+<p>Celex liest Exporte u. a. von finanzen.net zero, Comdirect, Smartbroker+, Fidelity und Interactive Brokers. Broker ohne Positions-Export, etwa Trade Republic, Scalable Capital, Robinhood oder Trading 212, trägst du über die CSV-Vorlage ein. Die Anleitung in der App beschreibt 29 Broker.</p>
 </div>
 <div>
 <h3>Wo werden meine Depotdaten gespeichert?</h3>

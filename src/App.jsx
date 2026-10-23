@@ -67,6 +67,7 @@ const LOADERS = {
   DividendsScreen: () => import('./screens/DividendsScreen'),
   SimulationScreen: () => import('./screens/SimulationScreen'),
   NewsScreen: () => import('./screens/NewsScreen'),
+  ManualEntry: () => import('./overlays/ManualEntry'),
 };
 /** React.lazy suspends on its first render even when the chunk is already
  *  in memory, and React then holds the fallback for its throttle window.
@@ -98,6 +99,7 @@ const AllocationScreen = preloadable(LOADERS.AllocationScreen);
 const DividendsScreen = preloadable(LOADERS.DividendsScreen);
 const SimulationScreen = preloadable(LOADERS.SimulationScreen);
 const NewsScreen = preloadable(LOADERS.NewsScreen);
+const ManualEntry = preloadable(LOADERS.ManualEntry);
 
 function preloadChunks() {
   const run = () => PRELOADED.forEach(c => c.preload());
@@ -436,6 +438,15 @@ export default function App() {
     reader.readAsText(file, 'utf-8');
   }, [showImportError]);
 
+  const openManualEntry = useCallback(() => setOverlay('manual'), []);
+  const submitManualEntry = useCallback(rows => {
+    if (!rows.length) return;
+    setOverlay(null);
+    let previous = null;
+    try { previous = JSON.parse(localStorage.getItem('port_v2') || 'null'); } catch { previous = null; }
+    setPendingImport({ rows, name: t('manual_source'), previous: Array.isArray(previous) ? previous : [] });
+  }, [t]);
+
   useEffect(() => {
     let counter = 0;
     const onEnter = e => {
@@ -560,7 +571,7 @@ export default function App() {
                         {hasData && <UndoBar />}
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
-                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} />
+                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} />
                           : <Screen
                               onNavigate={go}
                               onOpenGuide={openGuide}
@@ -659,7 +670,11 @@ export default function App() {
                   initialBroker={guideBroker}
                   onClose={() => { setOverlay(null); setGuideBroker(null); }}
                   onImportFile={handleImportFile}
+                  onManualEntry={openManualEntry}
                 />
+              </LazyOverlay>
+              <LazyOverlay when={overlay === 'manual'}>
+                <ManualEntry open={overlay === 'manual'} onClose={() => setOverlay(null)} onSubmit={submitManualEntry} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'feedback'}>
                 <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />
