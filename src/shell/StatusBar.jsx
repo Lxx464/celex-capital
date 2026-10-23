@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Eye, EyeOff, RefreshCw, Rows3, Rows4, Command } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -7,7 +8,7 @@ import { APP_VERSION } from '../data/changelog';
 import AppleSpinner from '../ui/AppleSpinner';
 import { useRelativeTime } from '../lib/motion';
 
-const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', idle: '' };
+const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', offline: 'dot--stale', idle: '' };
 
 function getMarketStatus(lang) {
   const now = new Date();
@@ -32,19 +33,40 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
   const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData, isDemo } = usePortfolio();
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
   const relTime = useRelativeTime(updatedTimestamp);
   const market = getMarketStatus(t('lang') || 'de');
 
-  const label = isDemo ? t('sample_data') : status === 'stale' ? t('prices_stale') : status === 'loading'
-    ? t('syncing_data')
-    : status === 'error'
-      ? t('offline')
-      : relTime ? `${updatedAt || ''} (${relTime})` : updatedAt || (hasData ? t('csv_snapshot') : t('no_portfolio'));
+  const label = !isOnline
+    ? t('offline_mode')
+    : isDemo
+      ? t('sample_data')
+      : status === 'stale'
+        ? t('prices_stale')
+        : status === 'loading'
+          ? t('syncing_data')
+          : status === 'error'
+            ? t('offline')
+            : relTime
+              ? `${updatedAt || ''} (${relTime})`
+              : updatedAt || (hasData ? t('csv_snapshot') : t('no_portfolio'));
 
   return (
     <div className="statusbar">
       <span className="statusbar__item" style={{ gap: '8px' }}>
-        {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${DOT[status] || ''}`} />}
+        {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${!isOnline ? 'dot--stale' : (DOT[status] || '')}`} />}
         {label}
       </span>
 
