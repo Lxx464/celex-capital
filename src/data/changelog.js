@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '95';
+export const APP_VERSION = '96';
 
 export const CHANGELOG = [
+  {
+    version: 'v96',
+    date: '2026-10-23',
+    changes: {
+      de: [
+        'Neu: Positionen bearbeiten & löschen – Kaufkurs, Anteile und Namen können direkt in der Positionstabelle angepasst oder entfernt werden',
+        'Neu: Clientseitiger PDF-Abrechnungsimport – Wertpapierabrechnungen (Kaufbelege) von Trade Republic und Scalable Capital können direkt im Browser importiert werden (100 % lokal ohne Server)',
+        'Neu: Portfolio-Report teilen – Generierung einer anonymisierbaren Share-Card mit Asset-Allokation und Rendite im Celex-Design für r/Finanzen und Foren',
+        'Robustheit & Resilienz: Ausfallschutz für Kursdaten mit automatischer Umschaltung zwischen Yahoo-Endpunkten (/yf2/ ↔ /yf1/) und Offline-Cache; Service Worker aktualisiert für sofortigen Offline-Start',
+      ],
+      en: [
+        'New: Edit & delete positions – adjust buy prices, quantities and names or remove positions directly from the positions table',
+        'New: Client-side PDF statement import – trade confirmations (buy orders) from Trade Republic and Scalable Capital can now be imported directly in the browser (100% local, zero server contact)',
+        'New: Share portfolio report – generate an anonymizable summary card with asset allocation and return in Celex design for r/Finanzen and social forums',
+        'Resilience & robustness: quote fallback with automatic failover between endpoints (/yf2/ ↔ /yf1/) and offline cache; service worker updated for immediate offline startup',
+      ],
+      zh: [
+        '新功能：编辑与删除持仓——可直接在持仓列表中修改买入价、数量与名称，或移除单项持仓',
+        '新功能：客户端 PDF 对账单导入——直接在浏览器中导入 Trade Republic 和 Scalable Capital 的买入对账单（100% 本地运行，零服务器接触）',
+        '新功能：分享投资组合报告——一键生成匿名化的资产配置与收益分享卡片，适配 Celex 终端视觉风格',
+        '稳健性：行情接口容灾切换（/yf2/ ↔ /yf1/）及离线缓存；Service Worker 更新支持即刻离线启动',
+      ],
+    },
+  },
   {
     version: 'v95',
     date: '2026-10-23',

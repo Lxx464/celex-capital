@@ -7,8 +7,8 @@
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_ROWS = 2000;
 const MAX_FIELD = 200;
-const ALLOWED_EXT = /\.(csv|txt|tsv)$/i;
-const ALLOWED_TYPES = /^(text\/.*|application\/vnd\.ms-excel|application\/csv)$/i;
+const ALLOWED_EXT = /\.(csv|txt|tsv|pdf)$/i;
+const ALLOWED_TYPES = /^(text\/.*|application\/vnd\.ms-excel|application\/csv|application\/pdf)$/i;
 
 /**
  * Returns a translation key when the file must not be read, else null.
@@ -34,7 +34,7 @@ function cleanText(v, max = MAX_FIELD) {
 const finite = n => (Number.isFinite(n) ? n : 0);
 
 /** One holding as the app is allowed to store it. */
-function sanitizeHolding(h) {
+export function sanitizeHolding(h) {
   if (!h) return null;
   const name = cleanText(h.name);
   if (!name) return null;
