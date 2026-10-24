@@ -8,6 +8,7 @@ import { NAVIGATION_TRANSLATIONS } from './navigationTranslations';
 import { CLARITY_TRANSLATIONS } from './clarityTranslations';
 import { CARE_TRANSLATIONS } from './careTranslations';
 import { SELF_SERVE_TRANSLATIONS } from './selfServeTranslations';
+import { SEO_TRANSLATIONS } from './seoTranslations';
 
 export const TRANSLATIONS = {
   de: {
@@ -22,6 +23,7 @@ export const TRANSLATIONS = {
     ...CLARITY_TRANSLATIONS.de,
     ...CARE_TRANSLATIONS.de,
     ...SELF_SERVE_TRANSLATIONS.de,
+    ...SEO_TRANSLATIONS.de,
     journal_limit: 'Die Grenze von 5.000 Depotständen oder Geldflüssen ist erreicht. Neue Einträge wurden nicht gespeichert; bestehende Daten bleiben erhalten. Exportiere zuerst eine Sicherung.',
     scenario_growth_column: 'Kurswachstum',
     journal_provisional: 'Vorläufig · Geldflüsse prüfen',
@@ -36,7 +38,7 @@ export const TRANSLATIONS = {
     targets_title: 'Zielallokation & Rebalancing', targets_active: 'Eigenes Ziel', targets_inactive: 'Noch kein Ziel', targets_note: 'Rechnerische Anpassungen bei konstantem Depotwert. Positive Beträge bedeuten Untergewichtung, negative Übergewichtung. Keine Handelsaufträge oder Anlageberatung; Steuern und Transaktionskosten fehlen.', targets_inactive_note: 'Die vorausgefüllten Werte sind ein editierbares Beispiel, keine Empfehlung. Erst Speichern aktiviert dein Ziel.', targets_sum: 'Zielsumme', targets_require_100: 'Genau 100 % erforderlich', targets_save: 'Ziel speichern', targets_reset: 'Ziel entfernen', targets_actual: 'Ist', targets_target: 'Ziel', targets_deviation: 'Abweichung', targets_adjustment: 'Rechnerische Anpassung', targets_pp: 'PP',
     workspace_resources: 'Hilfe & weitere Links', workspace_no_results: 'Keine passenden Positionen. Passe Suche oder Filter an.', workspace_saved: 'Zeiträume, Filter und Einstellungen werden lokal und getrennt für Demo und eigenes Depot gespeichert.',
     landing_workspace: 'Dein Finanzraum',
-    landing_eyebrow: 'Für alle mit mehr als einem Depot',
+    landing_eyebrow: 'Portfolio-Tracker für Aktien, ETFs & Dividenden',
     landing_headline: 'Mehrere Depots.', landing_headline_em: 'Eine App.',
     landing_sub: 'Sieh, was dein ganzes Geld zusammen wert ist, wie es verteilt ist und welche Dividenden kommen.',
     landing_trust: 'Ohne Konto. Kostenlos. Deine Datei wird im Browser gelesen, nicht hochgeladen.',
@@ -409,6 +411,7 @@ export const TRANSLATIONS = {
     ...CLARITY_TRANSLATIONS.en,
     ...CARE_TRANSLATIONS.en,
     ...SELF_SERVE_TRANSLATIONS.en,
+    ...SEO_TRANSLATIONS.en,
     journal_limit: 'The limit of 5,000 portfolio states or cash flows has been reached. New records were not saved; existing data is preserved. Export a backup first.',
     scenario_growth_column: 'Price growth',
     journal_provisional: 'Provisional · review cash flows',
@@ -423,7 +426,7 @@ export const TRANSLATIONS = {
     targets_title: 'Target allocation & rebalancing', targets_active: 'Custom target', targets_inactive: 'No target yet', targets_note: 'Illustrative adjustments at a constant portfolio value. Positive amounts mean underweight, negative amounts overweight. Not trade orders or investment advice; taxes and transaction costs are excluded.', targets_inactive_note: 'Prefilled values are an editable example, not a recommendation. Saving activates your target.', targets_sum: 'Target total', targets_require_100: 'Exactly 100% required', targets_save: 'Save target', targets_reset: 'Remove target', targets_actual: 'Actual', targets_target: 'Target', targets_deviation: 'Deviation', targets_adjustment: 'Illustrative adjustment', targets_pp: 'pp',
     workspace_resources: 'Help & additional links', workspace_no_results: 'No matching positions. Adjust your search or filters.', workspace_saved: 'Periods, filters and settings are stored locally, separately for demo and personal portfolios.',
     landing_workspace: 'Your financial space',
-    landing_eyebrow: 'For anyone with more than one broker',
+    landing_eyebrow: 'Portfolio tracker for stocks, ETFs & dividends',
     landing_headline: 'Several portfolios.', landing_headline_em: 'One app.',
     landing_sub: 'See what all your money is worth together, how it is spread and which dividends are coming.',
     landing_trust: 'No account. Free to use. Your file is read in the browser, not uploaded.',
@@ -797,6 +800,7 @@ export const TRANSLATIONS = {
     ...CLARITY_TRANSLATIONS.zh,
     ...CARE_TRANSLATIONS.zh,
     ...SELF_SERVE_TRANSLATIONS.zh,
+    ...SEO_TRANSLATIONS.zh,
     journal_limit: '已达到 5,000 个组合状态或现金流的上限。新记录未保存，已有数据保持不变。请先导出备份。',
     scenario_growth_column: '价格增长',
     journal_provisional: '暂定值 · 请核对现金流',
@@ -811,7 +815,7 @@ export const TRANSLATIONS = {
     targets_title: '目标配置与再平衡', targets_active: '自定义目标', targets_inactive: '尚未设定目标', targets_note: '基于固定组合价值的计算调整，正金额表示低配，负金额表示超配。不是交易指令或投资建议，不包含税及交易成本。', targets_inactive_note: '预填数据仅为可编辑示例，不是建议。保存后才会激活目标。', targets_sum: '目标合计', targets_require_100: '必须恰好为 100%', targets_save: '保存目标', targets_reset: '移除目标', targets_actual: '实际', targets_target: '目标', targets_deviation: '偏差', targets_adjustment: '计算调整金额', targets_pp: '百分点',
     workspace_resources: '帮助与更多链接', workspace_no_results: '没有匹配持仓，请调整搜索或筛选。', workspace_saved: '期间、筛选与设置保存在本地，示例与个人投资组合分别存储。',
     landing_workspace: '您的财务空间',
-    landing_eyebrow: '适合拥有多个证券账户的您',
+    landing_eyebrow: '股票、ETF 与股息投资组合追踪',
     landing_headline: '多个证券账户，', landing_headline_em: '一个应用。',
     landing_sub: '看清您所有资金的总价值、分布情况，以及即将到账的股息。',
     landing_trust: '无需账户。免费使用。文件在浏览器中读取，不会上传。',
