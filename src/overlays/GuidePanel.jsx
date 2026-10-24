@@ -3,7 +3,8 @@ import { BROKER_ICONS } from '../data/brokerIcons';
 import { Accordion } from 'radix-ui';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../data/brokerGuides';
-import { ChevronRight, Copy, Check, UploadCloud, PencilLine } from 'lucide-react';
+import { ChevronRight, Copy, Check, UploadCloud, PencilLine, Download } from 'lucide-react';
+import { downloadCSV, templateCSVLines } from '../lib/csv';
 import { Drawer } from '../ui/Overlay';
 import SlideMark from '../ui/SlideMark';
 
@@ -42,6 +43,23 @@ function CopyTemplate({ template, t }) {
     </button>
   );
 }
+
+/** The template as a file: semicolon CSV with BOM so spreadsheet apps open the columns and umlauts correctly. */
+function DownloadTemplate({ template, id, t }) {
+  const handleDownload = (e) => {
+    e.stopPropagation();
+    const [head, ...rest] = templateCSVLines(template);
+    downloadCSV(`celex-vorlage-${id}.csv`, ['\uFEFF' + head, ...rest]);
+  };
+  return (
+    <button type="button" onClick={handleDownload} className="cx-btn">
+      <Download size={13} strokeWidth={2} />
+      {t('guide_download_template')}
+    </button>
+  );
+}
+
+const STATUS_HINT = { verified: 'guide_status_verified', unverified: 'guide_status_unverified', template: 'guide_status_template' };
 
 export default function GuidePanel({ open, onClose, initialBroker, onImportFile, onManualEntry }) {
   const t = useLang();
@@ -83,7 +101,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,.pdf,text/csv,text/plain,application/vnd.ms-excel,application/pdf"
+            accept=".csv,.txt,.tsv,.pdf,text/csv,text/plain,text/tab-separated-values,application/vnd.ms-excel,application/pdf"
             aria-label={t('import_csv')}
             style={{ display: 'none' }}
             onChange={(e) => {
@@ -123,6 +141,8 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
           </div>
         </div>
 
+        <p className="guide-legend">{t('guide_legend')}</p>
+
         <Accordion.Root
           type="single"
           collapsible
@@ -145,6 +165,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
                     <span className="guide-broker__head-inner">
                       <BrokerIcon id={b.id} name={b.nameKey ? t(b.nameKey) : b.name} />
                       <span className="guide-broker__name">{b.nameKey ? t(b.nameKey) : b.name}</span>
+                      {b.status && <span className={`cx-tag guide-broker__status guide-broker__status--${b.status}`}>{t('guide_chip_' + b.status)}</span>}
                       <ChevronRight size={14} strokeWidth={2} className="guide-broker__chevron-icon" />
                     </span>
                   </Accordion.Trigger>
@@ -154,7 +175,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
                     <ol className="guide-steps">
                       {steps.map((step, i) => <li key={i} className="guide-step">{step}</li>)}
                     </ol>
-                    {b.status === 'unverified' && <p className="guide-status">{t('guide_status_unverified')}</p>}
+                    {STATUS_HINT[b.status] && <p className="guide-status">{t(STATUS_HINT[b.status])}</p>}
                     {note && <div className="guide-note">{note}</div>}
                     <div className="guide-format">
                       <span className="guide-format__label">{t('guide_format_lbl')}</span>
@@ -168,6 +189,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
                             {t('manual_entry')}
                           </button>
                         )}
+                        {b.csvTemplate && <DownloadTemplate template={b.csvTemplate} id={b.id} t={t} />}
                         {b.csvTemplate && <CopyTemplate template={b.csvTemplate} t={t} />}
                         {onImportFile && (
                           <button

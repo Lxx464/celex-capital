@@ -7,9 +7,10 @@ import { holdingKey } from '../lib/analysis';
 import { combineHoldings, compareHoldings, correctedRows, validIdentifier, validQuoteSymbol, validCorrections } from '../lib/portfolioImport';
 import { readWorkspace } from '../lib/workspace';
 import { useFormDraft } from '../hooks/useFormDraft';
+import { useIsMobile } from '../context/BreakpointCtx';
 
 export default function ImportReview({ pending, previous, onCancel, onConfirm }) {
-  const t = useLang(), fmt = useFmt();
+  const t = useLang(), fmt = useFmt(), mobile = useIsMobile();
   const source = pending.source || 'manual';
   const [profiles] = useState(() => readWorkspace('personal', 'import.corrections', {}));
   const [rows, setRows] = useState(() => correctedRows(pending.rows, profiles, source).map((h, i) => ({ ...h, _importIndex: i })));
@@ -49,9 +50,17 @@ export default function ImportReview({ pending, previous, onCancel, onConfirm })
     <label className="u-stack">{t('care_mode')}<select className="cx-input" value={mode} onChange={e => setMode(e.target.value)}><option value="replace">{t('care_replace')}</option><option value="add">{t('care_add')}</option></select></label>
     <p className="workspace-note">{t(mode === 'add' ? 'care_add_hint' : 'care_replace_hint')}</p>
     <p className="workspace-note">{t('care_summary', { added: diff.filter(h => h.change === 'new').length, changed: diff.filter(h => h.change === 'changed').length, removed: diff.filter(h => h.change === 'removed').length })}</p>
-    <div className="u-scroll-x"><table className="cx-table"><thead><tr><th scope="col">{t('col_pos')}</th><th scope="col">{t('review_change')}</th><th scope="col">{t('care_before_qty')}</th><th scope="col">{t('care_after_qty')}</th><th scope="col">{t('care_delta_qty')}</th><th scope="col">{t('care_before_value')}</th><th scope="col">{t('care_after_value')}</th></tr></thead><tbody>{diff.map(h => <tr key={holdingKey(h)}><td>{h.name}</td><td>{t('review_' + h.change)}</td><td className="num" data-private>{h.beforeQty}</td><td className="num" data-private>{h.afterQty}</td><td className="num" data-private>{h.deltaQty > 0 ? '+' : ''}{h.deltaQty}</td><td data-private>{fmt(h.beforeValue)}</td><td data-private>{fmt(h.afterValue)}</td></tr>)}</tbody></table></div>
+    {mobile ? <ul className="review-cards" aria-label={t('care_result_title')}>{diff.map(h => <li key={holdingKey(h)} className="review-card">
+      <div className="review-card__head"><span className="review-card__name">{h.name}</span><span className="cx-tag">{t('review_' + h.change)}</span></div>
+      <dl className="review-card__facts">
+        <div className="review-card__after"><dt>{t('care_after_qty')}</dt><dd className="num" data-private>{h.afterQty}{h.deltaQty !== 0 && <span className="u-ink-3"> ({h.deltaQty > 0 ? '+' : ''}{h.deltaQty})</span>}</dd></div>
+        <div className="review-card__after"><dt>{t('care_after_value')}</dt><dd className="num" data-private>{fmt(h.afterValue)}</dd></div>
+        <div><dt>{t('care_before_qty')}</dt><dd className="num" data-private>{h.beforeQty}</dd></div>
+        <div><dt>{t('care_before_value')}</dt><dd className="num" data-private>{fmt(h.beforeValue)}</dd></div>
+      </dl>
+    </li>)}</ul> : <div className="u-scroll-x"><table className="cx-table"><thead><tr><th scope="col">{t('col_pos')}</th><th scope="col">{t('review_change')}</th><th scope="col">{t('care_before_qty')}</th><th scope="col">{t('care_after_qty')}</th><th scope="col">{t('care_delta_qty')}</th><th scope="col">{t('care_before_value')}</th><th scope="col">{t('care_after_value')}</th></tr></thead><tbody>{diff.map(h => <tr key={holdingKey(h)}><td>{h.name}</td><td>{t('review_' + h.change)}</td><td className="num" data-private>{h.beforeQty}</td><td className="num" data-private>{h.afterQty}</td><td className="num" data-private>{h.deltaQty > 0 ? '+' : ''}{h.deltaQty}</td><td data-private>{fmt(h.beforeValue)}</td><td data-private>{fmt(h.afterValue)}</td></tr>)}</tbody></table></div>}
     <details><summary>{t('review_edit')}</summary><div className="u-stack">{rows.map((h, i) => <fieldset key={h._importIndex} className="review-fields"><legend>{h.name}</legend>{['qty', 'price', 'buyCost'].map(key => <label key={key}>{t('review_' + key)}<input aria-describedby="input-help" className="cx-input" data-private type="number" min="0" step="any" value={h[key]} onChange={e => change(i, key, e.target.value)} /></label>)}{['isin', 'quoteSymbol'].map(key => <label key={key}>{t('care_' + key)}<input className="cx-input" maxLength={key === 'isin' ? 12 : 24} value={h[key] || ''} onChange={e => change(i, key, e.target.value)} /></label>)}<Button variant="ghost" onPress={() => setRows(old => old.filter((_, index) => index !== i))}>{t('delete')}</Button></fieldset>)}</div><label><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> {t('care_remember')}</label></details>
     {!valid && <p role="alert">{t('review_invalid')}</p>}
-    <div className="workspace-toolbar"><Button variant="primary" isDisabled={!valid} onPress={confirm}>{t('review_confirm')}</Button><Button variant="secondary" onPress={cancel}>{t('cancel')}</Button></div>
+    <div className="workspace-toolbar review-actions"><Button variant="primary" isDisabled={!valid} onPress={confirm}>{t('review_confirm')}</Button><Button variant="secondary" onPress={cancel}>{t('cancel')}</Button></div>
   </div></Dialog>;
 }

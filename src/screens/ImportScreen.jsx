@@ -65,7 +65,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
       <input
         ref={inputRef}
         type="file"
-        accept=".csv,.pdf,text/csv,text/plain,application/vnd.ms-excel,application/pdf"
+        accept=".csv,.txt,.tsv,.pdf,text/csv,text/plain,text/tab-separated-values,application/vnd.ms-excel,application/pdf"
         aria-label={t('import_csv')}
         className="s-import__file"
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
