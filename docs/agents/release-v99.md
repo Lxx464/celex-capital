@@ -1,21 +1,30 @@
-# Release v99 – what ships together and what is still open
+# Release v99/v100 – what ships together and what is still open
 
-Status: local only (not pushed, not deployed). Publishing needs the owner's approval.
+v99 is deployed (image from `cdca69e`). v100 changes server logging and the privacy text to match it.
 
 ## Must ship in one deployment
-The privacy policy describes server behaviour, so text and server config go out together.
+The privacy policy describes server behaviour, so text and server config go out together in one Docker image.
 
 | Change | Files | Why it is coupled |
 |---|---|---|
-| Yahoo proxy strips client IP headers and cookies, hides Yahoo `Set-Cookie` | `deploy/nginx.conf` | Privacy § 4 states "without your IP address and without cookies". Text without this config would be wrong. |
-| Privacy §§ 2–4, 6, 7, FAQ, footer badge, landing copy | `src/data/translations.js` | Describe the data flow above and the access log (§ 3). |
-| Meta, JSON-LD, noscript, fallback copy | `index.html`, `public/llms.txt` | Same claims as the app copy; must not contradict it. |
-| Patched runtime dependencies | `package-lock.json` | The Docker image runs `npm ci --omit=dev`; the feedback server only gets the fixes on a rebuild. |
+| nginx: `access_log off`, `error_log … crit` (v100) | `deploy/nginx.conf` | Privacy § 3/§ 4 state that the web server keeps no access log. |
+| Yahoo proxy strips client IP headers and cookies, hides Yahoo `Set-Cookie` (v99) | `deploy/nginx.conf` | Privacy § 4: "without your IP address and without cookies". |
+| Privacy §§ 2–7, FAQ, footer badge, landing copy | `src/data/translations.js`, `src/overlays/FeedbackPanel.jsx` | Describe the behaviour above, Cloudflare and the mailto feedback route. |
+| Patched runtime dependencies (v99) | `package-lock.json` | The image runs `npm ci --omit=dev`; the feedback server gets them on rebuild. |
 
-One Docker image built from this commit contains all four. Deploying only the frontend (`dist/`) is not enough.
+`tests/self-serve.spec.js` checks that `nginx.conf` and the policy agree.
 
-## Open – owner must confirm before publishing
-- **Log retention.** nginx writes the default access log (IP, time, full URL incl. `q=` search term, status, size, referrer, user agent) to the container's stdout. How long Docker/host keeps it is not in the repository. The former "7 bis 14 Tage" was removed because it is unproven; add the confirmed period to § 3 before publishing.
-- **Cloudflare.** `real_ip` trusts only private ranges (10/8, 172.16/12, 192.168/16), so the repository does not prove that Cloudflare sits in front. §§ 3 and 6 are worded conditionally ("Ist … vorgeschaltet"). Confirm whether Cloudflare is used, with which settings (security cookies such as `__cf_bm`, Web Analytics, logs) and the data-processing agreement, then make the wording definite.
-- **Feedback retention (§ 5).** "nach Erledigung gelöscht" depends on the mailbox; the in-app form opens the user's e-mail program (`mailto:`), `/api/feedback` is not used by the app.
-- **Legal review.** Texts were aligned to facts only; no legal or licence assessment was made.
+## Confirmed by the owner (2026-10-24)
+- Cloudflare proxy is active for celexstrategy.com → named as processor in § 3, cookie `__cf_bm` in § 6.
+- Access logs switched off instead of stating a retention period.
+
+## Still open – outside the repository
+- **Reverse proxy `sunshineelas-proxy` on the NAS** sits in front of the container and may write its own access logs (with IPs and URLs). § 3 says "our web server stores no access logs"; that is only true for the whole chain if that proxy does not log either (or its retention is stated).
+- **Cloudflare account settings** (Web Analytics, Bot Fight Mode, log retention, DPA accepted in the dashboard) are not visible from the repository.
+- **Feedback deletion (§ 5)** is a promise the mailbox owner has to keep.
+- **Yahoo Finance data**: prices come from an unofficial endpoint without a data licence.
+- **Imprint**: whether a second fast contact channel, VAT ID or register entry is needed depends on the business setup.
+- **Legal review**: texts were aligned to facts only; no legal assessment was made.
+
+## Noticed, not changed
+`real_ip` trusts only private ranges. Behind Cloudflare, the right-most untrusted address in `X-Forwarded-For` is the Cloudflare edge, so rate limits likely apply per Cloudflare edge rather than per visitor (unverified; `set_real_ip_from` for Cloudflare's ranges plus `CF-Connecting-IP` would fix it).
