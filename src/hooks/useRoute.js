@@ -58,6 +58,14 @@ export function screenFromPath(pathname) {
   return BY_PATH[bare] || 'overview';
 }
 
+/** True for every URL the app answers on purpose; anything else is a soft 404 for crawlers. */
+export function isKnownPath(pathname) {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (legalFromPath(p)) return true;
+  const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
+  return Object.hasOwn(BY_PATH, bare);
+}
+
 export function pathOf(screen, demo = false) {
   const bare = PATHS[screen] || '/';
   if (!demo) return bare;
