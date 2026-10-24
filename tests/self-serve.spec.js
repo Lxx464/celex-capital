@@ -124,4 +124,5 @@ test('privacy policy describes the price lookup without absolute promises', asyn
   await expect(body).toContainText('ersatzweise ihr Wertpapiername');
   await expect(body).not.toContainText('100%');
   await expect(body).not.toContainText('ausnahmslos');
+  await expect(body).not.toContainText('7 bis 14');
 });
