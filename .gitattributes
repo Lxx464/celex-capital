@@ -1,0 +1,2 @@
+# Preserve the approved Excel-friendly UTF-8 BOM / CRLF downloads byte for byte.
+/public/hilfe/portfolio-csv-import/*.csv -text
