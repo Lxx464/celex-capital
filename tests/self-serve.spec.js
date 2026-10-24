@@ -125,4 +125,20 @@ test('privacy policy describes the price lookup without absolute promises', asyn
   await expect(body).not.toContainText('100%');
   await expect(body).not.toContainText('ausnahmslos');
   await expect(body).not.toContainText('7 bis 14');
+  await expect(body).toContainText('Zugriffsprotokolle werden auf unserem Webserver nicht gespeichert');
+  await expect(body).toContainText('Cloudflare, Inc.');
+  await expect(body).toContainText('EU-US Data Privacy Framework');
+});
+
+test('server config matches the privacy policy: no access log, no client IP or cookies to Yahoo', () => {
+  const conf = fs.readFileSync('deploy/nginx.conf', 'utf8');
+  expect(conf).toMatch(/^\s*access_log off;/m);
+  expect(conf).toMatch(/^\s*error_log \S+ crit;/m);
+  for (const route of ['/yf1/', '/yf2/']) {
+    const block = conf.slice(conf.indexOf(`location ${route}`), conf.indexOf('}', conf.indexOf(`location ${route}`)));
+    for (const header of ['Cookie', 'X-Forwarded-For', 'X-Real-IP', 'CF-Connecting-IP', 'True-Client-IP', 'Forwarded']) {
+      expect(block, route + ' ' + header).toContain(`proxy_set_header ${header} "";`);
+    }
+    expect(block).toContain('proxy_hide_header Set-Cookie;');
+  }
 });
