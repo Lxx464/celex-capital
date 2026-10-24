@@ -1,4 +1,4 @@
-# Standalone CSV import guide (v100)
+# Standalone CSV import guide (v101)
 
 Approved scope: one German article, two existing approved CSV fixtures, links
 from the app, canonical metadata, sitemap entry and existing design. This is a
@@ -49,3 +49,21 @@ redirect locations now use `absolute_redirect off`; the dedicated smoke test
 checks relative Location headers and follows them. No other actionable findings.
 The existing GitHub credential cannot modify workflow files, so the existing
 workflow is unchanged; the additional smoke test is run separately.
+
+## Concurrent main update
+
+PR #37 added privacy/server corrections as v100 while this guide was being
+prepared. The guide branch includes that main update; the new guide is v101.
+The v100 changelog and its logging/privacy changes are preserved.
+
+## Final local validation (2026-10-24)
+
+- Lint and production build pass; shared palette validation passes.
+- npm audit: 0 known vulnerabilities in the unchanged dependency tree.
+- Full Playwright suite after merging main v100: 229/229, retries=0.
+- Nginx 1.28.0 built from nginx.org in /private/tmp only: smoke test fails with
+  absolute redirects before the review fix, passes with the final config.
+  This local harness changes only the listen port, document root, include and log
+  paths. No NAS/production server configuration was changed.
+- Desktop and 390px phone checked visually. CSV download bytes are preserved
+  (UTF-8 BOM / CRLF) via a narrow .gitattributes rule.

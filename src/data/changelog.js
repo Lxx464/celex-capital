@@ -1,16 +1,37 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '100';
+export const APP_VERSION = '101';
 
 export const CHANGELOG = [
   {
-    version: 'v100',
+    version: 'v101',
     date: '2026-10-24',
     changes: {
       de: ['Neue deutsche Anleitung zum Depotimport aus Excel: direkt verlinkbare Hilfeseite mit CSV-Vorlage, fiktivem Testbestand und Hinweisen zu Importvorschau und Sicherung'],
       en: ['New German guide for importing holdings from Excel: a directly linkable help page with a CSV template, fictional sample holdings, import preview and backup guidance'],
       zh: ['新增德语 Excel 持仓导入指南：可直接访问的帮助页，提供 CSV 模板、虚构测试持仓、导入预览与备份说明'],
+    },
+  },
+  {
+    version: 'v100',
+    date: '2026-10-24',
+    changes: {
+      de: [
+        'Der Webserver speichert keine Zugriffsprotokolle mehr; das Fehlerprotokoll erfasst nur schwerwiegende Serverfehler ohne Besucherbezug',
+        'Datenschutzerklärung nennt Cloudflare als Auftragsverarbeiter mit möglicher Verarbeitung in den USA und dem Sicherheits-Cookie „__cf_bm“',
+        'Feedback: Die Datenschutzerklärung beschreibt den tatsächlichen Weg über dein E-Mail-Programm; der Hinweis zu Systemdaten verspricht nichts Absolutes mehr',
+      ],
+      en: [
+        'The web server no longer stores access logs; the error log records only severe server errors without reference to visitors',
+        'The privacy policy names Cloudflare as processor, with possible processing in the USA and the "__cf_bm" security cookie',
+        'Feedback: the privacy policy describes the actual route via your e-mail program; the system-data hint no longer makes absolute promises',
+      ],
+      zh: [
+        'Web 服务器不再保存访问日志；错误日志仅记录与访客无关的严重服务器错误',
+        '隐私政策写明 Cloudflare 为数据处理方，可能在美国处理数据，并说明安全 Cookie“__cf_bm”',
+        '反馈：隐私政策说明实际通过您的电子邮件程序发送；系统数据提示不再作绝对承诺',
+      ],
     },
   },
   {
