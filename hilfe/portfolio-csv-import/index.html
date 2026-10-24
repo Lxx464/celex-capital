@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Depot aus Excel importieren: CSV-Vorlage | Celex</title>
+  <meta name="description" content="Übernimm deinen Depotbestand aus Excel in Celex. Mit CSV-Vorlage, fiktivem Beispiel, Importvorschau und klaren Grenzen – ohne Celex-Konto.">
+  <link rel="canonical" href="https://celexstrategy.com/hilfe/portfolio-csv-import/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Depot aus Excel importieren: CSV-Vorlage | Celex">
+  <meta property="og:description" content="Übernimm deinen Depotbestand aus Excel in Celex. Mit CSV-Vorlage, fiktivem Beispiel, Importvorschau und klaren Grenzen – ohne Celex-Konto.">
+  <meta property="og:url" content="https://celexstrategy.com/hilfe/portfolio-csv-import/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <a href="/demo">Demo ansehen</a>
+  </header>
+  <main id="inhalt">
+    <article class="help-article">
+      <p class="help-eyebrow">Anleitung · Depotimport</p>
+      <h1>Depot aus Excel importieren: mit CSV-Vorlage zu Celex</h1>
+      <p>Du pflegst deine Aktien oder ETFs in Excel und möchtest deinen heutigen Bestand in Celex ansehen? Dafür brauchst du keine Brokerverknüpfung. Übertrage deine Positionen in die CSV-Vorlage, prüfe die Vorschau und bestätige erst dann den Import.</p>
+      <p>Diese Anleitung überträgt <strong>heutige Bestände</strong>. Sie ersetzt keine vollständige Kauf- und Verkaufshistorie.</p>
+      <div class="help-actions"><a href="/demo">Erst die Demo mit Beispieldaten ansehen</a><a href="./celex-bestandsvorlage.csv" download>CSV-Vorlage herunterladen</a></div>
+      <h2>1. Prüfe, welche Daten du hast</h2>
+      <p>Eine Bestandsliste enthält beispielsweise Wertpapiername, Stückzahl und aktuellen Kurs. Eine Transaktionsliste enthält einzelne Käufe, Verkäufe, Gebühren oder Ausschüttungen. Die beiden Dateitypen sind nicht austauschbar.</p>
+      <p>Für diesen Weg brauchst du eine Zeile je aktueller Position. Du kannst die Werte aus deiner eigenen Excel-Liste oder deiner Depotübersicht übernehmen. Eine Datei im Format XLSX wird nicht allein dadurch zur CSV, dass du ihre Endung änderst.</p>
+      <p>Du möchtest nur die Oberfläche kennenlernen? Nutze die Demo. Dafür brauchst du keine echten Depotdaten.</p>
+      <h2>2. Fülle die CSV-Vorlage aus</h2>
+      <p>Öffne die Vorlage in Excel oder LibreOffice. Die erste Zeile enthält die Spaltenüberschriften:</p>
+      <div class="help-table"><table><thead><tr><th scope="col">Spalte</th><th scope="col">Was du einträgst</th></tr></thead><tbody><tr><td>Name</td><td>Den Namen des Wertpapiers</td></tr><tr><td>ISIN</td><td>Die Wertpapierkennung, falls vorhanden; nicht raten</td></tr><tr><td>Anzahl</td><td>Die Stückzahl einschließlich möglicher Bruchstücke</td></tr><tr><td>Kurs</td><td>Den aktuellen Preis je Stück in EUR</td></tr><tr><td>Kaufkurs</td><td>Optional: deinen durchschnittlichen Einstand je Stück in EUR</td></tr></tbody></table></div>
+      <p>Für einen aussagekräftigen Bestandswert benötigst du korrekte Stückzahlen und Kurse. Ein fehlender Kaufkurs ist keine Aussage, dass dich die Position nichts gekostet hat. Gewinne oder Verluste sind ohne verlässliche Einstandswerte nicht belastbar.</p>
+      <p>Die generische Vorlage verwendet keinen eigenen Währungswert je Zeile. Achte deshalb darauf, Kurs und Kaufkurs in EUR zu erfassen. Eine andere Anzeigewährung in Celex ändert die zugrunde liegenden importierten Beträge nicht automatisch.</p>
+      <p>Die herunterladbare Vorlage enthält eine ausdrücklich markierte Beispielzeile. Ersetze sie durch deine eigenen Positionen. Die unveränderte markierte Beispielzeile wird beim Import übersprungen.</p>
+      <p><strong>So sieht ein rein fiktiver Testbestand aus:</strong></p>
+      <pre tabindex="0" aria-label="Fiktiver CSV-Testbestand"><code>Name;ISIN;Anzahl;Kurs;Kaufkurs
+Musterposition A;;10;100,00;80,00
+Musterposition B;;5;50,00;40,00</code></pre>
+      <p>Diese Namen sind erfunden. Sie dienen nur zum Prüfen des Dateiformats und sind keine Wertpapierempfehlungen oder echten Kursangaben. Ohne echte Wertpapierkennungen ist eine automatische Kurszuordnung nicht verlässlich möglich.</p>
+      <p><a href="./celex-testbestand.csv" download>Den fiktiven Testbestand herunterladen</a></p>
+      <h2>3. Speichere als CSV</h2>
+      <p>Speichere die Tabelle als CSV, möglichst mit UTF-8-Zeichenkodierung. Die vorbereiteten Dateien verwenden Semikolons als Spaltentrenner und Kommas für Dezimalwerte.</p>
+      <p>Wenn Excel nach dem Speichern auf mögliche Funktionsverluste hinweist: CSV speichert Tabellenwerte, keine Formatierungen oder zusätzlichen Arbeitsblätter. Bewahre deine ursprüngliche Excel-Datei zusätzlich auf.</p>
+      <p>Öffne die gespeicherte CSV bei Bedarf in einem Texteditor. Die Überschriften sollen getrennte Spalten bilden; jede Position steht in einer eigenen Zeile. Verwende für Zahlen am besten keine Tausendertrennzeichen.</p>
+      <h2>4. Importiere und prüfe die Vorschau</h2>
+      <p>Öffne <a href="/">Celex</a> und wähle „CSV importieren“. Hilfe zum Format findest du unter „Anleitung“ → „Generische CSV“.</p>
+      <p>Prüfe vor dem Bestätigen:</p>
+      <ul><li>Wurde die erwartete Anzahl an Positionen erkannt?</li><li>Stimmen Namen, Stückzahlen und zugeordnete Kennungen?</li><li>Sind Kurs und Einstand nicht vertauscht?</li><li>Entsprechen Wert und Stückzahl nach dem Import deinem gewünschten Stand?</li><li>Ist das richtige Depot ausgewählt?</li></ul>
+      <p>Beim fiktiven Testbestand ergeben sich zunächst zwei Positionen mit einem rechnerischen Bestandswert von 1.250 EUR und einem Einstand von 1.000 EUR. Das ist nur eine Dateiprüfung anhand der eingetragenen Testwerte. Spätere Kursabfragen sind damit nicht geprüft.</p>
+      <p>Bestätige den Import erst, wenn die Vorschau passt.</p>
+      <h2>5. Aktualisiere später den Bestand</h2>
+      <p>Wenn du erneut deine vollständige aktuelle Bestandsliste einliest, prüfe den Modus „Bestand ersetzen“. Er soll den aktuellen Stand abbilden, statt dieselben Bestände nochmals als Käufe zu addieren.</p>
+      <p>„Käufe ergänzen“ ist für zusätzliche Käufe gedacht. Wer darin dieselben bereits erfassten Käufe erneut importiert, kann doppelte Mengen erzeugen. Prüfe deshalb die Änderungen und den Modus bei jeder Aktualisierung.</p>
+      <p>Erstelle vor Änderungen an einem wichtigen Bestand eine vollständige Sicherung.</p>
+      <h2>6. Sichere deinen Stand</h2>
+      <p>Nutze nach der Einrichtung die Funktion „Vollständige Sicherung“ und „Alles exportieren“. Ein Positions-CSV ist nicht dasselbe wie eine vollständige Sicherung aller Depotdaten und Einstellungen.</p>
+      <p>Die vollständige JSON-Sicherung enthält Finanzdaten im Klartext. Bewahre sie geschützt auf. Beim Löschen von Browserdaten oder beim Gerätewechsel brauchst du deine Sicherung; die lokale Speicherung ersetzt kein Backup.</p>
+      <h2>Häufige Fragen</h2>
+      <h3>Meine XLSX-Datei wird nicht erkannt. Was mache ich?</h3>
+      <p>Öffne sie in deiner Tabellenkalkulation und speichere die passende Tabelle als CSV. Das bloße Umbenennen der Datei reicht nicht.</p>
+      <h3>Ich habe eine Transaktionsdatei statt einer Bestandsliste.</h3>
+      <p>Verwende sie nicht als heutige Bestandsliste. Prüfe in Celex den getrennten Buchungsimport unter „Verlauf“ und dessen unterstützte Formate. Diese Anleitung verspricht keine Kompatibilität mit beliebigen Broker-Transaktionsexporten.</p>
+      <h3>Funktioniert das mit jedem Broker?</h3>
+      <p>Eine manuell befüllte generische Vorlage hängt nicht vom Exportlayout deines Brokers ab. Das bedeutet jedoch nicht, dass Celex jeden unveränderten Brokerexport direkt lesen kann. Prüfe dafür die jeweilige Brokeranleitung und ihren Status.</p>
+      <h3>Muss ich ein Celex-Konto anlegen oder Brokerzugänge teilen?</h3>
+      <p>Für diesen Ablauf brauchst du kein Celex-Konto und gibst Celex keine Broker-Zugangsdaten. Die Datei wird im Browser gelesen. Kursfunktionen verwenden externe Datenquellen über einen Server-Proxy. Lokale Bestandsverarbeitung bedeutet deshalb nicht, dass die Anwendung ohne Netzwerkkommunikation arbeitet.</p>
+      <h3>Rekonstruiert dieser Import meine historische Rendite?</h3>
+      <p>Nein. Heutige Bestände und Einstandswerte enthalten nicht automatisch alle früheren Käufe, Verkäufe, Gebühren, Einzahlungen und Ausschüttungen. Eine Bestandsübersicht ist keine vollständige historische Depotabrechnung.</p>
+      <p><a href="/demo">Celex zuerst mit Beispieldaten ausprobieren</a></p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+</body>
+</html>

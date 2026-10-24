@@ -288,6 +288,9 @@ export default function Footer({
                 </button>
               </li>
               <li>
+                <a className="cx-footer__link" href="/hilfe/portfolio-csv-import/" hrefLang="de">{t('csv_help_link')}</a>
+              </li>
+              <li>
                 <button type="button" className="cx-footer__link" onClick={() => onOpenSettings?.()}>
                   {t('settings')}
                 </button>
