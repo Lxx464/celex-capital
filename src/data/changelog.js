@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '99';
+export const APP_VERSION = '100';
 
 export const CHANGELOG = [
+  {
+    version: 'v100',
+    date: '2026-10-24',
+    changes: {
+      de: ['Neue deutsche Anleitung zum Depotimport aus Excel: direkt verlinkbare Hilfeseite mit CSV-Vorlage, fiktivem Testbestand und Hinweisen zu Importvorschau und Sicherung'],
+      en: ['New German guide for importing holdings from Excel: a directly linkable help page with a CSV template, fictional sample holdings, import preview and backup guidance'],
+      zh: ['新增德语 Excel 持仓导入指南：可直接访问的帮助页，提供 CSV 模板、虚构测试持仓、导入预览与备份说明'],
+    },
+  },
   {
     version: 'v99',
     date: '2026-10-23',
