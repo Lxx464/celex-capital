@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '101';
+export const APP_VERSION = '102';
 
 export const CHANGELOG = [
+  {
+    version: 'v102',
+    date: '2026-10-24',
+    changes: {
+      de: [
+        'Suchmaschinen: Demo-Seiten, Impressum, Datenschutz und Nutzungsbedingungen haben eigene Titel, Beschreibungen und kanonische Adressen – auch ohne JavaScript',
+        'App-Seiten ohne gespeichertes Depot verweisen auf die Startseite; unbekannte Adressen werden nicht mehr indexiert',
+        'Sitemap, strukturierte Daten und llms.txt listen nur noch Seiten mit eigenem Inhalt; doppelte Überschrift auf der Startseite entfernt',
+      ],
+      en: [
+        'Search engines: demo pages, legal notice, privacy policy and terms have their own titles, descriptions and canonical URLs – also without JavaScript',
+        'App pages without a saved portfolio point to the start page; unknown URLs are no longer indexed',
+        'Sitemap, structured data and llms.txt list only pages with their own content; duplicate heading on the start page removed',
+      ],
+      zh: [
+        '搜索引擎：示例页面、法律声明、隐私政策和服务条款拥有各自的标题、描述和规范地址——无需 JavaScript 亦可读取',
+        '未保存组合时，应用页面指向首页；未知地址不再被索引',
+        '站点地图、结构化数据和 llms.txt 仅列出有独立内容的页面；移除首页重复标题',
+      ],
+    },
+  },
   {
     version: 'v101',
     date: '2026-10-24',
