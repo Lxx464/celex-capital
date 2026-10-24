@@ -1,9 +1,45 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '98';
+export const APP_VERSION = '99';
 
 export const CHANGELOG = [
+  {
+    version: 'v99',
+    date: '2026-10-23',
+    changes: {
+      de: [
+        'Export-Anleitung kennzeichnet jeden Broker als Direktimport, ungeprüft oder Vorlage; Website-Texte versprechen keine weitere Broker-Unterstützung',
+        'Vorlage herunterladen: fertige CSV-Datei mit Beispielzeile je Broker; die Beispielzeile wird beim Import übersprungen. Flatex-, eToro- und Saxo-Vorlagen werden jetzt gelesen, TSV-Dateien ebenfalls',
+        'Importfehler bleiben stehen, bis du sie schließt, und nennen den nächsten Schritt mit Knopf zu Anleitung, manueller Erfassung oder Transaktionen; Buchungslisten werden als solche erkannt',
+        'Beim ersten Besuch gilt die Browsersprache (Deutsch, Englisch, Chinesisch); eine gespeicherte Auswahl bleibt erhalten',
+        'Importvorschau auf dem Smartphone: eine Karte je Position mit Stückzahl und Wert nach dem Import, Bestätigen bleibt unten erreichbar',
+        'Datenschutz-Texte beschreiben den tatsächlichen Datenfluss: Kennungen und ersatzweise Wertpapiernamen gehen für Kurse an Yahoo Finance, und Kursabfragen erscheinen im Zugriffsprotokoll des Servers; keine absoluten Versprechen mehr',
+        'Startseite und FAQ versprechen nur, was Celex kann: mehrere Depots mit gemeinsamer Summe, Auswertungen je Depot',
+        'Sicherheitsupdates für den Feedback-Server und seine Abhängigkeiten (body-parser, nodemailer, zod, undici, fast-uri)',
+      ],
+      en: [
+        'The export guide marks every broker as direct import, unverified or template; site copy no longer implies support for further brokers',
+        'Download template: a ready CSV file with an example row per broker; the example row is skipped on import. Flatex, eToro and Saxo templates are now read, and so are TSV files',
+        'Import errors stay until you close them and name the next step, with buttons to the guide, manual entry or transactions; booking lists are recognised as such',
+        'On the first visit the browser language applies (German, English, Chinese); a saved choice is kept',
+        'Import preview on phones: one card per position with quantity and value after import; Confirm stays reachable at the bottom',
+        'Privacy copy describes the actual data flow: identifiers, and security names as a fallback, are sent to Yahoo Finance for prices, and price lookups appear in the server access log; no absolute promises',
+        'Start page and FAQ only promise what Celex does: several portfolios with a combined total, analysis per portfolio',
+        'Security updates for the feedback server and its dependencies (body-parser, nodemailer, zod, undici, fast-uri)',
+      ],
+      zh: [
+        '导出指南为每个券商标注直接导入、未核实或模板；网站文案不再暗示支持更多券商',
+        '下载模板：每个券商提供含示例行的 CSV 文件，导入时自动跳过示例行。现可读取 Flatex、eToro 和 Saxo 模板以及 TSV 文件',
+        '导入错误会保留到您关闭为止，并给出下一步及指南、手动添加或交易的按钮；可识别交易记录列表',
+        '首次访问时采用浏览器语言（德语、英语、中文）；已保存的选择保持不变',
+        '手机上的导入预览：每个持仓一张卡片，显示导入后的数量与金额；确认按钮固定在底部',
+        '隐私文案如实说明数据流：查询行情时向 Yahoo Finance 发送证券标识，必要时发送证券名称，行情查询会记录在服务器访问日志中；不再作绝对承诺',
+        '首页与常见问题只承诺 Celex 实际具备的功能：多个账户及合计金额，分析按账户进行',
+        '反馈服务器及其依赖的安全更新（body-parser、nodemailer、zod、undici、fast-uri）',
+      ],
+    },
+  },
   {
     version: 'v98',
     date: '2026-10-23',

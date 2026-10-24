@@ -277,6 +277,16 @@
     font-size: var(--text-sm);
     color: var(--ink-3);
   }
+  /* Import status per broker: what the guide can promise. */
+  .guide-broker__status { flex: none; }
+  .guide-broker__status--verified { color: var(--signal); }
+  .guide-broker__status--template { color: var(--ink-2); }
+  .guide-legend {
+    margin: var(--s-3) 0 var(--s-2);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
 
   /* Columns as chips (exact header names, so no uppercase), actions as pills below. */
   .guide-format {

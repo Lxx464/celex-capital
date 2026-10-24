@@ -1,9 +1,9 @@
 // Steps for brokers without a usable positions export: fill in the CSV template by hand.
 function templateSteps(name) {
   return {
-    de: ['Unten \'Vorlage kopieren\' antippen', 'Vorlage in eine Tabellen-App einfügen (z. B. Numbers, Excel, Google Sheets)', `Für jede Position aus ${name} die Spalten ausfüllen`, 'Als CSV speichern und hier hochladen'],
-    en: ['Tap \'Copy template\' below', 'Paste it into a spreadsheet app (e.g. Numbers, Excel, Google Sheets)', `Fill in the columns for each position shown in ${name}`, 'Save as CSV and upload the file here'],
-    zh: ['点击下方 \'复制模板\'', '将模板粘贴到表格应用中（如 Numbers、Excel、Google Sheets）', `按 ${name} 中显示的每个持仓填写各列`, '另存为 CSV 并在此上传'],
+    de: ['Unten \'Vorlage herunterladen\' antippen', 'Datei in einer Tabellen-App öffnen (z. B. Numbers, Excel, Google Sheets)', `Beispielzeile ersetzen und für jede Position aus ${name} eine Zeile ausfüllen`, 'Als CSV speichern und hier hochladen'],
+    en: ['Tap \'Download template\' below', 'Open the file in a spreadsheet app (e.g. Numbers, Excel, Google Sheets)', `Replace the example row and fill in one row for each position shown in ${name}`, 'Save as CSV and upload the file here'],
+    zh: ['点击下方 \'下载模板\'', '在表格应用中打开文件（如 Numbers、Excel、Google Sheets）', `替换示例行，并为 ${name} 中显示的每个持仓填写一行`, '另存为 CSV 并在此上传'],
   };
 }
 

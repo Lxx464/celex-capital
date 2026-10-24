@@ -21,6 +21,17 @@ function sanitize(raw) {
   return out;
 }
 
+const SUPPORTED_LANGS = ['de', 'en', 'zh'];
+
+/** First supported browser language (de, en, zh); English otherwise. Only used before anything is saved. */
+export function browserLang(languages = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : []) {
+  for (const tag of languages || []) {
+    const base = String(tag || '').toLowerCase().split('-')[0];
+    if (SUPPORTED_LANGS.includes(base)) return base;
+  }
+  return DEFAULT_SETTINGS.lang;
+}
+
 export function loadSettings() {
   try {
     const current = localStorage.getItem(KEY);
@@ -35,7 +46,8 @@ export function loadSettings() {
       return migrated;
     }
   } catch {}
-  return { ...DEFAULT_SETTINGS };
+  // First visit: nothing saved yet, so follow the browser. A saved choice always wins.
+  return { ...DEFAULT_SETTINGS, lang: browserLang() };
 }
 
 export function saveSettings(s) {

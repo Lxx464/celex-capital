@@ -11,6 +11,7 @@ module.exports = defineConfig({
     headless: true,
     viewport: { width: 1280, height: 900 },
     ignoreHTTPSErrors: true,
+    locale: 'en-US',
   },
   projects: [
     {

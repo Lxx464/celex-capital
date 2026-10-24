@@ -40,7 +40,7 @@ test.describe('legal pages and modal', () => {
     await page.goto('/datenschutz');
     await expect(page.locator('.reader-style')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('.dialog__head')).toContainText(/Datenschutz|Privacy/i);
-    await expect(page.locator('.reader-style')).toContainText(/100% lokale Speicherung|Local Storage/i);
+    await expect(page.locator('.reader-style')).toContainText(/Speicherung im Browser|Storage in your browser/i);
   });
 
   test('direct navigation to /terms opens terms modal directly', async ({ page }) => {
