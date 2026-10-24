@@ -141,6 +141,8 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
           </div>
         </div>
 
+        <p className="guide-legend"><a href="/hilfe/portfolio-csv-import/" hrefLang="de">{t('csv_help_link')}</a></p>
+
         <p className="guide-legend">{t('guide_legend')}</p>
 
         <Accordion.Root

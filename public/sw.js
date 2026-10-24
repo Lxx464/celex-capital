@@ -3,7 +3,7 @@
    - Navigations: network first, cached shell when offline.
    - /assets/* (content-hashed) and /fonts/*: cache first.
    - Quotes (/yf1, /yf2), /api and cross-origin requests: never cached. */
-const VERSION = 'celex-v2';
+const VERSION = 'celex-v3';
 const SHELL = ['/', '/manifest.json', '/critical.css', '/celex-mark.svg', '/icon-512.png', '/icon-48.png', '/favicon.ico'];
 
 self.addEventListener('install', event => {
@@ -31,6 +31,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (/^\/(yf1|yf2|api)\//.test(url.pathname)) return;
+
+  // Standalone help pages are not the SPA shell, including their downloads.
+  // Never store their HTML as '/' or show the app in place of offline help.
+  if (url.pathname === '/hilfe/portfolio-csv-import' || url.pathname.startsWith('/hilfe/portfolio-csv-import/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

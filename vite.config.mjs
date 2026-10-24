@@ -10,6 +10,12 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    rollupOptions: {
+      input: {
+        app: fileURLToPath(new URL('./index.html', import.meta.url)),
+        csvHelp: fileURLToPath(new URL('./hilfe/portfolio-csv-import/index.html', import.meta.url)),
+      },
+    },
     outDir: 'dist',
     emptyOutDir: true,
     cssTarget: ['chrome87', 'safari14', 'firefox78', 'edge88'],

@@ -311,3 +311,15 @@ Rules
 Act as an expert designer. Output HTML/CSS or React using these tokens and
 patterns exactly. The owner allows adapting this system when a change needs
 it: change the tokens/code and this document together, never one alone. When a value is missing here, read `src/styles/02-tokens.css`.
+
+
+## Standalone help articles
+
+The German CSV import guide (`hilfe/portfolio-csv-import/index.html`) is a static
+HTML entry built with the main app. It uses the shared self-hosted fonts and
+tokens through `src/styles/csv-help.css`; it does not load the app shell or add
+tracking. Editorial body copy uses `--text-h2` (16px), a 760px reading measure,
+serif display headings, dashed section dividers and pill actions (minimum 44px).
+On phones keep 16px side margins and wrap actions; code scrolls inside its own
+well. German-only editorial copy stays in the HTML; links from the multilingual
+app use translated labels and identify the German destination.
