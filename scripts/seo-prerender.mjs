@@ -1,0 +1,70 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { TRANSLATIONS } from '../src/data/translations.js';
+
+/**
+ * Writes dist/<route>/index.html for every route that has its own content, so
+ * crawlers that do not run JavaScript get the right title, description and
+ * canonical instead of the start page's. The app sets the same values at
+ * runtime (App.jsx); the wording comes from the German translations, matching
+ * <html lang="de">. nginx serves these files via `try_files $uri/index.html`.
+ */
+const de = TRANSLATIONS.de;
+const ORIGIN = 'https://celexstrategy.com';
+const DEMO_SCREENS = [
+  ['positionen', 'positions'], ['verlauf', 'history'], ['allokation', 'allocation'],
+  ['dividenden', 'dividends'], ['simulation', 'simulation'],
+];
+
+export const SEO_ROUTES = [
+  { path: '/demo', title: de.demo_meta_title, desc: de.demo_meta_desc },
+  ...DEMO_SCREENS.map(([slug, screen]) => ({
+    path: `/demo/${slug}`,
+    title: `${de['nav_' + screen]} – ${de.demo_meta_title}`,
+    desc: de['seo_desc_' + screen],
+  })),
+  { path: '/impressum', title: de.seo_title_imprint, desc: de.seo_desc_imprint },
+  { path: '/datenschutz', title: de.seo_title_privacy, desc: de.seo_desc_privacy },
+  { path: '/terms', title: de.seo_title_terms, desc: de.seo_desc_terms },
+];
+
+const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+export function renderRoute(html, { path: route, title, desc }) {
+  const url = ORIGIN + route;
+  const swaps = [
+    [/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`],
+    [/(<meta name="description" content=")[^"]*(")/, `$1${attr(desc)}$2`],
+    [/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`],
+    [/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`],
+    [/(<meta property="og:title" content=")[^"]*(")/, `$1${attr(title)}$2`],
+    [/(<meta property="og:description" content=")[^"]*(")/, `$1${attr(desc)}$2`],
+    [/(<meta name="twitter:url" content=")[^"]*(")/, `$1${url}$2`],
+    [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${attr(title)}$2`],
+    [/(<meta name="twitter:description" content=")[^"]*(")/, `$1${attr(desc)}$2`],
+    // The no-JS fallback heading names the page instead of repeating the start page.
+    [/(<div id="app-fallback">\s*<h1>)[^<]*(<\/h1>)/, `$1${attr(title.replace(/ \| Celex$/, ''))}$2`],
+  ];
+  for (const [re, to] of swaps) {
+    if (!re.test(html)) throw new Error(`seo-prerender: ${re} not found in index.html`);
+    html = html.replace(re, to);
+  }
+  return html;
+}
+
+export default function seoPrerender() {
+  let outDir = 'dist';
+  return {
+    name: 'celex-seo-prerender',
+    apply: 'build',
+    configResolved(config) { outDir = path.resolve(config.root, config.build.outDir); },
+    closeBundle() {
+      const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      for (const route of SEO_ROUTES) {
+        const dir = path.join(outDir, route.path);
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'index.html'), renderRoute(html, route));
+      }
+    },
+  };
+}

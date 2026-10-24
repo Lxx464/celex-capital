@@ -29,15 +29,16 @@ Celex Tracker (developed by Celex Strategy) is a free web application for managi
 - Deployment: Nginx, Docker.
 - Privacy: the app sets no cookies and includes no analytics or advertising scripts.
 
-## Canonical URLs / Application Screens
+## Canonical URLs
 
-- Home / Overview: https://celexstrategy.com/
-- Interactive Demo: https://celexstrategy.com/demo
-- Positions & Holdings: https://celexstrategy.com/positionen
-- Dividend Tracker: https://celexstrategy.com/dividenden
-- Asset Allocation: https://celexstrategy.com/allokation
-- History & Performance: https://celexstrategy.com/verlauf
-- Savings Plan Simulation: https://celexstrategy.com/simulation
-- Market News: https://celexstrategy.com/news
+The app screens show the start page until a portfolio is imported; the demo URLs show each screen with sample data.
+
+- Home: https://celexstrategy.com/
+- Interactive demo: https://celexstrategy.com/demo
+- Positions (demo): https://celexstrategy.com/demo/positionen
+- Dividends (demo): https://celexstrategy.com/demo/dividenden
+- Asset allocation (demo): https://celexstrategy.com/demo/allokation
+- History & performance (demo): https://celexstrategy.com/demo/verlauf
+- Savings plan simulation (demo): https://celexstrategy.com/demo/simulation
+- CSV import guide (German): https://celexstrategy.com/hilfe/portfolio-csv-import/
 - Sitemap: https://celexstrategy.com/sitemap.xml
-

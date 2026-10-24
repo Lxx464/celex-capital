@@ -12,7 +12,7 @@ import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
-import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal } from './hooks/useRoute';
+import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile, looksLikeTransactions } from './lib/csv';
@@ -298,23 +298,33 @@ export default function App() {
     const lang = settings.lang || 'de';
     document.documentElement.lang = lang;
 
-    const currentPath = pathOf(screen, isDemo);
-    const fullUrl = `https://celexstrategy.com${currentPath === '/' ? '/' : currentPath}`;
+    const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo);
+    // Without a saved portfolio every app screen shows the start page, so
+    // crawlers see one page: point those duplicates at "/".
+    const showsStart = !hasData && !isDemo && !legalModal;
+    const canonicalPath = showsStart ? '/' : currentPath;
+    const fullUrl = `https://celexstrategy.com${canonicalPath === '/' ? '/' : canonicalPath}`;
+    const legalKey = { imprint: 'imprint', privacy: 'privacy', terms: 'terms' }[legalModal];
 
     // Search/share title: keyword first, ≤60 chars, one brand suffix.
-    const titleText = isDemo
-      ? (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
-      : (t('seo_title_' + screen) || t('seo_title_overview'));
+    const titleText = legalKey
+      ? t('seo_title_' + legalKey)
+      : isDemo
+        ? (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
+        : showsStart ? t('seo_title_overview') : (t('seo_title_' + screen) || t('seo_title_overview'));
     // Tab title: a Chrome tab shows ~25 characters, so while the app is in
     // use the screen name leads ("Positionen · Celex") and tabs stay
     // tellable apart. Never figures — they would leak into screen shares.
-    const tabTitle = !hasData
+    // The demo holds no personal data, so it keeps the descriptive title.
+    const tabTitle = !hasData || isDemo || legalKey
       ? titleText
-      : [t('nav_' + screen), isDemo && 'Demo', 'Celex'].filter(Boolean).join(' · ');
+      : [t('nav_' + screen), 'Celex'].join(' · ');
 
-    const descText = isDemo
-      ? t('demo_meta_desc')
-      : (t('seo_desc_' + screen) || t('seo_desc_overview'));
+    const descText = legalKey
+      ? t('seo_desc_' + legalKey)
+      : isDemo && screen === 'overview'
+        ? t('demo_meta_desc')
+        : showsStart ? t('seo_desc_overview') : (t('seo_desc_' + screen) || t('seo_desc_overview'));
 
     document.title = tabTitle;
 
@@ -330,7 +340,12 @@ export default function App() {
     setAttr('meta[property="og:url"]', 'content', fullUrl);
     setAttr('meta[name="twitter:title"]', 'content', titleText);
     setAttr('meta[name="twitter:description"]', 'content', descText);
-  }, [screen, isDemo, hasData, settings.lang, t]);
+    // Unknown URLs still render the start page; keep them out of the index.
+    const robots = isKnownPath(window.location.pathname) ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow';
+    setAttr('meta[name="robots"]', 'content', robots);
+    setAttr('meta[name="googlebot"]', 'content', robots);
+    setAttr('meta[name="bingbot"]', 'content', robots);
+  }, [screen, isDemo, hasData, legalModal, settings.lang, t]);
 
   const clearAll = useCallback(() => {
     clearWorkspaceSession();
@@ -656,11 +671,6 @@ export default function App() {
                   />
                   <div className="app-shell__scroll">
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
-                      {/* Same wording as the no-JS heading in index.html so
-                          the crawled headline is identical either way. */}
-                      {showImport && <h1 className="sr-only">
-                        Celex Strategy – Kostenloser Portfolio Tracker für Aktien, ETFs &amp; Dividenden
-                      </h1>}
                       <ErrorBoundary>
                         {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
                         {hasData && <ScrollMemory screen={screen} />}
