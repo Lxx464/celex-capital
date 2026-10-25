@@ -252,13 +252,18 @@ Brand marks (broker icons) are bundled line-art (`src/data/brokerIcons.js`,
 Arcticons, CC BY-SA 4.0, credited in the guide) — never fetched at runtime.
 An ancestor with `.privacy-on` blurs them (9px). Nothing reaches a third-party
 host: no CDN fonts, no favicon lookups, no external logos.
-`tests/screens.spec.js` asserts it.
+`tests/screens.spec.js` asserts it. The single, owner-approved exception is
+cookieless page statistics (Umami Cloud): `/analytics.js` injects
+`cloud.umami.is/script.js` on the production host only, skips it on Do Not
+Track or the Settings opt-out (`umami.disabled`), and never sends portfolio
+data. No other analytics, no new third-party hosts.
 
 ## 10. Copy
 
 Sentence case in prose and controls. ALL CAPS only via mono labels (nav,
 eyebrows, buttons, tags, tickers). Deltas use `+` and `−` (true minus).
-Privacy copy is understated: *"Nothing leaves this browser."*
+Privacy copy is understated and exact: *"Stored in your browser."* Never an
+absolute promise ("nothing leaves", "100 %") — prices and statistics do.
 No emoji, no exclamation marks, no marketing fluff inside the terminal.
 
 ## 11. Layers & classes
@@ -299,7 +304,7 @@ Rules
 - Magic UI and Aceternity lean on glows, gradients, blur and spotlight
   effects. Strip those on import (§12) — keep only the structure and motion.
 - Copied components must not fetch remote assets (images, fonts, HDRIs) —
-  §9 forbids any third-party host.
+  §9 forbids any third-party host (Umami statistics are the only exception).
 - `bg-muted` from shadcn resolves to HeroUI's `--muted` (a text colour):
   replace it with `bg-secondary`.
 - Framer Motion and GSAP never animate the same element; Framer Motion owns

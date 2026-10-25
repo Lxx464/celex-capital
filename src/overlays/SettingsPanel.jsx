@@ -17,6 +17,29 @@ function Group({ title, children, groupRef, focus }) {
   );
 }
 
+// Umami honours this flag itself and /analytics.js skips loading when it is set.
+const ANALYTICS_OFF = 'umami.disabled';
+function readAnalyticsOn() {
+  try { return !localStorage.getItem(ANALYTICS_OFF); } catch { return false; }
+}
+
+function AnalyticsRow({ t }) {
+  const [on, setOn] = useState(readAnalyticsOn);
+  const change = value => {
+    try {
+      if (value) localStorage.removeItem(ANALYTICS_OFF); else localStorage.setItem(ANALYTICS_OFF, '1');
+      setOn(value);
+    } catch { setOn(false); }
+  };
+  return (
+    <Row label={t('analytics_label')} hint={t('analytics_hint')}>
+      <Switch isSelected={on} onChange={change} aria-label={t('analytics_label')}>
+        <Switch.Content aria-label={t('analytics_label')}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
+      </Switch>
+    </Row>
+  );
+}
+
 function Row({ label, hint, children }) {
   return (
     <div className="row">
@@ -142,6 +165,7 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
           </Button>
         </Row>
         {onOpenBackup && <Button variant="secondary" onPress={() => { onClose(); onOpenBackup(); }}>{t('ux_backup')}</Button>}
+        <AnalyticsRow t={t} />
         <details className="workspace-details settings-maintenance"><summary>{t('settings_maintenance')}</summary>
         <Row label={t('isin_cache')} hint={t('isin_cache_hint')}>
           <Button variant="secondary" onPress={() => { onClearCache(); onClose(); }}>

@@ -6,5 +6,7 @@ const rows = [
   ['seo_desc_privacy', 'Wie Celex Daten verarbeitet: Depotdaten im Browser, Kursabfragen über unseren Server bei Yahoo Finance, Auslieferung über Cloudflare.', 'How Celex processes data: portfolio data in your browser, price lookups via our server at Yahoo Finance, delivery through Cloudflare.', 'Celex 如何处理数据：投资数据保存在浏览器中，行情经我们的服务器向 Yahoo Finance 查询，网站通过 Cloudflare 交付。'],
   ['seo_title_terms', 'Nutzungsbedingungen | Celex', 'Terms of Service | Celex', '服务条款 | Celex'],
   ['seo_desc_terms', 'Nutzungsbedingungen des Celex Portfolio Trackers, einschließlich des Hinweises, dass keine Anlageberatung erfolgt.', 'Terms of service for the Celex portfolio tracker, including the notice that it does not provide investment advice.', 'Celex 投资组合追踪工具的服务条款，包括不构成投资建议的说明。'],
+  ['analytics_label', 'Nutzungsstatistik', 'Usage statistics', '使用统计'],
+  ['analytics_hint', 'Cookielose Seitenstatistik mit Umami, ohne Depotdaten. Abschalten gilt für diesen Browser.', 'Cookieless page statistics with Umami, without portfolio data. Switching off applies to this browser.', '使用 Umami 的无 Cookie 页面统计，不含投资数据。关闭仅对本浏览器生效。'],
 ];
 export const SEO_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));
