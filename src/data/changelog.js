@@ -1,9 +1,27 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '102';
+export const APP_VERSION = '103';
 
 export const CHANGELOG = [
+  {
+    version: 'v103',
+    date: '2026-10-25',
+    changes: {
+      de: [
+        'Cookielose Nutzungsstatistik mit Umami (EU): zählt Seitenaufrufe ohne Depotdaten, respektiert „Do Not Track“',
+        'Neuer Schalter „Nutzungsstatistik“ unter Einstellungen → Daten und Sicherung; Datenschutzerklärung und Fußzeile beschreiben die Statistik',
+      ],
+      en: [
+        'Cookieless usage statistics with Umami (EU): counts page views without portfolio data and respects Do Not Track',
+        'New "Usage statistics" switch under Settings → Data and backup; privacy policy and footer describe the statistics',
+      ],
+      zh: [
+        '使用 Umami（欧盟）的无 Cookie 使用统计：统计页面访问，不含投资数据，并遵循“Do Not Track”',
+        '在 设置 → 数据及备份 中新增“使用统计”开关；隐私政策和页脚已说明该统计',
+      ],
+    },
+  },
   {
     version: 'v102',
     date: '2026-10-24',
