@@ -27,7 +27,7 @@ Celex Tracker (developed by Celex Strategy) is a free web application for managi
 - Frontend: React 19, Vite, CSS Design System DS-v2, Lucide icons.
 - Storage: client-side (browser localStorage); price lookups via a same-origin proxy to Yahoo Finance.
 - Deployment: Nginx, Docker.
-- Privacy: the app sets no cookies and includes no analytics or advertising scripts.
+- Privacy: the app sets no cookies and includes no advertising scripts; cookieless page statistics via Umami Cloud (EU), with an opt-out in Settings and Do Not Track respected.
 
 ## Canonical URLs
 
