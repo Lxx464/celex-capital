@@ -37,6 +37,12 @@ test('production host loads Umami with the site ID, Do Not Track and domain lock
   expect(violations).toEqual([]);
 });
 
+test('the CSP lets Umami load its script and report to its collection endpoint', () => {
+  const directive = name => CSP.split(';').map(d => d.trim()).find(d => d.startsWith(name + ' ')).split(/\s+/).slice(1);
+  expect(directive('script-src')).toEqual(["'self'", 'https://cloud.umami.is']);
+  expect(directive('connect-src')).toEqual(["'self'", 'https://cloud.umami.is', 'https://gateway.umami.is']);
+});
+
 test('the Settings opt-out stops Umami from loading', async ({ page, baseURL }) => {
   const { umami } = await asProduction(page, baseURL);
   await page.addInitScript(() => localStorage.setItem('umami.disabled', '1'));
