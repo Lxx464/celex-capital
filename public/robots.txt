@@ -1,35 +1,34 @@
-# Celex Strategy - Robots.txt
+# Celex Strategy - robots.txt
+# Policy (matches the Cloudflare AI bot settings): search engines and AI
+# search/answer agents may crawl; crawlers that collect AI training data may not.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /yf1/
 Disallow: /yf2/
 Disallow: /api/
 
-# Search Engine Crawlers
-User-agent: Googlebot
-Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Applebot
-Allow: /
-
-# AI Search & Answer Bots
-User-agent: GPTBot
-Allow: /
-
+# AI search and user-requested answers
+User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: PerplexityBot
+User-agent: Perplexity-User
 Allow: /
+Disallow: /yf1/
+Disallow: /yf2/
+Disallow: /api/
+
+# AI training crawlers
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Bytespider
+Disallow: /
 
 Sitemap: https://celexstrategy.com/sitemap.xml
-

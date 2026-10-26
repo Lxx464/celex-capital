@@ -73,3 +73,16 @@ test('nginx serves prerendered routes before the app shell, without caching HTML
   expect(root).toMatch(/add_header Cache-Control "no-cache";/);
   expect(root).toMatch(/include \/etc\/nginx\/snippets\/security-headers\.conf;/);
 });
+
+test('robots.txt matches the AI bot policy: search and answer bots yes, training crawlers no', () => {
+  const groups = fs.readFileSync('public/robots.txt', 'utf8').split(/\n\s*\n/).map(block => {
+    const lines = block.split('\n').map(l => l.replace(/#.*/, '').trim()).filter(Boolean);
+    return { agents: lines.filter(l => /^user-agent:/i.test(l)).map(l => l.split(':')[1].trim()), rules: lines.filter(l => /^(allow|disallow):/i.test(l)) };
+  }).filter(g => g.agents.length);
+  const rulesFor = agent => (groups.find(g => g.agents.includes(agent)) || groups.find(g => g.agents.includes('*'))).rules;
+  for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-User']) {
+    expect(rulesFor(bot), bot).toContain('Allow: /');
+    expect(rulesFor(bot), bot).toContain('Disallow: /yf1/');
+  }
+  for (const bot of ['GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended']) expect(rulesFor(bot), bot).toEqual(['Disallow: /']);
+});
