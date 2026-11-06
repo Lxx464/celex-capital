@@ -67,3 +67,44 @@ The v100 changelog and its logging/privacy changes are preserved.
   paths. No NAS/production server configuration was changed.
 - Desktop and 390px phone checked visually. CSV download bytes are preserved
   (UTF-8 BOM / CRLF) via a narrow .gitattributes rule.
+
+
+## Focused local revision (2026-11-05, v104)
+
+The live article was inspected and already covered the core import workflow.
+This revision adds a concise answer, six anchor-linked steps, practical CSV export
+instructions, and troubleshooting for empty imports, delimiter issues and
+unit-price/total-value confusion. The final demo link opens sample positions.
+Canonical URL, title, CSV bytes, parser, server config and existing analytics
+are unchanged. Only this article's sitemap lastmod is advanced.
+
+Local branch: codex/csv-help-clarity, based on origin/main 2fb4cb4.
+Lint, build, palette and all five focused help tests pass. Desktop and 390px
+phone inspected visually; no horizontal overflow. Full regression result is
+recorded in the delivery note. Existing Vite configuration/chunk warnings remain.
+
+Current npm audit reports one moderate advisory, GHSA-rmxm-3fg6-px4f, in
+@hono/node-server@2.1.1 via @google/stitch-sdk -> @modelcontextprotocol/sdk.
+Dependencies were not changed by this article revision. The SDK is a production
+dependency and imported by server/index.js; actual exposure of Hono serveStatic
+is not established by npm audit. This is not a clean security release gate.
+No automatic dependency fix was applied outside the authorized article scope.
+No push, pull request, merge, deployment or indexing request.
+
+Regression result: 241/242 in the full suite; the sole failure identified the
+static index.html softwareVersion still at 103. Updated it to 104 and rebuilt;
+all 8 SEO tests then passed. The full suite was not repeated after that
+single metadata correction. git diff --check passes.
+
+
+## Security follow-up resolved locally (2026-11-06)
+
+Supersedes the open advisory above: @hono/node-server updated from 2.1.1 to
+2.1.6 within the existing transitive range. Exactly one installed package changed;
+package.json unchanged. npm audit now reports 0 known vulnerabilities.
+The application serves static files with Nginx and its API with Express; no
+application call to Hono serveStatic was found. SDK ESM import and local server
+validation/size/rate-limit/error paths pass without SMTP or Stitch credentials.
+Lint and production build pass; full Playwright run: 242/242, retries=0.
+No new local Docker/Nginx run (neither installed), no live deployment test.
+The approved v104 help-page changes remain in place. No commit/push/PR/deploy.
