@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '103';
+export const APP_VERSION = '104';
 
 export const CHANGELOG = [
+  {
+    version: 'v104',
+    date: '2026-11-05',
+    changes: {
+      de: ['Depotimport-Anleitung: schneller Einstieg, direkt anwählbare Schritte, konkrete Excel-Exportanleitung und Hilfe bei nicht erkannten oder falschen Beständen'],
+      en: ['Holdings import guide: quick introduction, linked steps, practical Excel export instructions and help with missing or incorrect holdings'],
+      zh: ['持仓导入指南：新增快速入门、步骤导航、Excel 导出说明，以及无法识别或数据错误的排查帮助'],
+    },
+  },
   {
     version: 'v103',
     date: '2026-10-25',
