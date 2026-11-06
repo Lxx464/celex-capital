@@ -75,3 +75,25 @@ test('visiting the help page does not replace the offline app shell', async ({ p
   expect(shell).toContain('<div id="app"');
   expect(shell).not.toContain('<main id="inhalt"');
 });
+
+
+test('step navigation works without JavaScript and leads to the matching instructions', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(helpPath);
+  const navigation = page.getByRole('navigation', { name: 'Schritte zum Depotimport' });
+  const links = await navigation.locator('a').all();
+  expect(links).toHaveLength(7);
+  for (const link of links) {
+    const target = await link.getAttribute('href');
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    const heading = page.locator(target);
+    await expect(heading).toHaveCount(1);
+    const box = await heading.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeLessThan(844);
+  }
+  await expect(page.getByRole('link', { name: 'Positionsliste in der Demo ansehen' })).toHaveAttribute('href', '/demo/positionen');
+  await context.close();
+});
