@@ -29,6 +29,7 @@ import Footer from './shell/Footer';
 import Ticker from './components/Ticker';
 import ImportReview from './components/ImportReview';
 import { persistPortfolioImport } from './lib/importState';
+import { trackUsage } from './lib/usageAnalytics';
 import { importSource } from './lib/portfolioImport';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
 import { activateAccount } from './lib/accounts';
@@ -380,6 +381,14 @@ export default function App() {
     setOverlay(null);
   }, [navigate]);
 
+  // State transition covers button entry, direct links and browser history.
+  // The ref also prevents a duplicate event under React StrictMode.
+  const demoWasActive = useRef(false);
+  useEffect(() => {
+    if (isDemo && !demoWasActive.current) trackUsage('demo_started');
+    demoWasActive.current = isDemo;
+  }, [isDemo]);
+
   const exitDemo = useCallback(() => {
     if (navigate('overview', false) === false) return;
     setIsDemo(false);
@@ -458,6 +467,7 @@ export default function App() {
       if (JSON.stringify(current || []) !== JSON.stringify(pendingImport.previous)) { showImportError('care_import_stale'); return; }
       persistPortfolioImport(rows, stamp);
     } catch { showImportError('journal_storage_error'); return; }
+    trackUsage('portfolio_import_completed');
     clearUndo();
     if (corrections && !writeWorkspace('personal', 'import.corrections', corrections)) showImportError('care_mapping_session');
     live.reset();
