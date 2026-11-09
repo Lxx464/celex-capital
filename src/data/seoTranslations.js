@@ -7,6 +7,6 @@ const rows = [
   ['seo_title_terms', 'Nutzungsbedingungen | Celex', 'Terms of Service | Celex', '服务条款 | Celex'],
   ['seo_desc_terms', 'Nutzungsbedingungen des Celex Portfolio Trackers, einschließlich des Hinweises, dass keine Anlageberatung erfolgt.', 'Terms of service for the Celex portfolio tracker, including the notice that it does not provide investment advice.', 'Celex 投资组合追踪工具的服务条款，包括不构成投资建议的说明。'],
   ['analytics_label', 'Nutzungsstatistik', 'Usage statistics', '使用统计'],
-  ['analytics_hint', 'Cookielose Seitenstatistik mit Umami, ohne Depotdaten. Abschalten gilt für diesen Browser.', 'Cookieless page statistics with Umami, without portfolio data. Switching off applies to this browser.', '使用 Umami 的无 Cookie 页面统计，不含投资数据。关闭仅对本浏览器生效。'],
+  ['analytics_hint', 'Cookielose Seiten- und Nutzungsstatistik mit Umami, ohne Depotdaten. Abschalten gilt für diesen Browser.', 'Cookieless page and usage statistics with Umami, without portfolio data. Switching off applies to this browser.', '使用 Umami 的无 Cookie 页面及使用统计，不含投资数据。关闭仅对本浏览器生效。'],
 ];
 export const SEO_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));

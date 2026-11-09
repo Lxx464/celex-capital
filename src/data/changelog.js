@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '104';
+export const APP_VERSION = '105';
 
 export const CHANGELOG = [
+  {
+    version: 'v105',
+    date: '2026-11-08',
+    changes: {
+      de: ['Nutzungsstatistik: Demo-Starts und erfolgreich gespeicherte Depotimporte werden ohne Depotinhalte gezählt; Abschaltung und Do Not Track bleiben wirksam.'],
+      en: ['Usage statistics: count demo starts and successfully saved portfolio imports without portfolio contents; opt-out and Do Not Track remain effective.'],
+      zh: ['使用统计：统计示例启动及成功保存的持仓导入，不包含投资内容；仍遵循关闭统计设置及 Do Not Track。'],
+    },
+  },
   {
     version: 'v104',
     date: '2026-11-05',

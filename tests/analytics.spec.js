@@ -6,12 +6,13 @@ import { readFileSync } from 'node:fs';
 const CSP = readFileSync('deploy/security-headers.conf', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
 const STUB = 'window.__umami = Object.fromEntries([...document.currentScript.attributes].map(a => [a.name, a.value]));';
 
-async function asProduction(page, baseURL) {
+async function asProduction(page, baseURL, script = STUB) {
   const umami = [];
   const violations = [];
   page.on('console', m => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
   await page.route('**/yf*/**', r => r.fulfill({ status: 503, body: '{}' }));
   await page.route('https://celexstrategy.com/**', async route => {
+    if (/\/yf[12]\//.test(route.request().url())) return route.fulfill({ status: 503, body: '{}' });
     // Idle-time chunk preloads can outlive the test; a closed page is not a failure.
     try {
       const response = await route.fetch({ url: route.request().url().replace('https://celexstrategy.com', baseURL) });
@@ -20,7 +21,7 @@ async function asProduction(page, baseURL) {
       if (!page.isClosed()) throw error;
     }
   });
-  await page.route('https://cloud.umami.is/**', route => { umami.push(route.request().url()); route.fulfill({ contentType: 'text/javascript', body: STUB }); });
+  await page.route('https://cloud.umami.is/**', route => { umami.push(route.request().url()); route.fulfill({ contentType: 'text/javascript', body: script }); });
   return { umami, violations };
 }
 
@@ -68,3 +69,70 @@ test('local and preview builds never contact Umami; the switch sets the opt-out 
   expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBeNull();
   expect(external).toEqual([]);
 });
+
+
+const EVENTS_STUB = `window.__events = []; window.umami = { track: callback => {
+  window.__events.push(callback({hostname: location.hostname, language: 'en', screen: '1280x900', website: 'test', url: location.href, title: document.title, referrer: document.referrer}));
+} };`;
+async function prepareEvents(page, baseURL) {
+  await asProduction(page, baseURL, EVENTS_STUB);
+  // No requests leave the test browser, including a faulty collection call.
+  await page.route('https://gateway.umami.is/**', route => route.abort());
+  await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({lang: 'en', refreshInterval: 0, showTicker: false})));
+}
+
+test('direct demo entry counts once across demo navigation', async ({ page, baseURL }) => {
+  await prepareEvents(page, baseURL);
+  await page.goto('https://celexstrategy.com/demo/positionen');
+  await expect.poll(() => page.evaluate(() => window.__events?.map(e => e.name))).toEqual(['demo_started']);
+  await page.locator('.sidebar').getByRole('tab', {name: /Allocation/}).click();
+  await expect(page).toHaveURL(/demo\/allokation/);
+  expect(await page.evaluate(() => window.__events.map(e => e.name))).toEqual(['demo_started']);
+});
+
+test('demo button counts a start and opt-out suppresses later starts', async ({ page, baseURL }) => {
+  await prepareEvents(page, baseURL);
+  await page.goto('https://celexstrategy.com/');
+  await page.getByRole('button', {name: /Try demo/i}).first().click();
+  await expect.poll(() => page.evaluate(() => window.__events?.map(e => e.name))).toEqual(['demo_started']);
+  await page.evaluate(() => localStorage.setItem('umami.disabled', '1'));
+  await page.goBack();
+  await page.getByRole('button', {name: /Try demo/i}).first().click();
+  expect(await page.evaluate(() => window.__events.map(e => e.name))).toEqual(['demo_started']);
+});
+
+for (const failStorage of [false, true]) {
+  test(`import event only follows successful confirmation (storage failure: ${failStorage})`, async ({ page, baseURL }) => {
+    await prepareEvents(page, baseURL);
+    await page.goto('https://celexstrategy.com/');
+    await expect.poll(() => page.evaluate(() => !!window.umami)).toBe(true);
+    const file = {name: 'PRIVATE-FINANCIAL-DATA.csv', mimeType: 'text/csv', buffer: Buffer.from('Name;ISIN;Stück;Kurs;Kaufkurs\nSecret Holding;US0378331005;3;110;100')};
+    await page.locator('input[type=file]').first().setInputFiles(file);
+    const review = page.getByRole('dialog', {name:'Review import', exact:true});
+    await expect(review).toBeVisible();
+    expect(await page.evaluate(() => window.__events)).toEqual([]);
+    // A cancelled preview is never a completed import.
+    await review.getByRole('button', {name:'Cancel', exact:true}).click();
+    expect(await page.evaluate(() => window.__events)).toEqual([]);
+    await page.locator('input[type=file]').first().setInputFiles(file);
+    await expect(review).toBeVisible();
+    if (failStorage) await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key === 'port_v2') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await review.getByRole('button', {name:'Confirm import', exact:true}).click();
+    if (failStorage) {
+      await expect(review).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
+      expect(await page.evaluate(() => window.__events)).toEqual([]);
+    } else {
+      await expect(review).toBeHidden();
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2'))[0].qty)).toBe(3);
+      const events = await page.evaluate(() => window.__events);
+      expect(events).toEqual([{hostname:'celexstrategy.com', language:'en', screen:'1280x900', website:'test', name:'portfolio_import_completed', url:'/', title:'Celex portfolio', referrer:''}]);
+    }
+  });
+}
