@@ -13,12 +13,15 @@ async function asProduction(page, baseURL, script = STUB) {
   await page.route('**/yf*/**', r => r.fulfill({ status: 503, body: '{}' }));
   await page.route('https://celexstrategy.com/**', async route => {
     if (/\/yf[12]\//.test(route.request().url())) return route.fulfill({ status: 503, body: '{}' });
-    // Idle-time chunk preloads can outlive the test; a closed page is not a failure.
     try {
       const response = await route.fetch({ url: route.request().url().replace('https://celexstrategy.com', baseURL) });
-      await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': CSP } });
+      const body = await response.body();
+      await route.fulfill({ status: response.status(), body, headers: { ...response.headers(), 'content-security-policy': CSP } });
     } catch (error) {
-      if (!page.isClosed()) throw error;
+      // A navigation cancels in-flight requests (idle chunk preloads, the old
+      // page's assets); Playwright then reports the response as disposed or
+      // the page as closed. Anything the test needs fails its own assertions.
+      if (!page.isClosed() && !/disposed|has been closed/.test(error.message)) throw error;
     }
   });
   await page.route('https://cloud.umami.is/**', route => { umami.push(route.request().url()); route.fulfill({ contentType: 'text/javascript', body: script }); });

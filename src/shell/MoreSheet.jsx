@@ -20,15 +20,11 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
     <Drawer open={open} onClose={onClose} title={t('nav_more')} variant="sheet">
       <div className="sidebar__group">
         {rest.map(id => (
-          <div
-            key={id}
-            onClick={!hasData ? () => onNavigate(id) : undefined}
-            style={!hasData ? { cursor: 'not-allowed' } : undefined}
-          >
+          <div key={id}>
             <button
-              disabled={!hasData}
-              className={`navitem${screen === id ? ' navitem--on' : ''}${!hasData ? ' navitem--locked' : ''}`}
-              onClick={!hasData ? undefined : () => onNavigate(id)}
+              title={!hasData ? t('nav_preview_hint') : undefined}
+              className={`navitem${screen === id ? ' navitem--on' : ''}`}
+              onClick={() => onNavigate(id)}
             >
               <span className="navitem__icon">{(() => { const I = ICONS[id]; return <I size={14} strokeWidth={1.9} />; })()}</span>
               <span className="navitem__label">{t(LABEL_KEY[id])}</span>

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight, PencilLine } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { Button } from '@heroui/react';
@@ -6,10 +6,11 @@ import { gsap, useGSAP } from '../lib/gsap';
 import FAQSection from '../components/FAQSection';
 import SectionSeam from '../ui/SectionSeam';
 import LandingPreview from '../components/LandingPreview';
+import LandingTour from '../components/LandingTour';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
-export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, onManualEntry }) {
+export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, onManualEntry, focusImport, onFocusImportDone }) {
   const t = useLang();
   const inputRef = useRef(null);
   const rootRef = useRef(null);
@@ -59,6 +60,13 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
       dropzoneRef.current.focus({ preventScroll: true });
     }
   };
+
+  // Arriving from the demo's "import your own portfolio": go straight to the import step.
+  useEffect(() => {
+    if (!focusImport) return;
+    scrollToDropzone();
+    onFocusImportDone?.();
+  }, [focusImport, onFocusImportDone]);
 
   return (
     <div className="s-import" ref={rootRef}>
@@ -120,14 +128,15 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
           </button>
         </div>
 
-      <SectionSeam index={1} total={5} label={t('landing_perspective')} />
+      <SectionSeam index={1} total={4} label={t('landing_perspective')} />
       <section className="landing-intro" aria-labelledby="landing-intro-title">
         <h2 id="landing-intro-title">{t('landing_intro_title')}</h2>
         <p>{t('landing_intro_desc')}</p>
       </section>
+      <LandingTour onOpen={screen => onLoadDemo(screen)} />
 
       {/* ── 2. Terminal Dock & Drop Zone (Direct, Prominent Access) ── */}
-      <SectionSeam index={2} total={5} label={t('seam_start')} />
+      <SectionSeam index={2} total={4} label={t('seam_start')} />
       <section ref={dropzoneRef} className="s-import-dock" tabIndex={-1} aria-label={t('import_csv')}>
         <div className="s-import-dock__header">
           <h2 className="s-import-dock__title">{t('story_step_4_title')}</h2>
@@ -212,7 +221,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
       </section>
 
       {/* ── 3. Three Core Pillars (Clean, Balanced Apple-Grade Cards) ── */}
-      <SectionSeam index={3} total={5} label={t('seam_principles')} />
+      <SectionSeam index={3} total={4} label={t('seam_principles')} />
       <section className="s-import-pillars-section">
         <div className="s-import-pillars-section__header">
           <h2 className="s-import-pillars-section__title">{t('story_pillars_title')}</h2>
@@ -317,16 +326,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
         </div>
       </section>
 
-      {/* ── 4. Key Guarantees & Checkpoints ── */}
-      <SectionSeam index={4} total={5} label={t('seam_glance')} />
-      <ul className="s-import__features">
-        {[1, 2, 3, 4, 5, 6].map(n => (
-          <li key={n} className="s-import__feature">{t('feature_' + n)}</li>
-        ))}
-      </ul>
-
-      {/* ── 5. FAQ Section ── */}
-      <SectionSeam index={5} total={5} label={t('seam_faq')} />
+      {/* ── 4. FAQ Section ── */}
+      <SectionSeam index={4} total={4} label={t('seam_faq')} />
       <FAQSection />
     </div>
   );

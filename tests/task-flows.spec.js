@@ -63,6 +63,7 @@ test('import a portfolio, find a transaction, create a goal and restore its real
     await page.getByRole('button', { name: 'Delete Data', exact: true }).click();
     await page.getByRole('button', { name: 'Yes, delete all personal data' }).click();
     await expect(page.locator('.s-import')).toBeVisible();
+    await page.getByText('Already have a backup? Restore your portfolio').click();
     await page.getByLabel('Import complete backup', { exact: true }).setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer });
     await expect(page.getByText('Validated backup with 1 portfolios.', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Restore backup', exact: true }).click();

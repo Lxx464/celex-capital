@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '105';
+export const APP_VERSION = '106';
 
 export const CHANGELOG = [
+  {
+    version: 'v106',
+    date: '2026-11-11',
+    changes: {
+      de: [
+        'Startseite: Ein Rundgang zeigt Positionen, Dividenden und Aufteilung mit Beispielwerten; jede Karte öffnet die passende Demo-Seite. Der doppelte Abschnitt „Auf einen Blick“ entfällt',
+        'Keine gesperrten Bereiche mehr: Ohne eigenes Depot öffnen Positionen, Dividenden und Co. direkt mit Beispieldaten',
+        'In der Demo führt „Eigenes Depot importieren“ direkt zum Import-Schritt',
+        'Startseite aufgeräumt: Die Wiederherstellung einer Sicherung ist eingeklappt und stört neue Besucher nicht mehr',
+      ],
+      en: [
+        'Start page: a tour shows positions, dividends and allocation with sample values; each card opens that demo screen. The duplicate "At a glance" section is gone',
+        'No more locked screens: without a portfolio, Positions, Dividends and the others open directly with sample data',
+        'In the demo, "Import your own portfolio" leads straight to the import step',
+        'Tidier start page: restoring a backup is collapsed and no longer in a new visitor\'s way',
+      ],
+      zh: [
+        '首页：导览以示例数值展示持仓、股息与配置，每张卡片打开对应的演示页面；删除重复的“一览”部分',
+        '不再有锁定页面：没有组合时，持仓、股息等页面直接以示例数据打开',
+        '在演示中，“导入自己的组合”直接进入导入步骤',
+        '首页更简洁：恢复备份已折叠，不再打扰新访客',
+      ],
+    },
+  },
   {
     version: 'v105',
     date: '2026-11-08',
