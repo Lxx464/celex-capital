@@ -23,7 +23,6 @@ export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
           key={id}
           role="tab"
           aria-selected={screen === id}
-          disabled={!hasData && id !== 'overview'}
           className={`mobilenav__item${screen === id ? ' mobilenav__item--on' : ''}`}
           onClick={() => onNavigate(id)}
         >

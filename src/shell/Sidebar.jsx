@@ -58,22 +58,17 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
       <div className="sidebar__group" role="tablist">
         {SCREENS.map((id, i) => {
           const Icon = ICONS[id];
-          // Everything past Overview needs imported holdings. Showing the
-          // locked entries tells the user what import unlocks.
-          const locked = !hasData && id !== 'overview';
+          // Without a portfolio, every screen past Overview opens with sample
+          // data, so a new visitor can look around instead of hitting a lock.
+          const preview = !hasData && id !== 'overview';
           return (
-            <div
-              key={id}
-              onClick={locked ? () => onNavigate(id) : undefined}
-              style={locked ? { cursor: 'not-allowed' } : undefined}
-            >
+            <div key={id}>
               <button
                 role="tab"
                 aria-selected={screen === id}
-                disabled={locked}
-                title={locked ? t('locked_hint') : t(LABEL_KEY[id])}
-                className={`navitem${screen === id ? ' navitem--on' : ''}${locked ? ' navitem--locked' : ''}`}
-                onClick={locked ? undefined : () => onNavigate(id)}
+                title={preview ? t('nav_preview_hint') : t(LABEL_KEY[id])}
+                className={`navitem${screen === id ? ' navitem--on' : ''}`}
+                onClick={() => onNavigate(id)}
               >
                 {screen === id && <SlideMark id="nav-active" className="cx-mark--nav" />}
                 <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
