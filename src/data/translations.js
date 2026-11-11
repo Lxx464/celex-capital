@@ -383,7 +383,7 @@ export const TRANSLATIONS = {
     // Footer (Taito & Agiloft inspired)
     footer_tagline_eyebrow: 'PORTFOLIO-TRACKER · LOKAL IM BROWSER',
     footer_tagline_title: 'Ein CSV-Export, und dein Depot steht.',
-    footer_tagline_desc: 'Kostenlos und ohne Registrierung. Deine Daten liegen in deinem Browser, nicht auf einem Server, und nichts trackt dich.',
+    footer_tagline_desc: 'Kostenlos und ohne Registrierung. Deine Depotdaten liegen in deinem Browser, nicht auf einem Server.',
     footer_cta_demo: 'Interaktive Demo starten',
     footer_cta_guide: 'CSV-Export Anleitung',
     footer_col_product: 'Produkt',
@@ -772,7 +772,7 @@ export const TRANSLATIONS = {
     // Footer (Taito & Agiloft inspired)
     footer_tagline_eyebrow: 'PORTFOLIO TRACKER · LOCAL IN YOUR BROWSER',
     footer_tagline_title: 'One CSV export and your portfolio is ready.',
-    footer_tagline_desc: 'Free, no sign-up. Your data lives in your browser, not on a server, and nothing tracks you.',
+    footer_tagline_desc: 'Free, no sign-up. Your portfolio data lives in your browser, not on a server.',
     footer_cta_demo: 'Try Interactive Demo',
     footer_cta_guide: 'CSV Export Guide',
     footer_col_product: 'Product',
@@ -1158,7 +1158,7 @@ export const TRANSLATIONS = {
     // Footer (Taito & Agiloft inspired)
     footer_tagline_eyebrow: '投资组合追踪 · 本地浏览器运行',
     footer_tagline_title: '一份 CSV 导出，投资组合即刻就绪。',
-    footer_tagline_desc: '免费，无需注册。数据保存在你的浏览器中，而非服务器，也没有任何追踪。',
+    footer_tagline_desc: '免费，无需注册。投资数据保存在你的浏览器中，而非服务器。',
     footer_cta_demo: '体验交互式演示',
     footer_cta_guide: 'CSV 导出指南',
     footer_col_product: '产品功能',

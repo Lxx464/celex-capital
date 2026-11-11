@@ -220,4 +220,56 @@
     .cx-seam { padding-top: var(--s-12); gap: var(--s-2); }
     .cx-seam__count { display: none; }
   }
+
+  /* ── Start-page tour: three screens drawn from the demo portfolio ── */
+  .landing-tour { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-top: calc(-1 * var(--s-4)); }
+  .tour-card {
+    display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; text-align: left;
+    padding: var(--s-4); background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--r-lg);
+    color: var(--ink-1); cursor: pointer; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .tour-card:hover { border-color: var(--line-hard); background: var(--bg-hover); }
+  .tour-card:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .tour-card__head { display: flex; justify-content: space-between; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; }
+  .tour-card__label { color: var(--ink-2); }
+  .tour-card__sample { color: var(--signal); }
+  .tour-card__title { font: 400 22px/1.15 var(--font-display); letter-spacing: -0.01em; margin-top: var(--s-1); }
+  .tour-card__desc { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55; flex: 1; }
+  .tour-card__cta { display: inline-flex; align-items: center; gap: var(--s-1); font-family: var(--font-mono); font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-1); }
+  .tour-card:hover .tour-card__cta { color: var(--signal); }
+  .tour-card__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tour-card .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0; }
+
+  /* Visuals share one height so the three cards line up. */
+  .tour-card__rows, .tour-card__div, .tour-card__alloc { height: 132px; padding: var(--s-3); margin: 0; background: var(--bg-sunken); border: 1px solid var(--line-soft); border-radius: var(--r-md); }
+  .tour-card__rows { list-style: none; display: grid; align-content: center; gap: var(--s-2); font-size: var(--text-sm); }
+  .tour-card__rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-3); align-items: baseline; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line-soft); }
+  .tour-card__rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tour-card__delta { font-size: var(--text-micro); }
+  .tour-card__delta.is-up { color: var(--up); }
+  .tour-card__delta.is-down { color: var(--down); }
+  .tour-card__delta.is-flat { color: var(--flat); }
+  .tour-card__div { display: flex; flex-direction: column; gap: var(--s-2); }
+  .tour-card__bars { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; align-items: end; min-height: 0; }
+  .tour-card__bar { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--s-1); }
+  .tour-card__bar i { width: 100%; background: var(--ink-2); border-radius: 1px 1px 0 0; }
+  .tour-card__bar b { font: 500 9px var(--font-mono); color: var(--ink-3); }
+  .tour-card__meta { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--ink-2); margin: 0; }
+  .tour-card__meta .num { color: var(--ink-1); }
+  .tour-card__alloc { display: flex; flex-direction: column; justify-content: center; gap: var(--s-3); }
+  .tour-card__stack { display: flex; gap: 2px; height: 12px; }
+  .tour-card__stack i { min-width: 2px; border-radius: 1px; }
+  .tour-card__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); font-size: var(--text-sm); }
+  .tour-card__legend li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; }
+  .tour-card__legend li i { width: 8px; height: 8px; border-radius: 1px; }
+
+  @media (max-width: 899px) {
+    /* Phones: one swipeable row instead of three stacked cards. */
+    .landing-tour {
+      display: flex; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4) var(--s-2);
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s-4); scrollbar-width: none;
+    }
+    .landing-tour::-webkit-scrollbar { display: none; }
+    .tour-card { flex: 0 0 84%; scroll-snap-align: start; }
+  }
 }

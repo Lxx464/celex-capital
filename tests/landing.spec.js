@@ -89,3 +89,15 @@ test('the landing and spatial interaction make no third-party requests', async (
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('the start-page tour opens the matching demo screen without saving anything', async ({ page }) => {
+  await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', showTicker: false })));
+  await page.goto('/');
+  const cards = page.locator('.tour-card');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toContainText('↘ −');
+  await cards.nth(1).click();
+  await expect(page).toHaveURL(/\/demo\/dividenden$/);
+  expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
+});

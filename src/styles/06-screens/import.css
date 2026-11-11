@@ -571,4 +571,10 @@
     color: var(--ink-2);
     line-height: var(--lh-normal);
   }
+  /* Returning users on a new device: restore sits below the page, out of a new visitor's way. */
+  .landing-restore { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 var(--s-8) var(--s-8); }
+  @media (max-width: 599px) { .landing-restore { padding-inline: var(--s-4); } }
+  .landing-restore > summary { cursor: pointer; color: var(--ink-2); font-size: var(--text-sm); padding: var(--s-2) 0; }
+  .landing-restore > summary:hover { color: var(--ink-1); }
+  .landing-restore[open] > summary { margin-bottom: var(--s-3); }
 }
