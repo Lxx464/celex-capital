@@ -105,3 +105,16 @@ test.describe('terminal shell', () => {
     await expect(page.getByRole('dialog', { name: 'Global search', exact: true })).not.toBeVisible();
   });
 });
+
+test('crash guard ignores benign ResizeObserver notices but still shows real errors', async ({ page }) => {
+  await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.goto('/demo/positionen');
+  const overlay = page.locator('#js-error');
+  const raise = message => page.evaluate(m => { window.dispatchEvent(new ErrorEvent('error', { message: m, cancelable: true })); }, message);
+  await raise('ResizeObserver loop completed with undelivered notifications.');
+  await raise('Script error.');
+  await expect(overlay).toBeHidden();
+  await raise('TypeError: real failure');
+  await expect(overlay).toBeVisible();
+  await expect(overlay).toContainText('real failure');
+});

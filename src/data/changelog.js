@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '106';
+export const APP_VERSION = '107';
 
 export const CHANGELOG = [
+  {
+    version: 'v107',
+    date: '2026-11-11',
+    changes: {
+      de: ['Behoben: Beim Öffnen einer Demo-Seite konnte eine harmlose Browser-Meldung (ResizeObserver) den Bildschirm mit „JS-Fehler“ verdecken'],
+      en: ['Fixed: opening a demo screen could cover the page with a "JS error" screen for a harmless browser notice (ResizeObserver)'],
+      zh: ['已修复：打开演示页面时，一条无害的浏览器提示（ResizeObserver）可能以“JS 错误”遮挡页面'],
+    },
+  },
   {
     version: 'v106',
     date: '2026-11-11',
