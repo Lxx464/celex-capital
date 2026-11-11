@@ -72,12 +72,15 @@ test.describe('terminal shell', () => {
     }
   });
 
-  test('locked screens are unreachable before an import', async ({ page }) => {
+  test('without a portfolio, other screens open with sample data and lead back to the import', async ({ page }) => {
     await page.goto('/');
-    const positions = page.getByRole('tab', { name: /Positionen|Positions/i });
-    await expect(positions).toBeDisabled();
-    await page.keyboard.press('2');
+    await page.getByRole('tab', { name: /Positionen|Positions/i }).click();
+    await expect(page).toHaveURL(/\/demo\/positionen$/);
+    await page.getByRole('button', { name: /Import your own portfolio|Eigenes Depot importieren/ }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.s-import-hero__title')).toBeVisible();
+    await expect(page.locator('.s-import input[type=file]')).toBeAttached();
+    expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
   });
 
   test('no request leaves for a third-party host', async ({ page }) => {

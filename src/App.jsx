@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { FileUp } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { TOAST } from './lib/fm';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
 import { PrivacyCtx } from './context/PrivacyCtx';
@@ -389,6 +387,8 @@ export default function App() {
     demoWasActive.current = isDemo;
   }, [isDemo]);
 
+  // Demo → own portfolio: leave the demo and land on the import step.
+  const [importFocus, setImportFocus] = useState(false);
   const exitDemo = useCallback(() => {
     if (navigate('overview', false) === false) return;
     setIsDemo(false);
@@ -402,6 +402,13 @@ export default function App() {
       setSyncedAt(null);
     }
   }, [live, navigate]);
+
+  const startOwn = useCallback(() => {
+    let own = false;
+    try { own = !!JSON.parse(localStorage.getItem('port_v2') || 'null')?.length; } catch { own = false; }
+    exitDemo();
+    if (!own) setImportFocus(true);
+  }, [exitDemo]);
 
   // Entering on any /demo path loads the sample portfolio; sync with browser back/forward.
   useEffect(() => {
@@ -437,7 +444,6 @@ export default function App() {
   }, []);
 
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
-  const [lockedToast, setLockedToast] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
   const [pendingImport, setPendingImport] = useState(null);
   // Stays until closed or the next import starts: the message names the next step.
@@ -483,14 +489,11 @@ export default function App() {
   }, [updateSettings]);
 
   const go = useCallback(next => {
-    if (!hasData && next !== 'overview') {
-      setLockedToast(true);
-      setTimeout(() => setLockedToast(false), 4500);
-      return;
-    }
+    // No portfolio yet: show the screen with sample data instead of a dead end.
+    if (!hasData && next !== 'overview') { loadDemo(next); return; }
     if (navigate(next) === false) return;
     setOverlay(null);
-  }, [hasData, navigate]);
+  }, [hasData, navigate, loadDemo]);
 
   const openWorkspace = useCallback((view, target) => {
     writeWorkspace(isDemo ? 'demo' : 'personal', 'history.view', view);
@@ -686,12 +689,12 @@ export default function App() {
                         {hasData && <ScrollMemory screen={screen} />}
                         {hasData && <SaveNotice />}
                         {hasData && <DraftNotice />}
-                        {hasData && <DataBasis />}
+                        {hasData && <DataBasis onStartOwn={startOwn} />}
                         {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
                         <UndoBar key={accountsState.active} />
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
-                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} />
+                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} focusImport={importFocus} onFocusImportDone={() => setImportFocus(false)} />
                           : <Screen
                               onNavigate={go}
                               onOpenGuide={openGuide}
@@ -701,7 +704,7 @@ export default function App() {
                               onConsumeSearch={() => setPendingTickerSearch(null)}
                             />}
                         </Suspense>
-                        {showImport && <FullBackup />}
+                        {showImport && <details className="landing-restore"><summary>{t('landing_restore')}</summary><FullBackup /></details>}
                       </ErrorBoundary>
                     </main>
                     <Footer
@@ -769,16 +772,6 @@ export default function App() {
                 </div>
               )}
 
-              <AnimatePresence>
-                {lockedToast && (
-                  <motion.div key="locked-toast" className="cx-toast cx-toast--warning" {...TOAST} initial={{ opacity: 0, y: -8 }} exit={{ opacity: 0, y: -8 }}>
-                    <span>{t('locked_toast_msg')}</span>
-                    <button className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { loadDemo(); setLockedToast(false); }}>
-                      {t('demo_load')}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               <LazyOverlay when={overlay === 'settings'}>
                 <SettingsPanel
