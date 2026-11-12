@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '107';
+export const APP_VERSION = '108';
 
 export const CHANGELOG = [
+  {
+    version: 'v108',
+    date: '2026-11-12',
+    changes: {
+      de: ['Datenschutzhinweise zur technischen Fehlerdiagnose mit Sentry ergänzt.'],
+      en: ['Added privacy information about technical error diagnostics with Sentry.'],
+      zh: ['补充了使用 Sentry 进行技术错误诊断的隐私说明。'],
+    },
+  },
   {
     version: 'v107',
     date: '2026-11-11',
