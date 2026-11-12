@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { LangCtx } from '../context/LangCtx';
 import { mkT } from '../data/translations';
+import { reportException } from '../lib/sentry';
 
 /**
  * Crash screen in the DS-v2 empty-state pattern: line icon, serif
@@ -15,6 +16,7 @@ export default class ErrorBoundary extends Component {
     this.state = { err: null };
   }
   static getDerivedStateFromError(e) { return { err: e }; }
+  componentDidCatch(error) { reportException(error); }
   render() {
     const { err } = this.state;
     if (!err) return this.props.children;

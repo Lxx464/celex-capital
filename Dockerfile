@@ -3,6 +3,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --include=dev
 COPY . .
+ARG VITE_SENTRY_DSN
+ARG VITE_SENTRY_RELEASE
+ARG VITE_SENTRY_ENVIRONMENT
 RUN npm run build
 
 FROM nginx:alpine
