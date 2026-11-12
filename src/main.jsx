@@ -1,4 +1,5 @@
 import './styles/index.css';
+import './lib/sentry';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PrimeReactProvider } from 'primereact/api';
