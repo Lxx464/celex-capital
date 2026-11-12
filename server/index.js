@@ -1,3 +1,4 @@
+const { reportException, setupErrorHandler } = require('./sentry.cjs');
 const express = require('express');
 const nodemailer = require('nodemailer');
 
@@ -107,6 +108,7 @@ app.post('/api/feedback', async (req, res) => {
     
     return res.status(200).json({ success: true, messageId: info.messageId });
   } catch (error) {
+    reportException(new Error('Feedback delivery failed', { cause: error }));
     console.error('[Feedback Server] Error sending email:', error);
     // Never echo SMTP internals to the client.
     return res.status(500).json({ error: 'Failed to send feedback email.' });
@@ -140,10 +142,13 @@ app.post('/api/stitch/generate', async (req, res) => {
 
     return res.status(200).json({ html, imageUrl });
   } catch (error) {
+    reportException(new Error('Screen generation failed', { cause: error }));
     console.error('[Stitch] Error generating screen:', error);
     return res.status(500).json({ error: 'Failed to generate Stitch screen.' });
   }
 });
+
+setupErrorHandler(app);
 
 // Only nginx in the same container talks to this server; binding to
 // loopback keeps it unreachable from other containers on the Docker network.
