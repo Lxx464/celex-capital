@@ -103,9 +103,9 @@ test('the start-page tour opens the matching demo screen without saving anything
 });
 
 for (const [lang, cta, csv, manual, guide] of [
-  ['de', 'Eigenes Depot importieren', 'CSV importieren', 'Positionen manuell eintragen', 'Import-Anleitung ansehen'],
-  ['en', 'Import your own portfolio', 'Import CSV', 'Enter positions manually', 'View import instructions'],
-  ['zh', '导入自己的组合', '导入CSV', '手动录入持仓', '查看导入指南'],
+  ['de', 'Eigenes Depot importieren', 'Datei importieren', 'Positionen manuell eintragen', 'Import-Anleitung ansehen'],
+  ['en', 'Import your own portfolio', 'Import file', 'Enter positions manually', 'View import instructions'],
+  ['zh', '导入自己的组合', '导入文件', '手动录入持仓', '查看导入指南'],
 ]) {
   for (const [view, size] of [['desktop', { width: 1280, height: 800 }], ['mobile', { width: 375, height: 812 }]]) {
     test(`demo CTA lands on both import options, format hint and guide link without touching own data: ${lang} ${view}`, async ({ page }) => {
