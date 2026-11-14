@@ -1,9 +1,10 @@
-# Hono advisories in `npm audit` (documented 2026-11-14)
+# Hono advisories in `npm audit` (found and fixed 2026-11-14)
 
-Status: **open, no dependency changed.** `npm audit` reports 1 moderate finding; CLAUDE.md asks for 0.
+Status: **fixed** by a lockfile-only update, `hono` 4.13.13 → 4.13.18. `npm audit --audit-level=moderate`
+reports 0 vulnerabilities. `package.json` is unchanged.
 
 ## Finding
-`hono` (installed 4.13.13, vulnerable `<=4.13.15`, latest 4.13.18). Five advisories, all moderate:
+`hono` (was 4.13.13, vulnerable `<=4.13.15`, patched from 4.13.16). Five moderate advisories:
 
 | Advisory | Affected Hono feature |
 |---|---|
@@ -13,36 +14,41 @@ Status: **open, no dependency changed.** `npm audit` reports 1 moderate finding;
 | GHSA-46wx-v44x-9hh2 | `csrf()` ignores hyperlink-auditing (`text/ping`) requests |
 | GHSA-4h7h-rv7c-7m2v | `validator('form')` skips validation for some `multipart/form-data` requests |
 
-## Dependency chain (from `npm explain hono`)
+## Dependency chain (`npm explain hono`)
 ```
 celex-capital
 └─ @google/stitch-sdk@0.3.5                (runtime dependency, used only by server/index.js)
-   └─ @modelcontextprotocol/sdk@1.32.1     (needs hono ^4.11.4, @hono/node-server ^1.19.9 || ^2.0.5)
+   └─ @modelcontextprotocol/sdk@1.32.1     (hono ^4.11.4, @hono/node-server ^1.19.9 || ^2.0.5)
       ├─ @hono/node-server@2.1.6           (peer: hono ^4 || ^5.0.0-0)
-      └─ hono@4.13.13
+      └─ hono@4.13.18
 ```
-Hono is purely transitive. No file under `src/`, `server/`, `scripts/` or `deploy/` imports it,
-and it is not part of the Vite bundle. The feedback server uses Express.
+Hono is purely transitive. Nothing under `src/`, `server/`, `scripts/` or `deploy/` imports it and it is
+not part of the Vite bundle. The feedback server uses Express. It does ship in the production image
+(`Dockerfile`: `npm ci --omit=dev`), so the audit finding was real; the advisories concern features of an
+application built with Hono, which this repository does not build, and the only path to it is the Stitch
+client behind the internal route `POST /api/stitch/generate` (not routed by nginx).
 
-## Exposure assessment
-- All five advisories concern features of an application *built with* Hono (mount, router, css helper,
-  csrf, form validator). This repository builds no Hono app.
-- The only path to Hono is `@google/stitch-sdk` → MCP SDK. The SDK is called as a client from
-  `POST /api/stitch/generate`, which nginx does not route (`server/index.js`, "Internal tool").
-- It is still installed in the production image (`Dockerfile`: `npm ci --omit=dev`), so the audit
-  finding is real even if practical exploitability looks low.
-- **Not verified:** whether the SDK's client code path loads Hono at runtime. Reading
-  `node_modules` was not possible in the session that wrote this note.
+## Fix
+- `npm view hono dist-tags`: latest is 4.13.18 (5.0.0-rc.x is a prerelease and out of range).
+- 4.13.18 satisfies the MCP SDK range `^4.11.4` and the `@hono/node-server` peer `^4`.
+- `npm update hono` changed only `package-lock.json`. No `overrides`, no other package touched.
+- `@google/stitch-sdk` has no version newer than 0.3.5, so a bump through it was not an option.
 
-## Options (none applied)
-1. **Lockfile-only bump** – `npm update hono`. 4.13.18 satisfies the MCP SDK range `^4.11.4`, so no
-   `package.json` change. Same approach as commit 5405e4b. Smallest change; needs review of the
-   lockfile diff, `npm audit`, build and a smoke test of `/api/stitch/generate`.
-2. **`overrides`** – pin `hono` in `package.json` if the lockfile bump gets reverted by a later install.
-3. **Upgrade `@google/stitch-sdk`** – no newer version than 0.3.5 on the registry at the time of writing.
-
-## Before changing anything
-- Review the lockfile diff of the chosen option.
-- `npm audit` shows 0, `npm run build` and the full Playwright suite pass.
-- Start `npm run server` and check the Stitch route returns the "not configured" 503 (no key) rather
-  than crashing on import.
+## Verification
+- Resolved tree before/after (`npm ls --all --package-lock-only`): 548 entries, the only difference is
+  `hono@4.13.13` → `hono@4.13.18`. `@hono/node-server`, `@modelcontextprotocol/sdk`, `@google/stitch-sdk`
+  keep their versions.
+- `git diff --numstat` shows `package-lock.json` as 4 insertions, 28 deletions. More than a version bump
+  alone needs. The line diff itself could not be read in the session that made the change (reading the
+  lockfile was denied by a permission rule), so the extra deleted lines are **not reviewed line by line**;
+  the tree comparison above shows they do not change any resolved package. Review the PR diff on GitHub.
+- `npm audit --audit-level=moderate`: 0 vulnerabilities.
+- `npm ci --omit=dev --dry-run` (the Dockerfile install step): succeeds.
+- `import('@google/stitch-sdk')` and `import('hono')` load under Node.
+- `server/index.js` started with a dummy `STITCH_API_KEY`: `POST /api/stitch/generate` with `{}` returns
+  400 `prompt is required`; with a prompt it loads the SDK and fails at the network call with 500
+  (expected without a real key or access to the Stitch service). No import error.
+- `npm run lint`, `node scripts/validate-palette.mjs`, `npm run build`: pass.
+- Full Playwright suite: 255 passed.
+- Not run locally: the Docker image build and container smoke test (no Docker daemon in the session);
+  they run in the `container` job of `.github/workflows/ci.yml`.
