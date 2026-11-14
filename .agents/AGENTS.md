@@ -58,3 +58,9 @@ tests/           Playwright specs
 ## Notes & Vault
 - Meine Notizen liegen in `~/Documents/Vault` (Markdown). Lies dort bei Bedarf relevante Notizen (z. B. `Projekte/`, `Claude Memory/areas/taskgarden.md`), bevor du Änderungen planst.
 - Schreibe nichts in den Vault, außer ich sage es.
+
+## ChatGPT-Projektordner
+- Zusätzlich zu diesem Repo gibt es den lokalen Projektordner `~/Documents/Celex Tracker`, der mit ChatGPT geteilt wird (ChatGPT-Projekt „Celex Tracker“).
+- Er liegt außerhalb des Repos: nichts daraus ins Repo kopieren, nichts Repo-Internes (Secrets, `.env`) dort ablegen.
+- Cloud-Sessions erreichen ihn nicht. Dort Übergaben an ChatGPT als Prompt/Text liefern; lokal darf er gelesen und beschrieben werden, wenn es der Aufgabe dient.
+- Das Repo bleibt die Quelle der Wahrheit für Code; der Ordner dient der Zusammenarbeit mit ChatGPT (Briefings, Recherche, Marketing-Material).
