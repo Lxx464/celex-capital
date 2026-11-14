@@ -101,3 +101,26 @@ test('the start-page tour opens the matching demo screen without saving anything
   await expect(page).toHaveURL(/\/demo\/dividenden$/);
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
 });
+
+for (const [lang, cta, csv, manual, guide] of [
+  ['de', 'Eigenes Depot importieren', 'CSV importieren', 'Positionen manuell eintragen', 'Import-Anleitung ansehen'],
+  ['en', 'Import your own portfolio', 'Import CSV', 'Enter positions manually', 'View import instructions'],
+  ['zh', '导入自己的组合', '导入CSV', '手动录入持仓', '查看导入指南'],
+]) {
+  for (const [view, size] of [['desktop', { width: 1280, height: 800 }], ['mobile', { width: 375, height: 812 }]]) {
+    test(`demo CTA lands on both import options, format hint and guide link without touching own data: ${lang} ${view}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
+      await page.addInitScript(value => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: value, showTicker: false })), lang);
+      await page.goto('/demo');
+      await page.getByRole('button', { name: cta }).click();
+      const dock = page.locator('.s-import-dock');
+      await expect(dock).toBeFocused();
+      for (const name of [csv, manual]) await expect(dock.getByRole('button', { name, exact: true })).toBeInViewport();
+      await expect(dock.locator('.s-import__note')).toBeInViewport();
+      expect(await page.evaluate(() => [localStorage.getItem('port_v2'), localStorage.getItem('port_synced')])).toEqual([null, null]);
+      await dock.getByRole('button', { name: guide, exact: true }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  }
+}
