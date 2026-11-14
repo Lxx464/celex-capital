@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '108';
+export const APP_VERSION = '109';
 
 export const CHANGELOG = [
+  {
+    version: 'v109',
+    date: '2026-11-14',
+    changes: {
+      de: ['Import-Schritt aufgeräumt: Nach „Eigenes Depot importieren“ stehen nur noch „CSV importieren“ und „Positionen manuell eintragen“ zur Wahl, direkt darunter die unterstützten Dateiformate mit Link zur Anleitung'],
+      en: ['Tidier import step: after "Import your own portfolio" only "Import CSV" and "Enter positions manually" remain, with the supported file formats and a link to the guide right below'],
+      zh: ['导入步骤更清晰：点击“导入自己的组合”后仅保留“导入CSV”和“手动录入持仓”，下方直接显示支持的文件格式及指南链接'],
+    },
+  },
   {
     version: 'v108',
     date: '2026-11-12',
