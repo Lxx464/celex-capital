@@ -475,10 +475,26 @@
   }
   .s-import__note {
     text-align: center;
-    font-size: var(--text-micro);
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--ink-3);
     margin-top: calc(var(--s-4) * -1);
   }
+  .s-import__link {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0;
+    font: inherit;
+    color: var(--ink-1);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .s-import__link:hover { color: var(--accent); }
 
   .s-import__features {
     display: grid;

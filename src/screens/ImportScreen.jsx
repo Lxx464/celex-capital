@@ -198,16 +198,9 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
             <UploadCloud size={14} strokeWidth={2} />
             {t('import_btn')}
           </Button>
-          <Button variant="secondary" onPress={() => onLoadDemo()}>
-            <Play size={13} strokeWidth={2} />
-            {t('demo_load')}
-          </Button>
           <Button variant="secondary" onPress={() => onManualEntry()}>
             <PencilLine size={13} strokeWidth={2} />
             {t('manual_entry')}
-          </Button>
-          <Button variant="ghost" onPress={() => onOpenGuide()}>
-            {t('nav_guide')}
           </Button>
         </div>
 
@@ -217,7 +210,10 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
             {t(error)}
           </p>
         )}
-        <p className="s-import__note">{t('demo_hint')}</p>
+        <p className="s-import__note">
+          {t('import_formats')}
+          <button type="button" className="s-import__link" onClick={() => onOpenGuide()}>{t('view_guide')}</button>
+        </p>
       </section>
 
       {/* ── 3. Three Core Pillars (Clean, Balanced Apple-Grade Cards) ── */}
