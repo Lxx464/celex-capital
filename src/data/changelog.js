@@ -1,9 +1,18 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '109';
+export const APP_VERSION = '110';
 
 export const CHANGELOG = [
+  {
+    version: 'v110',
+    date: '2026-11-14',
+    changes: {
+      de: ['Impressum: Hinweis auf die abgeschaltete EU-Streitbeilegungsplattform entfernt; Lizenztext der Schrift Instrument Serif (OFL) wird jetzt mit ausgeliefert'],
+      en: ['Imprint: removed the reference to the discontinued EU online dispute resolution platform; the license text of the Instrument Serif font (OFL) is now shipped with the site'],
+      zh: ['法律声明：移除对已停用的欧盟在线争议解决平台的提及；现随站点提供 Instrument Serif 字体（OFL）的许可文本'],
+    },
+  },
   {
     version: 'v109',
     date: '2026-11-14',
