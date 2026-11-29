@@ -15,6 +15,7 @@ Architecture, folder layout, CSV formats, changelog and backend rules:
 ## Commands (verify before every push)
 ```bash
 npm run lint                                    # undefined vars, hook order
+npm run test:unit                               # Sentry event filter (node:test)
 npm run build                                   # must pass
 npx vite preview --port 4173 &                  # serve the build
 BASE_URL=http://localhost:4173 npx playwright test --retries=0

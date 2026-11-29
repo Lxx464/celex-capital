@@ -20,6 +20,7 @@ npm-debug.log*
 # Environment secrets
 .env
 .env.local
+.env.sentry-build-plugin
 
 # Playwright MCP session artifacts
 .playwright-mcp/

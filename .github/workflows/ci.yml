@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Sentry event filter (unit tests)
+        run: npm run test:unit
       - run: node scripts/validate-palette.mjs
       - run: npm audit --audit-level=moderate
       - run: npm run build
@@ -51,5 +53,7 @@ jobs:
           docker run -d --name celex -p 8080:80 celex
           for i in $(seq 1 20); do curl -fsS http://localhost:8080/ >/dev/null && break; sleep 1; done
           curl -fsS http://localhost:8080/ | grep -q '<div id="app"'
+          # Source maps must never be served (SPA fallback would otherwise answer 200).
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/any.js.map)" = 404
           test "$(docker exec celex id -u)" != "0"
           docker logs celex
