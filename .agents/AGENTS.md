@@ -49,10 +49,12 @@ tests/           Playwright specs
 ## Backend (`server/index.js`)
 - Express/SMTP feedback API. Docker ENV vars: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `FEEDBACK_TO`, `SMTP_SECURE`, `SMTP_FROM_NAME`, `STITCH_API_KEY`. See `.env.example`.
 - Only `express`, `nodemailer`, `@google/stitch-sdk` are runtime `dependencies`; everything the frontend bundles is a `devDependency`.
+- Sentry: privacy-filtered error monitoring (`server/sentry-event.mjs` allow-list, Debug IDs, source maps not public). Source map upload is **not done yet**. Details and checklist: `docs/agents/sentry.md`.
 
 ## Testing & CLI
 - Dev: `npm run dev`. Prod: `npm run build`. Server: `npm run server`.
 - Test: Playwright. `BASE_URL=http://localhost:5173 npx playwright test`, or `./scripts/run-playwright.sh` in Docker.
+- Unit tests (Sentry event filter): `npm run test:unit` (node:test, also in CI).
 - After colour changes: `node scripts/validate-palette.mjs`.
 
 ## Notes & Vault
