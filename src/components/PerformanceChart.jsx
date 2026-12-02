@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useState, useEffect, useMemo, useContext, useId } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -268,10 +269,10 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
               at the last close. The history screen keeps it. */}
           {!embedded && <div className="chart-val" data-private>{fmt(last)}</div>}
           <div className={`chart-pct ${up?'up':'dn'}`}>
-            <span data-private>{recorded ? t('history_value_change') + ': ' : ''}{canCalculateChange ? `${up ? '+' : ''}${pct.toFixed(2)}%` : '—'} ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
+            <span data-private>{recorded ? t('history_value_change') + ': ' : ''}{canCalculateChange ? `${up ? '+' : ''}${fmtPercent(pct, 2)}` : '—'} ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
             {isCompareActive && (
               <span className="chart-pct__bench">
-                <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{benchPct.toFixed(2)}%
+                <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{fmtPercent(benchPct, 2)}
               </span>
             )}
           </div>
@@ -307,7 +308,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
       
       <div className={`chart-frame${embedded ? ' chart-frame--embedded' : ''}`}>
       {!embedded && <div className="chart-scale" data-private>
-        {[maxV, (maxV + minV) / 2, minV].map((v, i) => <span key={i}>{isCompareActive ? `${v.toFixed(1)}%` : fmt(v)}</span>)}
+        {[maxV, (maxV + minV) / 2, minV].map((v, i) => <span key={i}>{isCompareActive ? fmtPercent(v, 1) : fmt(v)}</span>)}
       </div>}
       <div className="chart-plot">
       <svg 
@@ -396,7 +397,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
               <span className="chart-tooltip__label">Portfolio</span>
               <span className="chart-tooltip__val">
                 {isCompareActive ? (
-                  `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${chartPoints[hoveredIdx].plotVal.toFixed(2)}%`
+                  `${chartPoints[hoveredIdx].plotVal >= 0 ? '+' : ''}${fmtPercent(chartPoints[hoveredIdx].plotVal, 2)}`
                 ) : (
                   <span data-private>{fmt(chartPoints[hoveredIdx].originalVal)}</span>
                 )}
@@ -409,7 +410,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                   {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}
                 </span>
                 <span className="chart-tooltip__val">
-                  {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${benchPoints.find(pt => pt.index === hoveredIdx).plotVal.toFixed(2)}%`}
+                  {`${benchPoints.find(pt => pt.index === hoveredIdx).plotVal >= 0 ? '+' : ''}${fmtPercent(benchPoints.find(pt => pt.index === hoveredIdx).plotVal, 2)}`}
                 </span>
               </div>
             )}

@@ -52,6 +52,7 @@ import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
+import { setNumberLocale } from './lib/numfmt';
 // Screens and overlays are split out of the first bundle, then fetched while
 // the browser is idle right after start, so the first switch to any of
 // them is instant instead of showing a skeleton while the chunk loads.
@@ -196,6 +197,8 @@ export default function App() {
   const breakpoint = useBreakpointValue();
   const isMobile = breakpoint === 'mobile';
   const t = mkT(settings.lang || 'de');
+  // Number separators follow the UI language (see lib/numfmt.js); set before any child renders.
+  setNumberLocale(settings.lang || 'de');
   const hasData = !!(holdings && holdings.length);
 
   const live = useLivePrices(holdings, settings.refreshInterval, isDemo);

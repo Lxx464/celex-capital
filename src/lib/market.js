@@ -1,7 +1,9 @@
 export let latestEurUsd = 1.08;
+/** False until a real EUR/USD quote arrived: 1.08 is only a fallback. */
+export let eurUsdIsLive = false;
 export let latestGbpUsd = 1.26;
 
-export function setLatestEurUsd(v) { latestEurUsd = v; }
+export function setLatestEurUsd(v) { latestEurUsd = v; eurUsdIsLive = true; }
 export function setLatestGbpUsd(v) { latestGbpUsd = v; }
 
 // Market watch seed data — replaced by live fetch on mount

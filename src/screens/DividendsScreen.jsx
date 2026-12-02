@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { Coins } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
@@ -76,7 +77,7 @@ export default function DividendsScreen({ onOpenGuide }) {
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('avg_yield')}</span>
-            <span className="kpibar__value">{avgYield.toFixed(2)}%</span>
+            <span className="kpibar__value">{fmtPercent(avgYield, 2)}</span>
           </div>
           <div className="s-div__kpi">
             <span className="kpibar__label">{t('next_payout')}</span>
@@ -220,7 +221,7 @@ export default function DividendsScreen({ onOpenGuide }) {
                     <span className="cx-table__sub s-pos__isin">{d.isin || d.sym || ''}</span>
                   </td>
                   <td className="is-num">{t(d.freq)}</td>
-                  <td className="is-num num">{(safe(d.divYield) * 100).toFixed(2)}%</td>
+                  <td className="is-num num">{fmtPercent(safe(d.divYield) * 100, 2)}</td>
                   <td className="is-num num" data-private>{fmt(safe(d.annualDiv))}</td>
                   <td className="is-num num cx-table__primary" data-private>{fmt(activeMonth === null ? safe(d.annualTotal) : activeDetails.filter(item => item.name === d.name).reduce((sum, item) => sum + item.amount, 0))}</td>
                 </tr>

@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useState, useId } from 'react';
 
 /**
@@ -19,7 +20,7 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
 
   // Screen readers get the whole distribution as one sentence; the bar
   // list or legend next to every donut carries the interactive version.
-  const summary = `${centerLabel ? centerLabel + ': ' : ''}${segments.map(s => `${s.label} ${s.pct.toFixed(1)}%`).join(', ')}`;
+  const summary = `${centerLabel ? centerLabel + ': ' : ''}${segments.map(s => `${s.label} ${fmtPercent(s.pct, 1)}`).join(', ')}`;
 
   let offset = 0;
 
@@ -75,7 +76,7 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
       <div className="chart-donut__center">
         <span className="chart-donut__label">{hovered ? hovered.label : centerLabel}</span>
         {hovered
-          ? <span className="chart-donut__value num">{hovered.pct.toFixed(1)}%</span>
+          ? <span className="chart-donut__value num">{fmtPercent(hovered.pct, 1)}</span>
           : <span className="chart-donut__value num" data-private>{centerValue}</span>}
         {hovered && formatValue && (
           <span className="chart-donut__sub num" data-private>{formatValue(hovered.val)}</span>
