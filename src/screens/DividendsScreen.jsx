@@ -201,7 +201,7 @@ export default function DividendsScreen({ onOpenGuide }) {
             </button>
           )}
         </header>
-        <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+        <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={t('nav_dividends')} tabIndex={0}>
           <table className="cx-table">
             <thead>
               <tr>

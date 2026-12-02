@@ -69,9 +69,45 @@ test('prerendered HTML matches what the app sets at runtime', () => {
 test('nginx serves prerendered routes before the app shell, without caching HTML', () => {
   const conf = fs.readFileSync('deploy/nginx.conf', 'utf8');
   const root = conf.slice(conf.indexOf('location / {'));
-  expect(root).toMatch(/try_files \$uri \$uri\/index\.html \/index\.html;/);
+  // Unknown URLs fall through to a real 404 that still shows the app (see below).
+  expect(root).toMatch(/try_files \$uri \$uri\/index\.html =404;/);
+  expect(root).toMatch(/error_page 404 @shell;/);
+  expect(root).toMatch(/add_header Cache-Control "no-cache" always;/);
+  expect(root).toMatch(/rewrite \^ \/index\.html break;/);
   expect(root).toMatch(/add_header Cache-Control "no-cache";/);
   expect(root).toMatch(/include \/etc\/nginx\/snippets\/security-headers\.conf;/);
+});
+
+// The app opens every known route on purpose (src/hooks/useRoute.js) and marks
+// anything else noindex. nginx must answer the same URLs with 200 and all
+// others with 404, so the two lists cannot drift apart unnoticed.
+test('nginx route list matches the routes the app knows', () => {
+  const conf = fs.readFileSync('deploy/nginx.conf', 'utf8');
+  const spaRoutes = [...conf.matchAll(/location (~\*?) (\^[^ ]+) \{[^}]*try_files \$uri \$uri\/index\.html \/index\.html;/g)]
+    .map(([, op, source]) => new RegExp(source, op === '~*' ? 'i' : ''));
+  expect(spaRoutes.length).toBeGreaterThan(0);
+  const served = path => spaRoutes.some(re => re.test(path));
+
+  const src = fs.readFileSync('src/hooks/useRoute.js', 'utf8');
+  const screens = [...src.slice(src.indexOf('const PATHS'), src.indexOf('const BY_PATH')).matchAll(/:\s*'(\/[^']*)'/g)].map(m => m[1]);
+  const legal = [...src.slice(src.indexOf('export const LEGAL_ROUTES'), src.indexOf('export function legalFromPath')).matchAll(/'(\/[^']+)'/g)].map(m => m[1]);
+  expect(screens.length).toBe(7);
+  expect(legal.length).toBeGreaterThanOrEqual(6);
+
+  for (const path of screens.filter(p => p !== '/')) {
+    expect(served(path), path).toBe(true);
+    expect(served(path + '/'), path + '/').toBe(true);
+    expect(served('/demo' + path), '/demo' + path).toBe(true);
+    expect(served('/demo' + path + '/'), '/demo' + path + '/').toBe(true);
+  }
+  expect(served('/demo') && served('/demo/')).toBe(true);
+  for (const path of legal) {
+    expect(served(path), path).toBe(true);
+    expect(served(path.toUpperCase()), path.toUpperCase()).toBe(true);
+  }
+  for (const path of ['/does-not-exist', '/Positionen', '/demo/unknown', '/positionen/x', '/foo/bar/', '/demo/demo', '/impressum/x', '/admin']) {
+    expect(served(path), path).toBe(false);
+  }
 });
 
 test('robots.txt matches the AI bot policy: search and answer bots yes, training crawlers no', () => {

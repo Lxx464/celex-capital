@@ -49,7 +49,7 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
   const t = useLang();
 
   return (
-    <nav className="sidebar" aria-label={t('nav_overview')}>
+    <nav className="sidebar" aria-label={t('nav_primary')}>
       <button className="sidebar__brand" onClick={onBrandClick} aria-label="Celex Strategy">
         <CelexMark />
         <span className="sidebar__name">Celex Strategy</span>

@@ -17,12 +17,11 @@ export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
   const inSheet = !PRIMARY.some(p => p.id === screen);
 
   return (
-    <nav className="mobilenav" role="tablist">
+    <nav className="mobilenav" aria-label={t('nav_primary')}>
       {PRIMARY.map(({ id, key, Icon }) => (
         <button
           key={id}
-          role="tab"
-          aria-selected={screen === id}
+          aria-current={screen === id ? 'page' : undefined}
           className={`mobilenav__item${screen === id ? ' mobilenav__item--on' : ''}`}
           onClick={() => onNavigate(id)}
         >

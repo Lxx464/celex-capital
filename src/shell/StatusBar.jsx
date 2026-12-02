@@ -64,7 +64,7 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
               : updatedAt || (hasData ? t('csv_snapshot') : t('no_portfolio'));
 
   return (
-    <div className="statusbar">
+    <div className="statusbar" role="region" aria-label={t('statusbar_lbl')}>
       <span className="statusbar__item" style={{ gap: '8px' }}>
         {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${!isOnline ? 'dot--stale' : (DOT[status] || '')}`} />}
         {label}
