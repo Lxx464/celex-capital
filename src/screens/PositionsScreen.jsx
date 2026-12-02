@@ -355,7 +355,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
 
       {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
       {summary}
-      <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+      <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={t('nav_positions')} tabIndex={0}>
         <table className="cx-table s-pos__table">
           <thead>
             <tr>
@@ -371,7 +371,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   </button>
                 </th>
               ))}
-              <th className="s-pos__col-actions" style={{ width: '64px' }} aria-label={t('actions')} />
+              <th className="s-pos__col-actions" style={{ width: '64px' }}><span className="sr-only">{t('actions')}</span></th>
             </tr>
           </thead>
 

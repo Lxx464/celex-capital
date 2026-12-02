@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '110';
+export const APP_VERSION = '111';
 
 export const CHANGELOG = [
+  {
+    version: 'v111',
+    date: '2026-12-02',
+    changes: {
+      de: [
+        'Barrierefreiheit: mobile Navigation, aufklappbare Positionskarten, scrollbare Tabellen und leere Tabellenköpfe sind jetzt für Tastatur und Screenreader korrekt bedienbar; Seitenbereiche (Landmarks) sauber benannt',
+        'Sehr schmale Handys (320 px): lange Schaltflächen laufen nicht mehr über den Bildschirm hinaus',
+        'Die Adressleiste im Browser bleibt auch bei hellem System-Design dunkel',
+        'Unbekannte Adressen liefern jetzt den Status 404 (die App öffnet weiterhin die Startseite)',
+        'Abhängigkeiten: zwei neue Sicherheitshinweise behoben (cross-spawn, glob)',
+      ],
+      en: [
+        'Accessibility: the mobile navigation, expandable position cards, scrollable tables and empty table headers now work correctly with keyboard and screen readers; page regions (landmarks) are named properly',
+        'Very narrow phones (320 px): long buttons no longer run off the screen',
+        'The browser address bar stays dark even when the system theme is light',
+        'Unknown addresses now return status 404 (the app still opens the start page)',
+        'Dependencies: fixed two new security advisories (cross-spawn, glob)',
+      ],
+      zh: [
+        '无障碍：移动导航、可展开的持仓卡片、可滚动表格和空表头现在可用键盘和读屏软件正确操作；页面区域（landmark）已正确命名',
+        '超窄手机（320 px）：过长的按钮不再超出屏幕',
+        '即使系统为浅色主题，浏览器地址栏也保持深色',
+        '未知地址现在返回 404 状态（应用仍会打开首页）',
+        '依赖项：修复了两个新的安全公告（cross-spawn、glob）',
+      ],
+    },
+  },
   {
     version: 'v110',
     date: '2026-11-14',

@@ -653,7 +653,6 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
-      <InputGuidance />
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
         <PrivacyCtx.Provider value={privacy}>
           <BreakpointCtx.Provider value={breakpoint}>
@@ -684,6 +683,7 @@ export default function App() {
                   />
                   <div className="app-shell__scroll">
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
+                      <InputGuidance />
                       <ErrorBoundary>
                         {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
                         {hasData && <ScrollMemory screen={screen} />}

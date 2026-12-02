@@ -15,6 +15,8 @@
     text-align: left;
   }
   .h-card__row:hover { background: var(--bg-hover); }
+  /* The card clips its children, so the focus ring sits inside the row. */
+  .h-card__row:focus-visible { outline-offset: -2px; }
   .h-card__left { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
   .h-card__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .h-card__name {

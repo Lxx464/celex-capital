@@ -150,7 +150,7 @@ export default function AllocationScreen() {
               <X size={12} strokeWidth={2} /> {t('close')}
             </button>
           </header>
-          <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+          <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={`${t(drilldown.type === 'sector' ? 'sectors' : drilldown.type === 'region' ? 'regions' : 'asset_alloc')} / ${label(drilldown.key)}`} tabIndex={0}>
             <table className="cx-table">
               <thead>
                 <tr>
