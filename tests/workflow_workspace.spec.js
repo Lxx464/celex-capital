@@ -53,7 +53,7 @@ test('cash account reconciles deposits and fees and updates combined assets', as
   await panel.getByLabel('Balance date (UTC)').fill('2026-01-01'); await panel.getByLabel('Opening balance (EUR)').fill('200');
   await panel.getByRole('button', { name: 'Save cash balance' }).click();
   await expect(panel.locator('.cx-panel__head [data-private]')).toContainText('300');
-  await expect(panel.locator('.analysis-stats')).toContainText('1.300');
+  await expect(panel.locator('.analysis-stats')).toContainText('€1,300.00');
   await page.reload(); await expect(page.getByLabel('Opening balance (EUR)')).toHaveValue('200');
 });
 test('fee filters and data quality warnings reflect actual ledger records', async ({ page }) => {

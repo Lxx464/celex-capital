@@ -2,6 +2,7 @@
  * Sorted horizontal bars — the readable form for many categories.
  * Every bar carries a direct value label, so identity is never colour-alone.
  */
+import { fmtPercent } from '../lib/numfmt';
 export default function BarList({ segments, onSelect, selectedKey, formatValue, hoverKey, onHover }) {
   const max = segments.reduce((m, s) => Math.max(m, s.pct), 0) || 1;
 
@@ -31,7 +32,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
                 />
               </span>
               <span className="chart-bars__value num">
-                {seg.pct.toFixed(1)}%
+                {fmtPercent(seg.pct, 1)}
                 {formatValue && <span className="chart-bars__abs" data-private>{formatValue(seg.val)}</span>}
               </span>
             </button>

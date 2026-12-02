@@ -13,6 +13,8 @@ export const CHANGELOG = [
         'Sehr schmale Handys (320 px): lange Schaltflächen laufen nicht mehr über den Bildschirm hinaus',
         'Die Adressleiste im Browser bleibt auch bei hellem System-Design dunkel',
         'Unbekannte Adressen liefern jetzt den Status 404 (die App öffnet weiterhin die Startseite)',
+        'Zahlen folgen der Oberflächensprache: Deutsch bleibt bei 28.193,00 € und +32,42 %, Englisch und Chinesisch zeigen jetzt €28,193.00 und +32.42%',
+        'US-Dollar-Beträge sind mit ≈ gekennzeichnet, bis ein aktueller EUR/USD-Kurs geladen ist',
         'Abhängigkeiten: zwei neue Sicherheitshinweise behoben (cross-spawn, glob)',
       ],
       en: [
@@ -20,6 +22,8 @@ export const CHANGELOG = [
         'Very narrow phones (320 px): long buttons no longer run off the screen',
         'The browser address bar stays dark even when the system theme is light',
         'Unknown addresses now return status 404 (the app still opens the start page)',
+        'Numbers follow the interface language: German keeps 28.193,00 € and +32,42 %, English and Chinese now show €28,193.00 and +32.42%',
+        'US dollar amounts are marked ≈ until a live EUR/USD rate has been loaded',
         'Dependencies: fixed two new security advisories (cross-spawn, glob)',
       ],
       zh: [
@@ -27,6 +31,8 @@ export const CHANGELOG = [
         '超窄手机（320 px）：过长的按钮不再超出屏幕',
         '即使系统为浅色主题，浏览器地址栏也保持深色',
         '未知地址现在返回 404 状态（应用仍会打开首页）',
+        '数字格式跟随界面语言：德语保持 28.193,00 € 和 +32,42 %，英语和中文现在显示 €28,193.00 和 +32.42%',
+        '在加载到实时欧元/美元汇率之前，美元金额标记为 ≈',
         '依赖项：修复了两个新的安全公告（cross-spawn、glob）',
       ],
     },

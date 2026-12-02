@@ -1,4 +1,5 @@
 import { safe } from './utils';
+import { fmtNum, fmtPercent } from './numfmt';
 import { isFresh } from './displayData';
 
 /**
@@ -83,7 +84,7 @@ export const dirClass = n => `is-${direction(n)}`;
 /** Signed number for display: `+`, `−` (true minus), or nothing at zero. */
 export function signed(n, format) {
   const v = safe(n);
-  const body = format ? format(Math.abs(v)) : Math.abs(v).toFixed(2);
+  const body = format ? format(Math.abs(v)) : fmtNum(Math.abs(v), 2);
   if (v > 0) return `+${body}`;
   if (v < 0) return `−${body}`;
   return body;
@@ -91,7 +92,7 @@ export function signed(n, format) {
 
 export function signedPct(n, digits = 2) {
   const v = safe(n);
-  const body = `${Math.abs(v).toFixed(digits)}%`;
+  const body = fmtPercent(Math.abs(v), digits);
   if (v > 0) return `+${body}`;
   if (v < 0) return `−${body}`;
   return body;

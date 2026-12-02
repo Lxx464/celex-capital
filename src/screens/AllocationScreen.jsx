@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useState, useMemo } from 'react';
 import { PieChart, RefreshCw, X } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
@@ -100,7 +101,7 @@ export default function AllocationScreen() {
               >
                 <span className="chart-legend__swatch" style={{ background: seg.color }} />
                 {seg.label}
-                <span className="chart-legend__value">{seg.pct.toFixed(1)}%</span>
+                <span className="chart-legend__value">{fmtPercent(seg.pct, 1)}</span>
                 <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
               </li>
             ))}
@@ -167,7 +168,7 @@ export default function AllocationScreen() {
                       <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
                     </td>
                     <td className="is-num num" data-private>{fmt(value)}</td>
-                    <td className="is-num num cx-table__primary">{((value / drilldown.total) * 100).toFixed(1)}%</td>
+                    <td className="is-num num cx-table__primary">{fmtPercent((value / drilldown.total) * 100, 1)}</td>
                   </tr>
                 ))}
               </tbody>

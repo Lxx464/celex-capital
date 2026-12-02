@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useLang } from '../context/LangCtx';
 import { safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -24,7 +25,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
           <div className="h-card__meta">
             <span className="h-card__badge">{typeLabel}</span>
             <QuoteBadge holding={h} />
-            <span className="h-card__wt">{weight.toFixed(1)}%</span>
+            <span className="h-card__wt">{fmtPercent(weight, 1)}</span>
           </div>
         </div>
         <div className="h-card__right">

@@ -1,3 +1,4 @@
+import { fmtNum, fmtPercent } from '../lib/numfmt';
 import { useState } from 'react';
 import { Button } from '@heroui/react';
 import { useLang } from '../context/LangCtx';
@@ -31,10 +32,10 @@ export default function RiskAnalysis() {
       setParts(candidate); setError(false);
     } catch { setError(true); }
   };
-  return <section className="cx-panel"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('risk_title')}</h2><span>{t('risk_coverage', { pct: risk.coverage.toFixed(1) })}</span></header><div className="cx-panel__body u-stack">
-    <p>{t('risk_largest', { pct: risk.largest.toFixed(1) })}</p><p className="u-ink-2">{t('risk_hint')}</p>
+  return <section className="cx-panel"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('risk_title')}</h2><span>{t('risk_coverage', { pct: fmtNum(risk.coverage, 1) })}</span></header><div className="cx-panel__body u-stack">
+    <p>{t('risk_largest', { pct: fmtNum(risk.largest, 1) })}</p><p className="u-ink-2">{t('risk_hint')}</p>
     {storageError && <p role="alert">{t('journal_storage_error')}</p>}
     <details><summary>{t('risk_data')}</summary><p>{t('risk_schema')}</p><code className="analysis-code">fund,isin,weight,date<br />IE00B4L5Y983,US0378331005,4.2,2026-01-02</code><label>{t('risk_import')}<input className="cx-input" type="file" accept=".csv" onChange={e => { load(e.target.files[0]); e.target.value = ''; }} /></label>{!!parts.length && <><p>{t('risk_dates')}: {[...new Set(parts.map(r => r.date))].join(', ')}</p><Button variant="secondary" onPress={() => setParts([])}>{t('risk_reset')}</Button></>}{error && <p role="alert">{t('risk_invalid')}</p>}</details>
-    <div className="u-scroll-x"><table className="cx-table"><thead><tr><th>{t('col_pos')}</th><th>{t('risk_sources')}</th><th>{t('weight')}</th><th>{t('col_value')}</th></tr></thead><tbody>{risk.rows.map(r => <tr key={r.key}><td>{r.key}</td><td>{r.sources.join(' · ')}</td><td>{r.pct.toFixed(2)}%</td><td data-private>{fmt(r.value)}</td></tr>)}</tbody></table></div>
+    <div className="u-scroll-x"><table className="cx-table"><thead><tr><th>{t('col_pos')}</th><th>{t('risk_sources')}</th><th>{t('weight')}</th><th>{t('col_value')}</th></tr></thead><tbody>{risk.rows.map(r => <tr key={r.key}><td>{r.key}</td><td>{r.sources.join(' · ')}</td><td>{fmtPercent(r.pct, 2)}</td><td data-private>{fmt(r.value)}</td></tr>)}</tbody></table></div>
   </div></section>;
 }
