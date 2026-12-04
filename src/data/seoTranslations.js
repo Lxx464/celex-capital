@@ -13,12 +13,6 @@ const rows = [
   ['demo_back_own', 'Zu meinem Depot', 'Back to my portfolio', '返回我的组合'],
   ['landing_restore', 'Schon eine Sicherung? Depot wiederherstellen', 'Already have a backup? Restore your portfolio', '已有备份？恢复组合'],
   ['tour_open', 'Mit Beispieldaten ansehen', 'View with sample data', '使用示例数据查看'],
-  ['tour_positions_title', 'Jede Position mit Gewinn und Verlust', 'Every holding with its gain or loss', '每个持仓的盈亏一目了然'],
-  ['tour_positions_desc', 'Kaufkurs, aktueller Wert und Rendite – aus allen Depots in einer Liste.', 'Buy price, current value and return – from every portfolio in one list.', '买入价、当前价值与收益——所有账户汇于一张列表。'],
-  ['tour_dividends_title', 'Wann welche Dividende kommt', 'When each dividend arrives', '股息何时到账'],
-  ['tour_dividends_desc', 'Erwartete Ausschüttungen pro Monat und im Jahr, aus deinen Stückzahlen.', 'Expected payouts per month and year, from your quantities.', '按月及按年的预期派息，基于你的持仓数量。'],
   ['tour_dividends_year', 'Pro Jahr erwartet', 'Expected per year', '年度预期'],
-  ['tour_allocation_title', 'Wo dein Geld konzentriert ist', 'Where your money is concentrated', '你的资金集中在哪里'],
-  ['tour_allocation_desc', 'Gewichte je Position, Region und Branche – Klumpenrisiken auf einen Blick.', 'Weights by holding, region and sector – concentration at a glance.', '按持仓、地区和行业的权重——集中风险一目了然。'],
 ];
 export const SEO_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));

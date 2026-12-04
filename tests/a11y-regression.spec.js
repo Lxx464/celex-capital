@@ -88,8 +88,8 @@ for (const route of ['/', '/demo', '/demo/positionen', '/demo/allokation', '/dem
     const over = await page.evaluate(() => {
       const root = document.querySelector('.app-shell__inner, .s-import');
       const stray = [...root.querySelectorAll('button, a, .cx-tag, .cx-seg')].filter(el => {
-        // Deliberate sideways scrollers: tables, the tour row and the position filter chips.
-        if (el.closest('.u-scroll-x, [class*="tour"], .s-pos__chips, [aria-hidden=true]')) return false;
+        // Deliberate sideways scrollers: tables, the start page's position tape and feature row, and the position filter chips.
+        if (el.closest('.u-scroll-x, .sculpture__tape, .anatomy__list, .s-pos__chips, [aria-hidden=true]')) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.right > root.getBoundingClientRect().right + 3;
       }).map(el => el.textContent.trim().slice(0, 30));

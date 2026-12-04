@@ -1,0 +1,231 @@
+/* Start-page hero: the portfolio sculpture on a sticky stage.
+   The stage is as tall as the app scroller (--stage-h, measured in JS); the
+   track around it is a few stages tall, so scrolling drives the camera
+   without ever intercepting the scroll itself. */
+@layer screens {
+  .sculpture {
+    --gutter: clamp(16px, 3vw, 48px);
+    --track: 2.6;
+    position: relative;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .sculpture--stack { --track: 2.2; }
+  .sculpture--still { --track: 1; }
+  .sculpture__track { position: relative; height: calc(var(--stage-h, 100svh) * var(--track)); }
+
+  .sculpture__stage {
+    position: sticky;
+    top: 0;
+    height: var(--stage-h, 100svh);
+    min-height: 520px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "mast mast" "copy card" "tape tape";
+    column-gap: var(--s-6);
+    padding: 0 var(--gutter);
+    background: var(--bg-void);
+  }
+
+  /* ── Visual layer ─────────────────────────────────────── */
+  .sculpture__visual { position: absolute; inset: 0; margin: 0; z-index: 0; }
+  .sculpture__webgl { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--ease); }
+  .sculpture__webgl.is-ready { opacity: 1; }
+  .sculpture__canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .sculpture__fallback {
+    position: absolute;
+    inset: 12% 2% 22% 40%;
+    width: 58%;
+    height: 66%;
+    transition: opacity 500ms var(--ease);
+  }
+  .sculpture__fallback.is-hidden { opacity: 0; pointer-events: none; }
+  .sf-plinth-top { fill: var(--sculpt-stone); stroke: var(--line-hard); stroke-width: 1; }
+  .sf-plinth-front { fill: var(--sculpt-stone-front); stroke: var(--line); }
+  .sf-shadow { fill: var(--bg-sunken); opacity: 0.5; }
+  .sf-core { fill: var(--sculpt-core); }
+  .sf-side { fill: var(--sculpt-side); }
+  .sf-gain { fill: var(--sculpt-gain); }
+  .sf-top { fill: var(--sculpt-top); }
+  .sf-top--gain { fill: var(--sculpt-gain-top); }
+  .sf-loss { fill: none; stroke: var(--down); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .sf-focus { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .sf-pillar { cursor: pointer; }
+
+  /* ── Masthead ─────────────────────────────────────────── */
+  .sculpture__masthead {
+    grid-area: mast;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line);
+    font: 500 var(--text-label)/1 var(--font-mono);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+  .sculpture__masthead-dim { color: var(--ink-3); }
+  @media (max-width: 359px) { .sculpture__masthead-dim { display: none; } }
+  .sculpture__masthead button { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); min-height: 32px; }
+  .sculpture__masthead button:hover { color: var(--ink-1); }
+
+  /* ── Copy and captions share one cell ─────────────────── */
+  .sculpture__copy, .sculpture__captions, .sculpture__still-legend {
+    grid-area: copy;
+    align-self: center;
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    pointer-events: none;
+  }
+  .sculpture__copy > *, .sculpture__caption > *, .sculpture__still-legend > * { pointer-events: auto; }
+  .sculpture__copy { transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s; }
+  .sculpture:not([data-phase="0"]) .sculpture__copy {
+    opacity: 0;
+    transform: translateY(-16px);
+    visibility: hidden;
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s var(--dur-slow);
+  }
+  .sculpture__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font: 500 var(--text-micro)/1.6 var(--font-mono);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .sculpture__dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink-3); flex: none; }
+  .sculpture__title {
+    margin: var(--s-6) 0 var(--s-5);
+    font: 400 clamp(44px, 4.9vw, 76px)/1.02 var(--font-display);
+    letter-spacing: -0.035em;
+    color: var(--ink-1);
+    text-wrap: balance;
+    max-width: 12ch;
+  }
+  .sculpture__title em { display: block; color: var(--ink-2); font-style: normal; }
+  .sculpture__sub { font-size: var(--text-h2); line-height: 1.7; color: var(--ink-2); max-width: 42ch; }
+  .sculpture__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+  .sculpture__actions .button--lg { min-height: 44px; }
+
+  .sculpture__caption { transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), display var(--dur-slow) allow-discrete; }
+  @starting-style { .sculpture__caption { opacity: 0; transform: translateY(10px); } }
+  .sculpture__caption[hidden] { display: none; }
+  .sculpture__step, .sculpture__card-kicker, .sculpture__tape-label {
+    font: 500 var(--text-label)/1.6 var(--font-mono);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .sculpture__caption h2 { margin: var(--s-3) 0 var(--s-4); font: 400 clamp(32px, 3.4vw, 52px)/1.05 var(--font-display); letter-spacing: -0.025em; max-width: 14ch; }
+  .sculpture__caption p:not(.sculpture__step), .sculpture__still-legend p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.7; max-width: 44ch; }
+  .sculpture__still-legend { align-self: end; margin-bottom: var(--s-4); }
+
+  .sculpture__legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-5); font-size: var(--text-sm); color: var(--ink-2); list-style: none; padding: 0; }
+  .sculpture__legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .sculpture__legend-rows { flex-basis: 100%; color: var(--ink-3); }
+  .sculpture__swatch { width: 12px; height: 12px; border-radius: var(--r-sm); flex: none; }
+  .sculpture__swatch--cost { background: var(--sculpt-core); border: 1px solid var(--line-hard); }
+  .sculpture__swatch--gain { background: var(--sculpt-gain); }
+  .sculpture__swatch--loss { border: 1.5px dashed var(--down); }
+
+  /* ── Detail card ──────────────────────────────────────── */
+  .sculpture__card {
+    grid-area: card;
+    align-self: end;
+    justify-self: end;
+    position: relative;
+    z-index: 2;
+    width: min(300px, 100%);
+    margin-bottom: var(--s-4);
+    padding: var(--s-4);
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s var(--dur-slow);
+  }
+  .sculpture__card.is-on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  .sculpture__card-kicker { display: flex; justify-content: space-between; gap: var(--s-3); margin: 0; }
+  .sculpture__card-kicker span { color: var(--signal); }
+  .sculpture__card-name { margin: var(--s-2) 0 var(--s-3); font-size: var(--text-h3); font-weight: var(--fw-semibold); color: var(--ink-1); }
+  .sculpture__card dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); margin: 0; }
+  .sculpture__card dt { font: 500 var(--text-micro)/1.4 var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-3); }
+  .sculpture__card dd { margin: var(--s-1) 0 0; font: 500 var(--text-body)/1.3 var(--font-mono); color: var(--ink-1); }
+  .sculpture__card dd small { display: block; font-size: var(--text-sm); color: inherit; opacity: 0.85; }
+  .sculpture__card dd.is-up { color: var(--up); }
+  .sculpture__card dd.is-down { color: var(--down); }
+  .sculpture__card dd.is-flat { color: var(--flat); }
+
+  /* ── Tape: the accessible 2D view of the pillars ──────── */
+  .sculpture__tape-wrap { grid-area: tape; position: relative; z-index: 2; padding: var(--s-3) 0 var(--s-4); border-top: 1px solid var(--line); background: var(--bg-void); }
+  .sculpture__tape-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-2); }
+  .sculpture__tape-label .num { color: var(--ink-1); letter-spacing: 0; }
+  .sculpture__tape-hint { margin-left: auto; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); }
+  .sculpture__tape { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s-2); }
+  .sculpture__chip {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--s-2);
+    align-items: end;
+    min-height: 48px;
+    padding: var(--s-2);
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--bg-panel);
+    color: var(--ink-2);
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .sculpture__chip:hover, .sculpture__chip.is-hovered { background: var(--bg-hover); color: var(--ink-1); }
+  .sculpture__chip.is-selected { border-color: var(--accent); color: var(--ink-1); background: var(--bg-active); }
+  .sculpture__chip-bar { grid-row: 1 / span 2; align-self: end; width: 6px; height: calc(4px + var(--h) * 28px); border-radius: 1px; background: var(--line-hard); }
+  .sculpture__chip.is-selected .sculpture__chip-bar, .sculpture__chip:hover .sculpture__chip-bar { background: var(--accent); }
+  .sculpture__chip-name { font-size: var(--text-sm); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sculpture__chip-weight { font: 500 var(--text-micro)/1.4 var(--font-mono); color: var(--ink-3); }
+
+  /* ── Stacked layout: phones and portrait tablets ──────── */
+  .sculpture--stack .sculpture__stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "mast" "copy" "." "card" "tape";
+    min-height: 560px;
+  }
+  .sculpture--stack .sculpture__copy, .sculpture--stack .sculpture__captions, .sculpture--stack .sculpture__still-legend { align-self: start; padding-top: var(--s-5); }
+  .sculpture--stack .sculpture__fallback { inset: auto 0 18% 0; width: 100%; height: 44%; }
+  .sculpture--stack .sculpture__title { font-size: clamp(34px, 9vw, 52px); margin: var(--s-4) 0 var(--s-3); max-width: 14ch; }
+  .sculpture--stack .sculpture__sub { font-size: var(--text-body); }
+  .sculpture--stack .sculpture__actions { margin-top: var(--s-4); }
+  .sculpture--stack .sculpture__caption h2 { font-size: clamp(28px, 7.4vw, 40px); }
+  .sculpture--stack .sculpture__card { justify-self: stretch; width: auto; margin-bottom: var(--s-2); padding: var(--s-3); }
+  .sculpture--stack .sculpture__card dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+  .sculpture--stack .sculpture__tape {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .sculpture--stack .sculpture__tape::-webkit-scrollbar { display: none; }
+  .sculpture--stack .sculpture__chip { flex: 0 0 132px; scroll-snap-align: start; }
+  .sculpture--stack .sculpture__tape-hint { display: none; }
+
+  @media (max-width: 599px) {
+    .sculpture--stack .sculpture__card dl { grid-template-columns: 1fr 1fr; }
+    .sculpture--stack .landing-trust { display: none; }
+  }
+  @media (max-height: 700px) and (min-width: 900px) {
+    .sculpture__title { font-size: clamp(38px, 4vw, 56px); margin: var(--s-4) 0 var(--s-3); }
+    .sculpture__sub { font-size: var(--text-body); }
+  }
+}

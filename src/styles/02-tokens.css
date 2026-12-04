@@ -56,6 +56,15 @@
     --celex-cream: #F1EBDD;
     --accent: var(--celex-cream);
 
+    /* ── Sculpture materials (start-page hero, 3D and its SVG fallback) ── */
+    --sculpt-stone: #121211;
+    --sculpt-stone-front: #0C0C0B;
+    --sculpt-core: #33312E;
+    --sculpt-side: #1B1A19;
+    --sculpt-top: #3A3936;
+    --sculpt-gain-top: #E9E3D6;
+    --sculpt-gain: #CFC7B6;
+
     /* ── Typography ──────────────────────────────────── */
     --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
     --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;

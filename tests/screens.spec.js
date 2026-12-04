@@ -78,7 +78,7 @@ test.describe('terminal shell', () => {
     await expect(page).toHaveURL(/\/demo\/positionen$/);
     await page.getByRole('button', { name: /Import your own portfolio|Eigenes Depot importieren/ }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('.s-import-hero__title')).toBeVisible();
+    await expect(page.locator('#sculpture-title')).toBeVisible();
     await expect(page.locator('.s-import input[type=file]')).toBeAttached();
     expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
   });
