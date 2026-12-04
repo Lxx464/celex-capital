@@ -21,12 +21,14 @@ src/
   screens/       one file per route (Overview, Positions, …)
   shell/         persistent chrome: Sidebar, KpiBar, ContextBar, StatusBar, Footer, MobileNav, MoreSheet
   overlays/      drawers & dialogs: Settings, Guide, Feedback, Legal, Changelog, CommandPalette, Shortcuts
-  components/    domain components: HoldingCard, PerformanceChart, Ticker, FAQSection, ErrorBoundary
+  components/    domain components: HoldingCard, PerformanceChart, Ticker, FAQSection, ErrorBoundary;
+                 sculpture/ = start-page 3D portfolio sculpture (lazy) + SVG fallback, landing/ = ProductAnatomy
   ui/            DS primitives (Overlay, Donut, BarList, EmptyState, TweenNum, WireGlobe); ui/shadcn/ = copied-in library components
-  hooks/         React hooks: useRoute, useHotkeys, useLivePrices, useNews, useDividends, useInsights
+  hooks/         React hooks: useRoute, useHotkeys, useLivePrices, useNews, useDividends, useInsights, useScrollProgress
   context/       React contexts (Lang, Currency, Privacy, Portfolio, Breakpoint)
   data/          static data: translations, changelog, brokerGuides, demoData
-  lib/           pure logic: market, csv, portfolio, settings, motion, gsap, utils, assetClass
+  lib/           pure logic: market, csv, portfolio, settings, motion, gsap, utils, assetClass,
+                 sculpture (pillar maths), spring (substep springs, damping), renderTier, landingData
   styles/        00–09 layered CSS, 06-screens/ per screen
 tests/           Playwright specs
 ```
