@@ -45,8 +45,18 @@ test.describe('portfolio metrics', () => {
       H({ value: 1000, isLive: true, livePct: 2 }),
       H({ value: 1000 }),
     ]);
-    expect(m.dayChangeEur).toBeCloseTo(20);
-    expect(m.dayChangePct).toBeCloseTo(1);
+    // 1000 today after +2 % → 980.39 yesterday, so +19.61 € on a 1980.39 € base
+    expect(m.dayChangeEur).toBeCloseTo(1000 - 1000 / 1.02, 6);
+    expect(m.dayChangePct).toBeCloseTo((1000 - 1000 / 1.02) / (2000 - (1000 - 1000 / 1.02)) * 100, 6);
+  });
+
+  test('day change is measured against yesterday: +10 % then −10 % are not symmetric in euros', () => {
+    const up = portfolioMetrics([H({ value: 1100, isLive: true, livePct: 10 })]);
+    expect(up.dayChangeEur).toBeCloseTo(100, 6);
+    expect(up.dayChangePct).toBeCloseTo(10, 6);
+    const down = portfolioMetrics([H({ value: 900, isLive: true, livePct: -10 })]);
+    expect(down.dayChangeEur).toBeCloseTo(-100, 6);
+    expect(down.dayChangePct).toBeCloseTo(-10, 6);
   });
 });
 
