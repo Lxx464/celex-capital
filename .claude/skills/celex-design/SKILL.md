@@ -119,6 +119,12 @@ Rules
   aligned: `100.174,34 €` with the `€` visually smaller (getquin).
 - Deltas: `↗ +14,42 %` / `↘ −2,10 %` — arrow glyph, true minus, thin space
   before `%`.
+- Numbers follow the UI language (`src/lib/numfmt.js`, never `toFixed` or a
+  hard-coded locale for text a reader sees): German `28.193,00 €` and
+  `+14,42 %` (narrow no-break space before %), English and Chinese
+  `€28,193.00` and `+14.42%`. USD is marked `≈` while the EUR/USD rate is only
+  the built-in fallback. Form fields (`type=number`), CSV export and SVG
+  coordinates keep a decimal point.
 
 ## 4. Shape
 

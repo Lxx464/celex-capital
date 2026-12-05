@@ -48,13 +48,13 @@ export function Drawer({ open, onClose, title, children, actions, variant }) {
           aria-label={title}
           aria-describedby={undefined}
         >
-          <header className="drawer__head">
+          <div className="drawer__head">
             {heading}
             <div className="u-row">
               {actions}
               {close}
             </div>
-          </header>
+          </div>
           <div className="drawer__body">{children}</div>
         </RDialog.Content>
       )}
@@ -68,10 +68,11 @@ export function Dialog({ open, onClose, title, children }) {
       {(close, heading, focusHandlers) => (
         <div className="dialog-wrap">
           <RDialog.Content {...focusHandlers} className="dialog" aria-label={title} aria-describedby={undefined}>
-            <header className="dialog__head">
+            {/* A div, not <header>: inside the dialog it would be a second banner landmark next to the context bar. */}
+            <div className="dialog__head">
               {heading}
               {close}
-            </header>
+            </div>
             <div className="dialog__body">{children}</div>
           </RDialog.Content>
         </div>

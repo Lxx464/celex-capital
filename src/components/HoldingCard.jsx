@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useLang } from '../context/LangCtx';
 import { safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -16,14 +17,15 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
   const typeLabel = isEtf ? 'ETF' : t('tag_stock');
 
   return (
-    <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`} onClick={onToggle} role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
-      <div className="h-card__row">
+    <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`}>
+      {/* Only the header row toggles. The detail below holds real buttons, so it must not sit inside a role="button". */}
+      <div className="h-card__row" onClick={onToggle} role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
         <div className="h-card__left">
           <div className="h-card__name">{h.name || '—'}</div>
           <div className="h-card__meta">
             <span className="h-card__badge">{typeLabel}</span>
             <QuoteBadge holding={h} />
-            <span className="h-card__wt">{weight.toFixed(1)}%</span>
+            <span className="h-card__wt">{fmtPercent(weight, 1)}</span>
           </div>
         </div>
         <div className="h-card__right">

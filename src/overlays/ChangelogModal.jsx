@@ -64,7 +64,7 @@ export default function ChangelogModal({ open, onClose }) {
               <div key={entry.version} className={`cl-item${isLatest ? ' cl-item--latest' : ''}`}>
                 <span className="cl-item__node" />
                 <div className="cl-card">
-                  <header className="cl-card__head">
+                  <div className="cl-card__head">
                     <div className="cl-card__version">
                       <span className={`cx-tag${isLatest ? ' cx-tag--primary' : ''}`}>
                         {entry.version}
@@ -76,7 +76,7 @@ export default function ChangelogModal({ open, onClose }) {
                       )}
                     </div>
                     <span className="cl-card__date">{entry.date}</span>
-                  </header>
+                  </div>
                   <ul className="cl-card__list">
                     {entry.lines.map((line, j) => (
                       <li key={j} className="cl-card__li">

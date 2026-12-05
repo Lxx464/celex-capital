@@ -52,6 +52,7 @@ import ImportScreen from './screens/ImportScreen';
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
+import { setNumberLocale } from './lib/numfmt';
 // Screens and overlays are split out of the first bundle, then fetched while
 // the browser is idle right after start, so the first switch to any of
 // them is instant instead of showing a skeleton while the chunk loads.
@@ -196,6 +197,8 @@ export default function App() {
   const breakpoint = useBreakpointValue();
   const isMobile = breakpoint === 'mobile';
   const t = mkT(settings.lang || 'de');
+  // Number separators follow the UI language (see lib/numfmt.js); set before any child renders.
+  setNumberLocale(settings.lang || 'de');
   const hasData = !!(holdings && holdings.length);
 
   const live = useLivePrices(holdings, settings.refreshInterval, isDemo);
@@ -653,7 +656,6 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={settings.lang || 'de'}>
-      <InputGuidance />
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
         <PrivacyCtx.Provider value={privacy}>
           <BreakpointCtx.Provider value={breakpoint}>
@@ -684,6 +686,7 @@ export default function App() {
                   />
                   <div className="app-shell__scroll">
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
+                      <InputGuidance />
                       <ErrorBoundary>
                         {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
                         {hasData && <ScrollMemory screen={screen} />}

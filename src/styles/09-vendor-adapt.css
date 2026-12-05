@@ -15,6 +15,13 @@
     transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
   .button--sm { height: var(--control-h-sm); padding: 0 8px; }
+  /* Very narrow phones (320 px): a long mono label must wrap inside its row
+     instead of pushing the page wider than the screen. Above this width the
+     fixed pill height is unchanged. */
+  @media (max-width: 359px) {
+    .button { height: auto; min-height: var(--control-h); padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; }
+    .button--sm { min-height: var(--control-h-sm); }
+  }
   .button:active,
   .button[data-pressed='true'] { transform: scale(0.98); }
 

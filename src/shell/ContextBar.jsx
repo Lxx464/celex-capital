@@ -23,7 +23,7 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
   const isMobile = useIsMobile();
 
   return (
-    <div className="contextbar">
+    <header className="contextbar">
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
       <div className="contextbar__actions">
         {onOpenCommand && (
@@ -43,6 +43,6 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
           </button>
         )}
       </div>
-    </div>
+    </header>
   );
 }

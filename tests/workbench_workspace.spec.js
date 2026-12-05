@@ -22,7 +22,7 @@ test('monthly savings plans forecast cash and do not create real transactions', 
   await page.getByLabel('Day of month').fill('31');
   await panel.getByLabel('Amount (EUR)', { exact: true }).fill('60');
   await page.getByRole('button', { name: 'Save plan' }).click();
-  await expect(panel.locator('.analysis-stats')).toContainText('10,00');
+  await expect(panel.locator('.analysis-stats')).toContainText('€10.00');
   expect(await page.evaluate(() => localStorage.getItem('celex_workspace_v1:personal:transactions'))).toBeNull();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:savings.plans')))).toHaveLength(1);
 });
@@ -35,7 +35,7 @@ test('rebalancing previews overspending and fees without mutating the portfolio'
   await expect(page.getByRole('heading', { name: 'Try rebalancing' }).locator('../..').getByRole('alert')).toContainText('Assumed cash is insufficient');
   await page.getByLabel('Example stock · Quantity change (+ / −)').fill('-2'); await page.getByLabel('Fee per position (EUR)').fill('1');
   const panel = page.getByRole('heading', { name: 'Try rebalancing' }).locator('../..');
-  await expect(panel.locator('.analysis-stats')).toContainText('69,00');
+  await expect(panel.locator('.analysis-stats')).toContainText('€69.00');
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBe(original);
 });
 test('visit summary uses the previous visit baseline and detects changed holdings and entries', async ({ page }) => {
