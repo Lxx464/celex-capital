@@ -1,4 +1,4 @@
-# Start page (v112)
+# Start page (v113)
 
 Route `/` without a portfolio renders `screens/ImportScreen.jsx`:
 `SculptureHero` → broker list → `ProductAnatomy` → import dock → principles → FAQ.
@@ -9,14 +9,22 @@ sample data. It never reads or writes the visitor's own holdings.
 - Maths in `lib/sculpture.js` (unit tested in `tests/sculpture_math.spec.js`):
   one height scale for value and cost (`MAX_HEIGHT / max(value, cost)`), the
   cost core plus a light gain segment, a `--down` outline from value up to
-  cost for a loss. Rows by asset class (ETF back, stock, crypto front).
+  cost for a loss. Two arrangements: `rank` (one line, largest left) and
+  `group` (rows by asset class, ETF back, stock, crypto front; largest left
+  in each row). `arrangementAt(progress)` maps scroll 0.12–0.46 to 0–1;
+  `pillarPosition(p, t)` moves depth first, then sideways, so pillars never
+  cross (tested). `plinth` covers both.
 - Scroll: the hero is a sticky stage inside a track of `--track` stage heights
-  (2.6 side, 2.2 stack, 1 under reduced motion). `useScrollProgress` reads the
+  (2.0 side, 1.8 stack, 1 under reduced motion). `useScrollProgress` reads the
   app scroller (`.app-shell__scroll`), rAF-throttled, and exposes progress via
   a ref plus a coarse `phase` (thresholds 0.2 / 0.6 / 0.92). No scroll
   hijacking: the page scrolls natively; the camera follows with damping.
-- Camera keys in `cameraPath.js` (overview → perspective → detail → hand-over);
-  a selected position overrides the target.
+- Camera keys in `cameraPath.js` (rank line → class rows → detail → hand-over),
+  FOV 24° side / 30° stacked; a selected position overrides the target.
+- Hand-over SVG → 3D: the SVG plays the entrance (pillars rise, largest first)
+  and follows the arrangement by phase (CSS transitions). The 3D scene starts
+  fully grown at the current scroll position and fades in only after the
+  scroll has rested for 220 ms (`useScrollRest`), then stays.
 - Loading: the 3D chunk (`PortfolioSculpture`, three + R3F) loads at the first
   real interaction (pointer move with movement, pointer down, touch, wheel,
   key) or, on the high tier only, 2.5 s after `load`. The WebGL probe runs only
@@ -36,11 +44,11 @@ list (buttons with `aria-pressed`, arrow keys) is the control; clicking a part
 of the window selects it too. "Privacy" applies the app's `.privacy-on` rule.
 
 ## Measured (Lighthouse 12.8, local preview, SwiftShader, 2026-12-04)
-| | before (v111) | after (v112) |
-|---|---|---|
-| Mobile perf / LCP / TBT / CLS | 69 / 4.9 s / 270 ms / 0 | 67 / 5.0 s / 320 ms / 0 |
-| Desktop perf / LCP / TBT / CLS | 98 / 1.1 s / 30 ms / 0 | 98 / 1.1 s / 20 ms / 0 |
-| A11y / BP / SEO | 100 / 100 / 92 | 100 / 100 / 92 |
+| | before (v111) | v112 | v113 (3 runs, median) |
+|---|---|---|---|
+| Mobile perf / LCP / TBT / CLS | 69 / 4.9 s / 270 ms / 0 | 67 / 5.0 s / 320 ms / 0 | 67 / 5.0 s / 300 ms / 0 |
+| Desktop perf / LCP / TBT / CLS | 98 / 1.1 s / 30 ms / 0 | 98 / 1.1 s / 20 ms / 0 | 98 / 1.1 s / 20 ms / 0 |
+| A11y / BP / SEO | 100 / 100 / 92 | 100 / 100 / 92 | 100 / 100 / 92 |
 
 Mobile LCP is bound by FCP (≈3.5 s on simulated slow 4G: the SPA renders after
 the app chunk); this is unchanged by the redesign. Lighthouse does not interact,

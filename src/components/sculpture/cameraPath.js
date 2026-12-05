@@ -1,5 +1,5 @@
 import { smoothstep } from '../../lib/spring';
-import { largestPillar } from '../../lib/sculpture';
+import { largestPillar, pillarPosition, arrangementAt } from '../../lib/sculpture';
 
 /**
  * Camera poses along the hero's scroll progress (0 → 1). Spherical around a
@@ -7,26 +7,31 @@ import { largestPillar } from '../../lib/sculpture';
  * radius. shiftX / shiftY move the sculpture on screen through the camera's
  * view offset (+x right, +y down), so it can sit beside or under the copy.
  *
- *   0.00  overview     three-quarter view, the whole portfolio
- *   0.42  perspective  orbit ~80°: rows, heights and outlines from the side
+ *   0.00  overview     near-frontal view of the rank line (largest left)
+ *   0.42  allocation   the line has regrouped into asset-class rows; the
+ *                      camera rises a little so the back row stays visible
  *   0.78  detail       push in on the largest position
  *   1.00  hand-over    lift up and back, the product section follows
+ *
+ * A narrow field of view (see FOV) keeps perspective from shrinking the
+ * back row: at these distances it is drawn about 7 % smaller, not 15 %.
  *
  * `layout` is 'side' (copy left, sculpture right) or 'stack' (phones and
  * narrow tablets: copy on top, sculpture below).
  */
 const lerp = (a, b, t) => a + (b - a) * t;
 
+export const FOV = { side: 24, stack: 30 };
+
 function keys(sculpture, layout) {
   const stack = layout === 'stack';
-  const base = stack ? 17 : 12.8;
   const focus = largestPillar(sculpture);
   const top = focus ? Math.max(focus.height, focus.costHeight) : 2;
   return [
-    { at: 0, azimuth: 0.6, polar: 1.1, radius: base, tx: 0, ty: 1.05, tz: 0, shiftX: stack ? 0 : 0.25, shiftY: stack ? 0.3 : 0.03 },
-    { at: 0.42, azimuth: -0.82, polar: 1.17, radius: base * 0.86, tx: 0, ty: 1.1, tz: 0, shiftX: stack ? 0 : 0.06, shiftY: stack ? 0.24 : 0.01 },
-    { at: 0.78, azimuth: -0.3, polar: 1.04, radius: stack ? 11 : 9.2, tx: focus ? focus.x : 0, ty: top * 0.45, tz: focus ? focus.z : 0, shiftX: stack ? 0 : 0.12, shiftY: stack ? 0.04 : 0.03 },
-    { at: 1, azimuth: -0.1, polar: 0.95, radius: base, tx: 0, ty: 0.9, tz: 0, shiftX: stack ? 0 : 0.24, shiftY: stack ? 0.26 : 0.02 },
+    { at: 0, azimuth: stack ? 0.62 : 0.3, polar: 1.2, radius: stack ? 34 : 23.5, tx: 0, ty: 1.2, tz: 0, shiftX: stack ? 0 : 0.21, shiftY: stack ? 0.25 : 0.03 },
+    { at: 0.42, azimuth: stack ? 0.55 : 0.5, polar: 1.06, radius: stack ? 27 : 18.5, tx: 0, ty: 1.15, tz: 0, shiftX: stack ? 0 : 0.08, shiftY: stack ? 0.27 : 0.01 },
+    { at: 0.78, azimuth: 0.28, polar: 1.0, radius: stack ? 15 : 12.5, tx: focus ? focus.group.x : 0, ty: top * 0.5, tz: focus ? focus.group.z : 0, shiftX: stack ? 0 : 0.12, shiftY: stack ? 0.1 : 0.03 },
+    { at: 1, azimuth: 0.12, polar: 1.0, radius: stack ? 25 : 18.5, tx: 0, ty: 0.9, tz: 0, shiftX: stack ? 0 : 0.24, shiftY: stack ? 0.26 : 0.02 },
   ];
 }
 
@@ -43,10 +48,11 @@ export function cameraPose(progress, sculpture, selectedKey, layout = 'side') {
   // A position chosen by the visitor wins over the scroll path's target.
   const chosen = selectedKey && sculpture.pillars.find(x => x.key === selectedKey);
   if (chosen) {
-    pose.tx = chosen.x;
-    pose.tz = chosen.z;
+    const at = pillarPosition(chosen, arrangementAt(p));
+    pose.tx = at.x;
+    pose.tz = at.z;
     pose.ty = Math.max(chosen.height, chosen.costHeight) * 0.55;
-    pose.radius = Math.min(pose.radius, layout === 'stack' ? 11 : 8);
+    pose.radius = Math.min(pose.radius, layout === 'stack' ? 15 : 11);
     pose.polar = Math.min(Math.max(pose.polar, 0.98), 1.12);
   }
   return pose;

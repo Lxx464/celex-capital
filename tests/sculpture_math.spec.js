@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { buildSculpture, largestPillar, MAX_HEIGHT } from '../src/lib/sculpture.js';
+import { buildSculpture, largestPillar, pillarPosition, arrangementAt, MAX_HEIGHT } from '../src/lib/sculpture.js';
 import { createSpring, stepSpring, springAtRest, damp, smoothstep } from '../src/lib/spring.js';
 import { renderTier } from '../src/lib/renderTier.js';
 import { DEMO_HOLDINGS } from '../src/data/demoData.js';
@@ -46,6 +46,42 @@ test.describe('portfolio sculpture data', () => {
       const xs = row.keys.map(k => s.pillars.find(p => p.key === k).x).sort((a, b) => a - b);
       for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(s.footprint);
     }
+  });
+
+  test('the rank line is sorted by value and regroups into rows without collisions', () => {
+    const byRank = [...s.pillars].sort((a, b) => a.rank.x - b.rank.x);
+    for (let i = 1; i < byRank.length; i++) expect(byRank[i - 1].value).toBeGreaterThanOrEqual(byRank[i].value);
+    for (const p of s.pillars) {
+      expect(pillarPosition(p, 0)).toEqual({ x: p.rank.x, z: p.rank.z });
+      expect(pillarPosition(p, 1).x).toBeCloseTo(p.group.x, 9);
+      expect(pillarPosition(p, 1).z).toBeCloseTo(p.group.z, 9);
+    }
+    // Footprints are axis-aligned squares: two never overlap while they are
+    // a footprint apart on either axis.
+    for (let k = 0; k <= 40; k++) {
+      const at = s.pillars.map(p => pillarPosition(p, k / 40));
+      for (let i = 0; i < at.length; i++) {
+        for (let j = i + 1; j < at.length; j++) {
+          const apart = Math.max(Math.abs(at[i].x - at[j].x), Math.abs(at[i].z - at[j].z));
+          expect(apart).toBeGreaterThanOrEqual(s.footprint - 1e-9);
+        }
+      }
+    }
+    // The plinth holds both arrangements.
+    for (const p of s.pillars) {
+      for (const spot of [p.rank, p.group]) {
+        expect(Math.abs(spot.x) + s.footprint / 2).toBeLessThanOrEqual(s.plinth.w / 2);
+        expect(Math.abs(spot.z) + s.footprint / 2).toBeLessThanOrEqual(s.plinth.d / 2);
+      }
+    }
+  });
+
+  test('arrangement follows the scroll and is clamped', () => {
+    expect(arrangementAt(-1)).toBe(0);
+    expect(arrangementAt(0.1)).toBe(0);
+    expect(arrangementAt(0.29)).toBeCloseTo(0.5, 9);
+    expect(arrangementAt(0.5)).toBe(1);
+    expect(arrangementAt(2)).toBe(1);
   });
 
   test('empty or invalid input yields an empty sculpture', () => {

@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '112';
+export const APP_VERSION = '113';
 
 export const CHANGELOG = [
+  {
+    version: 'v113',
+    date: '2026-12-05',
+    changes: {
+      de: [
+        'Startseite: Die Säulen stehen zuerst als Rangliste nach Größe und ordnen sich beim Scrollen in Reihen nach Anlageklasse – die Bewegung zeigt jetzt etwas',
+        'Engerer Bildwinkel: hintere Säulen wirken nicht mehr kleiner, als sie sind',
+        'Der Wechsel von der gezeichneten Fassung zur 3D-Ansicht passiert erst, wenn das Scrollen ruht, und genau in der aktuellen Ansicht; die gezeichnete Fassung folgt den Schritten ebenfalls',
+        'Kürzerer Scrollweg durch die Einführung',
+      ],
+      en: [
+        'Start page: the pillars first stand as a ranking by size and regroup into rows by asset class as you scroll – the motion now shows something',
+        'Narrower field of view: pillars at the back no longer look smaller than they are',
+        'The switch from the drawn version to the 3D view happens only once scrolling rests, and exactly at the current view; the drawn version follows the steps as well',
+        'Shorter scroll through the introduction',
+      ],
+      zh: [
+        '首页：柱子先按规模排成一列，滚动时再按资产类别分排——动画如今传达信息',
+        '更窄的视角：后排柱子不再显得比实际更小',
+        '从绘制版本切换到 3D 视图仅在滚动停止后进行，并精确停在当前视图；绘制版本同样跟随各步骤',
+        '缩短介绍部分的滚动距离',
+      ],
+    },
+  },
   {
     version: 'v112',
     date: '2026-12-04',

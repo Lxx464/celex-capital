@@ -333,6 +333,12 @@ Rules
   the chunk arrives, and a 2D tape that mirrors every 3D interaction for
   keyboard and screen readers. Motion: substep springs and frame-rate
   independent damping from `lib/spring.js`; reduced motion → one still view.
+  Every motion must carry meaning: the scroll moves the pillars from a rank
+  line (by value) into rows by asset class (depth first, then sideways, so
+  none cross), the SVG fallback plays the entrance and the same two
+  arrangements, and the 3D scene only replaces it while the scroll rests.
+  Narrow FOV (24° side, 30° stacked) to keep perspective from distorting the
+  height comparison; one soft canvas shadow per pillar that moves with it.
 - Product showcases use the app's real primitives (`kpibar`, `cx-table`,
   `DeltaTag`) filled from the demo data, never screenshots or mock numbers
   (`components/landing/ProductAnatomy`).
