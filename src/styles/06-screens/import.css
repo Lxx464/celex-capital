@@ -11,71 +11,16 @@
   }
 
   /* ── 1. Hero Section (Above the fold) ──────────────── */
-  .s-import-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: var(--s-4);
-    padding: var(--s-6) 0 var(--s-2);
-  }
 
-  .s-import-hero__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    color: var(--signal);
-    background: var(--bg-sunken);
-    border: 1px solid var(--line);
-    padding: var(--s-2) 16px;
-    border-radius: var(--r-full);
-  }
 
-  .s-import-hero__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: var(--r-full);
-    background: var(--up);
-    animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
 
   @keyframes livePulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
   }
 
-  .s-import-hero__title {
-    font-family: var(--font-display);
-    font-size: 44px;
-    font-weight: var(--fw-regular);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--ink-1);
-    margin: 0;
-    max-width: 22ch;
-  }
 
-  .s-import-hero__sub {
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--ink-2);
-    max-width: 56ch;
-    margin: 0;
-  }
 
-  .s-import-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-4);
-    margin-top: var(--s-2);
-  }
 
   .s-import-hero__brokers {
     display: flex;
@@ -520,7 +465,6 @@
   /* Responsive Stacking */
   @media (max-width: 899px) {
     .s-import { padding-top: var(--s-2); gap: var(--s-8); }
-    .s-import-hero__title { font-size: 32px; }
     .s-import-pillars {
       grid-template-columns: 1fr;
       gap: var(--s-4);

@@ -1,9 +1,39 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '111';
+export const APP_VERSION = '112';
 
 export const CHANGELOG = [
+  {
+    version: 'v112',
+    date: '2026-12-04',
+    changes: {
+      de: [
+        'Neue Startseite: das Beispieldepot als 3D-Skulptur. Jede Säule ist eine Position, ihre Höhe der Wert, der helle Teil der Gewinn und ein roter Umriss der Verlust; per Maus, Touch oder Pfeiltasten auswählbar',
+        'Beim Scrollen wechselt die Ansicht in vier kurzen Schritten: Überblick, Perspektive, Detail und Übergang zum eigenen Depot',
+        'Ohne WebGL, im Datensparmodus oder mit reduzierter Bewegung erscheint eine gezeichnete, genauso bedienbare Fassung; auf Handys lädt die 3D-Ansicht erst bei der ersten Berührung',
+        'Neuer Abschnitt „Was du in Celex siehst“: echte Bausteine der App mit Beispieldaten; ein gewählter Bereich wird hervorgehoben und öffnet die passende Demo-Seite',
+        'Die alte Vorschau mit illustrativem Kursverlauf ist entfernt: alle Zahlen auf der Startseite stammen jetzt aus dem Beispieldepot',
+        'Barrierefreiheit: Die Ablagefläche für Importdateien nennt ihren vollständigen sichtbaren Text',
+      ],
+      en: [
+        'New start page: the sample portfolio as a 3D sculpture. Each pillar is a holding, its height the value, the light part the gain and a red outline the loss; select one with mouse, touch or arrow keys',
+        'Scrolling moves the view through four short steps: overview, perspective, detail and the hand-over to your own portfolio',
+        'Without WebGL, with Save-Data or reduced motion a drawn version appears that works the same way; on phones the 3D view loads only on the first touch',
+        'New section “What you see in Celex”: real building blocks of the app with sample data; the chosen area lights up and opens the matching demo screen',
+        'The old preview with an illustrative price chart is gone: every figure on the start page now comes from the sample portfolio',
+        'Accessibility: the drop area for import files now announces its full visible text',
+      ],
+      zh: [
+        '全新首页：示例组合以 3D 雕塑呈现。每根柱子代表一个持仓，高度为价值，浅色部分为收益，红色轮廓为亏损；可用鼠标、触控或方向键选择',
+        '滚动时视图分四个简短步骤切换：概览、视角、细节，以及过渡到你自己的组合',
+        '在没有 WebGL、开启省流量模式或减少动态效果时，显示同样可操作的绘制版本；在手机上，3D 视图仅在首次触摸时加载',
+        '新增“你在 Celex 中看到的内容”板块：使用示例数据的应用真实组件；所选区域会高亮并打开对应的演示页面',
+        '移除了带有示意走势图的旧预览：首页上的所有数字现在都来自示例组合',
+        '无障碍：导入文件的拖放区域现在会读出其完整的可见文字',
+      ],
+    },
+  },
   {
     version: 'v111',
     date: '2026-12-02',

@@ -1,26 +1,63 @@
 const { test, expect } = require('@playwright/test');
 
-test('preview periods and keyboard exploration update sample values without saving a portfolio', async ({ page }) => {
+const EN = () => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', showTicker: false }));
+const NO_WEBGL = () => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+    return /webgl/.test(kind) ? null : original.call(this, kind, ...args);
+  };
+};
+
+test('hero sculpture: the position tape works by keyboard and the card shows exact sample figures', async ({ page }) => {
+  await page.addInitScript(EN);
   await page.goto('/');
-  const preview = page.getByRole('region', { name: 'Explore a portfolio' });
-  await expect(preview.getByText('Sample data')).toBeVisible();
-  await expect(preview.locator('.landing-preview__return')).toContainText('+24.68');
-  await preview.getByRole('button', { name: '1 month', exact: true }).click();
-  await expect(preview.locator('.landing-preview__return')).toContainText('+5.48');
-  const slider = preview.getByRole('slider', { name: 'Explore performance' });
-  await slider.focus();
-  await slider.press('Home');
-  await expect(preview.locator('.landing-preview__value')).toHaveText('118,200 EUR');
-  await expect(preview.locator('.landing-preview__return')).toHaveClass(/is-flat/);
-  await slider.press('ArrowRight');
-  await expect(preview.locator('.landing-preview__value')).toHaveText('119,800 EUR');
-  await preview.getByRole('button', { name: 'All time', exact: true }).click();
-  await expect(slider).toHaveValue('11');
-  await expect(preview.locator('.landing-preview__return')).toContainText('+55.85');
+  await expect(page.locator('#sculpture-title')).toContainText('Your portfolio.');
+  const tape = page.getByRole('group', { name: /Sample portfolio/ });
+  const chips = tape.getByRole('button');
+  await expect(chips).toHaveCount(8);
+  await chips.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(chips.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(chips.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(chips.first()).toBeFocused();
+  const bond = tape.getByRole('button', { name: /iShares Core € Corp Bond/ });
+  await bond.focus();
+  await page.keyboard.press('Enter');
+  await expect(bond).toHaveAttribute('aria-pressed', 'true');
+  const card = page.locator('.sculpture__card');
+  // Largest demo position: a bond ETF bought for 5,920 € and worth 5,610 € today.
+  await expect(card).toContainText('iShares Core € Corp Bond');
+  await expect(card).toContainText('€5,610.00');
+  await expect(card).toContainText('€5,920.00');
+  await expect(card).toContainText('−5.24%');
+  await expect(card).toContainText('−€310.00');
+  await expect(card).toContainText('Sample data');
+  await page.keyboard.press('Escape');
+  await expect(bond).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
-  await preview.getByRole('button', { name: 'Open demo', exact: true }).click();
-  await expect(page).toHaveURL(/\/demo/);
-  await expect(page.locator('.kpibar')).toBeVisible();
+});
+
+test('the 3D chunk waits for a real interaction; until then the drawn sculpture stands in', async ({ page }) => {
+  const chunks = [];
+  page.on('request', request => { if (/PortfolioSculpture|react-three-fiber/.test(request.url())) chunks.push(request.url()); });
+  await page.addInitScript(EN);
+  await page.goto('/');
+  await expect(page.locator('.sculpture__fallback')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(chunks).toEqual([]);
+  await expect(page.locator('.sculpture canvas')).toHaveCount(0);
+  await page.mouse.move(10, 10);
+  await page.mouse.move(300, 300, { steps: 4 });
+  const webgl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+  if (webgl) {
+    await expect(page.locator('.sculpture__webgl.is-ready')).toBeAttached({ timeout: 20000 });
+    await expect(page.locator('.sculpture__fallback')).toHaveClass(/is-hidden/);
+  } else {
+    await page.waitForTimeout(2000);
+    await expect(page.locator('.sculpture__fallback')).toBeVisible();
+  }
 });
 
 test('import jump moves keyboard focus and the CSV import still works', async ({ page }) => {
@@ -36,68 +73,81 @@ test('import jump moves keyboard focus and the CSV import still works', async ({
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(1);
 });
 
-test('spatial view fails gracefully without WebGL and chart remains usable', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-      return /webgl/.test(kind) ? null : original.call(this, kind, ...args);
-    };
-  });
+test('without WebGL the hero shows the drawn sculpture and stays interactive', async ({ page }) => {
+  await page.addInitScript(NO_WEBGL);
+  await page.addInitScript(EN);
   await page.goto('/');
-  const button = page.getByRole('button', { name: 'Spatial view' });
-  await button.click();
-  await expect(page.getByText('Spatial view is unavailable here.', { exact: false })).toBeVisible();
-  await button.click();
-  await expect(page.locator('.landing-preview__trace')).toBeVisible();
+  const fallback = page.locator('.sculpture__fallback');
+  await expect(fallback).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.sculpture canvas')).toHaveCount(0);
+  await expect(fallback).not.toHaveClass(/is-hidden/);
+  await page.getByRole('group', { name: /Sample portfolio/ }).getByRole('button').nth(2).click();
+  await expect(page.locator('.sculpture__card')).toContainText('Sample data');
 });
 
 for (const [lang, heading, sample] of [
-  ['de', 'Mehrere Depots. Eine App.', 'Beispieldaten'],
-  ['en', 'Several portfolios. One app.', 'Sample data'],
-  ['zh', '多个证券账户， 一个应用。', '示例数据'],
+  ['de', ['Dein Portfolio.', 'Eine klare Perspektive.'], 'Beispieldaten'],
+  ['en', ['Your portfolio.', 'One clear perspective.'], 'Sample data'],
+  ['zh', ['你的投资组合。', '一个清晰的视角。'], '示例数据'],
 ]) {
   test(`mobile landing is localized and usable with reduced motion: ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(value => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: value })), lang);
     await page.goto('/');
-    await expect(page.locator('.s-import-hero__title')).toHaveText(heading);
-    await expect(page.locator('.landing-preview__sample')).toHaveText(sample);
-    await expect(page.locator('.s-import-hero__title')).toHaveCSS('opacity', '1');
+    for (const part of heading) await expect(page.locator('#sculpture-title')).toContainText(part);
+    await expect(page.locator('.sculpture')).toHaveClass(/sculpture--still/);
+    await expect(page.locator('.sculpture__still-legend')).toBeVisible();
+    await expect(page.locator('.anatomy__sample')).toHaveText(sample);
     const overflow = await page.locator('.s-import').evaluate(root => ({ actual: root.scrollWidth, available: root.clientWidth }));
     expect(overflow.actual).toBeLessThanOrEqual(overflow.available);
-    const slider = page.getByRole('slider');
-    await slider.focus();
-    await slider.press('Home');
-    await expect(slider).toHaveValue('0');
+    const chips = page.locator('.sculpture__chip');
+    await chips.first().focus();
+    await page.keyboard.press('End');
+    await expect(chips.last()).toBeFocused();
   });
 }
 
-test('the landing and spatial interaction make no third-party requests', async ({ page }) => {
+test('the landing, sculpture and anatomy make no third-party requests and throw no errors', async ({ page }) => {
   const external = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     if (/^https?:/.test(request.url()) && !['localhost', '127.0.0.1'].includes(new URL(request.url()).hostname)) external.push(request.url());
   });
+  await page.addInitScript(EN);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Spatial view' }).click();
-  await expect(page.locator('.landing-preview__space canvas, .landing-preview__fallback')).toBeVisible();
-  await page.getByRole('button', { name: '1 month', exact: true }).click();
-  await page.getByRole('button', { name: 'Spatial view' }).click();
-  await expect(page.locator('.landing-preview__trace')).toBeVisible();
+  await page.locator('.sculpture__chip').nth(3).click();
+  await page.locator('.anatomy').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Where your money is concentrated' }).click();
+  await page.waitForTimeout(500);
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('the start-page tour opens the matching demo screen without saving anything', async ({ page }) => {
+test('anatomy: picking a feature lights its part of the window and opens that demo screen without saving', async ({ page }) => {
   await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
-  await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', showTicker: false })));
+  await page.addInitScript(EN);
   await page.goto('/');
-  const cards = page.locator('.tour-card');
-  await expect(cards).toHaveCount(3);
-  await expect(cards.first()).toContainText('↘ −');
-  await cards.nth(1).click();
+  const anatomy = page.locator('.anatomy');
+  await anatomy.scrollIntoViewIfNeeded();
+  await expect(anatomy).toHaveAttribute('data-active', 'overview');
+  await expect(anatomy.locator('.anatomy__part--overview')).toHaveClass(/is-active/);
+  await expect(anatomy.locator('.anatomy__part--overview')).toContainText('28,193.00');
+  // Clicking a part of the window chooses it, too.
+  await anatomy.locator('.anatomy__part--allocation').click();
+  await expect(anatomy.getByRole('button', { name: 'Where your money is concentrated' })).toHaveAttribute('aria-pressed', 'true');
+  // Privacy blurs every amount in the window, as the app's privacy mode does.
+  await anatomy.getByRole('button', { name: 'Hide amounts with one key' }).click();
+  await expect(anatomy.locator('.anatomy__window')).toHaveClass(/privacy-on/);
+  const pick = anatomy.getByRole('button', { name: 'When each dividend arrives' });
+  await pick.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(anatomy).toHaveAttribute('data-active', 'privacy');
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  await anatomy.locator('.anatomy__detail:not([hidden])').getByRole('button', { name: 'View with sample data' }).click();
   await expect(page).toHaveURL(/\/demo\/dividenden$/);
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
 });
