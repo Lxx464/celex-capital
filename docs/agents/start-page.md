@@ -29,6 +29,11 @@ sample data. It never reads or writes the visitor's own holdings.
   hang from its top and only the bases slip behind the tape. Both the SVG
   and the 3D camera get the same `frame`, so they still match (tested).
   The info card is an absolute grid item over the tape area, not a row.
+- Console: R3F 9 (≤ 9.8.2) creates a `THREE.Clock` per root, which three
+  r183+ reports as deprecated. `src/lib/threeLog.js` drops exactly that one
+  message via three's `setConsoleFunction` (imported by both R3F modules);
+  delete it once R3F creates a `THREE.Timer` instead (v10). Test:
+  `landing.spec.js` › "3D scenes log no three.js deprecation warnings".
 - Hand-over SVG → 3D: `SculptureFallback` projects its boxes through the same
   camera as the WebGL scene (`project.js` = CameraRig maths: pose, look-at,
   vertical FOV, view offset; a unit test compares it with three.js, < 1 px),
