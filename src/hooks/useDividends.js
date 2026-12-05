@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
+import { fetchHistory, parallelMap, isinToSymbol, convertToEur } from '../lib/market';
 import { safe } from '../lib/utils';
 import { DEMO_DIVIDENDS } from '../data/demoData';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -38,15 +38,16 @@ export function useDividends(holdings) {
         if (!hist) return null;
         
         const qty = safe(h.qty);
-        const annualDiv = safe(hist.annualDiv);
+        // Dividends come in the listing's currency (USD, pence for GBp);
+        // the screen shows euros. Unknown currency: no figure rather than
+        // a wrong one (counts as a failed lookup).
+        const nativeDiv = safe(hist.annualDiv);
+        const annualDiv = nativeDiv > 0 ? convertToEur(nativeDiv, hist.currency || 'EUR') : 0;
+        if (annualDiv == null) return null;
         const rawYield = safe(hist.divYield);
         const divYield = rawYield > 1 ? rawYield / 100 : rawYield;
-        const lastDivs = (hist.dividends || []).sort((a,b) => (b.date||0)-(a.date||0));
-        
-        let freq = 'freq_annual';
-        if (lastDivs.length >= 12) freq = 'freq_monthly';
-        else if (lastDivs.length >= 4) freq = 'freq_quarterly';
-        else if (lastDivs.length >= 2) freq = 'freq_semi';
+        const lastDivs = hist.dividends || [];
+        const freq = hist.freq || 'freq_annual';
 
         return { 
           name: h.name, sym, qty, val: safe(h.value), isin: h.isin,
