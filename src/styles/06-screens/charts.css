@@ -4,7 +4,7 @@
   .chart-donut svg { transform: rotate(-90deg); }
   .chart-donut__seg {
     cursor: pointer;
-    transition: opacity var(--dur) var(--ease);
+    transition: opacity var(--dur) var(--ease), stroke-dasharray var(--dur-slow) var(--ease), stroke-dashoffset var(--dur-slow) var(--ease);
   }
   .chart-donut__center {
     position: absolute;

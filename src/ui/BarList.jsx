@@ -1,7 +1,12 @@
 /**
  * Sorted horizontal bars — the readable form for many categories.
  * Every bar carries a direct value label, so identity is never colour-alone.
+ * When values change (prices, a refresh, sector data arriving) a bar
+ * resizes in place and a row that changes rank glides to its new place,
+ * so the reader sees what moved instead of a list that jumps.
  */
+import { motion } from 'motion/react';
+import { SNAP } from '../lib/fm';
 import { fmtPercent } from '../lib/numfmt';
 export default function BarList({ segments, onSelect, selectedKey, formatValue, hoverKey, onHover }) {
   const max = segments.reduce((m, s) => Math.max(m, s.pct), 0) || 1;
@@ -11,7 +16,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
       {segments.map((seg, i) => {
         const dim = (selectedKey && selectedKey !== seg.key) || (hoverKey && hoverKey !== seg.key);
         return (
-          <li key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
+          <motion.li layout="position" transition={SNAP} key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
             <button
               className="chart-bars__hit"
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}
@@ -36,7 +41,7 @@ export default function BarList({ segments, onSelect, selectedKey, formatValue, 
                 {formatValue && <span className="chart-bars__abs" data-private>{formatValue(seg.val)}</span>}
               </span>
             </button>
-          </li>
+          </motion.li>
         );
       })}
     </ul>

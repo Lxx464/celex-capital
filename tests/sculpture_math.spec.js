@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 import { buildSculpture, largestPillar, pillarPosition, arrangementAt, MAX_HEIGHT } from '../src/lib/sculpture.js';
 import { createSpring, stepSpring, springAtRest, damp, smoothstep } from '../src/lib/spring.js';
 import { renderTier } from '../src/lib/renderTier.js';
+import * as THREE from 'three';
+import { makeView } from '../src/components/sculpture/project.js';
+import { phaseAt } from '../src/hooks/useScrollProgress.js';
+import { cameraPose, FOV } from '../src/components/sculpture/cameraPath.js';
 import { DEMO_HOLDINGS } from '../src/data/demoData.js';
 
 test.describe('portfolio sculpture data', () => {
@@ -131,4 +135,39 @@ test('render tier falls back to the static version without WebGL or with Save-Da
   expect(renderTier({ webgl: true, nav: { hardwareConcurrency: 2, deviceMemory: 8 }, width: 1440 })).toBe('low');
   expect(renderTier({ webgl: true, nav: { hardwareConcurrency: 8, deviceMemory: 8 }, width: 390 })).toBe('mid');
   expect(renderTier({ webgl: true, nav: { hardwareConcurrency: 8, deviceMemory: 8 }, width: 1440 })).toBe('high');
+});
+
+test('the SVG projection lands on the same pixels as the WebGL camera', () => {
+  const s = buildSculpture(DEMO_HOLDINGS);
+  for (const [layout, w, h] of [['side', 1440, 832], ['stack', 390, 740]]) {
+    for (const p of [0, 0.3, 0.55, 0.8, 1]) {
+      const pose = cameraPose(p, s, null, layout);
+      // CameraRig, step by step
+      const cam = new THREE.PerspectiveCamera(FOV[layout], w / h, 0.1, 90);
+      const sinP = Math.sin(pose.polar);
+      cam.position.set(pose.tx + pose.radius * sinP * Math.sin(pose.azimuth), pose.ty + pose.radius * Math.cos(pose.polar), pose.tz + pose.radius * sinP * Math.cos(pose.azimuth));
+      cam.lookAt(pose.tx, pose.ty, pose.tz);
+      cam.setViewOffset(w, h, Math.round(-pose.shiftX * w), Math.round(-pose.shiftY * h), w, h);
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      const view = makeView(pose, FOV[layout], w, h);
+      for (const pt of [[0, 0, 0], [2.5, 3, -1.2], [-3, 0.4, 1.1]]) {
+        const v = new THREE.Vector3(...pt).project(cam);
+        const [sx, sy] = view.project(...pt);
+        expect(Math.abs(sx - (v.x + 1) / 2 * w)).toBeLessThan(1);
+        expect(Math.abs(sy - (1 - v.y) / 2 * h)).toBeLessThan(1);
+      }
+    }
+  }
+});
+
+test('phases change only past a small dead band around each threshold', () => {
+  const T = [0.18, 0.55, 0.85];
+  expect(phaseAt(0, T, 0)).toBe(0);
+  expect(phaseAt(0.182, T, 0)).toBe(0);      // just over: stays
+  expect(phaseAt(0.19, T, 0)).toBe(1);
+  expect(phaseAt(0.178, T, 1)).toBe(1);      // just under: stays
+  expect(phaseAt(0.17, T, 1)).toBe(0);
+  expect(phaseAt(0.95, T, 0)).toBe(3);       // a jump crosses every phase
+  expect(phaseAt(0.05, T, 3)).toBe(0);
 });
