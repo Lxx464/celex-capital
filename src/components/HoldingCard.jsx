@@ -37,7 +37,8 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
       <div className="h-card__track">
         <div className="h-card__fill" style={{ width: `${weight}%` }} />
       </div>
-      <div className="h-detail">
+      {/* Collapsed: out of the tab order and the accessibility tree. */}
+      <div className="h-detail" inert={!isExpanded}>
         <div className="h-detail__inner">
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('qty')}</div><div className="h-detail__num"><span data-private>{safe(h.qty)}</span></div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyPrice)}</span></div></div>

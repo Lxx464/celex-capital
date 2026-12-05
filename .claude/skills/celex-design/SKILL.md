@@ -350,6 +350,8 @@ Rules
   line (by value) into rows by asset class (depth first, then sideways, so
   none cross), the SVG fallback plays the entrance and the same two
   arrangements, and the 3D scene only replaces it while the scroll rests.
+  On phones the camera fits the pillars into the free band under the text
+  (`cameraPath` frame), never behind copy or buttons.
   Narrow FOV (24° side, 30° stacked) to keep perspective from distorting the
   height comparison; one soft canvas shadow per pillar that moves with it.
   The SVG fallback draws through the same camera (`sculpture/project.js`,

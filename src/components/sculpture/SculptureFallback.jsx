@@ -43,7 +43,7 @@ function boxEdges(view, cx, cz, half, y0, y1) {
   return [0, 1, 2, 3].flatMap(i => [seg(i, (i + 1) % 4), seg(i + 4, ((i + 1) % 4) + 4), seg(i, i + 4)]).join('');
 }
 
-export default function SculptureFallback({ sculpture, progress, subscribe, layout, reduced, selected, hovered, onSelect, onHover, hidden, onEntered }) {
+export default function SculptureFallback({ sculpture, progress, subscribe, layout, frame, reduced, selected, hovered, onSelect, onHover, hidden, onEntered }) {
   const svg = useRef(null);
   const [size, setSize] = useState(null);
   const [, setFrame] = useState(0);
@@ -56,7 +56,7 @@ export default function SculptureFallback({ sculpture, progress, subscribe, layo
     const p0 = reduced ? 0 : progress.current;
     rankOf.current = new Map([...sculpture.pillars].sort((a, b) => b.value - a.value).map((p, i) => [p.key, i]));
     sim.current = {
-      pose: cameraPose(p0, sculpture, null, layout),
+      pose: cameraPose(p0, sculpture, null, layout, frame),
       t: reduced ? 1 : arrangementAt(p0),
       lift: new Map(sculpture.pillars.map(p => [p.key, 0])),
       start: null,
@@ -78,8 +78,15 @@ export default function SculptureFallback({ sculpture, progress, subscribe, layo
     return () => ro?.disconnect();
   }, []);
 
+  // The band arrives with the first layout pass: before the first frame is
+  // drawn, start from it instead of gliding there.
+  useLayoutEffect(() => {
+    const s = sim.current;
+    if (s.start == null) s.pose = cameraPose(reduced ? 0 : progress.current, sculpture, null, layout, frame);
+  }, [frame, layout, reduced, sculpture, progress]);
+
   const state = useRef({});
-  state.current = { selected, hovered, layout, reduced, hidden };
+  state.current = { selected, hovered, layout, frame, reduced, hidden };
 
   // One step of the simulation; returns true while something still moves.
   const step = now => {
@@ -88,7 +95,7 @@ export default function SculptureFallback({ sculpture, progress, subscribe, layo
     s.last = now;
     if (s.start == null) s.start = now;
     const p = st.reduced ? 0 : progress.current;
-    const goal = cameraPose(p, sculpture, st.selected, st.layout);
+    const goal = cameraPose(p, sculpture, st.selected, st.layout, st.frame);
     let moving = false;
     const lambda = st.reduced ? 60 : 5;
     for (const k of POSE_KEYS) {
@@ -126,7 +133,7 @@ export default function SculptureFallback({ sculpture, progress, subscribe, layo
   const kickRef = useRef(kick);
   kickRef.current = kick;
   useEffect(() => subscribe(() => kickRef.current()), [subscribe]); // scroll ticks
-  useEffect(() => { kickRef.current(); }, [selected, hovered, layout, reduced, hidden, size]);
+  useEffect(() => { kickRef.current(); }, [selected, hovered, layout, frame, reduced, hidden, size]);
   useEffect(() => () => cancelAnimationFrame(loop.current), []);
 
   const s = sim.current;
