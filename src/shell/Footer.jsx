@@ -11,8 +11,6 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/changelog';
 import { useInView } from '../hooks/useInView';
-import { gsap, useGSAP } from '../lib/gsap';
-import { REDUCED_MOTION } from '../lib/motion';
 
 const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));
 const WATERMARK = 'CELEX STRATEGY';
@@ -53,42 +51,6 @@ export default function Footer({
   const heroRef = useRef(null);
   const { inView, seen } = useInView(footerRef);
 
-  // Scroll reveal: each footer band rises into place the moment it
-  // scrolls into view (not on load — the hero teaser already peeks above
-  // the fold, so a footer-wide trigger fired too early). Bands that are
-  // on screen at mount stay as they are. IntersectionObserver instead of
-  // ScrollTrigger: the scroller is .app-shell__scroll and its height
-  // changes with every screen, which IO handles without refreshes.
-  useGSAP(() => {
-    if (REDUCED_MOTION || typeof IntersectionObserver === 'undefined') return;
-    const root = footerRef.current;
-    const bands = [
-      ['.cx-footer__hero', '.cx-footer__hero-content > *, .cx-footer__hero-actions > *', { y: 10 }],
-      ['.cx-footer__trust-strip', '.cx-footer__trust-badge', { y: 8 }],
-      ['.cx-footer__grid', '.cx-footer__col', { y: 14 }],
-      ['.cx-footer__watermark-wrap', '.cx-footer__wm-char', { yPercent: 60 }, { stagger: 0.03, duration: 0.5 }],
-      ['.cx-footer__bottom', '.cx-footer__bottom > *', { y: 8 }],
-    ];
-    const observers = [];
-    bands.forEach(([band, items, offset, timing = {}]) => {
-      const el = root.querySelector(band);
-      const targets = root.querySelectorAll(items);
-      if (!el || !targets.length || el.getBoundingClientRect().top < window.innerHeight) return;
-      gsap.set(targets, { opacity: 0, ...offset });
-      const io = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        gsap.to(targets, {
-          opacity: 1, y: 0, yPercent: 0,
-          duration: timing.duration ?? 0.4, stagger: timing.stagger ?? 0.06,
-          ease: 'power2.out', clearProps: 'all',
-        });
-      }, { threshold: 0.25 });
-      io.observe(el);
-      observers.push(io);
-    });
-    return () => observers.forEach(io => io.disconnect());
-  }, { scope: footerRef });
 
   useEffect(() => {
     const updateTeaserHeight = () => {
@@ -207,7 +169,7 @@ export default function Footer({
             onClick={() => refresh?.()}
             title={t('refresh')}
           >
-            <span className={`cx-footer__dot-pulse ${status === 'error' ? 'cx-footer__dot-pulse--error' : ''}`} />
+            <span className="cx-footer__dot-pulse" data-status={status} />
             <span>{t('footer_badge_quotes')}</span>
           </button>
           <button

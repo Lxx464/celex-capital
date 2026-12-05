@@ -23,7 +23,7 @@ src/
   overlays/      drawers & dialogs: Settings, Guide, Feedback, Legal, Changelog, CommandPalette, Shortcuts
   components/    domain components: HoldingCard, PerformanceChart, Ticker, FAQSection, ErrorBoundary;
                  sculpture/ = start-page 3D portfolio sculpture (lazy) + SVG fallback, landing/ = ProductAnatomy
-  ui/            DS primitives (Overlay, Donut, BarList, EmptyState, TweenNum, WireGlobe); ui/shadcn/ = copied-in library components
+  ui/            DS primitives (Overlay, Donut, BarList, EmptyState, TweenNum, MarketTerrain); ui/shadcn/ = copied-in library components
   hooks/         React hooks: useRoute, useHotkeys, useLivePrices, useNews, useDividends, useInsights, useScrollProgress
   context/       React contexts (Lang, Currency, Privacy, Portfolio, Breakpoint)
   data/          static data: translations, changelog, brokerGuides, demoData

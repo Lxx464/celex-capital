@@ -246,11 +246,24 @@ fallback. State changes inside a view use **Framer Motion** (`motion/react`,
 presets in `src/lib/fm.js`: `SNAP` = spring, bounce 0, 240ms; `FADE`;
 `TOAST`): the selected fill of segmented controls, chip rows, chart pills
 and both navs is a `ui/SlideMark` that slides between items via a shared
-`layoutId`; position rows/cards glide to their new place on sort/filter
-(`layout="position"`); toasts and notices enter/exit through
+`layoutId`; position rows/cards and `BarList` rows glide to their new place
+when their rank changes (`layout="position"`); bars resize and donut arcs
+grow or shrink in place when values change, so the reader sees what moved;
+toasts and notices enter/exit through
 `AnimatePresence`; the FAQ accordion animates height. `MotionConfig
-reducedMotion="user"` (main.jsx) honours reduced motion. Scroll-driven reveals (section seams, landing pillars, footer)
-are fine because they never block content. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
+reducedMotion="user"` (main.jsx) honours reduced motion.
+
+**Test for every animation: what does it show?** A change of data or state,
+a relation (rank → group, part → whole), the direction of time (left to
+right) or progress through the page. Motion that only decorates is cut:
+no scroll-in rises of cards, no staggered footer reveals, no line art that
+drifts forever. Scroll-driven motion is allowed where it tells position
+(section seams fill as you pass them; the start-page sculpture).
+When one representation replaces another (skeleton → content, SVG → WebGL),
+both share geometry so the swap is a crossfade, never a jump; a swap waits
+until the scroll rests. Status dots say what they mean: mint pulsing only
+while prices are live, sky while loading, coral on error, `--flat` when
+stale or offline. Loading is a skeleton in the shape of the content (`ui/Skeleton`,
 opacity pulse) or the 2px `.cx-progress` line — never a bare spinner or a
 sentence. Crashes use the empty-state pattern (`components/ErrorBoundary`). No lift, no scale, no spring. `prefers-reduced-motion` reduces
 everything to opacity. Exception: the live dot pulse (2s, opacity only).
@@ -307,8 +320,8 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
 | **Framer Motion** (`motion` package, `motion/react`) | UI state changes: sliding selection marks (`ui/SlideMark`), list reorder, toast enter/exit, accordion height | Presets in `src/lib/fm.js` (no overshoot, ≤ 240ms); `MotionConfig reducedMotion="user"` |
-| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum`, the footer reveal and the globe's pointer lean | Defaults 160ms / power2.out; reduced motion → instant |
-| **Three.js** (`three`, `@react-three/fiber`) | Marketing and empty states only, never inside the working screens. Line art: `ui/WireGlobe`, `ui/MarketTerrain` (lazy, paused off-screen) behind the footer wordmark. One data sculpture: `components/sculpture` on the start page (see rules) | Line art: `--ink-1` / `--line-hard` wireframes, no fills. Sculpture: `--sculpt-*` tokens read at runtime, `RoomEnvironment` built locally, no HDRIs or maps from CDNs |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` (number tweens) | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Marketing and empty states only, never inside the working screens. Line art: `ui/MarketTerrain` (lazy) behind the footer wordmark: it draws once, left to right, when the footer first shows, then rests (`frameloop="demand"`). One data sculpture: `components/sculpture` on the start page (see rules) | Line art: `--ink-1` / `--line-hard` wireframes, no fills. Sculpture: `--sculpt-*` tokens read at runtime, `RoomEnvironment` built locally, no HDRIs or maps from CDNs |
 
 Rules
 - Magic UI and Aceternity lean on glows, gradients, blur and spotlight
@@ -339,6 +352,8 @@ Rules
   arrangements, and the 3D scene only replaces it while the scroll rests.
   Narrow FOV (24° side, 30° stacked) to keep perspective from distorting the
   height comparison; one soft canvas shadow per pillar that moves with it.
+  The SVG fallback draws through the same camera (`sculpture/project.js`,
+  tested against three.js to < 1 px), so the hand-over only adds light.
 - Product showcases use the app's real primitives (`kpibar`, `cx-table`,
   `DeltaTag`) filled from the demo data, never screenshots or mock numbers
   (`components/landing/ProductAnatomy`).
