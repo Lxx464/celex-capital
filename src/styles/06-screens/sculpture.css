@@ -71,12 +71,13 @@
     text-transform: uppercase;
   }
   .sculpture__masthead-dim { color: var(--ink-3); }
-  @media (max-width: 359px) { .sculpture__masthead-dim { display: none; } }
+  /* phones: the app bar already names the place; one line, not two */
+  @media (max-width: 479px) { .sculpture__masthead-dim { display: none; } }
   .sculpture__masthead button { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); min-height: 32px; }
   .sculpture__masthead button:hover { color: var(--ink-1); }
 
   /* ── Copy and captions share one cell ─────────────────── */
-  .sculpture__copy, .sculpture__captions, .sculpture__still-legend {
+  .sculpture__copy, .sculpture__captions {
     grid-area: copy;
     align-self: center;
     position: relative;
@@ -84,7 +85,7 @@
     min-width: 0;
     pointer-events: none;
   }
-  .sculpture__copy > *, .sculpture__caption > *, .sculpture__still-legend > * { pointer-events: auto; }
+  .sculpture__copy > *, .sculpture__caption > * { pointer-events: auto; }
   .sculpture__copy { transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s; }
   .sculpture:not([data-phase="0"]) .sculpture__copy {
     opacity: 0;
@@ -125,8 +126,9 @@
     color: var(--ink-3);
   }
   .sculpture__caption h2 { margin: var(--s-3) 0 var(--s-4); font: 400 clamp(32px, 3.4vw, 52px)/1.05 var(--font-display); letter-spacing: -0.025em; max-width: 14ch; }
-  .sculpture__caption p:not(.sculpture__step), .sculpture__still-legend p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.7; max-width: 44ch; }
-  .sculpture__still-legend { align-self: end; margin-bottom: var(--s-4); }
+  .sculpture__caption p:not(.sculpture__step) { color: var(--ink-2); font-size: var(--text-body); line-height: 1.7; max-width: 44ch; }
+  .sculpture__still-legend .sculpture__legend { margin-top: var(--s-4); }
+  .sculpture--stack .sculpture__still-legend .sculpture__legend-rows { display: none; }
 
   .sculpture__legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-5); font-size: var(--text-sm); color: var(--ink-2); list-style: none; padding: 0; }
   .sculpture__legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
@@ -198,16 +200,19 @@
   /* ── Stacked layout: phones and portrait tablets ──────── */
   .sculpture--stack .sculpture__stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "mast" "copy" "." "card" "tape";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "mast" "copy" "." "tape";
     min-height: 560px;
   }
-  .sculpture--stack .sculpture__copy, .sculpture--stack .sculpture__captions, .sculpture--stack .sculpture__still-legend { align-self: start; padding-top: var(--s-5); }
+  .sculpture--stack .sculpture__copy, .sculpture--stack .sculpture__captions { align-self: start; padding-top: var(--s-4); }
   .sculpture--stack .sculpture__title { font-size: clamp(34px, 9vw, 52px); margin: var(--s-4) 0 var(--s-3); max-width: 14ch; }
   .sculpture--stack .sculpture__sub { font-size: var(--text-body); }
   .sculpture--stack .sculpture__actions { margin-top: var(--s-4); }
   .sculpture--stack .sculpture__caption h2 { font-size: clamp(28px, 7.4vw, 40px); }
-  .sculpture--stack .sculpture__card { justify-self: stretch; width: auto; margin-bottom: var(--s-2); padding: var(--s-3); }
+  .sculpture--stack .sculpture__masthead { padding: var(--s-3) 0; }
+  /* The card floats just above the tape instead of holding an empty row:
+     an absolute grid item takes its grid area as containing block. */
+  .sculpture--stack .sculpture__card { position: absolute; grid-area: tape; inset-inline: 0; bottom: 100%; width: auto; margin-bottom: var(--s-2); padding: var(--s-3); }
   .sculpture--stack .sculpture__card dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
   .sculpture--stack .sculpture__tape {
     display: flex;
@@ -240,6 +245,11 @@
     .sculpture--stack[data-phase="2"] .sculpture__tape-wrap:not(:focus-within) { display: none; }
     /* the faded-out intro must not keep its height in the shared cell */
     .sculpture--stack:not([data-phase="0"]) .sculpture__copy { position: absolute; inset-inline: 0; }
+  }
+  /* Phones up to ~700px tall: without the sub the pillars get a readable
+     band under the buttons; the last caption repeats the storage note. */
+  @media (max-height: 700px) and (max-width: 899px) {
+    .sculpture--stack .sculpture__sub { display: none; }
   }
   @media (max-height: 700px) and (min-width: 900px) {
     .sculpture__title { font-size: clamp(38px, 4vw, 56px); margin: var(--s-4) 0 var(--s-3); }
