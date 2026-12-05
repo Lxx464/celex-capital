@@ -5,11 +5,11 @@
 @layer screens {
   .sculpture {
     --gutter: clamp(16px, 3vw, 48px);
-    --track: 2.6;
+    --track: 2.0;
     position: relative;
     margin-inline: calc(var(--gutter) * -1);
   }
-  .sculpture--stack { --track: 2.2; }
+  .sculpture--stack { --track: 1.8; }
   .sculpture--still { --track: 1; }
   .sculpture__track { position: relative; height: calc(var(--stage-h, 100svh) * var(--track)); }
 
@@ -52,6 +52,18 @@
   .sf-loss { fill: none; stroke: var(--down); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .sf-focus { fill: none; stroke: var(--accent); stroke-width: 1.5; }
   .sf-pillar { cursor: pointer; }
+  /* Rank line -> class rows: depth first, then sideways (same order as 3D). */
+  .sf-x { transition: transform 520ms var(--ease) 380ms; }
+  .sf-z { transition: transform 420ms var(--ease); }
+  .sculpture__fallback[data-arranged="0"] .sf-x { transition-delay: 0ms; }
+  .sculpture__fallback[data-arranged="0"] .sf-z { transition-delay: 460ms; }
+  /* Entrance: pillars rise one after another, largest first. */
+  .sf-rise { transform-box: fill-box; transform-origin: 50% 100%; animation: sf-rise 900ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+  @keyframes sf-rise { from { transform: scaleY(0.02); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sf-x, .sf-z { transition: none; }
+    .sf-rise { animation: none; }
+  }
 
   /* ── Masthead ─────────────────────────────────────────── */
   .sculpture__masthead {
@@ -201,7 +213,7 @@
     min-height: 560px;
   }
   .sculpture--stack .sculpture__copy, .sculpture--stack .sculpture__captions, .sculpture--stack .sculpture__still-legend { align-self: start; padding-top: var(--s-5); }
-  .sculpture--stack .sculpture__fallback { inset: auto 0 18% 0; width: 100%; height: 44%; }
+  .sculpture--stack .sculpture__fallback { inset: auto 0 18% 0; width: 100%; height: 38%; }
   .sculpture--stack .sculpture__title { font-size: clamp(34px, 9vw, 52px); margin: var(--s-4) 0 var(--s-3); max-width: 14ch; }
   .sculpture--stack .sculpture__sub { font-size: var(--text-body); }
   .sculpture--stack .sculpture__actions { margin-top: var(--s-4); }

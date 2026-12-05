@@ -3,9 +3,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createSpring, stepSpring, springAtRest, damp, smoothstep } from '../../lib/spring';
+import { createSpring, stepSpring, springAtRest, damp } from '../../lib/spring';
 import { TIER_SETTINGS } from '../../lib/renderTier';
-import { cameraPose } from './cameraPath';
+import { cameraPose, FOV } from './cameraPath';
+import { pillarPosition, arrangementAt } from '../../lib/sculpture';
 
 /* The 3D half of the start-page sculpture. Loaded lazily; the hero around it
    owns all text, the accessible position list and the fallback. Everything
@@ -20,40 +21,39 @@ function token(name, fallback) {
   return value || fallback;
 }
 
-/** Soft contact shadows, drawn once on a canvas: a dense core under each
- *  pillar and a long faint falloff away from the key light. */
-function useContactShadows(sculpture, size, plinth) {
+/** Soft contact shadow of one pillar, drawn once on a small canvas: a dense
+ *  core under the pillar and a long faint falloff away from the front-left
+ *  key light. It travels with the pillar when the arrangement changes. */
+function usePillarShadow(pillar, footprint, size) {
+  const h = Math.max(pillar.height, pillar.costHeight);
+  const f = footprint;
+  const area = useMemo(() => {
+    const x0 = -f * 0.7, x1 = f * 0.7 + h * 0.2, z0 = -(f * 0.7 + h * 0.24), z1 = f * 0.7;
+    return { x0, x1, z0, z1, w: x1 - x0, d: z1 - z0 };
+  }, [f, h]);
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = size;
-    canvas.height = Math.round(size * plinth.d / plinth.w);
+    canvas.height = Math.round(size * area.d / area.w);
     const ctx = canvas.getContext('2d');
     // Multiply blending: white leaves the stone untouched, grey darkens it.
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const sx = canvas.width / plinth.w, sz = canvas.height / plinth.d;
-    const toX = x => (x + plinth.w / 2) * sx, toZ = z => (z + plinth.d / 2) * sz;
-    const f = sculpture.footprint;
-    for (const p of sculpture.pillars) {
-      const h = Math.max(p.height, p.costHeight);
-      ctx.save();
-      ctx.filter = `blur(${Math.round(sx * 0.22)}px)`;
-      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, 0.25 + h * 0.08)})`;
-      // falloff stretched to the back-right, away from the front-left key light
-      ctx.fillRect(toX(p.x - f * 0.45), toZ(p.z - f * 0.45 - h * 0.22), f * 0.9 * sx + h * 0.18 * sx, f * 0.9 * sz + h * 0.22 * sz);
-      ctx.restore();
-      ctx.save();
-      ctx.filter = `blur(${Math.round(sx * 0.05)}px)`;
-      ctx.fillStyle = 'rgba(0,0,0,0.7)';
-      ctx.fillRect(toX(p.x - f * 0.52), toZ(p.z - f * 0.52), f * 1.04 * sx, f * 1.04 * sz);
-      ctx.restore();
-    }
+    const sx = canvas.width / area.w, sz = canvas.height / area.d;
+    const toX = x => (x - area.x0) * sx, toZ = z => (z - area.z0) * sz;
+    ctx.filter = `blur(${Math.round(sx * 0.2)}px)`;
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, 0.25 + h * 0.08)})`;
+    ctx.fillRect(toX(-f * 0.45), toZ(-f * 0.45 - h * 0.2), (f * 0.9 + h * 0.16) * sx, (f * 0.9 + h * 0.2) * sz);
+    ctx.filter = `blur(${Math.max(1, Math.round(sx * 0.05))}px)`;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(toX(-f * 0.52), toZ(-f * 0.52), f * 1.04 * sx, f * 1.04 * sz);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
-  }, [sculpture, size, plinth.w, plinth.d]);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
+  }, [area, f, h, size]);
+  const plane = useMemo(() => new THREE.PlaneGeometry(area.w, area.d), [area]);
+  useEffect(() => () => { texture.dispose(); plane.dispose(); }, [texture, plane]);
+  return { texture, plane, cx: (area.x0 + area.x1) / 2, cz: (area.z0 + area.z1) / 2 };
 }
 
 function Environment() {
@@ -71,32 +71,43 @@ function Environment() {
   return null;
 }
 
-function Plinth({ plinth, shadows, colors, rich }) {
+function Plinth({ plinth, colors, rich }) {
   const geometry = useMemo(() => new RoundedBoxGeometry(plinth.w, PLINTH_H, plinth.d, 6, 0.06), [plinth.w, plinth.d]);
-  const plane = useMemo(() => new THREE.PlaneGeometry(plinth.w - 0.12, plinth.d - 0.12), [plinth.w, plinth.d]);
-  useEffect(() => () => { geometry.dispose(); plane.dispose(); }, [geometry, plane]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <group>
-      <mesh geometry={geometry} position={[0, -PLINTH_H / 2, 0]}>
-        {rich
-          ? <meshPhysicalMaterial color={colors.stone} roughness={0.42} metalness={0} clearcoat={0.55} clearcoatRoughness={0.2} envMapIntensity={0.16} />
-          : <meshStandardMaterial color={colors.stone} roughness={0.42} metalness={0} envMapIntensity={0.16} />}
-      </mesh>
-      <mesh geometry={plane} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} renderOrder={1}>
-        <meshBasicMaterial map={shadows} transparent depthWrite={false} blending={THREE.MultiplyBlending} premultipliedAlpha />
-      </mesh>
-    </group>
+    <mesh geometry={geometry} position={[0, -PLINTH_H / 2, 0]}>
+      {rich
+        ? <meshPhysicalMaterial color={colors.stone} roughness={0.42} metalness={0} clearcoat={0.55} clearcoatRoughness={0.2} envMapIntensity={0.16} />
+        : <meshStandardMaterial color={colors.stone} roughness={0.42} metalness={0} envMapIntensity={0.16} />}
+    </mesh>
   );
 }
 
-/** One position: cost core, gain block or loss outline, plus springs for
- *  the entrance and the lift on hover and selection. */
-function Pillar({ pillar, footprint, materials, state, reduced, order }) {
+/** The arrangement (0 = rank line, 1 = class rows) follows the scroll with
+ *  frame-rate independent damping; every pillar reads the same value. */
+function Arrange({ progress, arrange, reduced }) {
+  const { invalidate } = useThree();
+  useFrame((_, rawDt) => {
+    const goal = reduced ? 1 : arrangementAt(progress.current);
+    const a = arrange.current;
+    a.t = damp(a.t, goal, 6, Math.min(rawDt, 0.1));
+    if (Math.abs(a.t - goal) < 1e-4) a.t = goal; else invalidate();
+  });
+  return null;
+}
+
+/** One position: cost core, gain block or loss outline, its contact shadow,
+ *  and a spring for the lift on hover and selection. It stands where the
+ *  current arrangement puts it. The pillars arrive fully grown: the drawn
+ *  version underneath already played the entrance. */
+function Pillar({ pillar, footprint, materials, state, reduced, arrange, shadowSize }) {
+  const place = useRef(null);
   const group = useRef(null);
   const outline = useRef(null);
   const { invalidate } = useThree();
   const core = Math.min(pillar.height, pillar.costHeight);
   const top = Math.max(pillar.height, pillar.costHeight);
+  const shadow = usePillarShadow(pillar, footprint, shadowSize);
   const geos = useMemo(() => {
     const w = footprint;
     const make = h => new RoundedBoxGeometry(w, Math.max(h, 0.02), w, 4, Math.min(BEVEL, h / 2));
@@ -108,24 +119,20 @@ function Pillar({ pillar, footprint, materials, state, reduced, order }) {
   }, [pillar, footprint, core]);
   useEffect(() => () => Object.values(geos).forEach(g => g.dispose()), [geos]);
 
-  const springs = useRef(null);
-  if (!springs.current) {
-    springs.current = { rise: createSpring(reduced ? 1 : 0), lift: createSpring(0) };
-    springs.current.rise.target = 1;
-    springs.current.delay = reduced ? 0 : 0.15 + order * 0.045;
-  }
+  const lift = useRef(null);
+  if (!lift.current) lift.current = createSpring(0);
   useFrame((_, dt) => {
-    const s = springs.current;
-    if (!group.current) return;
-    if (s.delay > 0) { s.delay -= dt; invalidate(); return; }
+    if (!group.current || !place.current) return;
+    const at = pillarPosition(pillar, arrange.current.t);
+    place.current.position.set(at.x, 0, at.z);
     const selected = state.selected === pillar.key;
     const hovered = state.hovered === pillar.key;
-    s.lift.target = selected ? 0.24 : hovered ? 0.09 : 0;
-    if (reduced) { s.lift.value = s.lift.target; s.rise.value = 1; } else { stepSpring(s.rise, dt); stepSpring(s.lift, dt); }
-    group.current.position.y = s.lift.value;
-    group.current.scale.y = Math.max(0.001, s.rise.value);
+    const s = lift.current;
+    s.target = selected ? 0.24 : hovered ? 0.09 : 0;
+    if (reduced) s.value = s.target; else stepSpring(s, dt);
+    group.current.position.y = s.value;
     if (outline.current) outline.current.visible = selected || hovered;
-    if (!springAtRest(s.rise) || !springAtRest(s.lift)) invalidate();
+    if (!springAtRest(s)) invalidate();
   });
 
   const handlers = {
@@ -134,7 +141,10 @@ function Pillar({ pillar, footprint, materials, state, reduced, order }) {
     onClick: e => { e.stopPropagation(); state.onSelect(pillar.key); },
   };
   return (
-    <group position={[pillar.x, 0, pillar.z]}>
+    <group ref={place}>
+      <mesh geometry={shadow.plane} rotation={[-Math.PI / 2, 0, 0]} position={[shadow.cx, 0.002, shadow.cz]} renderOrder={1}>
+        <meshBasicMaterial map={shadow.texture} transparent depthWrite={false} blending={THREE.MultiplyBlending} premultipliedAlpha />
+      </mesh>
       <group ref={group}>
         <mesh geometry={geos.core} position={[0, core / 2, 0]} material={materials.core} {...handlers} />
         {geos.gain && <mesh geometry={geos.gain} position={[0, pillar.costHeight + (pillar.height - pillar.costHeight) / 2, 0]} material={materials.gain} {...handlers} />}
@@ -183,7 +193,7 @@ function CameraRig({ sculpture, progress, state, layout, reduced }) {
   useLayoutEffect(() => {
     const pose = cameraPose(reduced ? 0 : progress.current, sculpture, state.selected, layout);
     current.current = pose;
-    camera.fov = layout === 'stack' ? 40 : 32;
+    camera.fov = FOV[layout] || FOV.side;
   }, [camera, sculpture, layout, reduced]);
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -240,8 +250,9 @@ function Scene({ sculpture, progress, state, tier, reduced, layout, subscribe, o
     dust: token('--ink-2', '#A9A49C'),
     void: token('--bg-void', '#0A0A09'),
   }), []);
-  const plinth = useMemo(() => ({ w: sculpture.width + 1.5, d: sculpture.depth + 0.9 }), [sculpture]);
-  const shadows = useContactShadows(sculpture, settings.shadowSize, plinth);
+  const plinth = sculpture.plinth;
+  const arrange = useRef(null);
+  if (!arrange.current) arrange.current = { t: reduced ? 1 : arrangementAt(progress.current) };
   // Clear coat only on strong devices: the physical shader costs several
   // times the standard one to compile and to draw.
   const rich = tier === 'high';
@@ -260,15 +271,16 @@ function Scene({ sculpture, progress, state, tier, reduced, layout, subscribe, o
   return (
     <>
       <color attach="background" args={[colors.void]} />
-      <fog attach="fog" args={[colors.void, 12, 26]} />
+      <fog attach="fog" args={[colors.void, 22, 48]} />
       <Environment />
       <hemisphereLight args={['#f4efe6', '#0a0a09', 0.35]} />
       <directionalLight position={[-4, 7, 5]} intensity={2.1} color="#fff4e4" />
       <directionalLight position={[5, 3.5, -4]} intensity={0.9} color="#d6dde8" />
+      <Arrange progress={progress} arrange={arrange} reduced={reduced} />
       <group position={[0, 0, 0]}>
-        <Plinth plinth={plinth} shadows={shadows} colors={colors} rich={rich} />
-        {sculpture.pillars.map((p, i) => (
-          <Pillar key={p.key} pillar={p} footprint={sculpture.footprint} materials={materials} state={state} reduced={reduced} order={i} />
+        <Plinth plinth={plinth} colors={colors} rich={rich} />
+        {sculpture.pillars.map(p => (
+          <Pillar key={p.key} pillar={p} footprint={sculpture.footprint} materials={materials} state={state} reduced={reduced} arrange={arrange} shadowSize={Math.round(settings.shadowSize / 8)} />
         ))}
       </group>
       <Dust count={reduced ? Math.min(settings.dust, 400) : settings.dust} bounds={plinth} color={colors.dust} reduced={reduced} />
@@ -291,7 +303,7 @@ export default function PortfolioSculpture({ sculpture, progress, subscribe, sta
       className="sculpture__canvas"
       dpr={settings.dpr}
       frameloop={loop}
-      camera={{ fov: 32, near: 0.1, far: 60, position: [6, 4, 8] }}
+      camera={{ fov: FOV.side, near: 0.1, far: 90, position: [6, 4, 8] }}
       gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       onPointerMissed={() => state.onSelect(null)}
       onCreated={({ gl }) => {

@@ -59,6 +59,26 @@ function useWarm(delay = 2500) {
   return warm;
 }
 
+/** True once the scroll position has not changed for `quiet` ms. Used to
+ *  swap the drawing for the 3D scene only while nothing moves, so the
+ *  switch never happens mid-gesture. */
+function useScrollRest(subscribe, progress, quiet = 220) {
+  const [rest, setRest] = useState(true);
+  useEffect(() => {
+    let last = progress.current;
+    let timer = 0;
+    const off = subscribe(() => {
+      if (progress.current === last) return;
+      last = progress.current;
+      setRest(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setRest(true), quiet);
+    });
+    return () => { off(); clearTimeout(timer); };
+  }, [subscribe, progress, quiet]);
+  return rest;
+}
+
 function shortName(name) {
   return name.replace(/\b(Corporation|Inc\.|SE|ETF)\b/g, '').replace(/\s{2,}/g, ' ').trim();
 }
@@ -84,6 +104,8 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
   const webglOk = useMemo(() => warm && webglAvailable(), [warm]);
   const [lost, setLost] = useState(false);
   const [ready, setReady] = useState(false);
+  const rest = useScrollRest(subscribe, progress);
+  const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState(null);
   const [hovered, setHovered] = useState(null);
 
@@ -104,6 +126,9 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
   }, [selected, hovered, sceneState, notify]);
 
   const use3d = tier !== 'none' && !lost && (!warm || webglOk);
+  // Latch: once shown, the scene stays (it follows the scroll by itself).
+  useEffect(() => { if (ready && rest && !revealed) setRevealed(true); }, [ready, rest, revealed]);
+  const show3d = use3d && ready && revealed;
   const load3d = use3d && seen && warm;
   const active = inView && pageVisible;
 
@@ -140,16 +165,17 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
           <figure className="sculpture__visual" aria-label={summary}>
             <SculptureFallback
               sculpture={sculpture}
+              arranged={reduced || phase >= 1}
               selected={selected}
               hovered={hovered}
               onSelect={select}
               onHover={setHovered}
-              hidden={use3d && ready}
+              hidden={show3d}
             />
             {load3d && (
               <SceneBoundary onFail={() => setLost(true)}>
                 <Suspense fallback={null}>
-                  <div className={`sculpture__webgl${ready ? ' is-ready' : ''}`}>
+                  <div className={`sculpture__webgl${show3d ? ' is-ready' : ''}`}>
                     <PortfolioSculpture
                       sculpture={sculpture}
                       progress={progress}
@@ -160,7 +186,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
                       layout={layout}
                       active={active}
                       onReady={() => setReady(true)}
-                      onContextLost={() => { setLost(true); setReady(false); }}
+                      onContextLost={() => { setLost(true); setReady(false); setRevealed(false); }}
                     />
                   </div>
                 </Suspense>
