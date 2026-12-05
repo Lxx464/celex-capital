@@ -1,9 +1,30 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '115';
+export const APP_VERSION = '116';
 
 export const CHANGELOG = [
+  {
+    version: 'v116',
+    date: '2026-12-05',
+    changes: {
+      de: [
+        'Tagesänderung korrigiert: Sie wird jetzt am Vortageswert gemessen. Bisher war sie leicht zu hoch, an einem Tag mit +10 % um ein Zehntel',
+        'Dividenden in Euro: Ausschüttungen von US- und britischen Werten wurden in Dollar bzw. Pence als Euro angezeigt (bei Pence um das Hundertfache zu hoch); jetzt umgerechnet. Werte in anderen Währungen erscheinen nicht mehr mit falscher Zahl',
+        'Jahresdividende und Zahlungsrhythmus folgen dem Abstand der Zahlungen; fünf Quartalszahlungen in einem Jahr ergaben vorher 25 % zu viel',
+      ],
+      en: [
+        "Day change corrected: it is now measured against yesterday's value. Before it was slightly too high, by a tenth on a +10 % day",
+        'Dividends in euros: payouts of US and UK holdings were shown in dollars or pence as euros (a hundredfold too high for pence); they are now converted. Holdings in other currencies no longer show a wrong figure',
+        'Annual dividend and payment rhythm follow the gap between payments; five quarterly payments within one year used to add 25 % too much',
+      ],
+      zh: [
+        '修正当日变动：现以前一日价值为基准计算。此前略为偏高，单日上涨 10 % 时高出十分之一',
+        '股息以欧元显示：美国和英国持仓的派息此前以美元或便士直接显示为欧元（便士时高出百倍）；现已换算。其他货币的持仓不再显示错误数值',
+        '年度股息和派息频率依据付款间隔确定；此前一年内五次季度派息会多算 25 %',
+      ],
+    },
+  },
   {
     version: 'v115',
     date: '2026-12-05',

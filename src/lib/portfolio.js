@@ -47,10 +47,14 @@ export function portfolioMetrics(holdings) {
   const totalValue = holdings.reduce((s, h) => s + safe(h.value), 0);
   const totalCost = holdings.reduce((s, h) => s + safe(h.buyCost), 0);
   const totalGainEur = holdings.reduce((s, h) => s + safe(h.gainEur), 0);
-  const dayChangeEur = holdings.reduce(
-    (s, h) => s + (h.isLive && h.livePct ? (safe(h.value) * safe(h.livePct)) / 100 : 0),
-    0
-  );
+  // livePct is measured against yesterday's close, so today's value is
+  // prev · (1 + p/100) and the change is value · p / (100 + p), not
+  // value · p / 100 (that overstates a +10 % day by a tenth).
+  const dayChangeEur = holdings.reduce((s, h) => {
+    const p = safe(h.livePct);
+    return s + (h.isLive && p && p > -100 ? (safe(h.value) * p) / (100 + p) : 0);
+  }, 0);
+  const previousValue = totalValue - dayChangeEur;
 
   return {
     totalValue,
@@ -58,7 +62,7 @@ export function portfolioMetrics(holdings) {
     totalGainEur,
     totalGainPct: totalCost > 0 ? (totalGainEur / totalCost) * 100 : 0,
     dayChangeEur,
-    dayChangePct: totalValue > 0 ? (dayChangeEur / totalValue) * 100 : 0,
+    dayChangePct: previousValue > 0 ? (dayChangeEur / previousValue) * 100 : 0,
     count: holdings.length,
   };
 }

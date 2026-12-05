@@ -1,3 +1,4 @@
+import { dividendProfile } from './dividends';
 export let latestEurUsd = 1.08;
 /** False until a real EUR/USD quote arrived: 1.08 is only a fallback. */
 export let eurUsdIsLive = false;
@@ -278,10 +279,10 @@ export async function fetchHistory(symbol, range = '3mo') {
     if (!res) return null;
     const divEvents = Object.values(res.events?.dividends || {});
     const price = res.meta?.regularMarketPrice || 0;
-    // Yahoo no longer returns trailingAnnualDividendRate in v8/chart meta — sum events directly
-    const annualDiv = divEvents.length > 0
-      ? divEvents.reduce((s, d) => s + (d.amount || 0), 0)
-      : (res.meta?.trailingAnnualDividendRate || 0);
+    // Yahoo no longer returns trailingAnnualDividendRate in v8/chart meta:
+    // one year of payments, by rhythm (lib/dividends), not by window count.
+    const profile = dividendProfile(divEvents);
+    const annualDiv = profile.annual > 0 ? profile.annual : (res.meta?.trailingAnnualDividendRate || 0);
     const divYield = annualDiv > 0 && price > 0
       ? annualDiv / price
       : (res.meta?.trailingAnnualDividendYield || 0);
@@ -289,7 +290,8 @@ export async function fetchHistory(symbol, range = '3mo') {
       timestamps: res.timestamp || [],
       closes: res.indicators?.quote?.[0]?.close || [],
       currency: res.meta?.currency || 'EUR',
-      dividends: divEvents,
+      dividends: profile.payments,
+      freq: profile.freq,
       annualDiv,
       divYield,
       price,
