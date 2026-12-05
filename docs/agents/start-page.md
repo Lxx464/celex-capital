@@ -1,0 +1,50 @@
+# Start page (v112)
+
+Route `/` without a portfolio renders `screens/ImportScreen.jsx`:
+`SculptureHero` → broker list → `ProductAnatomy` → import dock → principles → FAQ.
+Everything on it is drawn from `DEMO_HOLDINGS` / `DEMO_DIVIDENDS` and labelled as
+sample data. It never reads or writes the visitor's own holdings.
+
+## Sculpture (`components/sculpture/`)
+- Maths in `lib/sculpture.js` (unit tested in `tests/sculpture_math.spec.js`):
+  one height scale for value and cost (`MAX_HEIGHT / max(value, cost)`), the
+  cost core plus a light gain segment, a `--down` outline from value up to
+  cost for a loss. Rows by asset class (ETF back, stock, crypto front).
+- Scroll: the hero is a sticky stage inside a track of `--track` stage heights
+  (2.6 side, 2.2 stack, 1 under reduced motion). `useScrollProgress` reads the
+  app scroller (`.app-shell__scroll`), rAF-throttled, and exposes progress via
+  a ref plus a coarse `phase` (thresholds 0.2 / 0.6 / 0.92). No scroll
+  hijacking: the page scrolls natively; the camera follows with damping.
+- Camera keys in `cameraPath.js` (overview → perspective → detail → hand-over);
+  a selected position overrides the target.
+- Loading: the 3D chunk (`PortfolioSculpture`, three + R3F) loads at the first
+  real interaction (pointer move with movement, pointer down, touch, wheel,
+  key) or, on the high tier only, 2.5 s after `load`. The WebGL probe runs only
+  then (creating a context during the first render cost ~500 ms of main thread
+  on a throttled phone). Until then and as fallback: `SculptureFallback` (SVG).
+- Rendering: `frameloop="demand"` — springs, camera damping and scroll call
+  `invalidate()`; nothing is drawn at rest. `never` while off-screen or in a
+  hidden tab. Tier from `lib/renderTier.js` (DPR cap, dust count; physical
+  clear coat only on `high`).
+- Accessibility: the tape (`role=group`, chips with `aria-pressed`, arrows /
+  Home / End / Esc) mirrors every 3D interaction; the detail card is
+  `aria-live`. Reduced motion: one still view with legend, no track.
+
+## Anatomy (`components/landing/ProductAnatomy.jsx`)
+Real primitives (`kpibar`, `cx-table`, `DeltaTag`) in one window. The feature
+list (buttons with `aria-pressed`, arrow keys) is the control; clicking a part
+of the window selects it too. "Privacy" applies the app's `.privacy-on` rule.
+
+## Measured (Lighthouse 12.8, local preview, SwiftShader, 2026-12-04)
+| | before (v111) | after (v112) |
+|---|---|---|
+| Mobile perf / LCP / TBT / CLS | 69 / 4.9 s / 270 ms / 0 | 67 / 5.0 s / 320 ms / 0 |
+| Desktop perf / LCP / TBT / CLS | 98 / 1.1 s / 30 ms / 0 | 98 / 1.1 s / 20 ms / 0 |
+| A11y / BP / SEO | 100 / 100 / 92 | 100 / 100 / 92 |
+
+Mobile LCP is bound by FCP (≈3.5 s on simulated slow 4G: the SPA renders after
+the app chunk); this is unchanged by the redesign. Lighthouse does not interact,
+so the 3D cost is measured separately: after the first touch on a 4× throttled
+phone the scene is ready in ≈1.3 s with long tasks of 160–440 ms. With software
+rendering, a chip click measures 530–620 ms event duration, of which ≤ 5 ms is
+JavaScript; the rest is frame presentation in SwiftShader. Verify on real GPUs.

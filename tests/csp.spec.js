@@ -19,7 +19,7 @@ test('production CSP has no unsafe-inline and the app runs without violations', 
   page.on('console', msg => { if (/Content Security Policy/.test(msg.text())) violations.push(msg.text()); });
 
   await page.goto('/');
-  await expect(page.locator('.landing-preview')).toBeVisible();
+  await expect(page.locator('#sculpture-title')).toBeVisible();
   for (const path of ['/demo', '/demo/positionen', '/demo/verlauf', '/demo/allokation', '/demo/dividenden', '/demo/simulation', '/demo/news']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toBeVisible();

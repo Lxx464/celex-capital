@@ -79,6 +79,10 @@ Rules
   No gradients anywhere (skeletons pulse, they do not shimmer; textures are
   SVG tiles). Sole exception: the colourless transparency mask that fades a
   horizontally scrollable edge (`07-utilities.css`) — a scroll cue, not paint.
+- Sculpture materials (`--sculpt-stone`, `--sculpt-stone-front`,
+  `--sculpt-core`, `--sculpt-side`, `--sculpt-top`, `--sculpt-gain`,
+  `--sculpt-gain-top`) are warm greys and bone for the start-page 3D chart
+  and its SVG fallback only; never use them for UI surfaces or type.
 - Never place type on a `--seq-*` step. Never test direction with `>= 0`;
   use `dirClass()` from `lib/portfolio.js`.
 
@@ -303,8 +307,8 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
 | **Framer Motion** (`motion` package, `motion/react`) | UI state changes: sliding selection marks (`ui/SlideMark`), list reorder, toast enter/exit, accordion height | Presets in `src/lib/fm.js` (no overshoot, ≤ 240ms); `MotionConfig reducedMotion="user"` |
-| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum`, the start-page intro, the footer reveal and the globe's pointer lean | Defaults 160ms / power2.out; reduced motion → instant |
-| **Three.js** (`three`, `@react-three/fiber`) | Line-art 3D only on onboarding / marketing / empty states; `ui/WireGlobe` (lazy, exchanges marked; open ones as `--signal` spikes) on the start page, `ui/MarketTerrain` (lazy, paused off-screen) behind the footer wordmark | `--ink-1` / `--line-hard` wireframes, no fills, no environment maps from CDNs |
+| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum`, the footer reveal and the globe's pointer lean | Defaults 160ms / power2.out; reduced motion → instant |
+| **Three.js** (`three`, `@react-three/fiber`) | Marketing and empty states only, never inside the working screens. Line art: `ui/WireGlobe`, `ui/MarketTerrain` (lazy, paused off-screen) behind the footer wordmark. One data sculpture: `components/sculpture` on the start page (see rules) | Line art: `--ink-1` / `--line-hard` wireframes, no fills. Sculpture: `--sculpt-*` tokens read at runtime, `RoomEnvironment` built locally, no HDRIs or maps from CDNs |
 
 Rules
 - Magic UI and Aceternity lean on glows, gradients, blur and spotlight
@@ -317,6 +321,21 @@ Rules
   UI state changes, GSAP owns tweens of numbers, intros and canvas scenes.
 - Only import a library where it is used; nothing loads globally except the
   CSS and the PrimeReact provider.
+- The start-page sculpture is the one place with lit, filled 3D. It is a
+  chart, so §7 applies: heights come from `lib/sculpture.js` (value and cost
+  on one scale, gain as the light segment, loss as a `--down` outline), the
+  data is the labelled demo portfolio, no invented history. Its contract:
+  lazy chunk loaded at the first interaction (or after load on strong
+  devices), render on demand (`frameloop="demand"`, nothing drawn at rest),
+  paused off-screen and in hidden tabs, DPR and dust by `lib/renderTier.js`,
+  physical clear coat only on the high tier, an SVG fallback
+  (`SculptureFallback`) for no WebGL, Save-Data, context loss and before
+  the chunk arrives, and a 2D tape that mirrors every 3D interaction for
+  keyboard and screen readers. Motion: substep springs and frame-rate
+  independent damping from `lib/spring.js`; reduced motion → one still view.
+- Product showcases use the app's real primitives (`kpibar`, `cx-table`,
+  `DeltaTag`) filled from the demo data, never screenshots or mock numbers
+  (`components/landing/ProductAnatomy`).
 
 ---
 Act as an expert designer. Output HTML/CSS or React using these tokens and
