@@ -1,5 +1,6 @@
 import { smoothstep } from '../../lib/spring';
 import { largestPillar, pillarPosition, arrangementAt } from '../../lib/sculpture';
+import { makeView } from './project';
 
 /**
  * Camera poses along the hero's scroll progress (0 → 1). Spherical around a
@@ -18,6 +19,12 @@ import { largestPillar, pillarPosition, arrangementAt } from '../../lib/sculptur
  *
  * `layout` is 'side' (copy left, sculpture right) or 'stack' (phones and
  * narrow tablets: copy on top, sculpture below).
+ *
+ * `frame` (stack only) describes the free band between the text and the
+ * tape, measured by SculptureHero: { aspect, still, bands: [[top, bottom]
+ * for the intro, [top, bottom] for the captions] } as shares of the stage
+ * height. The stacked keys are fitted into it, so on any phone height the
+ * pillars stand below the buttons, never behind them.
  */
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -35,8 +42,58 @@ function keys(sculpture, layout) {
   ];
 }
 
-export function cameraPose(progress, sculpture, selectedKey, layout = 'side') {
+/** Screen extent of all pillars at arrangement t, as shares of the height. */
+function extent(pose, sculpture, t, fov, aspect) {
+  const { project } = makeView({ ...pose, shiftX: 0, shiftY: 0 }, fov, aspect, 1);
+  const half = sculpture.footprint / 2;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of sculpture.pillars) {
+    const at = pillarPosition(p, t);
+    const top = Math.max(p.height, p.costHeight);
+    for (const dx of [-half, half]) for (const dz of [-half, half]) for (const y of [0, top]) {
+      const [sx, sy] = project(at.x + dx, y, at.z + dz);
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+  }
+  return { x0, x1, y0, y1 };
+}
+
+/** Radius and shift so the pillars fill `band` (with a margin), centred. */
+function fitKey(key, sculpture, t, band, aspect, fov) {
+  const pose = { ...key };
+  const room = Math.max(band[1] - band[0], 0.05) * 0.88;
+  for (let i = 0; i < 3; i++) {
+    const e = extent(pose, sculpture, t, fov, aspect);
+    const s = Math.min(room / (e.y1 - e.y0), (aspect * 0.92) / (e.x1 - e.x0));
+    pose.radius = Math.min(Math.max(pose.radius / s, key.radius * 0.8), key.radius * 2.5);
+  }
+  const e = extent(pose, sculpture, t, fov, aspect);
+  // Centred in the band; if it still does not fit, hang it from the band's
+  // top, so the text stays clear and only the bases slip behind the tape.
+  const centred = (band[0] + band[1]) / 2 - (e.y0 + e.y1) / 2;
+  pose.shiftY = Math.max(centred, band[0] + 0.01 - e.y0);
+  pose.shiftX = (aspect / 2 - (e.x0 + e.x1) / 2) / aspect;
+  return pose;
+}
+
+let memo = null;
+function keysFor(sculpture, layout, frame) {
+  if (layout !== 'stack' || !frame) return keys(sculpture, layout);
+  if (memo && memo.sculpture === sculpture && memo.frame === frame) return memo.ks;
   const ks = keys(sculpture, layout);
+  const { aspect, bands, still } = frame;
+  const fov = FOV.stack;
+  ks[0] = fitKey(ks[0], sculpture, still ? 1 : arrangementAt(ks[0].at), bands[0], aspect, fov);
+  ks[1] = fitKey(ks[1], sculpture, arrangementAt(ks[1].at), bands[1], aspect, fov);
+  ks[3] = fitKey(ks[3], sculpture, arrangementAt(ks[3].at), bands[1], aspect, fov);
+  // Detail stop: keep the push-in, aim it at the middle of the band.
+  ks[2] = { ...ks[2], shiftY: (bands[1][0] + bands[1][1]) / 2 - 0.5 };
+  memo = { sculpture, frame, ks };
+  return ks;
+}
+
+export function cameraPose(progress, sculpture, selectedKey, layout = 'side', frame = null) {
+  const ks = keysFor(sculpture, layout, frame);
   const p = Math.min(Math.max(Number(progress) || 0, 0), 1);
   let i = 0;
   while (i < ks.length - 2 && p > ks[i + 1].at) i++;

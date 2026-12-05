@@ -191,13 +191,13 @@ function CameraRig({ sculpture, progress, state, layout, reduced }) {
   const current = useRef(null);
   const offset = useRef({ x: 0, y: 0 });
   useLayoutEffect(() => {
-    const pose = cameraPose(reduced ? 0 : progress.current, sculpture, state.selected, layout);
+    const pose = cameraPose(reduced ? 0 : progress.current, sculpture, state.selected, layout, state.frame);
     current.current = pose;
     camera.fov = FOV[layout] || FOV.side;
   }, [camera, sculpture, layout, reduced]);
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
-    const goal = cameraPose(reduced ? 0 : progress.current, sculpture, state.selected, layout);
+    const goal = cameraPose(reduced ? 0 : progress.current, sculpture, state.selected, layout, state.frame);
     const c = current.current;
     const lambda = reduced ? 60 : 5;
     let moving = false;

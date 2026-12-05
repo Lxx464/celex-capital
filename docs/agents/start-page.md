@@ -1,4 +1,4 @@
-# Start page (v114)
+# Start page (v115)
 
 Route `/` without a portfolio renders `screens/ImportScreen.jsx`:
 `SculptureHero` → broker list → `ProductAnatomy` → import dock → principles → FAQ.
@@ -21,6 +21,14 @@ sample data. It never reads or writes the visitor's own holdings.
   hijacking: the page scrolls natively; the camera follows with damping.
 - Camera keys in `cameraPath.js` (rank line → class rows → detail → hand-over),
   FOV 24° side / 30° stacked; a selected position overrides the target.
+- Stacked layout (v115): `SculptureHero` measures the free band between the
+  intro (and later the visible caption) and the tape (`frame`, shares of the
+  stage height, ResizeObserver, offsetTop so the fade transform is ignored).
+  `cameraPath` fits the stacked keys into it (radius + shift from the
+  projected pillar extent, `makeView`); if the band is too low, the pillars
+  hang from its top and only the bases slip behind the tape. Both the SVG
+  and the 3D camera get the same `frame`, so they still match (tested).
+  The info card is an absolute grid item over the tape area, not a row.
 - Hand-over SVG → 3D: `SculptureFallback` projects its boxes through the same
   camera as the WebGL scene (`project.js` = CameraRig maths: pose, look-at,
   vertical FOV, view offset; a unit test compares it with three.js, < 1 px),

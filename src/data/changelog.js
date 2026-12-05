@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '114';
+export const APP_VERSION = '115';
 
 export const CHANGELOG = [
+  {
+    version: 'v115',
+    date: '2026-12-05',
+    changes: {
+      de: [
+        'Startseite auf Handys: Die Skulptur passt sich in den freien Platz zwischen Text und Depotleiste ein und liegt nicht mehr hinter den Buttons, auch auf kleinen Geräten (360 px, iPhone SE)',
+        'Bei reduzierter Bewegung überlagert die Legende nicht mehr die Überschrift; sie steht jetzt unter den Buttons',
+        'Startseite auf Handys kompakter: kürzere Kopfzeile, die Positionskarte belegt keine leere Zeile mehr',
+        'Positionen mobil: Zugeklappte Karten lassen sich nicht mehr versehentlich per Tab-Taste bedienen; Bildschirmleser lesen nur die geöffneten Details',
+      ],
+      en: [
+        'Start page on phones: the sculpture fits into the free space between the text and the portfolio strip and no longer sits behind the buttons, also on small devices (360 px, iPhone SE)',
+        'With reduced motion the legend no longer covers the headline; it now sits below the buttons',
+        'Start page on phones more compact: shorter header row, the position card no longer holds an empty row',
+        'Positions on mobile: collapsed cards can no longer be reached by the Tab key; screen readers only read opened details',
+      ],
+      zh: [
+        '手机首页：雕塑会适配文字与持仓条之间的空白区域，不再位于按钮后面，小屏设备（360 px、iPhone SE）亦然',
+        '减少动态效果时，图例不再遮挡标题，现位于按钮下方',
+        '手机首页更紧凑：页眉行更短，持仓卡片不再占用空行',
+        '移动端持仓：折叠的卡片无法再通过 Tab 键误操作；读屏软件只朗读已展开的详情',
+      ],
+    },
+  },
   {
     version: 'v114',
     date: '2026-12-05',

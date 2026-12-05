@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Play, ShieldCheck } from 'lucide-react';
 import { Button } from '@heroui/react';
 import { useLang } from '../../context/LangCtx';
@@ -152,6 +152,33 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
     }
   };
 
+  // Stacked layout: the free band between the text and the tape, as shares
+  // of the stage height; the camera fits the pillars into it (cameraPath).
+  // offsetTop/offsetHeight ignore the copy's fade transform.
+  const copyRef = useRef(null), capsRef = useRef(null), tapeWrapRef = useRef(null);
+  const [frame, setFrame] = useState(null);
+  useLayoutEffect(() => {
+    const st = stage.current;
+    if (!st || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      const h = st.clientHeight, w = st.clientWidth;
+      if (!h || !w) return;
+      const bottomOf = el => (el && el.offsetHeight ? (el.offsetTop + el.offsetHeight) / h : null);
+      const tape = tapeWrapRef.current;
+      const bottom = tape && tape.offsetHeight ? tape.offsetTop / h : 1;
+      const top0 = bottomOf(copyRef.current) ?? 0.4;
+      const top1 = bottomOf(capsRef.current) ?? top0;
+      const next = { aspect: w / h, still: reduced, bands: [[top0, bottom], [top1, bottom]] };
+      setFrame(prev => (prev && prev.still === next.still && Math.abs(prev.aspect - next.aspect) < 1e-3
+        && prev.bands.every((b, i) => Math.abs(b[0] - next.bands[i][0]) < 0.004 && Math.abs(b[1] - next.bands[i][1]) < 0.004) ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    [st, copyRef.current, capsRef.current, tapeWrapRef.current].forEach(el => el && ro.observe(el));
+    return () => ro.disconnect();
+  }, [reduced, layout]);
+  useEffect(() => { sceneState.frame = frame; notify(); }, [frame, sceneState, notify]);
+
   const summary = t('sculpt_figure', { n: sculpture.pillars.length, total: fmtEur(sculpture.total) });
 
   return (
@@ -170,6 +197,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
               progress={progress}
               subscribe={subscribe}
               layout={layout}
+              frame={frame}
               reduced={reduced}
               onEntered={onEntered}
               selected={selected}
@@ -205,7 +233,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
             <button type="button" onClick={() => onOpenGuide()}>{t('nav_guide')} <ArrowUpRight size={13} /></button>
           </div>
 
-          <div className="sculpture__copy" inert={!reduced && phase > 0}>
+          <div ref={copyRef} className="sculpture__copy" inert={!reduced && phase > 0}>
             <p className="sculpture__eyebrow"><span className="sculpture__dot" />{t('landing_eyebrow')}</p>
             <h1 id="sculpture-title" className="sculpture__title">
               {t('hero_title')} <em>{t('hero_title_em')}</em>
@@ -222,10 +250,13 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
               </Button>
             </div>
             <p className="landing-trust"><ShieldCheck size={14} />{t('landing_trust')}</p>
+            {/* Reduced motion: no captions, so the legend joins the intro
+                (one grid cell; a second element there would overlap it). */}
+            {reduced && <div className="sculpture__still-legend"><Legend t={t} /></div>}
           </div>
 
           {!reduced && (
-            <div className="sculpture__captions" aria-live="polite">
+            <div ref={capsRef} className="sculpture__captions" aria-live="polite">
               <div className="sculpture__caption" data-step="1" hidden={phase !== 1}>
                 <p className="sculpture__step">01 · {t('sculpt_p2_kicker')}</p>
                 <h2>{t('sculpt_p2_title')}</h2>
@@ -248,7 +279,6 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
               </div>
             </div>
           )}
-          {reduced && <div className="sculpture__still-legend"><Legend t={t} /><p>{t('sculpt_p2_text')}</p></div>}
 
           <aside className={`sculpture__card${shown ? ' is-on' : ''}`} aria-live="polite" aria-label={t('sculpt_card')}>
             {shown && (
@@ -267,7 +297,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
             )}
           </aside>
 
-          <div className="sculpture__tape-wrap">
+          <div ref={tapeWrapRef} className="sculpture__tape-wrap">
             <p className="sculpture__tape-label" id="sculpture-tape-label">
               {t('sculpt_tape')} · <span className="num" data-private>{fmtEur(sculpture.total)}</span>
               <span className="sculpture__tape-hint">{t('sculpt_tape_hint')}</span>
