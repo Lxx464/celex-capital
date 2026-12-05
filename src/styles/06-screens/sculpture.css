@@ -33,12 +33,13 @@
   .sculpture__webgl { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--ease); }
   .sculpture__webgl.is-ready { opacity: 1; }
   .sculpture__canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  /* Same box as the canvas: both draw through the same camera. */
   .sculpture__fallback {
     position: absolute;
-    inset: 12% 2% 22% 40%;
-    width: 58%;
-    height: 66%;
-    transition: opacity 500ms var(--ease);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 600ms var(--ease);
   }
   .sculpture__fallback.is-hidden { opacity: 0; pointer-events: none; }
   .sf-plinth-top { fill: var(--sculpt-stone); stroke: var(--line-hard); stroke-width: 1; }
@@ -47,23 +48,12 @@
   .sf-core { fill: var(--sculpt-core); }
   .sf-side { fill: var(--sculpt-side); }
   .sf-gain { fill: var(--sculpt-gain); }
+  .sf-gain--side { fill-opacity: 0.74; }
   .sf-top { fill: var(--sculpt-top); }
   .sf-top--gain { fill: var(--sculpt-gain-top); }
   .sf-loss { fill: none; stroke: var(--down); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .sf-focus { fill: none; stroke: var(--accent); stroke-width: 1.5; }
   .sf-pillar { cursor: pointer; }
-  /* Rank line -> class rows: depth first, then sideways (same order as 3D). */
-  .sf-x { transition: transform 520ms var(--ease) 380ms; }
-  .sf-z { transition: transform 420ms var(--ease); }
-  .sculpture__fallback[data-arranged="0"] .sf-x { transition-delay: 0ms; }
-  .sculpture__fallback[data-arranged="0"] .sf-z { transition-delay: 460ms; }
-  /* Entrance: pillars rise one after another, largest first. */
-  .sf-rise { transform-box: fill-box; transform-origin: 50% 100%; animation: sf-rise 900ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
-  @keyframes sf-rise { from { transform: scaleY(0.02); } to { transform: scaleY(1); } }
-  @media (prefers-reduced-motion: reduce) {
-    .sf-x, .sf-z { transition: none; }
-    .sf-rise { animation: none; }
-  }
 
   /* ── Masthead ─────────────────────────────────────────── */
   .sculpture__masthead {
@@ -213,7 +203,6 @@
     min-height: 560px;
   }
   .sculpture--stack .sculpture__copy, .sculpture--stack .sculpture__captions, .sculpture--stack .sculpture__still-legend { align-self: start; padding-top: var(--s-5); }
-  .sculpture--stack .sculpture__fallback { inset: auto 0 18% 0; width: 100%; height: 38%; }
   .sculpture--stack .sculpture__title { font-size: clamp(34px, 9vw, 52px); margin: var(--s-4) 0 var(--s-3); max-width: 14ch; }
   .sculpture--stack .sculpture__sub { font-size: var(--text-body); }
   .sculpture--stack .sculpture__actions { margin-top: var(--s-4); }
@@ -235,6 +224,22 @@
   @media (max-width: 599px) {
     .sculpture--stack .sculpture__card dl { grid-template-columns: 1fr 1fr; }
     .sculpture--stack .landing-trust { display: none; }
+  }
+  /* Short phones (iPhone SE 1st gen, landscape-ish heights): the stage may
+     not be taller than the scroller, or the tape and card sit below the
+     fold while it sticks. Keep titles, legend and tape; drop the long text. */
+  @media (max-height: 640px) and (max-width: 899px) {
+    .sculpture--stack .sculpture__stage { min-height: 0; }
+    .sculpture--stack .sculpture__caption > p:not(.sculpture__step),
+    .sculpture--stack .sculpture__legend-rows,
+    .sculpture--stack .sculpture__sub { display: none; }
+    .sculpture--stack .sculpture__title { font-size: clamp(30px, 8.6vw, 40px); margin: var(--s-3) 0 var(--s-3); }
+    .sculpture--stack .sculpture__caption h2 { font-size: clamp(24px, 7vw, 32px); }
+    .sculpture--stack .sculpture__legend { margin-top: var(--s-3); }
+    /* the detail card takes the tape's place while it is shown */
+    .sculpture--stack[data-phase="2"] .sculpture__tape-wrap:not(:focus-within) { display: none; }
+    /* the faded-out intro must not keep its height in the shared cell */
+    .sculpture--stack:not([data-phase="0"]) .sculpture__copy { position: absolute; inset-inline: 0; }
   }
   @media (max-height: 700px) and (min-width: 900px) {
     .sculpture__title { font-size: clamp(38px, 4vw, 56px); margin: var(--s-4) 0 var(--s-3); }

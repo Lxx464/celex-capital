@@ -1,4 +1,4 @@
-# Start page (v113)
+# Start page (v114)
 
 Route `/` without a portfolio renders `screens/ImportScreen.jsx`:
 `SculptureHero` → broker list → `ProductAnatomy` → import dock → principles → FAQ.
@@ -17,17 +17,26 @@ sample data. It never reads or writes the visitor's own holdings.
 - Scroll: the hero is a sticky stage inside a track of `--track` stage heights
   (2.0 side, 1.8 stack, 1 under reduced motion). `useScrollProgress` reads the
   app scroller (`.app-shell__scroll`), rAF-throttled, and exposes progress via
-  a ref plus a coarse `phase` (thresholds 0.2 / 0.6 / 0.92). No scroll
+  a ref plus a coarse `phase` (thresholds 0.18 / 0.55 / 0.85). No scroll
   hijacking: the page scrolls natively; the camera follows with damping.
 - Camera keys in `cameraPath.js` (rank line → class rows → detail → hand-over),
   FOV 24° side / 30° stacked; a selected position overrides the target.
-- Hand-over SVG → 3D: the SVG plays the entrance (pillars rise, largest first)
-  and follows the arrangement by phase (CSS transitions). The 3D scene starts
-  fully grown at the current scroll position and fades in only after the
-  scroll has rested for 220 ms (`useScrollRest`), then stays.
+- Hand-over SVG → 3D: `SculptureFallback` projects its boxes through the same
+  camera as the WebGL scene (`project.js` = CameraRig maths: pose, look-at,
+  vertical FOV, view offset; a unit test compares it with three.js, < 1 px),
+  with the same damping for camera, arrangement and lift. It plays the
+  entrance (pillars rise, largest first). The 3D scene starts fully grown and
+  fades in (600 ms) only once the entrance has ended and the scroll has
+  rested for 220 ms (`useScrollRest`); then it stays. Only the light changes.
+- Scroll maths (`hooks/useScrollProgress.js`): the scroller is the nearest
+  ancestor with `overflow-y: auto|scroll` (not "the one that is taller right
+  now", which picked the window when content was still loading); the range
+  is track height − stage height (the stage has a min-height and can be taller
+  than a short phone); phases [0.18, 0.55, 0.85] with a ±0.006 dead band
+  (`phaseAt`) so resting on a threshold cannot flip captions.
 - Loading: the 3D chunk (`PortfolioSculpture`, three + R3F) loads at the first
   real interaction (pointer move with movement, pointer down, touch, wheel,
-  key) or, on the high tier only, 2.5 s after `load`. The WebGL probe runs only
+  key) or, on the high tier only, 0.3 s after `load` (when idle). The WebGL probe runs only
   then (creating a context during the first render cost ~500 ms of main thread
   on a throttled phone). Until then and as fallback: `SculptureFallback` (SVG).
 - Rendering: `frameloop="demand"` — springs, camera damping and scroll call
@@ -44,11 +53,11 @@ list (buttons with `aria-pressed`, arrow keys) is the control; clicking a part
 of the window selects it too. "Privacy" applies the app's `.privacy-on` rule.
 
 ## Measured (Lighthouse 12.8, local preview, SwiftShader, 2026-12-04)
-| | before (v111) | v112 | v113 (3 runs, median) |
-|---|---|---|---|
-| Mobile perf / LCP / TBT / CLS | 69 / 4.9 s / 270 ms / 0 | 67 / 5.0 s / 320 ms / 0 | 67 / 5.0 s / 300 ms / 0 |
-| Desktop perf / LCP / TBT / CLS | 98 / 1.1 s / 30 ms / 0 | 98 / 1.1 s / 20 ms / 0 | 98 / 1.1 s / 20 ms / 0 |
-| A11y / BP / SEO | 100 / 100 / 92 | 100 / 100 / 92 | 100 / 100 / 92 |
+| | before (v111) | v112 | v113 (3 runs, median) | v114 |
+|---|---|---|---|---|
+| Mobile perf / LCP / TBT / CLS | 69 / 4.9 s / 270 ms / 0 | 67 / 5.0 s / 320 ms / 0 | 67 / 5.0 s / 300 ms / 0 | 68 / 4.9 s / 290 ms / 0 |
+| Desktop perf / LCP / TBT / CLS | 98 / 1.1 s / 30 ms / 0 | 98 / 1.1 s / 20 ms / 0 | 98 / 1.1 s / 20 ms / 0 | 98 / 1.0 s / 10 ms / 0 |
+| A11y / BP / SEO | 100 / 100 / 92 | 100 / 100 / 92 | 100 / 100 / 92 | 100 / 100 / 92 |
 
 Mobile LCP is bound by FCP (≈3.5 s on simulated slow 4G: the SPA renders after
 the app chunk); this is unchanged by the redesign. Lighthouse does not interact,

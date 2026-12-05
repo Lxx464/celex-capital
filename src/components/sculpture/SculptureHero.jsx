@@ -14,7 +14,7 @@ import SculptureFallback from './SculptureFallback';
 const PortfolioSculpture = lazy(() => import('./PortfolioSculpture'));
 
 // Phase starts on the scroll progress: overview → perspective → detail → hand-over.
-const PHASES = [0.2, 0.6, 0.92];
+const PHASES = [0.18, 0.55, 0.85];
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 
 class SceneBoundary extends Component {
@@ -100,12 +100,14 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
   // the first paint for a few hundred ms); the real WebGL probe runs once,
   // when the scene is about to load.
   const [tier] = useState(() => renderTier({ webgl: typeof window !== 'undefined' && 'WebGLRenderingContext' in window }));
-  const warm = useWarm(tier === 'high' ? 2500 : null);
+  const warm = useWarm(tier === 'high' ? 300 : null);
   const webglOk = useMemo(() => warm && webglAvailable(), [warm]);
   const [lost, setLost] = useState(false);
   const [ready, setReady] = useState(false);
   const rest = useScrollRest(subscribe, progress);
   const [revealed, setRevealed] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const onEntered = useCallback(() => setEntered(true), []);
   const [selected, setSelected] = useState(null);
   const [hovered, setHovered] = useState(null);
 
@@ -127,7 +129,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
 
   const use3d = tier !== 'none' && !lost && (!warm || webglOk);
   // Latch: once shown, the scene stays (it follows the scroll by itself).
-  useEffect(() => { if (ready && rest && !revealed) setRevealed(true); }, [ready, rest, revealed]);
+  useEffect(() => { if (ready && rest && entered && !revealed) setRevealed(true); }, [ready, rest, entered, revealed]);
   const show3d = use3d && ready && revealed;
   const load3d = use3d && seen && warm;
   const active = inView && pageVisible;
@@ -165,7 +167,11 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
           <figure className="sculpture__visual" aria-label={summary}>
             <SculptureFallback
               sculpture={sculpture}
-              arranged={reduced || phase >= 1}
+              progress={progress}
+              subscribe={subscribe}
+              layout={layout}
+              reduced={reduced}
+              onEntered={onEntered}
               selected={selected}
               hovered={hovered}
               onSelect={select}

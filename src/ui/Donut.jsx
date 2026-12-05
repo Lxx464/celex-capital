@@ -5,6 +5,8 @@ import { useState, useId } from 'react';
  * Donut for part-to-whole with few slices only. Anything with more than a
  * handful of categories belongs in BarList — a twelve-segment donut is
  * guesswork. A 2px ground-coloured gap separates adjacent segments.
+ * When the shares change, each arc grows or shrinks in place (CSS
+ * transition on its dash), so the change itself is visible.
  */
 export default function Donut({ segments, size = 150, thickness = 16, centerLabel, centerValue, formatValue, onSelect, selectedKey, hoverKey, onHover }) {
   // Hover is local unless the parent links it to a legend or list
@@ -61,8 +63,7 @@ export default function Donut({ segments, size = 150, thickness = 16, centerLabe
               fill="none"
               stroke={seg.color}
               strokeWidth={thickness}
-              strokeDasharray={dash}
-              strokeDashoffset={dashOffset}
+              style={{ strokeDasharray: dash, strokeDashoffset: dashOffset }}
               opacity={dim ? 0.28 : 1}
               className="chart-donut__seg"
               onMouseEnter={() => setHover(seg.key)}
