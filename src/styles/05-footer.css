@@ -159,26 +159,21 @@
     transition: color var(--dur-fast) var(--ease);
   }
 
+  /* Quote status (DS §6 hero stat): the dot says what the prices are.
+     Live → mint with the slow opacity pulse; loading → sky, faster;
+     error → coral; stale, offline or demo → flat grey. No glow. */
   .cx-footer__dot-pulse {
     width: 7px;
     height: 7px;
     border-radius: var(--r-full);
-    background: var(--up);
-    box-shadow: 0 0 0 0 rgba(133, 237, 165, 0.7);
-    animation: cx-footer-pulse 2.2s infinite cubic-bezier(0.45, 0, 0.2, 1);
+    background: var(--flat);
     flex-shrink: 0;
   }
-
-  .cx-footer__dot-pulse--error {
-    background: var(--down);
-    box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.7);
-  }
-
-  @keyframes cx-footer-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(133, 237, 165, 0.7); }
-    70% { box-shadow: 0 0 0 5px rgba(133, 237, 165, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(133, 237, 165, 0); }
-  }
+  .cx-footer__dot-pulse[data-status="ok"] { background: var(--up); animation: cx-footer-pulse 2s ease-in-out infinite; }
+  .cx-footer__dot-pulse[data-status="loading"] { background: var(--signal); animation: cx-footer-pulse 1.1s ease-in-out infinite; }
+  .cx-footer__dot-pulse[data-status="error"] { background: var(--down); }
+  @keyframes cx-footer-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .cx-footer__dot-pulse { animation: none; } }
 
   /* ── 4-Column Link Grid (Taito style) ─────────────────────────────── */
   .cx-footer__grid {

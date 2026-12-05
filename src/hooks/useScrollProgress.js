@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** The nearest ancestor that scrolls (the app shell's scroller), else the page. */
+/** The nearest ancestor set up to scroll (the app shell's scroller), else
+ *  the page. Decided by its overflow style only: at mount the content may
+ *  not be taller yet (sections still loading), and a check on the heights
+ *  then picked the window, which never scrolls here. */
 function scrollParent(node) {
   for (let el = node?.parentElement; el; el = el.parentElement) {
-    const { overflowY } = getComputedStyle(el);
-    if (/(auto|scroll)/.test(overflowY) && el.scrollHeight > el.clientHeight) return el;
+    if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return el;
   }
   return null;
+}
+
+/** Phase for progress `p`, with a small dead band around each threshold so
+ *  resting exactly on one cannot flip the captions back and forth. */
+export function phaseAt(p, thresholds, prev = 0, band = 0.006) {
+  const raw = thresholds.reduce((n, at) => (p >= at ? n + 1 : n), 0);
+  if (raw > prev && p < thresholds[raw - 1] + band) return Math.max(raw - 1, prev);
+  if (raw < prev && p > thresholds[prev - 1] - band) return Math.min(raw + 1, prev);
+  return raw;
 }
 
 /**
@@ -41,15 +52,16 @@ export function useScrollProgress(trackRef, stageRef, thresholds, enabled = true
       frame = 0;
       const height = scroller.clientHeight || window.innerHeight;
       const top = track.getBoundingClientRect().top - (scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top);
-      const range = Math.max(track.offsetHeight - height, 1);
+      // The stage sticks for (track − stage) pixels; the stage can be taller
+      // than the scroller on short phones (min-height), so use its height.
+      const range = Math.max(track.offsetHeight - (stageRef.current?.offsetHeight || height), 1);
       const p = enabled ? Math.min(Math.max(-top / range, 0), 1) : 0;
       if (Math.abs(p - progress.current) > 1e-4) {
         progress.current = p;
         stageRef.current?.style.setProperty('--p', p.toFixed(4));
         notify();
       }
-      const next = thresholds.reduce((n, at) => (p >= at ? n + 1 : n), 0);
-      setPhase(prev => (prev === next ? prev : next));
+      setPhase(prev => phaseAt(p, thresholds, prev));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
     const onResize = () => {

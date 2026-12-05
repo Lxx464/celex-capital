@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '113';
+export const APP_VERSION = '114';
 
 export const CHANGELOG = [
+  {
+    version: 'v114',
+    date: '2026-12-05',
+    changes: {
+      de: [
+        'Startseite: Die gezeichnete Fassung der Skulptur nutzt jetzt dieselbe Kamera wie die 3D-Ansicht und folgt dem Scrollen genauso; beim Wechsel zu 3D ändert sich nur noch das Licht. Auf starken Geräten lädt 3D direkt nach dem Seitenaufbau',
+        'Scrollen auf der Startseite zuverlässiger: richtige Strecke auch auf kleinen Handys, kein Hin- und Herspringen der Texte an Phasengrenzen, mehr Platz für den letzten Schritt',
+        'Allokation: Balken, deren Rang sich ändert, gleiten an ihren neuen Platz; Donut-Segmente wachsen oder schrumpfen bei neuen Werten, statt zu springen',
+        'Rein dekorative Bewegungen entfernt: Karten auf der Startseite und Footer-Bereiche erscheinen sofort; die Linien hinter dem Footer-Schriftzug zeichnen sich einmal und stehen dann still',
+        'Der Kurs-Punkt im Footer zeigt den echten Status: grün pulsierend nur bei aktuellen Kursen, blau beim Laden, rot bei Fehler, grau wenn veraltet',
+      ],
+      en: [
+        'Start page: the drawn version of the sculpture now uses the same camera as the 3D view and follows the scroll the same way; switching to 3D only changes the light. On strong devices 3D loads right after the page',
+        'More reliable scrolling on the start page: correct distance on small phones too, no captions flipping at step boundaries, more room for the last step',
+        'Allocation: bars that change rank glide to their new place; donut segments grow or shrink with new values instead of jumping',
+        'Purely decorative motion removed: start-page cards and footer sections appear at once; the lines behind the footer wordmark draw once and then stand still',
+        'The quote dot in the footer shows the real status: pulsing green only with current prices, blue while loading, red on error, grey when stale',
+      ],
+      zh: [
+        '首页：雕塑的绘制版本现在与 3D 视图使用同一台相机，并以相同方式随滚动变化；切换到 3D 时只改变光照。在性能强的设备上，页面加载后立即载入 3D',
+        '首页滚动更可靠：小屏手机上的滚动距离也正确，步骤边界处文字不再来回跳动，最后一步留出更多空间',
+        '配置：排名变化的条形会平滑移到新位置；数值变化时环形图分段平滑增减，而不是跳变',
+        '移除纯装饰性动画：首页卡片和页脚区块立即显示；页脚字标后的线条只绘制一次，随后静止',
+        '页脚的行情圆点显示真实状态：仅在行情最新时绿色脉动，加载时蓝色，出错时红色，过期时灰色',
+      ],
+    },
+  },
   {
     version: 'v113',
     date: '2026-12-05',
