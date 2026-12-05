@@ -196,3 +196,16 @@ for (const [w, h, motion] of [[360, 740, 'no-preference'], [390, 844, 'reduce'],
     else expect(box.left).toBeGreaterThanOrEqual(box.copyRight - 1);
   });
 }
+
+test('3D scenes log no three.js deprecation warnings', async ({ page }) => {
+  const logs = [];
+  page.on('console', m => { if (['warning', 'error'].includes(m.type())) logs.push(m.text()); });
+  await page.addInitScript(EN);
+  await page.goto('/');
+  await page.mouse.move(100, 100);
+  await page.mouse.move(300, 240); // first interaction loads the sculpture
+  await expect(page.locator('.sculpture__canvas canvas, canvas.sculpture__canvas').first()).toBeAttached({ timeout: 15000 });
+  await page.locator('.cx-footer').scrollIntoViewIfNeeded(); // footer terrain is a second R3F root
+  await page.waitForTimeout(1500);
+  expect(logs.filter(text => /THREE\./.test(text))).toEqual([]);
+});
