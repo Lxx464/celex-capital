@@ -161,6 +161,27 @@ test('the SVG projection lands on the same pixels as the WebGL camera', () => {
   }
 });
 
+test('stacked camera fits the pillars into the free band under the text', () => {
+  const s = buildSculpture(DEMO_HOLDINGS);
+  const [w, h] = [360, 636];
+  const frame = { aspect: w / h, still: false, bands: [[0.66, 0.93], [0.5, 0.93]] };
+  for (const [p, band] of [[0, frame.bands[0]], [0.42, frame.bands[1]]]) {
+    const pose = cameraPose(p, s, null, 'stack', frame);
+    const view = makeView(pose, FOV.stack, w, h);
+    const t = arrangementAt(p);
+    for (const pl of s.pillars) {
+      const at = pillarPosition(pl, t);
+      for (const y of [0, Math.max(pl.height, pl.costHeight)]) {
+        const [sx, sy] = view.project(at.x, y, at.z);
+        expect(sy).toBeGreaterThan(band[0] * h - 1);
+        expect(sy).toBeLessThan(band[1] * h + 1);
+        expect(sx).toBeGreaterThan(0);
+        expect(sx).toBeLessThan(w);
+      }
+    }
+  }
+});
+
 test('phases change only past a small dead band around each threshold', () => {
   const T = [0.18, 0.55, 0.85];
   expect(phaseAt(0, T, 0)).toBe(0);

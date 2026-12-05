@@ -174,3 +174,25 @@ for (const [lang, cta, csv, manual, guide] of [
     });
   }
 }
+
+for (const [w, h, motion] of [[360, 740, 'no-preference'], [390, 844, 'reduce'], [1440, 900, 'reduce']]) {
+  test(`hero: the drawn pillars never sit behind the intro text (${w}×${h}, ${motion})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.addInitScript(EN);
+    await page.goto('/');
+    await page.waitForTimeout(2200); // entrance done
+    const box = await page.evaluate(() => {
+      const copy = document.querySelector('.sculpture__copy').getBoundingClientRect();
+      let top = Infinity, left = Infinity;
+      document.querySelectorAll('.sculpture__fallback .sf-pillar polygon').forEach(p => {
+        const r = p.getBoundingClientRect();
+        if (r.height > 0) { top = Math.min(top, r.top); left = Math.min(left, r.left); }
+      });
+      return { copyBottom: copy.bottom, copyRight: copy.right, top, left };
+    });
+    // Stacked: below the text. Side by side: right of it.
+    if (w < 900) expect(box.top).toBeGreaterThanOrEqual(box.copyBottom - 1);
+    else expect(box.left).toBeGreaterThanOrEqual(box.copyRight - 1);
+  });
+}
