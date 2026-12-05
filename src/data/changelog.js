@@ -1,9 +1,42 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '110';
+export const APP_VERSION = '111';
 
 export const CHANGELOG = [
+  {
+    version: 'v111',
+    date: '2026-12-02',
+    changes: {
+      de: [
+        'Barrierefreiheit: mobile Navigation, aufklappbare Positionskarten, scrollbare Tabellen und leere Tabellenköpfe sind jetzt für Tastatur und Screenreader korrekt bedienbar; Seitenbereiche (Landmarks) sauber benannt',
+        'Sehr schmale Handys (320 px): lange Schaltflächen laufen nicht mehr über den Bildschirm hinaus',
+        'Die Adressleiste im Browser bleibt auch bei hellem System-Design dunkel',
+        'Unbekannte Adressen liefern jetzt den Status 404 (die App öffnet weiterhin die Startseite)',
+        'Zahlen folgen der Oberflächensprache: Deutsch bleibt bei 28.193,00 € und +32,42 %, Englisch und Chinesisch zeigen jetzt €28,193.00 und +32.42%',
+        'US-Dollar-Beträge sind mit ≈ gekennzeichnet, bis ein aktueller EUR/USD-Kurs geladen ist',
+        'Abhängigkeiten: zwei neue Sicherheitshinweise behoben (cross-spawn, glob)',
+      ],
+      en: [
+        'Accessibility: the mobile navigation, expandable position cards, scrollable tables and empty table headers now work correctly with keyboard and screen readers; page regions (landmarks) are named properly',
+        'Very narrow phones (320 px): long buttons no longer run off the screen',
+        'The browser address bar stays dark even when the system theme is light',
+        'Unknown addresses now return status 404 (the app still opens the start page)',
+        'Numbers follow the interface language: German keeps 28.193,00 € and +32,42 %, English and Chinese now show €28,193.00 and +32.42%',
+        'US dollar amounts are marked ≈ until a live EUR/USD rate has been loaded',
+        'Dependencies: fixed two new security advisories (cross-spawn, glob)',
+      ],
+      zh: [
+        '无障碍：移动导航、可展开的持仓卡片、可滚动表格和空表头现在可用键盘和读屏软件正确操作；页面区域（landmark）已正确命名',
+        '超窄手机（320 px）：过长的按钮不再超出屏幕',
+        '即使系统为浅色主题，浏览器地址栏也保持深色',
+        '未知地址现在返回 404 状态（应用仍会打开首页）',
+        '数字格式跟随界面语言：德语保持 28.193,00 € 和 +32,42 %，英语和中文现在显示 €28,193.00 和 +32.42%',
+        '在加载到实时欧元/美元汇率之前，美元金额标记为 ≈',
+        '依赖项：修复了两个新的安全公告（cross-spawn、glob）',
+      ],
+    },
+  },
   {
     version: 'v110',
     date: '2026-11-14',

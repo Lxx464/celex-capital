@@ -1,3 +1,4 @@
+import { fmtNum, fmtPercent } from '../lib/numfmt';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers, Pencil, Trash2, Share2 } from 'lucide-react';
 import { flashClass } from '../lib/motion';
@@ -355,7 +356,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
 
       {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
       {summary}
-      <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+      <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={t('nav_positions')} tabIndex={0}>
         <table className="cx-table s-pos__table">
           <thead>
             <tr>
@@ -371,7 +372,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   </button>
                 </th>
               ))}
-              <th className="s-pos__col-actions" style={{ width: '64px' }} aria-label={t('actions')} />
+              <th className="s-pos__col-actions" style={{ width: '64px' }}><span className="sr-only">{t('actions')}</span></th>
             </tr>
           </thead>
 
@@ -398,10 +399,10 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                     <QuoteBadge holding={h} />
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
-                  <td className={`is-num num${flash}`} data-private>{safe(h.qty).toFixed(2)}</td>
+                  <td className={`is-num num${flash}`} data-private>{fmtNum(safe(h.qty), 2)}</td>
                   <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
                   <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
-                  <td className="is-num num u-ink-3">{weightOf(h, metrics.totalValue).toFixed(1)}%</td>
+                  <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
                   <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
                   <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
                   <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>

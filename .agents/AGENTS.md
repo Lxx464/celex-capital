@@ -6,7 +6,7 @@
 - Privacy: 100% client-side (`localStorage`). No backend DB. Nothing may reach a third-party host.
 - Styling: Celex DS-v2 — `.claude/skills/celex-design/SKILL.md`. Layered CSS in `src/styles/`, tokens in `02-tokens.css`. No inline layout styles, never hardcode hex.
 - Data privacy: every monetary value / quantity carries `data-private`.
-- i18n: no hardcoded text. `src/data/translations.js`, `mkT` / `useLang`.
+- i18n: no hardcoded text. `src/data/translations.js`, `mkT` / `useLang`. Numbers: `src/lib/numfmt.js` (follows the UI language); no `toFixed` for visible text, only for inputs, CSV and SVG.
 - Packages: no new npm packages without approval. Approved UI libraries: see DS-v2 §13.
 - Edits: surgical only. Do not reformat unaffected code.
 

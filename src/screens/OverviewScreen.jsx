@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useMemo, useContext, useState } from 'react';
 import { ArrowRight, Share2 } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
@@ -139,7 +140,7 @@ export default function OverviewScreen({ onNavigate }) {
               {t('show_all')} <ArrowRight size={12} strokeWidth={2} />
             </button>
           </header>
-          <div className="cx-panel__body cx-panel__body--flush u-scroll-x">
+          <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={t('top_positions')} tabIndex={0}>
             <table className="cx-table">
               <thead>
                 <tr>
@@ -154,7 +155,7 @@ export default function OverviewScreen({ onNavigate }) {
                   <tr key={h.isin || h.name}>
                     <td className="cx-table__primary">{h.name}</td>
                     <td className="is-num num" data-private>{fmt(safe(h.value))}</td>
-                    <td className="is-num num u-ink-3">{weightOf(h, metrics.totalValue).toFixed(1)}%</td>
+                    <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
                     <td className={`is-num num ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</td>
                   </tr>
                 ))}
@@ -177,7 +178,7 @@ export default function OverviewScreen({ onNavigate }) {
                   key={seg.key}
                   className="chart-stack__seg"
                   style={{ flex: `${Math.max(seg.pct, 0.5)} 0 0`, background: seg.color }}
-                  title={`${seg.label} ${seg.pct.toFixed(1)}%`}
+                  title={`${seg.label} ${fmtPercent(seg.pct, 1)}`}
                 />
               ))}
             </div>
@@ -186,7 +187,7 @@ export default function OverviewScreen({ onNavigate }) {
                 <li key={seg.key} className="chart-legend__item">
                   <span className="chart-legend__swatch" style={{ background: seg.color }} />
                   {seg.label}
-                  <span className="chart-legend__value">{seg.pct.toFixed(1)}%</span>
+                  <span className="chart-legend__value">{fmtPercent(seg.pct, 1)}</span>
                   <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
                 </li>
               ))}

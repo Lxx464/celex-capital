@@ -106,7 +106,7 @@ test('dividend calendar uses visible monthly totals and supports keyboard select
   await page.keyboard.press('Enter');
   await expect(month).toHaveAttribute('aria-pressed', 'true');
   const monthlyAmount = await month.locator('[data-private]').textContent();
-  await expect(page.locator('.cx-table tfoot [data-private]')).toHaveText(monthlyAmount === '—' ? '0,00 €' : monthlyAmount);
+  await expect(page.locator('.cx-table tfoot [data-private]')).toHaveText(monthlyAmount === '—' ? '€0.00' : monthlyAmount);
 });
 
 test('demo news and allocation load without market requests', async ({ page }) => {
