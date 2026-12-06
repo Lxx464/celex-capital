@@ -238,7 +238,12 @@
     .sculpture--stack .sculpture__caption > p:not(.sculpture__step),
     .sculpture--stack .sculpture__legend-rows,
     .sculpture--stack .sculpture__sub { display: none; }
-    .sculpture--stack .sculpture__title { font-size: clamp(30px, 8.6vw, 40px); margin: var(--s-3) 0 var(--s-3); }
+    .sculpture--stack .sculpture__title { font-size: clamp(30px, 8.6vw, 40px); margin: 0 0 var(--s-3); }
+    /* The h1 already says what this is; the eyebrow's two lines and the
+       masthead's air go to the pillars, which otherwise get ~50px. */
+    .sculpture--stack .sculpture__eyebrow { display: none; }
+    .sculpture--stack .sculpture__masthead { padding: var(--s-1) 0; }
+    .sculpture--stack .sculpture__copy { padding-top: var(--s-3); }
     .sculpture--stack .sculpture__caption h2 { font-size: clamp(24px, 7vw, 32px); }
     .sculpture--stack .sculpture__legend { margin-top: var(--s-3); }
     /* the detail card takes the tape's place while it is shown */

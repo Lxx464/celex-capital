@@ -38,3 +38,20 @@ test('dividends in pence or dollars become euros, unknown currencies give no fig
   expect(convertToEur(100, 'GBp')).toBeCloseTo(1.26 / 1.08, 6);    // 100 pence = 1 GBP
   expect(convertToEur(5, 'CHF')).toBeNull();
 });
+
+test('a special dividend is paid but not expected again', () => {
+  // quarterly 0.50, plus a one-off 5.00 special three weeks after the latest
+  const p = dividendProfile([pay(2, 5), pay(23, 0.5), pay(114, 0.5), pay(205, 0.5), pay(296, 0.5)]);
+  expect(p.freq).toBe('freq_quarterly');
+  expect(p.annual).toBeCloseTo(2, 10);            // not 5 + 0.5·3 = 6.5
+  expect(p.specials.map(e => e.amount)).toEqual([5]);
+  expect(p.payments).toHaveLength(5);
+});
+
+test('ordinary raises and cuts are not specials', () => {
+  const raised = dividendProfile([pay(2, 1.1), pay(93, 1), pay(184, 0.5), pay(275, 0.5)]);
+  expect(raised.specials).toEqual([]);
+  expect(raised.annual).toBeCloseTo(3.1, 10);
+  // two payments cannot tell a special from a raise: both count
+  expect(dividendProfile([pay(10, 9), pay(190, 1)]).annual).toBe(10);
+});

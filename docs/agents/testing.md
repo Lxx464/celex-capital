@@ -18,6 +18,7 @@
 
 ## Config
 - `playwright.config.js`: `baseURL`, viewport 1280x900, chromium only.
+- Two projects: `unit` runs the pure calculation and parser specs (`PURE` in the config: `*_math`, `*-math`, `csv_*`, `pdf_parser`) with no page and no server, ~3 s via `npm run test:math`; CI runs it right after lint, before the build. `chromium` runs everything else against `BASE_URL`. A new pure spec must match `PURE` (name it `*_math.spec.js`), or it runs in the browser project.
 
 ## Accessibility and layout regressions
 - `tests/a11y-regression.spec.js` pins the contracts found by an axe-core audit (Dec 2026): named landmarks with one banner, mobile nav semantics, a holding card whose buttons are not nested in a `role=button`, keyboard-reachable scroll regions, a dark `theme-color`, no horizontal overflow at 320 px.

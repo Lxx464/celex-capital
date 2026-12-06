@@ -10,10 +10,16 @@
 8. Canonical transaction CSV and broker conversion failures identify the first invalid row and field with a localized correction. Import remains atomic. Row numbers include the header; broker previews ignore empty lines. Structural/header problems point to the mapping/header instead of guessing a row.
 9. Transaction previews count new, changed and unchanged references. Holdings previews explicitly describe replacement of the full holdings list and removals.
 10. Fee dates and position filters persist. The fee ratio explains its trade-volume denominator and the inclusion of separate fee entries; missing ledger entries remain missing.
-11. Expected dividends (v116: annual amount from the payment rhythm, `lib/dividends.js`, converted to EUR; unknown currencies give no figure) remain separate from recorded cash payouts in the trailing twelve months. Reinvested entries are excluded from recorded payouts; retained cash dividends are included. Neither display certifies bank payment.
+11. Expected dividends (v116: annual amount from the payment rhythm, `lib/dividends.js`, converted to EUR; unknown currencies give no figure; v117: with three or more payments, one above 2.5× the median amount is a special dividend and is left out of rhythm and annual amount) remain separate from recorded cash payouts in the trailing twelve months. Reinvested entries are excluded from recorded payouts; retained cash dividends are included. Neither display certifies bank payment.
 12. Full backup records when export was started and explicitly requires the user to check the download file. It does not claim to verify successful file delivery or create automatic backups.
 13. Radix focus traps and native keyboard controls are retained; close labels are localized. Shared dialogs explicitly return focus to the connected opener, including dialogs opened without a Radix trigger. Keyboard tests cover disclosure expansion, search focus restoration and the previous navigation, tables and dialog flows.
 14. Reflow checks use 320/640 CSS-pixel viewports (zoom-equivalent layout) and enlarged typography tokens in all three languages. These checks do not claim testing every browser's native zoom implementation.
 15. Storage-change notifications identify the affected scope/key, so preference writes do not reparse financial ledgers. Translation callbacks, transaction filtering, merging and fee totals are memoized. CPU-throttled checks cover 2,000 holdings / 5,000 transactions with bounded rendered rows and a search latency ceiling.
 
 Human research remains a separate prepared activity in `docs/usability/study.md`; no participant observations are invented.
+
+## Number format and history FX (v117)
+
+- CSV import (`lib/csv.js`): `detectNumberFormat` decides 'de' or 'en' per file from its unambiguous cells ("12,50", "1.234,56", "1,234,567"); only cells that are ambiguous alone ("1.234") follow the file. With no unambiguous cell, `;`/tab files are read as German and `,` files as English, and `ImportReview` shows `care_numfmt_guess` with the first such cell and its reading. IBKR activity statements are always 'en'.
+- Estimated history (`lib/historyValue.js`): each close is converted at that day's `EUR<code>=X` rate (minor units such as GBp via the major currency). A holding whose rate cannot be loaded is left out and lowers the coverage figure; it is never counted as euros.
+
