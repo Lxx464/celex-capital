@@ -26,7 +26,7 @@ npm audit                                       # keep at 0
 ```
 
 ## Release workflow (standing instructions from the owner)
-- Every user-facing change bumps `APP_VERSION` and adds a `CHANGELOG` entry
+- Every user-facing change bumps `APP_VERSION` in `src/data/version.js` and adds a `CHANGELOG` entry
   (de/en/zh) in `src/data/changelog.js` — shown bottom right (status bar,
   footer). Do this before committing, not afterwards.
 - Pull requests are merged automatically (squash not required) once build

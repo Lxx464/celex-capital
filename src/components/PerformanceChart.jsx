@@ -3,7 +3,8 @@ import { useState, useEffect, useMemo, useContext, useId } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
-import { fxCode, fxSymbol, portfolioSeries } from '../lib/historyValue';
+import { fxCode, fxSymbol, portfolioSeries, tradesByIsin } from '../lib/historyValue';
+import { validTransactions } from '../lib/analysis';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { getDemoHistoryData } from '../data/demoData';
@@ -18,8 +19,13 @@ import SlideMark from '../ui/SlideMark';
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
 const rangeLabel = (r, l, lang) => (r === '1y' && lang === 'de' ? '1J' : l);
 
-async function fetchPortfolioHistory(holdings, range) {
-  const active = holdings.filter(h => h.qty > 0 && (h.isin || h.name));
+async function fetchPortfolioHistory(holdings, range, transactions) {
+  // Recorded buys and sells give each holding its quantity per day; a
+  // position sold completely since still counts while it was held.
+  const trades = tradesByIsin(transactions);
+  const held = new Set(holdings.map(h => h.isin).filter(Boolean));
+  const soldOut = [...trades.keys()].filter(isin => !held.has(isin)).map(isin => ({ isin, name: isin, qty: 0 }));
+  const active = [...holdings.filter(h => h.qty > 0 && (h.isin || h.name)), ...soldOut];
   const results = await parallelMap(active, 3, async h => {
     let sym = localStorage.getItem('isin_' + (h.isin || h.name));
     if (!sym || sym === '__NONE__') {
@@ -28,7 +34,7 @@ async function fetchPortfolioHistory(holdings, range) {
     if (!sym || sym === '__NONE__') return null;
     const hist = await fetchHistory(sym, range).catch(() => null);
     if (!hist) return null;
-    return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency };
+    return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency, trades: (h.isin && trades.get(h.isin)) || null };
   });
   // One rate series per foreign currency, same range, so each day is
   // converted at that day's rate.
@@ -59,6 +65,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const [coverage, setCoverage] = useState(isDemo ? 100 : 0);
 
   const [selectedBenchmark, setSelectedBenchmark] = useWorkspaceState('history.benchmark', 'none', value => ['none', '^GSPC', 'URTH', 'custom'].includes(value));
+  const [transactions] = useWorkspaceState('transactions', [], validTransactions);
   const [customWeights] = useWorkspaceState('history.customBenchmark', null, value => value === null || validBenchmark(value));
   const [benchmarkData, setBenchmarkData] = useState([]);
   const [benchmarkError, setBenchmarkError] = useState(false);
@@ -90,7 +97,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     }
     let alive = true;
     setLoading(true);
-    fetchPortfolioHistory(holdings, range).then(({ points, missing }) => {
+    fetchPortfolioHistory(holdings, range, transactions).then(({ points, missing }) => {
       if (!alive) return;
       setData(points);
       // Holdings without a rate for their currency are left out of the line.
@@ -102,7 +109,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range, isDemo, recorded, journal?.snapshots]);
+  }, [holdings, range, isDemo, recorded, journal?.snapshots, transactions]);
 
   useEffect(() => {
     if (selectedBenchmark === 'none' || isDemo || recorded) {

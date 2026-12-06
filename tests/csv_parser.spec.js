@@ -117,3 +117,13 @@ test.describe('CSV Parser - number format detection', () => {
     expect(rows[0].value).toBe(1000);
   });
 });
+
+test('IBKR activity statement: a quoted name with a comma keeps the columns in place', () => {
+  const csv = [
+    'Statement,Header,Field Name,Field Value',
+    'Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Description,Quantity,Mark Price,Mark Value,Cost Price,Cost Basis',
+    'Open Positions,Data,Summary,Stocks,USD,BRK B,"BERKSHIRE HATHAWAY INC, CL B","1,000",480.5,"480,500",400,"400,000"',
+  ].join('\n');
+  const [h] = parsePortfolioCSV(csv);
+  expect(h).toMatchObject({ name: 'BERKSHIRE HATHAWAY INC, CL B', wkn: 'BRK B', qty: 1000, price: 480.5, value: 480500, buyCost: 400000 });
+});

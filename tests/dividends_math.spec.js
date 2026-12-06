@@ -55,3 +55,8 @@ test('ordinary raises and cuts are not specials', () => {
   // two payments cannot tell a special from a raise: both count
   expect(dividendProfile([pay(10, 9), pay(190, 1)]).annual).toBe(10);
 });
+
+test('APP_VERSION matches the newest changelog entry', async () => {
+  const { CHANGELOG, APP_VERSION } = await import('../src/data/changelog.js');
+  expect(CHANGELOG[0].version).toBe('v' + APP_VERSION);
+});

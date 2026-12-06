@@ -29,7 +29,11 @@ test('failed refresh preserves cached prices and the successful timestamp', asyn
   await realPortfolio(page, true);
   await page.goto('/positionen');
   await expect(page.locator('.statusbar')).toContainText('Quotes incomplete or outdated');
+  // the outage says how old the shown prices are (14 Nov 2023, a past day)
+  await expect(page.locator('.statusbar')).toContainText(/as of 1\d\/11 \d\d:\d\d/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('live_prices_v1'))['IE00B4L5Y983'].price)).toBe(120);
+  // the kept price is marked as not checked, not passed off as current
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('live_prices_v1'))['IE00B4L5Y983'].stale)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('live_updated_ts_v1'))).toBe('1700000000000');
 });
 

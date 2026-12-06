@@ -320,7 +320,7 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
 | **Framer Motion** (`motion` package, `motion/react`) | UI state changes: sliding selection marks (`ui/SlideMark`), list reorder, toast enter/exit, accordion height | Presets in `src/lib/fm.js` (no overshoot, ≤ 240ms); `MotionConfig reducedMotion="user"` |
-| **GSAP** (`@/lib/gsap`) | Motion that carries information (§8); drives `useTween` / `TweenNum` (number tweens) | Defaults 160ms / power2.out; reduced motion → instant |
+| **Number tweens** (`useTween` in `lib/motion.js`) | Motion that carries information (§8): `useTween` / `TweenNum` tick figures to their new value | requestAnimationFrame, cubic ease-out (= GSAP power2.out); reduced motion → instant. GSAP was dropped in v118: it was only used here and cost ~60 kB gzip on the first screen |
 | **Three.js** (`three`, `@react-three/fiber`) | Marketing and empty states only, never inside the working screens. Line art: `ui/MarketTerrain` (lazy) behind the footer wordmark: it draws once, left to right, when the footer first shows, then rests (`frameloop="demand"`). One data sculpture: `components/sculpture` on the start page (see rules) | Line art: `--ink-1` / `--line-hard` wireframes, no fills. Sculpture: `--sculpt-*` tokens read at runtime, `RoomEnvironment` built locally, no HDRIs or maps from CDNs |
 
 Rules
@@ -330,8 +330,8 @@ Rules
   §9 forbids any third-party host (Umami statistics are the only exception).
 - `bg-muted` from shadcn resolves to HeroUI's `--muted` (a text colour):
   replace it with `bg-secondary`.
-- Framer Motion and GSAP never animate the same element; Framer Motion owns
-  UI state changes, GSAP owns tweens of numbers, intros and canvas scenes.
+- Framer Motion owns UI state changes; number tweens use `useTween`; canvas
+  scenes run their own frame loop. Never two of them on the same element.
 - Only import a library where it is used; nothing loads globally except the
   CSS and the PrimeReact provider.
 - The start-page sculpture is the one place with lit, filled 3D. It is a

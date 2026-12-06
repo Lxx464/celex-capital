@@ -44,8 +44,39 @@ export function rateAt(fx, ts) {
   return first > 0 ? first : null;
 }
 
+const dayOf = ts => new Date(ts * 1000).toISOString().slice(0, 10);
+
 /**
- * @param series [{ qty, ts:[sec], cl:[close], cur }] one per holding
+ * Buys and sells per ISIN as quantity changes by day (UTC, like the journal).
+ * `rows` are validated transactions ({ date, type, isin, quantity }).
+ */
+export function tradesByIsin(rows = []) {
+  const out = new Map();
+  for (const r of rows) {
+    if (!r || !['buy', 'sell'].includes(r.type) || !r.isin || !(r.quantity > 0)) continue;
+    const list = out.get(r.isin) || [];
+    list.push({ day: String(r.date).slice(0, 10), delta: r.type === 'buy' ? r.quantity : -r.quantity });
+    out.set(r.isin, list);
+  }
+  return out;
+}
+
+/**
+ * Quantity held at the close of `day`: today's quantity minus every trade
+ * after that day. A trade on the day itself counts (bought before the
+ * close). Never below zero: missing older trades cannot create a short.
+ */
+export function qtyAt(r, day) {
+  if (!r.trades?.length) return r.qty;
+  let q = r.qty;
+  for (const t of r.trades) if (t.day > day) q -= t.delta;
+  return Math.max(0, q);
+}
+
+/**
+ * @param series [{ qty, ts:[sec], cl:[close], cur, trades?:[{ day, delta }] }]
+ *               one per holding; with `trades` the quantity follows them back
+ *               in time, without them today's quantity is used for every day
  * @param fxBy   { [code]: { ts, cl } } rate series per currency code
  * @returns { points: [{ ts, val }], missing } — `missing` counts holdings
  *          left out because no rate for their currency was available.
@@ -56,18 +87,23 @@ export function portfolioSeries(series, fxBy = {}) {
   const missing = withData.length - valid.length;
   if (!valid.length) return { points: [], missing };
   // Clip to the period where every holding has data, so holdings with a
-  // shorter history do not make the line ramp up at the start.
-  const startTs = Math.max(...valid.map(r => r.ts[0]));
+  // shorter history do not make the line ramp up at the start. A holding
+  // that was not yet held before its first close does not clip.
+  const needsStart = valid.filter(r => qtyAt(r, dayOf(r.ts[0] - 86400)) > 0);
+  const startTs = needsStart.length ? Math.max(...needsStart.map(r => r.ts[0])) : Math.min(...valid.map(r => r.ts[0]));
   const sorted = [...new Set(valid.flatMap(r => r.ts.filter(t => t >= startTs)))].sort((a, b) => a - b);
   const points = sorted.map(ts => {
     let val = 0;
+    const day = dayOf(ts);
     for (const r of valid) {
+      const qty = qtyAt(r, day);
+      if (!qty) continue;
       const idx = lastAtOrBefore(r.ts, ts);
       if (idx < 0 || r.cl[idx] == null) return null;
       const { code, scale } = fxCode(r.cur);
       const rate = code === 'EUR' ? 1 : rateAt(fxBy[code], ts);
       if (!rate) return null;
-      val += r.qty * r.cl[idx] * scale / rate;
+      val += qty * r.cl[idx] * scale / rate;
     }
     return { ts, val };
   }).filter(Boolean);
