@@ -78,3 +78,5 @@ so the 3D cost is measured separately: after the first touch on a 4× throttled
 phone the scene is ready in ≈1.3 s with long tasks of 160–440 ms. With software
 rendering, a chip click measures 530–620 ms event duration, of which ≤ 5 ms is
 JavaScript; the rest is frame presentation in SwiftShader. Verify on real GPUs.
+
+- v117: phones up to 640px tall (e.g. 320×568) hide the eyebrow and tighten the masthead and copy top; the pillar band grows from ~47px to ~75px. The camera fit needs no change, it reads the measured bands.

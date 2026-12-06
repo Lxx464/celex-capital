@@ -54,14 +54,79 @@ export function sanitizeHolding(h) {
   };
 }
 
+/**
+ * Number format of the file being parsed: 'de' (1.234,56) or 'en' (1,234.56).
+ * Set by parseRows for the duration of one synchronous parse; parseDE only
+ * consults it for a cell that is ambiguous on its own ("1.234", "1,234").
+ */
+let fileFormat = null;
+
+// Spaces, no-break spaces and Swiss apostrophes only ever group digits.
+const GROUPING = /[\s\u00A0\u202F'’]/g;
+
+function numberCore(s) {
+  if (s == null) return '';
+  return String(s).trim().replace(/[$€£¥%+]/g, '').replace(GROUPING, '').replace(/^[-−–]/, '');
+}
+
+/**
+ * What a single cell says about the file's number format: 'de', 'en',
+ * 'ambiguous' (one separator followed by exactly three digits) or null
+ * (not a number, or no separator at all — dates like 06.12.2026 are null).
+ */
+export function classifyNumber(s) {
+  const c = numberCore(s);
+  if (!/^\d[\d.,]*\d$/.test(c)) return null;
+  const comma = c.lastIndexOf(','), dot = c.lastIndexOf('.');
+  if (comma >= 0 && dot >= 0) return comma > dot ? 'de' : 'en';
+  const sep = comma >= 0 ? ',' : dot >= 0 ? '.' : '';
+  if (!sep) return null;
+  const parts = c.split(sep);
+  const decimalIs = sep === ',' ? 'de' : 'en';
+  const thousandsIs = sep === ',' ? 'en' : 'de';
+  if (parts.length > 2) {
+    return /^\d{1,3}$/.test(parts[0]) && parts.slice(1).every(p => /^\d{3}$/.test(p)) ? thousandsIs : null;
+  }
+  // A group of thousands has exactly three digits and never follows a lone 0
+  // or more than three digits.
+  if (parts[1].length !== 3 || parts[0] === '0' || parts[0].length > 3) return decimalIs;
+  return 'ambiguous';
+}
+
+/**
+ * Number format of a whole file, decided by the cells that are unambiguous.
+ * When none is, the delimiter decides (semicolon files come from
+ * German-locale software, comma files cannot hold a bare decimal comma) and
+ * `ambiguous` reports that cells like "1.234" were read by that guess, with
+ * the first such cell as `example`.
+ */
+export function detectNumberFormat(rows, delimiter) {
+  const votes = { de: 0, en: 0 };
+  let example = '';
+  for (const row of rows) for (const cell of row) {
+    const kind = classifyNumber(cell);
+    if (kind === 'ambiguous') example ||= cell.trim();
+    else if (kind) votes[kind]++;
+  }
+  const guess = delimiter === ',' ? 'en' : 'de';
+  const format = votes.de > votes.en ? 'de' : votes.en > votes.de ? 'en' : guess;
+  const ambiguous = Boolean(example) && votes.de === 0 && votes.en === 0;
+  return ambiguous ? { format, ambiguous, example } : { format, ambiguous };
+}
+
 function parseDE(s) {
-  if (!s || !s.trim() || ['-','N/A','--','n/a'].includes(s.trim())) return 0;
-  let clean = s.trim().replace(/[$€£¥%+]/g, '');
-  if (!clean || clean === '-') return 0;
-  const lastComma = clean.lastIndexOf(','), lastDot = clean.lastIndexOf('.');
-  if (lastComma > lastDot) clean = clean.replace(/\./g, '').replace(',', '.');
-  else clean = clean.replace(/,/g, '');
-  return parseFloat(clean) || 0;
+  if (s == null || !String(s).trim() || ['-','N/A','--','n/a'].includes(String(s).trim())) return 0;
+  const raw = String(s).trim().replace(GROUPING, '');
+  const negative = /^[-−–]/.test(raw) || /^[$€£¥]?[-−–]/.test(raw);
+  let clean = numberCore(s).replace(/^[-−–]/, '');
+  if (!clean) return 0;
+  const kind = classifyNumber(clean);
+  const format = kind === 'de' || kind === 'en' ? kind
+    : kind === 'ambiguous' ? (fileFormat || (clean.includes(',') ? 'de' : 'en'))
+    : clean.includes(',') && !clean.includes('.') ? 'de' : 'en';
+  clean = format === 'de' ? clean.replace(/\./g, '').replace(',', '.') : clean.replace(/,/g, '');
+  const n = parseFloat(clean);
+  return Number.isFinite(n) ? (negative ? -n : n) : 0;
 }
 
 // German-locale number parser — dot is always thousands separator, comma is decimal
@@ -90,14 +155,22 @@ export function splitCSV(line, delimiter) {
   return cells;
 }
 
-export function parsePortfolioCSV(text) {
+/**
+ * `info`, when given, receives `numberFormat: { format, ambiguous }` so the
+ * import review can say when "1.234" had to be read by a guess.
+ */
+export function parsePortfolioCSV(text, info) {
   if (typeof text !== 'string') return [];
   // A file past the size cap is refused by validateImportFile; this
   // guards direct callers and pasted text.
   if (text.length > MAX_FILE_BYTES) text = text.slice(0, MAX_FILE_BYTES);
   // The example row of a downloaded template is never a holding.
   if (text.includes(TEMPLATE_EXAMPLE_NAME)) text = text.split(/\r?\n/).filter(l => !l.includes(TEMPLATE_EXAMPLE_NAME)).join('\n');
-  return parseRows(text).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
+  try {
+    return parseRows(text, info).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
+  } finally {
+    fileFormat = null;
+  }
 }
 
 /**
@@ -115,7 +188,7 @@ export function looksLikeTransactions(text) {
   return date && kind;
 }
 
-function parseRows(text) {
+function parseRows(text, info) {
   const rawLines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (rawLines.length < 2) return [];
 
@@ -129,6 +202,9 @@ function parseRows(text) {
     const [symIdx,descIdx,qtyIdx,markPriceIdx,markValueIdx,costPriceIdx,costBasisIdx] =
       ['Symbol','Description','Quantity','Mark Price','Mark Value','Cost Price','Cost Basis'].map(si);
     const dataLines = rawLines.filter(l => /^"?Open Positions,"?Data,"?Summary|^"?Positions,"?Data/.test(l));
+    // IBKR activity statements are comma-separated and always US-formatted.
+    fileFormat = 'en';
+    if (info) info.numberFormat = { format: 'en', ambiguous: false };
     return dataLines.map(line => {
       const cells = line.split(',').map(c => c.trim().replace(/^"(.*)"$/, '$1'));
       const data = cells.slice(2);
@@ -154,6 +230,10 @@ function parseRows(text) {
   const tc = (headerLine.match(/\t/g)||[]).length;
   const delimiter = tc > sc && tc > cc ? '\t' : sc >= cc ? ';' : ',';
   const headers = splitCSV(headerLine, delimiter).map(h => h.replace(/^﻿/, ''));
+  const numberFormat = detectNumberFormat(lines.slice(1, MAX_ROWS + 1).map(l => splitCSV(l, delimiter)), delimiter);
+  fileFormat = numberFormat.format;
+  if (numberFormat.ambiguous) numberFormat.reading = parseDE(numberFormat.example);
+  if (info) info.numberFormat = numberFormat;
 
   const isZero = headers.includes('Kaufkurs') && headers.includes('Erfolg [EUR]');
   const isScalable = headers.includes('Bezeichnung') && headers.includes('Einstandskurs') && headers.includes('Einstandswert') && !headers.includes('Bestand');

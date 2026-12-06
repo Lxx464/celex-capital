@@ -1,5 +1,6 @@
 const rows = [
   ['care_save', 'Speichern', 'Save', '保存'],
+  ['care_numfmt_guess', 'Das Zahlenformat der Datei ist nicht eindeutig. Werte wie {example} wurden als {reading} gelesen. Prüfe die Stückzahlen unten.', 'The file\'s number format is ambiguous. Values like {example} were read as {reading}. Check the quantities below.', '文件的数字格式不明确。{example} 之类的数值被读作 {reading}。请检查下方的数量。'],
   ['care_review_hint', 'Prüfe Stückzahlen und Werte vor der Übernahme. Der gewählte Modus bestimmt, ob Bestände ersetzt oder Käufe ergänzt werden.', 'Check quantities and values before importing. Choose whether to replace holdings or add purchases.', '导入前检查数量和金额，选择替换持仓或追加买入。'],
   ['care_mode', 'Importmodus', 'Import mode', '导入模式'],
   ['care_replace', 'Bestand ersetzen', 'Replace holdings', '替换持仓'],

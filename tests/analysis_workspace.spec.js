@@ -97,3 +97,15 @@ test('local notice thresholds persist and mobile views fit', async ({ page }) =>
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:notices.age')))).toBe(48);
   for (const path of ['/verlauf', '/allokation']) { await page.goto(path); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
 });
+
+test('import review says how an ambiguous number format was read', async ({ page }) => {
+  await seed(page); await page.goto('/');
+  await page.getByRole('button', { name: 'Guide', exact: true }).first().click();
+  const ambiguous = 'Bezeichnung;ISIN;Bestand;Kurs;Wert\nNew Company;US5949181045;1.500;80;120000';
+  await page.locator('.drawer input[type=file]').setInputFiles({ name: 'new.csv', mimeType: 'text/csv', buffer: Buffer.from(ambiguous) });
+  const dialog = page.getByRole('dialog', { name: 'Review import' });
+  await expect(dialog.getByRole('note')).toHaveText(/Values like 1\.500 were read as 1500\./);
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await importPortfolio(page);
+  await expect(dialog.getByRole('note')).toHaveCount(0);   // "50,00" settles it
+});
