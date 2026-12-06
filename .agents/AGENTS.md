@@ -27,7 +27,7 @@ src/
   hooks/         React hooks: useRoute, useHotkeys, useLivePrices, useNews, useDividends, useInsights, useScrollProgress
   context/       React contexts (Lang, Currency, Privacy, Portfolio, Breakpoint)
   data/          static data: translations, changelog, brokerGuides, demoData
-  lib/           pure logic: market, csv, portfolio, settings, motion, gsap, utils, assetClass,
+  lib/           pure logic: market, csv, portfolio, settings, motion, utils, assetClass,
                  sculpture (pillar maths), spring (substep springs, damping), renderTier, landingData
   styles/        00–09 layered CSS, 06-screens/ per screen
 tests/           Playwright specs

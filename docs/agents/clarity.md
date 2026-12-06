@@ -22,4 +22,6 @@ Human research remains a separate prepared activity in `docs/usability/study.md`
 
 - CSV import (`lib/csv.js`): `detectNumberFormat` decides 'de' or 'en' per file from its unambiguous cells ("12,50", "1.234,56", "1,234,567"); only cells that are ambiguous alone ("1.234") follow the file. With no unambiguous cell, `;`/tab files are read as German and `,` files as English, and `ImportReview` shows `care_numfmt_guess` with the first such cell and its reading. IBKR activity statements are always 'en'.
 - Estimated history (`lib/historyValue.js`): each close is converted at that day's `EUR<code>=X` rate (minor units such as GBp via the major currency). A holding whose rate cannot be loaded is left out and lowers the coverage figure; it is never counted as euros.
+- v118: with recorded transactions (`workspace transactions`), `qtyAt` gives each holding today's quantity minus the buys and plus the sells after a day (UTC day, trade day counts as held, never below zero); ISINs sold out since are fetched too. Without transactions today's quantity is used. `fetchHistory` caches per symbol and range for 10 minutes (in memory, in-flight requests merged, failures not kept).
+- v118 quotes: a failed or offline refresh keeps every known price, marks it `stale` (badge "Quote request failed") and the status bar adds "as of <time or date>" of the last complete refresh.
 

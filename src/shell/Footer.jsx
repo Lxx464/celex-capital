@@ -9,7 +9,7 @@ import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { CelexMark } from './Sidebar';
-import { APP_VERSION } from '../data/changelog';
+import { APP_VERSION } from '../data/version';
 import { useInView } from '../hooks/useInView';
 
 const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));

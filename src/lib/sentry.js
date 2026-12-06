@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/react';
 import { filterSentryEvent } from '../../server/sentry-event.mjs';
-import { APP_VERSION } from '../data/changelog';
+import { APP_VERSION } from '../data/version';
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 if (dsn) {

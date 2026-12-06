@@ -14,7 +14,6 @@ import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal, isKn
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile, looksLikeTransactions } from './lib/csv';
-import { parsePortfolioPdf } from './lib/pdf';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -25,7 +24,6 @@ import MoreSheet from './shell/MoreSheet';
 import Footer from './shell/Footer';
 
 import Ticker from './components/Ticker';
-import ImportReview from './components/ImportReview';
 import { persistPortfolioImport } from './lib/importState';
 import { trackUsage } from './lib/usageAnalytics';
 import { importSource } from './lib/portfolioImport';
@@ -49,6 +47,8 @@ import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
 
 import ImportScreen from './screens/ImportScreen';
+// Stay in the first bundle (≈ 9 kB gzip): as a lazy chunk they held a
+// returning user's first screen back by up to a second on a slow phone.
 import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
@@ -70,6 +70,7 @@ const LOADERS = {
   SimulationScreen: () => import('./screens/SimulationScreen'),
   NewsScreen: () => import('./screens/NewsScreen'),
   ManualEntry: () => import('./overlays/ManualEntry'),
+  ImportReview: () => import('./components/ImportReview'),
 };
 /** React.lazy suspends on its first render even when the chunk is already
  *  in memory, and React then holds the fallback for its throttle window.
@@ -102,6 +103,7 @@ const DividendsScreen = preloadable(LOADERS.DividendsScreen);
 const SimulationScreen = preloadable(LOADERS.SimulationScreen);
 const NewsScreen = preloadable(LOADERS.NewsScreen);
 const ManualEntry = preloadable(LOADERS.ManualEntry);
+const ImportReview = preloadable(LOADERS.ImportReview);
 
 function preloadChunks() {
   const run = () => PRELOADED.forEach(c => c.preload());
@@ -537,6 +539,7 @@ export default function App() {
       reader.onload = async ev => {
         if (request !== importGeneration.current) return;
         try {
+          const { parsePortfolioPdf } = await import('./lib/pdf');
           const parsed = await parsePortfolioPdf(ev.target.result);
           if (request !== importGeneration.current) return;
           if (!parsed || !parsed.length) { showImportError('import_err_pdf_empty'); return; }
@@ -792,7 +795,7 @@ export default function App() {
                   onOpenChangelog={() => setOverlay('changelog')}
                 />
               </LazyOverlay>
-              {pendingImport && <ImportReview key={pendingImport.name} pending={pendingImport} previous={pendingImport.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} />}
+              {pendingImport && <LazyOverlay when><ImportReview key={pendingImport.name} pending={pendingImport} previous={pendingImport.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} /></LazyOverlay>}
               <LazyOverlay when={overlay === 'guide'}>
                 <GuidePanel
                   open={overlay === 'guide'}

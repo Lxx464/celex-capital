@@ -268,7 +268,33 @@ export function sectorFromName(name) {
   return '';
 }
 
-export async function fetchHistory(symbol, range = '3mo') {
+/**
+ * Daily histories change once a day, but the chart asks again on every live
+ * price refresh, range switch and benchmark change, and since v117 for every
+ * foreign currency as well. A short in-memory cache (per symbol and range)
+ * also merges requests that are in flight at the same time. Failed loads are
+ * not kept. Callers must treat the returned object as read-only.
+ */
+const HISTORY_TTL = 10 * 60 * 1000;
+const HISTORY_MAX = 300;
+const historyCache = new Map();
+
+export function fetchHistory(symbol, range = '3mo') {
+  const key = `${symbol}|${range}`;
+  const hit = historyCache.get(key);
+  if (hit && Date.now() - hit.at < HISTORY_TTL) return hit.promise;
+  const promise = loadHistory(symbol, range);
+  historyCache.delete(key);
+  historyCache.set(key, { at: Date.now(), promise });
+  if (historyCache.size > HISTORY_MAX) historyCache.delete(historyCache.keys().next().value);
+  promise.then(v => { if (!v && historyCache.get(key)?.promise === promise) historyCache.delete(key); });
+  return promise;
+}
+
+/** Test hook: forget cached histories. */
+export function clearHistoryCache() { historyCache.clear(); }
+
+async function loadHistory(symbol, range) {
   try {
     const ts = Date.now();
     const url = `/yf2/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}&events=div&_=${ts}`;

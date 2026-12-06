@@ -5,6 +5,10 @@ const { defineConfig, devices } = require('@playwright/test');
 // them as project "unit" before the build so a logic error fails in seconds;
 // the browser project skips them.
 const PURE = /(_math|-math|csv_parser|csv_security|csv_templates|pdf_parser)\.spec\.js$/;
+// Specs are compiled to CommonJS, so `import 'three'` loads three's CJS build,
+// which warns once per worker that it is deprecated. The app bundle uses the
+// ES module; only this one warning code is silenced, for test workers only.
+process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, '--disable-warning=THREE_CJS_DEPRECATED'].filter(Boolean).join(' ');
 const SKIPPED = ['**/pm-detail.spec.js', '**/mobile-pm.spec.js'];
 
 module.exports = defineConfig({
