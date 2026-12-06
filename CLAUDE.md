@@ -16,9 +16,10 @@ Architecture, folder layout, CSV formats, changelog and backend rules:
 ```bash
 npm run lint                                    # undefined vars, hook order
 npm run test:unit                               # Sentry event filter (node:test)
+npm run test:math                               # calculation/parser specs, no browser (~3 s)
 npm run build                                   # must pass
 npx vite preview --port 4173 &                  # serve the build
-BASE_URL=http://localhost:4173 npx playwright test --retries=0
+BASE_URL=http://localhost:4173 npx playwright test --retries=0   # both projects
 #   cloud session: prefix PW_CHROMIUM=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux/chrome | head -1)
 node scripts/validate-palette.mjs               # after colour changes
 npm audit                                       # keep at 0

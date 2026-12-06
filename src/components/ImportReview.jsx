@@ -4,6 +4,7 @@ import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { holdingKey } from '../lib/analysis';
+import { fmtNum } from '../lib/numfmt';
 import { combineHoldings, compareHoldings, correctedRows, validIdentifier, validQuoteSymbol, validCorrections } from '../lib/portfolioImport';
 import { readWorkspace } from '../lib/workspace';
 import { useFormDraft } from '../hooks/useFormDraft';
@@ -48,6 +49,7 @@ export default function ImportReview({ pending, previous, onCancel, onConfirm })
   return <Dialog open onClose={cancel} title={t('review_title')}><div className="u-stack">
     <p>{t('care_review_hint')}</p><span className="u-ink-3">{pending.name}</span>
     <label className="u-stack">{t('care_mode')}<select className="cx-input" value={mode} onChange={e => setMode(e.target.value)}><option value="replace">{t('care_replace')}</option><option value="add">{t('care_add')}</option></select></label>
+    {pending.numberFormat?.ambiguous && <p className="workspace-note" role="note">{t('care_numfmt_guess', { example: pending.numberFormat.example, reading: fmtNum(pending.numberFormat.reading, Number.isInteger(pending.numberFormat.reading) ? 0 : 3) })}</p>}
     <p className="workspace-note">{t(mode === 'add' ? 'care_add_hint' : 'care_replace_hint')}</p>
     <p className="workspace-note">{t('care_summary', { added: diff.filter(h => h.change === 'new').length, changed: diff.filter(h => h.change === 'changed').length, removed: diff.filter(h => h.change === 'removed').length })}</p>
     {mobile ? <ul className="review-cards" aria-label={t('care_result_title')}>{diff.map(h => <li key={holdingKey(h)} className="review-card">

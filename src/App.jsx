@@ -553,11 +553,12 @@ export default function App() {
       reader.onload = ev => {
         if (request !== importGeneration.current) return;
         try {
-          const parsed = parsePortfolioCSV(ev.target.result);
+          const info = {};
+          const parsed = parsePortfolioCSV(ev.target.result, info);
           if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(ev.target.result) ? 'import_err_transactions' : 'import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), previous: Array.isArray(previous) ? previous : [] });
+          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), numberFormat: info.numberFormat, previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');

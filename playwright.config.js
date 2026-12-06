@@ -1,9 +1,15 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
+// Pure calculation and parser tests: no page, no server, no browser. CI runs
+// them as project "unit" before the build so a logic error fails in seconds;
+// the browser project skips them.
+const PURE = /(_math|-math|csv_parser|csv_security|csv_templates|pdf_parser)\.spec\.js$/;
+const SKIPPED = ['**/pm-detail.spec.js', '**/mobile-pm.spec.js'];
+
 module.exports = defineConfig({
   testDir: './tests',
-  testIgnore: ['**/pm-detail.spec.js', '**/mobile-pm.spec.js'],
+  testIgnore: SKIPPED,
   timeout: 30000,
   retries: 1,
   use: {
@@ -14,8 +20,10 @@ module.exports = defineConfig({
     locale: 'en-US',
   },
   projects: [
+    { name: 'unit', testMatch: PURE, testIgnore: SKIPPED },
     {
       name: 'chromium',
+      testIgnore: [...SKIPPED, PURE],
       use: {
         ...devices['Desktop Chrome'],
         // Use a preinstalled browser when the bundled one is missing (cloud sessions):
