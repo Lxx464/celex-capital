@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { parsePortfolioCSV } from '../src/lib/csv.js';
+import { parsePortfolioCSV, classifyNumber } from '../src/lib/csv.js';
 
 test.describe('CSV Parser - Smartbroker+', () => {
   test('parses user-friendly Smartbroker+ format', () => {
@@ -105,7 +105,6 @@ test.describe('CSV Parser - number format detection', () => {
     expect(info.numberFormat).toEqual({ format: 'de', ambiguous: true, example: '1.234', reading: 1234 });
   });
   test('true minus, grouping spaces and Swiss apostrophes', async () => {
-    const { classifyNumber } = await import('../src/lib/csv.js');
     expect(classifyNumber('0,125')).toBe('de');
     expect(classifyNumber('1.234.567')).toBe('de');
     expect(classifyNumber('1,234,567')).toBe('en');
