@@ -3,12 +3,19 @@ import { Eye, EyeOff, RefreshCw, Rows3, Rows4, Command } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { APP_VERSION } from '../data/changelog';
+import { APP_VERSION } from '../data/version';
 
 import AppleSpinner from '../ui/AppleSpinner';
 import { useRelativeTime } from '../lib/motion';
 
 const DOT = { ok: 'dot--ok', loading: 'dot--loading', error: 'dot--error', stale: 'dot--stale', offline: 'dot--stale', idle: '' };
+
+/** "14:05" today, "05.12. 14:05" (or the language's form) on an earlier day. */
+function stampLabel(ts, lang) {
+  const d = new Date(ts), locale = lang === 'de' ? 'de-DE' : lang === 'zh' ? 'zh-CN' : 'en-GB';
+  const time = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })} ${time}`;
+}
 
 function getMarketStatus(lang) {
   const now = new Date();
@@ -49,12 +56,14 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
   const relTime = useRelativeTime(updatedTimestamp);
   const market = getMarketStatus(t('lang') || 'de');
 
+  // Old prices stay on screen during an outage; say how old they are.
+  const asOf = !isDemo && updatedTimestamp ? ` · ${t('prices_as_of', { time: stampLabel(updatedTimestamp, t('lang') || 'de') })}` : '';
   const label = !isOnline
-    ? t('offline_mode')
+    ? t('offline_mode') + asOf
     : isDemo
       ? t('sample_data')
       : status === 'stale'
-        ? t('prices_stale')
+        ? t('prices_stale') + asOf
         : status === 'loading'
           ? t('syncing_data')
           : status === 'error'

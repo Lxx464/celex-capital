@@ -196,7 +196,7 @@ function parseRows(text, info) {
   if (isIBKR) {
     const hdrLine = rawLines.find(l => /^"?Open Positions,"?Header|^"?Positions,"?Header/.test(l));
     if (!hdrLine) return [];
-    const parts = hdrLine.split(',').map(p => p.trim().replace(/^"(.*)"$/, '$1'));
+    const parts = splitCSV(hdrLine, ',');
     const colNames = parts.slice(2);
     const si = n => colNames.indexOf(n);
     const [symIdx,descIdx,qtyIdx,markPriceIdx,markValueIdx,costPriceIdx,costBasisIdx] =
@@ -206,7 +206,7 @@ function parseRows(text, info) {
     fileFormat = 'en';
     if (info) info.numberFormat = { format: 'en', ambiguous: false };
     return dataLines.map(line => {
-      const cells = line.split(',').map(c => c.trim().replace(/^"(.*)"$/, '$1'));
+      const cells = splitCSV(line, ',');
       const data = cells.slice(2);
       const sym = symIdx >= 0 ? data[symIdx] : '';
       if (!sym || sym === 'Symbol' || sym === 'Total') return null;

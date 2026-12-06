@@ -36,10 +36,25 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
   const lastRef = useRef(prices);
   const generation = useRef(0);
 
+  // A failed or impossible request keeps every known price (no gaps) but
+  // marks it stale, so each badge says the quote could not be checked
+  // instead of passing an old price off as current.
+  const keepAsStale = useCallback(fallback => {
+    const known = Object.keys(lastRef.current);
+    if (!known.length) { setStatus(fallback); return; }
+    if (known.some(k => !lastRef.current[k].stale)) {
+      const next = Object.fromEntries(known.map(k => [k, { ...lastRef.current[k], stale: true }]));
+      lastRef.current = next;
+      setPrices(next);
+      try { localStorage.setItem(KEY_PRICES, JSON.stringify(next)); } catch {}
+    }
+    setStatus('stale');
+  }, []);
+
   const refresh = useCallback(async () => {
     if (isDemo || !rawHoldings || !rawHoldings.length) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setStatus(Object.keys(lastRef.current).length ? 'stale' : 'offline');
+      keepAsStale('offline');
       return;
     }
     const request = ++generation.current;
@@ -121,9 +136,9 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
         localStorage.setItem('live_updated_ts_v1', String(nowTs));
       } catch {}
     } catch {
-      if (request === generation.current) setStatus(Object.keys(lastRef.current).length ? 'stale' : 'error');
+      if (request === generation.current) keepAsStale('error');
     }
-  }, [rawHoldings, isDemo]);
+  }, [rawHoldings, isDemo, keepAsStale]);
 
   useEffect(() => {
     if (isDemo || !rawHoldings || !rawHoldings.length) return;

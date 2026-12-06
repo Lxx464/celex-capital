@@ -1,4 +1,12 @@
 @layer screens {
+  /* Everything below the sticky hero starts far below the fold: the browser
+     skips its layout and paint until it nears the viewport, which takes
+     work off the first render on slow phones. The size is a placeholder
+     that `auto` replaces with the measured one once it has rendered. */
+  .s-import .anatomy, .s-import-dock, .s-import-pillars-section, .s-import .faq-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
   .s-import {
     max-width: 1280px;
     gap: 0;
