@@ -1,9 +1,33 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
 /** Newest release version, shown in the status bar. */
-export const APP_VERSION = '116';
+export const APP_VERSION = '117';
 
 export const CHANGELOG = [
+  {
+    version: 'v117',
+    date: '2026-12-06',
+    changes: {
+      de: [
+        'CSV-Import erkennt das Zahlenformat der Datei: „1.234“ in einer deutschen und „1,234“ in einer englischen Datei werden als 1234 gelesen, nicht als 1,234. Ist es nicht eindeutig, sagt die Importprüfung, wie gelesen wurde',
+        'Erwartete Jahresdividende ohne Sonderdividenden: eine einmalige, weit höhere Ausschüttung wird nicht mehr als wiederkehrend angenommen',
+        'Verlaufschart rechnet jeden Tag mit dem Wechselkurs dieses Tages statt mit dem heutigen; Werte in Franken, Yen und anderen Währungen werden umgerechnet statt als Euro gezählt',
+        'Startseite auf kleinen Handys (z. B. 320 × 568): die Säulen bekommen mehr Platz',
+      ],
+      en: [
+        'CSV import detects the file\'s number format: "1.234" in a German file and "1,234" in an English one are read as 1234, not 1.234. When it cannot tell, the import review says how it read them',
+        'Expected annual dividend leaves out special dividends: a one-off, much larger payout is no longer assumed to recur',
+        "History chart converts each day at that day's exchange rate instead of today's; holdings in francs, yen and other currencies are converted instead of counted as euros",
+        'Start page on small phones (e.g. 320 × 568): the pillars get more room',
+      ],
+      zh: [
+        'CSV 导入会识别文件的数字格式：德文文件中的“1.234”和英文文件中的“1,234”都读作 1234，而非 1.234。无法确定时，导入检查会说明读取方式',
+        '预期年度股息不再包含特别股息：一次性的大额派息不再被视为会重复发生',
+        '历史图表按当日汇率而非今日汇率换算每一天；以瑞郎、日元等其他货币计价的持仓会被换算，而不再按欧元计算',
+        '小屏手机（如 320 × 568）上的首页：柱体获得更多空间',
+      ],
+    },
+  },
   {
     version: 'v116',
     date: '2026-12-05',

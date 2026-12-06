@@ -2,7 +2,8 @@ import { fmtPercent } from '../lib/numfmt';
 import { useState, useEffect, useMemo, useContext, useId } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
-import { fetchHistory, parallelMap, latestEurUsd, latestGbpUsd, isinToSymbol } from '../lib/market';
+import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
+import { fxCode, fxSymbol, portfolioSeries } from '../lib/historyValue';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { getDemoHistoryData } from '../data/demoData';
@@ -18,13 +19,6 @@ const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']]
 const rangeLabel = (r, l, lang) => (r === '1y' && lang === 'de' ? '1J' : l);
 
 async function fetchPortfolioHistory(holdings, range) {
-  const toEur = (price, cur) => {
-    if (!cur || cur === 'EUR') return price;
-    if (cur === 'USD') return latestEurUsd > 0 ? price / latestEurUsd : price;
-    if (cur === 'GBp' || cur === 'GBX') return latestGbpUsd > 0 && latestEurUsd > 0 ? (price / 100) * (latestGbpUsd / latestEurUsd) : price;
-    if (cur === 'GBP') return latestGbpUsd > 0 && latestEurUsd > 0 ? price * (latestGbpUsd / latestEurUsd) : price;
-    return price;
-  };
   const active = holdings.filter(h => h.qty > 0 && (h.isin || h.name));
   const results = await parallelMap(active, 3, async h => {
     let sym = localStorage.getItem('isin_' + (h.isin || h.name));
@@ -36,22 +30,12 @@ async function fetchPortfolioHistory(holdings, range) {
     if (!hist) return null;
     return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency };
   });
-  const valid = results.filter(r => r && r.ts.length > 0);
-  if (!valid.length) return [];
-  // Clip to the period where every holding has data — prevents an artificial
-  // "ramp up" at the start caused by holdings with shorter history joining later.
-  const startTs = Math.max(...valid.map(r => r.ts[0]));
-  const tsSet = new Set(valid.flatMap(r => r.ts.filter(t => t >= startTs)));
-  const sorted = [...tsSet].sort((a, b) => a - b);
-  return sorted.map(ts => {
-    let val = 0, covered = 0;
-    valid.forEach(r => {
-      let idx = r.ts.lastIndexOf(ts);
-      if (idx < 0) { for (let i = r.ts.length-1; i >= 0; i--) { if (r.ts[i] <= ts) { idx=i; break; } } }
-      if (idx >= 0 && r.cl[idx] != null) { val += r.qty * toEur(r.cl[idx], r.cur); covered++; }
-    });
-    return covered === valid.length ? { ts, val } : null;
-  }).filter(Boolean);
+  // One rate series per foreign currency, same range, so each day is
+  // converted at that day's rate.
+  const codes = [...new Set(results.filter(Boolean).map(r => fxCode(r.cur).code))].filter(c => c !== 'EUR');
+  const rates = await Promise.all(codes.map(c => fetchHistory(fxSymbol(c), range).catch(() => null)));
+  const fxBy = Object.fromEntries(codes.map((c, i) => [c, rates[i] ? { ts: rates[i].timestamps, cl: rates[i].closes } : null]).filter(([, v]) => v?.ts?.length));
+  return portfolioSeries(results, fxBy);
 }
 
 export default function PerformanceChart({ holdings, embedded = false, source = null }) {
@@ -106,13 +90,14 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     }
     let alive = true;
     setLoading(true);
-    fetchPortfolioHistory(holdings, range).then(pts => {
+    fetchPortfolioHistory(holdings, range).then(({ points, missing }) => {
       if (!alive) return;
-      setData(pts || []);
-      const syms = holdings.filter(h => {
+      setData(points);
+      // Holdings without a rate for their currency are left out of the line.
+      const syms = Math.max(0, holdings.filter(h => {
         const s = localStorage.getItem('isin_' + (h.isin || h.name));
         return s && s !== '__NONE__';
-      }).length;
+      }).length - missing);
       setCoverage(holdings.length ? Math.round(100 * syms / holdings.length) : 0);
       setLoading(false);
     });

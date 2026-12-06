@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - name: Sentry event filter (unit tests)
         run: npm run test:unit
+      - name: Calculation and parser tests (no browser)
+        run: npx playwright test --project=unit --retries=0 --reporter=github,line
       - run: node scripts/validate-palette.mjs
       - run: npm audit --audit-level=moderate
       - run: npm run build
@@ -34,7 +36,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 -t 30000 http://localhost:4173
-          BASE_URL=http://localhost:4173 npx playwright test --retries=1 --reporter=github,line
+          BASE_URL=http://localhost:4173 npx playwright test --project=chromium --retries=1 --reporter=github,line
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

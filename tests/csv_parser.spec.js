@@ -81,3 +81,39 @@ test.describe('CSV Parser - IBKR Flex Query', () => {
     });
   }
 });
+
+test.describe('CSV Parser - number format detection', () => {
+  const head = 'Name;ISIN;Anzahl;Kurs;Wert;Kaufkurs;Kaufwert;Erfolg [%];Erfolg [EUR];WKN;Art;Kursdatum';
+  test('a German file reads "1.234" as one thousand two hundred thirty-four', () => {
+    const info = {};
+    const rows = parsePortfolioCSV(`${head}\nETF;IE00B4L5Y983;1.234;80,50;99.337,00;70,00;86.380,00;15;12.957,00;A0RPWH;ETF;`, info);
+    expect(rows[0].qty).toBe(1234);
+    expect(rows[0].value).toBe(99337);
+    expect(info.numberFormat).toEqual({ format: 'de', ambiguous: false });
+  });
+  test('an English file reads "1,234" as one thousand two hundred thirty-four', () => {
+    const csv = 'Symbol,Name,Quantity,Average Buy Price,Equity,Type\nAAPL,Apple,"1,234",150.25,"185,000.00",Stock';
+    const rows = parsePortfolioCSV(csv);
+    expect(rows[0].qty).toBe(1234);
+    expect(rows[0].buyPrice).toBe(150.25);
+    expect(rows[0].value).toBe(185000);
+  });
+  test('without any unambiguous cell the delimiter decides and the guess is reported', () => {
+    const info = {};
+    const rows = parsePortfolioCSV(`${head}\nETF;IE00B4L5Y983;1.234;80;1;70;2;0;3;A0RPWH;ETF;`, info);
+    expect(rows[0].qty).toBe(1234);
+    expect(info.numberFormat).toEqual({ format: 'de', ambiguous: true, example: '1.234', reading: 1234 });
+  });
+  test('true minus, grouping spaces and Swiss apostrophes', async () => {
+    const { classifyNumber } = await import('../src/lib/csv.js');
+    expect(classifyNumber('0,125')).toBe('de');
+    expect(classifyNumber('1.234.567')).toBe('de');
+    expect(classifyNumber('1,234,567')).toBe('en');
+    expect(classifyNumber('1234,567')).toBe('de');
+    expect(classifyNumber('06.12.2026')).toBe(null);
+    expect(classifyNumber('1.234')).toBe('ambiguous');
+    const rows = parsePortfolioCSV(`${head}\nETF;IE00B4L5Y983;10;−1 234,50;1'000,00;70,00;700,00;0;0;A0RPWH;ETF;`);
+    expect(rows[0].price).toBe(-1234.5);
+    expect(rows[0].value).toBe(1000);
+  });
+});
