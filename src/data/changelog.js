@@ -1,9 +1,36 @@
 // Release history shown in the Changelog modal. Newest entry first.
 // Add a new entry here each time the "vN" version bump is committed.
-/** Newest release version, shown in the status bar. */
-export const APP_VERSION = '117';
+// APP_VERSION lives in ./version.js (loaded with the first screen); re-exported here.
+export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
+  {
+    version: 'v118',
+    date: '2026-12-06',
+    changes: {
+      de: [
+        'Startseite lädt schneller: das erste Paket ist fast 40 % kleiner (Changelog, Animationsbibliothek, Importprüfung und PDF-Leser werden erst bei Bedarf geladen)',
+        'Kurs-Rückrechnung im Verlauf nutzt deine erfassten Käufe und Verkäufe: die Stückzahl folgt ihnen Tag für Tag, verkaufte Positionen zählen, solange du sie hattest',
+        'Fällt die Kursquelle aus, bleiben die letzten Kurse stehen, sind als nicht geprüft markiert, und die Statusleiste nennt ihren Stand',
+        'Kursverläufe werden zehn Minuten zwischengespeichert statt bei jeder Aktualisierung neu geladen',
+        'IBKR-Kontoauszug: Namen mit Komma (z. B. „BERKSHIRE HATHAWAY INC, CL B“) verschieben die Spalten nicht mehr',
+      ],
+      en: [
+        'Start page loads faster: the first bundle is almost 40 % smaller (changelog, animation library, import review and PDF reader load when needed)',
+        'The price reconstruction in History uses your recorded buys and sells: quantities follow them day by day, sold positions count while you held them',
+        'If the quote source fails, the last prices stay on screen, are marked as not checked, and the status bar says how old they are',
+        'Price histories are cached for ten minutes instead of being fetched again on every refresh',
+        'IBKR activity statement: names with a comma (e.g. "BERKSHIRE HATHAWAY INC, CL B") no longer shift the columns',
+      ],
+      zh: [
+        '首页加载更快：首个代码包缩小近 40%（更新日志、动画库、导入检查和 PDF 读取按需加载）',
+        '历史中的价格回算使用你记录的买入和卖出：数量逐日跟随，已卖出的持仓在持有期间计入',
+        '行情来源失效时，最近的价格继续显示并标记为未核实，状态栏会说明其时间',
+        '价格走势缓存十分钟，不再在每次刷新时重新获取',
+        'IBKR 账户报表：含逗号的名称（如“BERKSHIRE HATHAWAY INC, CL B”）不再使列错位',
+      ],
+    },
+  },
   {
     version: 'v117',
     date: '2026-12-06',

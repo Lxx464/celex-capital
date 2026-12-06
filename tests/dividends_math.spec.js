@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { dividendProfile } from '../src/lib/dividends.js';
 import { convertToEur } from '../src/lib/market.js';
+import { CHANGELOG, APP_VERSION } from '../src/data/changelog.js';
 
 const DAY = 86400;
 const at = days => 1_765_000_000 - days * DAY; // payments `days` before a fixed "now"
@@ -54,4 +55,8 @@ test('ordinary raises and cuts are not specials', () => {
   expect(raised.annual).toBeCloseTo(3.1, 10);
   // two payments cannot tell a special from a raise: both count
   expect(dividendProfile([pay(10, 9), pay(190, 1)]).annual).toBe(10);
+});
+
+test('APP_VERSION matches the newest changelog entry', () => {
+  expect(CHANGELOG[0].version).toBe('v' + APP_VERSION);
 });

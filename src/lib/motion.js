@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLang } from '../context/LangCtx';
-import { gsap } from './gsap';
 
 /**
  * Motion that carries information: a price moved, a number changed,
@@ -20,8 +19,8 @@ export const REDUCED_MOTION = typeof window !== 'undefined'
 /**
  * Tweens a number to its new value so a figure ticks instead of jumping.
  * The first value renders immediately unless `fromZero` asks for the
- * initial count-up (hero reveal). Driven by GSAP (power2.out = the cubic
- * ease-out this used before); honors prefers-reduced-motion.
+ * initial count-up (hero reveal). Cubic ease-out on requestAnimationFrame;
+ * honors prefers-reduced-motion.
  */
 export function useTween(value, duration = 200, { fromZero = false } = {}) {
   const target = Number.isFinite(value) ? value : 0;
@@ -37,15 +36,18 @@ export function useTween(value, duration = 200, { fromZero = false } = {}) {
       return;
     }
     p.v = from;
-    const tween = gsap.to(p, {
-      v: target,
-      duration: duration / 1000,
-      ease: 'power2.out',
-      onUpdate: () => setShown(p.v),
+    // power2.out (cubic ease-out), as GSAP drove it before; a plain rAF loop
+    // keeps the 60 kB GSAP runtime off the first screen.
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const k = Math.min(1, (now - start) / duration);
+      p.v = from + (target - from) * (1 - (1 - k) ** 3);
+      setShown(p.v);
+      if (k < 1) frame = requestAnimationFrame(step);
     });
-    // Killing mid-flight leaves p.v where it was, so a value that
+    // Cancelling mid-flight leaves p.v where it was, so a value that
     // changes mid-tween (or a StrictMode re-run) never snaps.
-    return () => tween.kill();
+    return () => cancelAnimationFrame(frame);
   }, [target, duration, fromZero]);
 
   return shown;

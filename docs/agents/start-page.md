@@ -80,3 +80,15 @@ rendering, a chip click measures 530–620 ms event duration, of which ≤ 5 ms 
 JavaScript; the rest is frame presentation in SwiftShader. Verify on real GPUs.
 
 - v117: phones up to 640px tall (e.g. 320×568) hide the eyebrow and tighten the masthead and copy top; the pillar band grows from ~47px to ~75px. The camera fit needs no change, it reads the measured bands.
+
+## v118 load work (Lighthouse 12.8, local preview, mobile, 3 runs each)
+| | v117 | v118 |
+|---|---|---|
+| Mobile perf / FCP / LCP / TBT / CLS | 69–72 / 3.5 s / 4.4 s / 270–330 ms / 0 | 74–78 / 3.2 s / 4.1 s / 160–290 ms / 0 |
+| Desktop perf / LCP | 99 / 0.9 s | 98 / 1.0 s |
+
+- First bundle 236 → 145 kB gzip: `APP_VERSION` moved to `data/version.js` (the changelog loads with its modal), GSAP replaced by a rAF tween in `useTween` (it was the only user), ImportReview is a preloadable chunk, the PDF parser loads on use. Overview/Positions stay in the first bundle: lazy, they delayed `/positionen` with 2000 holdings on a 4× CPU by ~0.5–1 s for ~9 kB gzip.
+- Below the sticky hero, `.anatomy`, `.s-import-dock`, `.s-import-pillars-section` and `.faq-section` have `content-visibility: auto`.
+- LCP is render delay (≈ 88 %): the hero exists only after the JS bundle has run on a 4× slowed CPU. LCP < 2.5 s on simulated slow 4G needs the start page pre-rendered into the HTML (build-time render + hydration); not done.
+- Tried and reverted: loading the app stylesheet as a non-blocking preload behind the splash. Lighthouse showed no earlier FCP (its simulation counts the module scripts) and CLS 0.2.
+
