@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react';
 import { LangCtx } from '../context/LangCtx';
-import { mkT } from '../data/translations';
+import { mkT } from '../lib/i18n';
 import { LOCALES } from '../lib/displayData';
 
 // Native validation and calendar/number controls, with the same messages in

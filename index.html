@@ -182,7 +182,7 @@
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires modern Web Browser (Chrome, Safari, Firefox, Edge) with JavaScript enabled",
-      "softwareVersion": "118",
+      "softwareVersion": "119",
       "description": "Kostenloser Portfolio Tracker & Manager für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Broker-Anleitungen und Vorlage und Speicherung der Depotdaten im Browser.",
       "inLanguage": ["de", "en", "zh"],
       "screenshot": {
@@ -396,7 +396,10 @@
 </div>
 </section>
 </div></div>
-<script src="/error-guard.js?v=2"></script>
+<!-- cx-boot: after #app, so document.querySelector('.app-shell') finds the app's shell first -->
+<!-- cx-boot -->
+<script src="/boot.js"></script>
+<script defer src="/error-guard.js?v=2"></script>
 <script type="module" src="/src/main.jsx"></script>
 <script defer src="/analytics.js"></script>
 </body>

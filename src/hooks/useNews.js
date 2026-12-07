@@ -3,7 +3,7 @@ import { safeUrl } from '../lib/utils';
 import { fetchWithTimeout, parallelMap } from '../lib/market';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { LangCtx } from '../context/LangCtx';
-import { mkT } from '../data/translations';
+import { mkT } from '../lib/i18n';
 
 const CACHE_PREFIX = 'news_v1:';
 const CACHE_TTL_MS = 10 * 60 * 1000;

@@ -11,6 +11,7 @@ import FilterSummary from '../components/FilterSummary';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SkeletonPanel from '../ui/Skeleton';
 import SlideMark from '../ui/SlideMark';
+import '../styles/06-screens/news.css';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };

@@ -1263,11 +1263,19 @@ export const TRANSLATIONS = {
   },
 };
 
-export function mkT(lang) {
-  const d = TRANSLATIONS[lang] || TRANSLATIONS.de;
-  return (key, vars) => {
-    let s = d[key] || TRANSLATIONS.de[key] || key;
-    if (vars) Object.entries(vars).forEach(([k, v]) => { s = s.replace(`{${k}}`, v); });
-    return s;
-  };
+/**
+ * The dictionary of one language with the German fallback already applied,
+ * exactly what `t()` looked up before v119 (`d[key] || de[key] || key`).
+ * The build emits one chunk per language from it (scripts/lang-split.mjs),
+ * so the app loads only the language in use.
+ */
+export function dictFor(lang) {
+  const de = TRANSLATIONS.de;
+  const d = TRANSLATIONS[lang] || de;
+  const out = {};
+  for (const k of new Set([...Object.keys(de), ...Object.keys(d)])) {
+    const v = d[k] || de[k];
+    if (v) out[k] = v;
+  }
+  return out;
 }

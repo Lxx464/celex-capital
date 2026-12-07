@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v119',
+    date: '2026-12-06',
+    changes: {
+      de: [
+        'Startseite zeigt Überschrift, Text und Buttons sofort, noch bevor die App geladen ist; die App übernimmt an exakt derselben Stelle',
+        'Es wird nur noch die eingestellte Sprache geladen statt aller drei (rund 50 KB weniger beim ersten Aufruf); ein Sprachwechsel lädt die neue kurz nach',
+        'Styles der Bereiche Allokation, Dividenden, Simulation, News und Tastenkürzel kommen erst mit dem jeweiligen Bereich',
+        'Offline-Modus: schon beim ersten Besuch geladene Dateien landen im Zwischenspeicher, der nächste Aufruf startet auch ohne Netz; geänderte Startdateien werden nicht mehr veraltet aus dem Speicher geliefert',
+      ],
+      en: [
+        'The start page shows its headline, text and buttons right away, before the app has loaded; the app takes over in exactly the same place',
+        'Only the selected language is loaded instead of all three (about 50 KB less on the first visit); switching language loads the new one a moment later',
+        'Styles for Allocation, Dividends, Simulation, News and Shortcuts arrive with their section',
+        'Offline mode: files loaded on the first visit are cached, so the next visit also starts without a network; changed start files are no longer served stale from the cache',
+      ],
+      zh: [
+        '首页在应用加载完成前即显示标题、说明和按钮，应用随后在完全相同的位置接管',
+        '只加载所选语言，而不是全部三种（首次访问约少 50 KB）；切换语言时稍后加载新语言',
+        '配置、股息、模拟、资讯和快捷键的样式随各自页面加载',
+        '离线模式：首次访问时加载的文件即被缓存，下次访问即使没有网络也能启动；更改过的启动文件不再从缓存中以旧版本提供',
+      ],
+    },
+  },
+  {
     version: 'v118',
     date: '2026-12-06',
     changes: {
