@@ -7,6 +7,16 @@ const start = 'Name;ISIN;Stück;Kurs;Kaufkurs\nTest ETF Alpha;IE00B4L5Y983;10;10
 
 async function fresh(page, settings = { lang: 'en', refreshInterval: 0, showTicker: false }) {
   await page.route('**/yf*/**', r => r.fulfill({ status: 503, body: '{}' }));
+  // These tests cover the import path, not the start-page 3D scene. Software
+  // WebGL in headless Chromium can hold the main thread for seconds on a busy
+  // runner (assertions then time out on v118 and v119 alike), so the hero
+  // uses its drawn fallback here, as it does on devices without WebGL.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      return /webgl/.test(kind) ? null : original.call(this, kind, ...args);
+    };
+  });
   if (settings) await page.addInitScript(s => { if (!localStorage.getItem('app_settings_v2')) localStorage.setItem('app_settings_v2', JSON.stringify(s)); }, settings);
 }
 const upload = (page, name, text, mimeType = 'text/csv') =>

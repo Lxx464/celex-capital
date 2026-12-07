@@ -18,17 +18,16 @@
 @import './06-screens/anatomy.css';
 @import './06-screens/positions.css';
 @import './06-screens/overview.css';
-@import './06-screens/allocation.css';
 @import './06-screens/charts.css';
-@import './06-screens/dividends.css';
-@import './06-screens/simulation.css';
-@import './06-screens/news.css';
 @import './06-screens/history.css';
-@import './06-screens/shortcuts.css';
 @import './06-screens/panels.css';
 @import './06-screens/terminal.css';
 @import './06-screens/workspace.css';
 @import './06-screens/analysis.css';
+/* Screen-only sheets (allocation, dividends, simulation, news, shortcuts)
+   are imported by their lazy modules and arrive with those chunks. They stay
+   in the `screens` layer, so loading later never lets them outrank layout,
+   utilities or vendor adaptations. */
 @import './07-utilities.css';
 @import './08-vendor.css';
 @import './09-vendor-adapt.css';

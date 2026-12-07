@@ -3,9 +3,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import seoPrerender from './scripts/seo-prerender.mjs';
+import langSplit from './scripts/lang-split.mjs';
+import bootHero from './scripts/boot-hero.mjs';
 
 export default defineConfig({
-  plugins: [tailwindcss(), react(), seoPrerender()],
+  plugins: [tailwindcss(), react(), langSplit(), bootHero(), seoPrerender()],
   resolve: {
     // `@/…` → src/ — the alias shadcn, Magic UI and Aceternity components import from.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

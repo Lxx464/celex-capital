@@ -15,6 +15,9 @@ async function importPortfolio(page) {
 }
 test('portfolio preview cancels safely, corrects values and restores journal along with holdings', async ({ page }) => {
   await seed(page); await page.goto('/');
+  // The app renders once its language chunk is in (v119), which can land just
+  // after `load`; read the state it starts from only once it has written it.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('celex_journal_v1'))).not.toBeNull();
   const original = await page.evaluate(() => localStorage.getItem('port_v2'));
   const originalJournal = await page.evaluate(() => JSON.parse(localStorage.getItem('celex_journal_v1')));
   await importPortfolio(page);

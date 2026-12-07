@@ -15,6 +15,7 @@ import AllocationTargets from '../components/AllocationTargets';
 import RiskAnalysis from '../components/RiskAnalysis';
 import RebalancePreview from '../components/RebalancePreview';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import '../styles/06-screens/allocation.css';
 
 export default function AllocationScreen() {
   const t = useLang();
