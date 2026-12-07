@@ -5,7 +5,7 @@ import { CurrencyCtx } from './context/CurrencyCtx';
 import { PrivacyCtx } from './context/PrivacyCtx';
 import { PortfolioCtx } from './context/PortfolioCtx';
 import { BreakpointCtx, BREAKPOINTS } from './context/BreakpointCtx';
-import { mkT } from './data/translations';
+import { mkT, useLoadedLang } from './lib/i18n';
 import { loadSettings, saveSettings } from './lib/settings';
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
@@ -198,9 +198,11 @@ export default function App() {
 
   const breakpoint = useBreakpointValue();
   const isMobile = breakpoint === 'mobile';
-  const t = mkT(settings.lang || 'de');
+  // The language whose dictionary has loaded (a switch keeps the old one until the new chunk is in).
+  const uiLang = useLoadedLang(settings.lang);
+  const t = mkT(uiLang);
   // Number separators follow the UI language (see lib/numfmt.js); set before any child renders.
-  setNumberLocale(settings.lang || 'de');
+  setNumberLocale(uiLang);
   const hasData = !!(holdings && holdings.length);
 
   const live = useLivePrices(holdings, settings.refreshInterval, isDemo);
@@ -299,7 +301,7 @@ export default function App() {
   }, [settings.density]);
 
   useEffect(() => {
-    const lang = settings.lang || 'de';
+    const lang = uiLang;
     document.documentElement.lang = lang;
 
     const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo);
@@ -349,7 +351,7 @@ export default function App() {
     setAttr('meta[name="robots"]', 'content', robots);
     setAttr('meta[name="googlebot"]', 'content', robots);
     setAttr('meta[name="bingbot"]', 'content', robots);
-  }, [screen, isDemo, hasData, legalModal, settings.lang, t]);
+  }, [screen, isDemo, hasData, legalModal, uiLang, t]);
 
   const clearAll = useCallback(() => {
     clearWorkspaceSession();
@@ -659,7 +661,7 @@ export default function App() {
   const showImport = !hasData;
 
   return (
-    <LangCtx.Provider value={settings.lang || 'de'}>
+    <LangCtx.Provider value={uiLang}>
       <CurrencyCtx.Provider value={settings.displayCurrency || 'EUR'}>
         <PrivacyCtx.Provider value={privacy}>
           <BreakpointCtx.Provider value={breakpoint}>

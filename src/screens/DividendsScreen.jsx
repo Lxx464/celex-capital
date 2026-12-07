@@ -13,6 +13,7 @@ import DataState from '../components/DataState';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SkeletonPanel from '../ui/Skeleton';
 import DividendTaxSummary from '../components/DividendTaxSummary';
+import '../styles/06-screens/dividends.css';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 

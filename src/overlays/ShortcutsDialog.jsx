@@ -1,5 +1,6 @@
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
+import '../styles/06-screens/shortcuts.css';
 
 export default function ShortcutsDialog({ open, onClose }) {
   const t = useLang();

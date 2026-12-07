@@ -2,8 +2,12 @@
    Portfolio data never passes through here: it lives in localStorage.
    - Navigations: network first, cached shell when offline.
    - /assets/* (content-hashed) and /fonts/*: cache first.
-   - Quotes (/yf1, /yf2), /api and cross-origin requests: never cached. */
-const VERSION = 'celex-v3';
+   - Quotes (/yf1, /yf2), /api and cross-origin requests: never cached.
+   - First visit: the page is not yet controlled while it loads its chunks,
+     so it posts their URLs once the worker is active (message 'cache').
+   - Unhashed files (critical.css, boot.js) are linked with ?v=<hash> by the
+     build, so a cached copy never outlives a change. */
+const VERSION = 'celex-v4';
 const SHELL = ['/', '/manifest.json', '/critical.css', '/celex-mark.svg', '/icon-512.png', '/icon-48.png', '/favicon.ico'];
 
 self.addEventListener('install', event => {
@@ -24,6 +28,25 @@ const trim = async () => {
   const assets = (await cache.keys()).filter(k => new URL(k.url).pathname.startsWith('/assets/'));
   await Promise.all(assets.slice(0, Math.max(0, assets.length - 150)).map(k => cache.delete(k)));
 };
+
+const cacheable = pathname => pathname.startsWith('/assets/') || pathname.startsWith('/fonts/') || pathname === '/critical.css' || pathname === '/boot.js';
+
+// URLs the page loaded before this worker controlled it. Same origin and
+// cacheable paths only; anything else in the message is ignored.
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'cache' || !Array.isArray(event.data.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    for (const raw of event.data.urls.slice(0, 200)) {
+      let url;
+      try { url = new URL(raw, self.location.origin); } catch { continue; }
+      if (url.origin !== self.location.origin || !cacheable(url.pathname)) continue;
+      if (await cache.match(url.href)) continue;
+      try { const res = await fetch(url.href); if (res.ok) await cache.put(url.href, res); } catch {}
+    }
+    await trim();
+  })());
+});
 
 self.addEventListener('fetch', event => {
   const { request } = event;
@@ -48,7 +71,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname === '/critical.css') {
+  if (cacheable(url.pathname)) {
     event.respondWith(
       caches.match(request).then(hit => hit || fetch(request).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(request, copy)).then(trim); }

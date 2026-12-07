@@ -7,6 +7,7 @@ import { exportPortfolioCSV } from '../lib/csv';
 import { Download, RotateCcw } from 'lucide-react';
 import { Button, Switch } from '@heroui/react';
 import SlideMark from '../ui/SlideMark';
+import '../styles/06-screens/shortcuts.css';
 
 function Group({ title, children, groupRef, focus }) {
   return (
