@@ -8,6 +8,8 @@ import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
 import { buildScenarios } from '../lib/projection';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import '../styles/06-screens/dividends.css';
+import '../styles/06-screens/simulation.css';
 
 const W = 600, H = 220;
 

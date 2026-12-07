@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { LangCtx } from '../context/LangCtx';
-import { mkT } from '../data/translations';
+import { mkT } from '../lib/i18n';
 import { reportException } from '../lib/sentry';
 
 /**
