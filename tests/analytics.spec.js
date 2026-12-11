@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 // Umami is the only third-party host. The loader must run on the production
-// host only, respect the Settings opt-out and pass the production CSP.
+// host only, only after consent (§ 25 TDDDG), respect the Settings switch and
+// pass the production CSP.
 const CSP = readFileSync('deploy/security-headers.conf', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
 const STUB = 'window.__umami = Object.fromEntries([...document.currentScript.attributes].map(a => [a.name, a.value]));';
 
@@ -28,8 +29,11 @@ async function asProduction(page, baseURL, script = STUB) {
   return { umami, violations };
 }
 
-test('production host loads Umami with the site ID, Do Not Track and domain lock, within the CSP', async ({ page, baseURL }) => {
+const GRANT = () => localStorage.setItem('celex_stats_consent_v1', 'granted');
+
+test('with consent the production host loads Umami with the site ID, Do Not Track and domain lock, within the CSP', async ({ page, baseURL }) => {
   const { umami, violations } = await asProduction(page, baseURL);
+  await page.addInitScript(GRANT);
   await page.goto('https://celexstrategy.com/');
   await expect.poll(() => page.evaluate(() => window.__umami)).toMatchObject({
     'data-website-id': '308a608b-f579-4ecd-a8e7-89eee431fa92',
@@ -39,6 +43,64 @@ test('production host loads Umami with the site ID, Do Not Track and domain lock
   await page.waitForLoadState('networkidle');
   expect(umami).toEqual(['https://cloud.umami.is/script.js']);
   expect(violations).toEqual([]);
+});
+
+test('without an answer nothing loads; Allow loads Umami at once and the panel stays gone', async ({ page, baseURL }) => {
+  const { umami, violations } = await asProduction(page, baseURL);
+  await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', refreshInterval: 0, showTicker: false })));
+  await page.goto('https://celexstrategy.com/');
+  const panel = page.getByRole('complementary', { name: 'Usage statistics' });
+  await expect(panel).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(umami).toEqual([]);
+  // Same weight for both answers: one button style, same size.
+  const [decline, allow] = [panel.getByRole('button', { name: 'Decline' }), panel.getByRole('button', { name: 'Allow' })];
+  expect(await decline.getAttribute('class')).toBe(await allow.getAttribute('class'));
+  const [d, a] = [await decline.boundingBox(), await allow.boundingBox()];
+  expect(Math.abs(d.width - a.width)).toBeLessThanOrEqual(1);
+  expect(d.height).toBe(a.height);
+  await allow.click();
+  await expect(panel).toHaveCount(0);
+  await expect.poll(() => umami).toEqual(['https://cloud.umami.is/script.js']);
+  await page.reload();
+  await expect(page.locator('#app-fallback')).toHaveCount(0);
+  await expect(panel).toHaveCount(0);
+  expect(violations).toEqual([]);
+});
+
+test('Decline keeps Umami off for good; an earlier opt-out is not asked again', async ({ browser, baseURL }) => {
+  for (const before of [null, 'umami.disabled']) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const { umami } = await asProduction(page, baseURL);
+    await page.addInitScript(key => { localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', refreshInterval: 0, showTicker: false })); if (key) localStorage.setItem(key, '1'); }, before);
+    await page.goto('https://celexstrategy.com/');
+    const panel = page.getByRole('complementary', { name: 'Usage statistics' });
+    if (!before) {
+      await panel.getByRole('button', { name: 'Decline' }).click();
+      await expect(panel).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem('celex_stats_consent_v1'))).toBe('denied');
+      await page.reload();
+    }
+    await expect(page.locator('#app-fallback')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    await expect(panel).toHaveCount(0);
+    expect(umami).toEqual([]);
+    await ctx.close();
+  }
+});
+
+test('Do Not Track: no question, nothing loads', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ extraHTTPHeaders: { DNT: '1' } });
+  const page = await ctx.newPage();
+  const { umami } = await asProduction(page, baseURL);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' }));
+  await page.goto('https://celexstrategy.com/');
+  await expect(page.locator('#app-fallback')).toHaveCount(0);
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.stats-consent')).toHaveCount(0);
+  expect(umami).toEqual([]);
+  await ctx.close();
 });
 
 test('the CSP lets Umami load its script and report to its collection endpoint', () => {
@@ -59,20 +121,23 @@ test('the Settings opt-out stops Umami from loading', async ({ page, baseURL }) 
   expect(umami).toEqual([]);
 });
 
-test('local and preview builds never contact Umami; the switch sets the opt-out flag', async ({ page }) => {
+test('local and preview builds never ask or contact Umami; the switch gives and withdraws consent', async ({ page }) => {
   const external = [];
   page.on('request', r => { if (new URL(r.url()).hostname.includes('umami')) external.push(r.url()); });
   await page.route('**/yf*/**', r => r.fulfill({ status: 503, body: '{}' }));
   await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', refreshInterval: 0, showTicker: false })));
   await page.goto('/');
+  await expect(page.locator('#app-fallback')).toHaveCount(0);
+  await expect(page.locator('.stats-consent')).toHaveCount(0);
   await page.getByRole('button', { name: 'Settings' }).first().click();
   const toggle = page.getByRole('switch', { name: 'Usage statistics' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click({ force: true });
   await expect(toggle).toBeChecked();
+  expect(await page.evaluate(() => [localStorage.getItem('celex_stats_consent_v1'), localStorage.getItem('umami.disabled')])).toEqual(['granted', null]);
   await toggle.click({ force: true });
   await expect(toggle).not.toBeChecked();
-  expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBe('1');
-  await toggle.click({ force: true });
-  expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBeNull();
+  expect(await page.evaluate(() => [localStorage.getItem('celex_stats_consent_v1'), localStorage.getItem('umami.disabled')])).toEqual(['denied', '1']);
   expect(external).toEqual([]);
 });
 
@@ -85,6 +150,7 @@ async function prepareEvents(page, baseURL) {
   // No requests leave the test browser, including a faulty collection call.
   await page.route('https://gateway.umami.is/**', route => route.abort());
   await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({lang: 'en', refreshInterval: 0, showTicker: false})));
+  await page.addInitScript(GRANT);
 }
 
 test('direct demo entry counts once across demo navigation', async ({ page, baseURL }) => {

@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v120',
+    date: '2026-12-11',
+    changes: {
+      de: [
+        'Die Nutzungsstatistik (Umami) läuft nur noch mit Zustimmung: Beim ersten Besuch fragt ein kleines Feld unten, „Ablehnen“ und „Zulassen“ sind gleichwertig; bis dahin wird nichts gezählt',
+        'Wer die Statistik früher abgeschaltet hat, wird nicht erneut gefragt; Zustimmung und Widerruf jederzeit unter Einstellungen → Nutzungsstatistik',
+        'Datenschutzerklärung nennt die Einwilligung nach § 25 TDDDG als Rechtsgrundlage',
+      ],
+      en: [
+        'Usage statistics (Umami) now run only with consent: on the first visit a small panel at the bottom asks, with "Decline" and "Allow" given equal weight; nothing is counted before that',
+        'Anyone who switched statistics off before is not asked again; give or withdraw consent any time under Settings → Usage statistics',
+        'The privacy policy names consent under Section 25 TDDDG as the legal basis',
+      ],
+      zh: [
+        '使用统计（Umami）现在仅在同意后运行：首次访问时底部的小窗口会询问，“拒绝”与“允许”同等显示；在此之前不进行任何统计',
+        '此前已关闭统计的用户不会再次被询问；可随时在 设置 → 使用统计 中同意或撤回',
+        '隐私政策将 TDDDG 第 25 条规定的同意列为法律依据',
+      ],
+    },
+  },
+  {
     version: 'v119',
     date: '2026-12-06',
     changes: {

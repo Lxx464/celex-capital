@@ -7,6 +7,7 @@ import { exportPortfolioCSV } from '../lib/csv';
 import { Download, RotateCcw } from 'lucide-react';
 import { Button, Switch } from '@heroui/react';
 import SlideMark from '../ui/SlideMark';
+import { CONSENT_EVENT, readConsent, setConsent } from '../lib/statsConsent';
 import '../styles/06-screens/shortcuts.css';
 
 function Group({ title, children, groupRef, focus }) {
@@ -18,19 +19,17 @@ function Group({ title, children, groupRef, focus }) {
   );
 }
 
-// Umami honours this flag itself and /analytics.js skips loading when it is set.
-const ANALYTICS_OFF = 'umami.disabled';
-function readAnalyticsOn() {
-  try { return !localStorage.getItem(ANALYTICS_OFF); } catch { return false; }
-}
-
+// Statistics run only after consent (lib/statsConsent.js); the switch gives
+// or withdraws it for this browser.
 function AnalyticsRow({ t }) {
-  const [on, setOn] = useState(readAnalyticsOn);
+  const [on, setOn] = useState(() => readConsent() === 'granted');
+  useEffect(() => {
+    const sync = () => setOn(readConsent() === 'granted');
+    window.addEventListener(CONSENT_EVENT, sync);
+    return () => window.removeEventListener(CONSENT_EVENT, sync);
+  }, []);
   const change = value => {
-    try {
-      if (value) localStorage.removeItem(ANALYTICS_OFF); else localStorage.setItem(ANALYTICS_OFF, '1');
-      setOn(value);
-    } catch { setOn(false); }
+    try { setConsent(value); setOn(value); } catch { setOn(false); }
   };
   return (
     <Row label={t('analytics_label')} hint={t('analytics_hint')}>

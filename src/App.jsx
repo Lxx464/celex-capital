@@ -33,6 +33,7 @@ import { useCashState } from './hooks/useCashState';
 import { useVisitDigest } from './hooks/useVisitDigest';
 import AccountsPanel from './components/AccountsPanel';
 import UndoBar from './components/UndoBar';
+import StatsConsent from './components/StatsConsent';
 import ScreenIntro from './components/ScreenIntro';
 import SaveNotice from './components/SaveNotice';
 import ScrollMemory from './components/ScrollMemory';
@@ -762,6 +763,8 @@ export default function App() {
                   <span className="global-drop-overlay__sub">{t('global_drop_sub')}</span>
                 </div>
               )}
+
+              <StatsConsent />
 
               {importError && (
                 <div className="cx-toast cx-toast--warning cx-toast--stack" role="alert">
