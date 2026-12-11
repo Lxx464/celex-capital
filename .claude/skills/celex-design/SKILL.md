@@ -276,10 +276,14 @@ Arcticons, CC BY-SA 4.0, credited in the guide) — never fetched at runtime.
 An ancestor with `.privacy-on` blurs them (9px). Nothing reaches a third-party
 host: no CDN fonts, no favicon lookups, no external logos.
 `tests/screens.spec.js` asserts it. The single, owner-approved exception is
-cookieless page statistics (Umami Cloud): `/analytics.js` injects
-`cloud.umami.is/script.js` on the production host only, skips it on Do Not
-Track or the Settings opt-out (`umami.disabled`), and never sends portfolio
-data. No other analytics, no new third-party hosts.
+cookieless page statistics (Umami Cloud), **only after consent** (§ 25
+TDDDG; `lib/statsConsent.js`): `/analytics.js` injects
+`cloud.umami.is/script.js` on the production host only, once the visitor chose
+"Allow" in the consent panel (`components/StatsConsent`, non-modal, bottom
+right / above the mobile nav, "Decline" and "Allow" in the same button style)
+or switched statistics on in Settings. Nothing loads before that, on Do Not
+Track, after "Decline" or the Settings switch (`umami.disabled`), and it never
+sends portfolio data. No other analytics, no new third-party hosts.
 
 ## 10. Copy
 
