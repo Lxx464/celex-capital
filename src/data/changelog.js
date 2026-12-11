@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v121',
+    date: '2026-12-11',
+    changes: {
+      de: [
+        'Datenschutzerklärung ergänzt: Sitz der Anbieter Umami und Sentry, Auftragsverarbeitung, Grundlage für Übermittlungen in die USA und Speicherdauer',
+        'Fehlerdiagnose (Sentry) nennt jetzt das berechtigte Interesse als Rechtsgrundlage und das Widerspruchsrecht',
+      ],
+      en: [
+        'Privacy policy extended: where Umami and Sentry are based, data processing agreements, the basis for transfers to the USA and how long data is kept',
+        'Error diagnostics (Sentry) now name legitimate interest as the legal basis and the right to object',
+      ],
+      zh: [
+        '隐私政策已补充：Umami 和 Sentry 的所在地、数据处理协议、向美国传输数据的依据及存储期限',
+        '错误诊断（Sentry）现注明合法利益为法律依据及异议权',
+      ],
+    },
+  },
+  {
     version: 'v120',
     date: '2026-12-11',
     changes: {
