@@ -333,6 +333,47 @@
     .cx-toast--stack { left: var(--s-4); right: var(--s-4); max-width: none; }
     .cx-toast__actions .cx-btn { min-height: 44px; }
   }
+  /* Statistics consent (components/StatsConsent): non-modal, above the
+     status bar / mobile nav. Both answers share one button style. */
+  .stats-consent {
+    position: fixed;
+    right: var(--s-4);
+    bottom: calc(var(--statusbar-h) + var(--s-4));
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    max-width: 400px;
+    padding: var(--s-4);
+    background: var(--bg-panel);
+    border: 1px solid var(--line-hard);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-overlay);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .stats-consent__title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-1);
+  }
+  .stats-consent__text { margin: 0; }
+  .stats-consent__link { color: var(--ink-1); text-decoration: underline; text-underline-offset: 2px; }
+  .stats-consent__actions { display: flex; gap: var(--s-2); }
+  .stats-consent__actions .cx-btn { flex: 1; }
+  @media (max-width: 599px) {
+    .stats-consent {
+      left: var(--s-4);
+      max-width: none;
+      bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--s-2));
+    }
+    .stats-consent__actions .cx-btn { min-height: 44px; }
+  }
   /* ── Command Palette ───────────────────────────────── */
   .s-cmd {
     display: flex;

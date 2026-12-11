@@ -1,3 +1,5 @@
+import { readConsent, statsPossible } from './statsConsent';
+
 // Only fixed event names and fixed page metadata may leave this module.
 const EVENTS = {
   demo_started: { url: '/demo', title: 'Celex demo' },
@@ -5,12 +7,7 @@ const EVENTS = {
 };
 
 function allowed() {
-  try {
-    return ['celexstrategy.com', 'www.celexstrategy.com'].includes(window.location.hostname)
-      && !window.localStorage.getItem('umami.disabled')
-      && ![window.navigator.doNotTrack, window.doNotTrack].includes('1')
-      && ![window.navigator.doNotTrack, window.doNotTrack].includes('yes');
-  } catch { return false; }
+  return statsPossible() && readConsent() === 'granted';
 }
 
 export function trackUsage(name) {
