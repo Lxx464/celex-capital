@@ -5,6 +5,10 @@ import { readFileSync } from 'node:fs';
 // host only, only after consent (§ 25 TDDDG), respect the Settings switch and
 // pass the production CSP.
 const CSP = readFileSync('deploy/security-headers.conf', 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
+// The app's service worker answers reloads itself, past page.route, and would
+// reach the live site; keep every request on the local build.
+test.use({ serviceWorkers: 'block' });
+
 const STUB = 'window.__umami = Object.fromEntries([...document.currentScript.attributes].map(a => [a.name, a.value]));';
 
 async function asProduction(page, baseURL, script = STUB) {
@@ -70,7 +74,7 @@ test('without an answer nothing loads; Allow loads Umami at once and the panel s
 
 test('Decline keeps Umami off for good; an earlier opt-out is not asked again', async ({ browser, baseURL }) => {
   for (const before of [null, 'umami.disabled']) {
-    const ctx = await browser.newContext();
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
     const page = await ctx.newPage();
     const { umami } = await asProduction(page, baseURL);
     await page.addInitScript(key => { localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', refreshInterval: 0, showTicker: false })); if (key) localStorage.setItem(key, '1'); }, before);
@@ -91,7 +95,7 @@ test('Decline keeps Umami off for good; an earlier opt-out is not asked again', 
 });
 
 test('Do Not Track: no question, nothing loads', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ extraHTTPHeaders: { DNT: '1' } });
+  const ctx = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { DNT: '1' } });
   const page = await ctx.newPage();
   const { umami } = await asProduction(page, baseURL);
   await page.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' }));
