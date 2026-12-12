@@ -37,6 +37,7 @@ import StatsConsent from './components/StatsConsent';
 import ScreenIntro from './components/ScreenIntro';
 import SaveNotice from './components/SaveNotice';
 import ScrollMemory from './components/ScrollMemory';
+import SmoothScroll from './components/SmoothScroll';
 import DraftNotice from './components/DraftNotice';
 import { confirmDraftLeave, clearDrafts } from './hooks/useFormDraft';
 import { clearWorkspaceSession } from './lib/workspace';
@@ -697,6 +698,7 @@ export default function App() {
                       <ErrorBoundary>
                         {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
                         {hasData && <ScrollMemory screen={screen} />}
+                        <SmoothScroll enabled={showImport} />
                         {hasData && <SaveNotice />}
                         {hasData && <DraftNotice />}
                         {hasData && <DataBasis onStartOwn={startOwn} />}

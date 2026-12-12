@@ -11,6 +11,7 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/version';
 import { useInView } from '../hooks/useInView';
+import { scrollToTarget } from '../lib/smoothScroll';
 
 const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));
 const WATERMARK = 'CELEX STRATEGY';
@@ -79,11 +80,7 @@ export default function Footer({
   }, []);
 
   const scrollToTop = () => {
-    const scrollContainer = document.querySelector('.app-shell__scroll');
-    if (scrollContainer) {
-      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTarget(0);
   };
 
   const handleProductNav = (screenId) => {

@@ -288,7 +288,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
         <span className="sr-only" role="status" aria-live="polite">{flatItems[activeIndex]?.title || t('cmd_no_results')}</span>
         {!isDemo && <div className="workspace-toolbar"><span>{t('search_market')}</span><Switch aria-label={t('search_market')} isSelected={marketSearch} onChange={setMarketSearch}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>}
 
-        <div className="s-cmd__results">
+        <div className="s-cmd__results" data-lenis-prevent>
           {flatItems.filter(item => item.type === 'local').map(item => <button key={item.id} ref={el => { itemRefs.current[item.id] = el; }} className={`s-cmd__item${flatItems[activeIndex]?.id === item.id ? ' s-cmd__item--active' : ''}`} onClick={item.select} onMouseEnter={() => setActiveIndex(flatItems.findIndex(x => x.id === item.id))}>{item.title}</button>)}
           {screens.length > 0 && (
             <div className="s-cmd__group">
