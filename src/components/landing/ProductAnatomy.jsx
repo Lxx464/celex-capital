@@ -76,7 +76,7 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
       </header>
 
       <div className="anatomy__body">
-        <ol ref={listRef} className="anatomy__list" onKeyDown={onListKey}>
+        <ol ref={listRef} className="anatomy__list" data-lenis-prevent-horizontal onKeyDown={onListKey}>
           {FEATURES.map((f, i) => {
             const on = active === f.key;
             return (

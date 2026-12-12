@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v122',
+    date: '2026-12-12',
+    changes: {
+      de: [
+        'Die Startseite scrollt mit Maus und Trackpad weicher, die 3D-Skulptur folgt dadurch ruhiger; auf Handy und Tablet bleibt das gewohnte Scrollen des Geräts',
+        'Bei „Bewegung reduzieren“ und in den Arbeitsbereichen bleibt das normale Scrollen; Sprünge zum Import und nach oben laufen über dieselbe Scroll-Steuerung',
+      ],
+      en: [
+        'The start page scrolls more smoothly with a mouse or trackpad, so the 3D sculpture follows more calmly; phones and tablets keep their usual scrolling',
+        'With "Reduce motion" and in the working screens scrolling stays native; jumps to the import step and back to the top use the same scroll control',
+      ],
+      zh: [
+        '首页使用鼠标或触控板滚动更顺滑，3D 雕塑随之更平稳；手机和平板保持设备原有的滚动方式',
+        '开启“减少动态效果”时以及在工作区内保持原生滚动；跳转到导入步骤和返回顶部使用同一滚动控制',
+      ],
+    },
+  },
+  {
     version: 'v121',
     date: '2026-12-11',
     changes: {

@@ -31,6 +31,13 @@
     display: flex;
     flex-direction: column;
   }
+  /* Lenis (components/SmoothScroll, start page only) puts its classes on
+     this container. While it animates, native smooth scrolling must not
+     fight it; nested scroll areas keep their scroll to themselves. */
+  .app-shell__scroll.lenis-smooth { scroll-behavior: auto; }
+  .app-shell__scroll.lenis-stopped { overflow: clip; }
+  .app-shell__scroll.lenis-smooth iframe { pointer-events: none; }
+  [data-lenis-prevent] { overscroll-behavior: contain; }
   .app-shell__inner {
     max-width: var(--content-max);
     margin: 0 auto;
