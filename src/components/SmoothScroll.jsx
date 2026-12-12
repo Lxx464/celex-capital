@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { setSmoothScroll } from '../lib/smoothScroll';
 
 /**
  * Smooth wheel scrolling (Lenis) for the app's scroll container. Rendered
@@ -10,7 +9,8 @@ import { setSmoothScroll } from '../lib/smoothScroll';
  * trackpad: touch is never smoothed (syncTouch off), so phones and
  * tablets skip Lenis entirely and keep the browser's own scrolling and
  * fling. Lenis drives itself
- * (autoRaf): nothing else in the app runs a frame loop for scrolling. Off
+ * (autoRaf): nothing else in the app runs a frame loop for scrolling;
+ * programmatic jumps stay native (lib/smoothScroll) and Lenis follows. Off
  * while the user asks for reduced motion, and switched off live if that
  * setting or the input device changes.
  */
@@ -26,12 +26,10 @@ export default function SmoothScroll({ enabled }) {
       const content = document.querySelector('.app-shell__inner');
       if (lenis || !wanted() || !wrapper || !content) return;
       lenis = new Lenis({ wrapper, content, autoRaf: true, lerp: 0.14, syncTouch: false });
-      setSmoothScroll(lenis);
     };
     const stop = () => {
       lenis?.destroy();
       lenis = null;
-      setSmoothScroll(null);
     };
     const onChange = () => (wanted() ? start() : stop());
     start();

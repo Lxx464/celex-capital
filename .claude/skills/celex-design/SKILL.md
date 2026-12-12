@@ -259,7 +259,8 @@ in `App`) on `.app-shell__scroll`, driven by its own `autoRaf` (no other
 frame loop scrolls), `lerp` 0.14, only for a mouse or trackpad
 (`(hover: hover) and (pointer: fine)`); touch devices, reduced motion and
 the working screens keep native scrolling. Programmatic scrolls go through
-`scrollToTarget` (`lib/smoothScroll.js`). Nested scroll areas carry
+`scrollToTarget` (`lib/smoothScroll.js`) and stay native (scroll anchoring
+keeps the target in place while content above it settles); Lenis follows. Nested scroll areas carry
 `data-lenis-prevent` (drawer/dialog bodies, command palette, sidebar) or
 `data-lenis-prevent-horizontal` (horizontal strips).
 
