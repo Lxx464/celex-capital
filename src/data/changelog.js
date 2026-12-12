@@ -5,20 +5,41 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v123',
+    date: '2026-12-12',
+    changes: {
+      de: [
+        'Die Startseite lädt etwas schneller: Die Zahlenschrift ist auf die verwendete Breite reduziert (38 → 23 kB)',
+        'Fehlermeldungen in der Diagnose (Sentry) tragen jetzt immer die laufende Version, damit sie dem richtigen Stand zugeordnet werden',
+        'Impressum: Haftungshinweis verweist auf den Digital Services Act (Art. 8) statt auf weggefallene Paragrafen',
+      ],
+      en: [
+        'The start page loads a little faster: the figure font is reduced to the width in use (38 → 23 kB)',
+        'Error reports in diagnostics (Sentry) now always carry the running version, so they are filed under the right release',
+        'Legal notice: the liability note cites the Digital Services Act (Art. 8) instead of repealed sections',
+      ],
+      zh: [
+        '首页加载略快：数字字体已精简为实际使用的宽度（38 → 23 kB）',
+        '错误诊断（Sentry）中的报告现始终标注当前运行的版本，便于归入正确的版本',
+        '法律声明：责任说明改为引用《数字服务法》第 8 条，不再引用已失效的条款',
+      ],
+    },
+  },
+  {
     version: 'v122',
     date: '2026-12-12',
     changes: {
       de: [
         'Die Startseite scrollt mit Maus und Trackpad weicher, die 3D-Skulptur folgt dadurch ruhiger; auf Handy und Tablet bleibt das gewohnte Scrollen des Geräts',
-        'Bei „Bewegung reduzieren“ und in den Arbeitsbereichen bleibt das normale Scrollen; Sprünge zum Import und nach oben laufen über dieselbe Scroll-Steuerung',
+        'Bei „Bewegung reduzieren“ und in den Arbeitsbereichen bleibt das normale Scrollen; Sprünge zum Import und nach oben landen zuverlässig am Ziel',
       ],
       en: [
         'The start page scrolls more smoothly with a mouse or trackpad, so the 3D sculpture follows more calmly; phones and tablets keep their usual scrolling',
-        'With "Reduce motion" and in the working screens scrolling stays native; jumps to the import step and back to the top use the same scroll control',
+        'With "Reduce motion" and in the working screens scrolling stays native; jumps to the import step and back to the top land reliably on target',
       ],
       zh: [
         '首页使用鼠标或触控板滚动更顺滑，3D 雕塑随之更平稳；手机和平板保持设备原有的滚动方式',
-        '开启“减少动态效果”时以及在工作区内保持原生滚动；跳转到导入步骤和返回顶部使用同一滚动控制',
+        '开启“减少动态效果”时以及在工作区内保持原生滚动；跳转到导入步骤和返回顶部可准确到达目标位置',
       ],
     },
   },

@@ -4,7 +4,6 @@ COPY package*.json ./
 RUN npm ci --include=dev
 COPY . .
 ARG VITE_SENTRY_DSN
-ARG VITE_SENTRY_RELEASE
 ARG VITE_SENTRY_ENVIRONMENT
 RUN npm run build
 
@@ -16,6 +15,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY server ./server
+COPY src/data/version.js ./src/data/version.js
 COPY deploy/start.sh ./start.sh
 RUN chmod +x start.sh
 
