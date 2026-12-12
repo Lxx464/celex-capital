@@ -94,7 +94,7 @@ Three faces, three jobs. All self-hosted in `public/fonts` — no CDN, ever.
 |---|---|---|---|
 | Display | **Instrument Serif** (Cambon substitute) | 400, italic | Screen titles, hero net-worth label, empty-state headlines, onboarding, marketing. Never for data. |
 | UI | **Instrument Sans** (variable 400–600; Sohne / Unica77 substitute, same foundry as the serif) | 400, 500, 600 | Body, controls, table text, dialog copy. |
-| Mono | **Martian Mono** (variable; width axis at 87.5 % via `--mono-width`) | 400, 500 | All numerals, tickers, ISINs, timestamps, **and** every eyebrow, nav item, button label and tag in ALL CAPS. |
+| Mono | **Martian Mono** (variable weight; width axis pinned at 87.5 % in the font file, `--mono-width`; another width needs a new instance, see `00-fonts.css`) | 400, 500 | All numerals, tickers, ISINs, timestamps, **and** every eyebrow, nav item, button label and tag in ALL CAPS. |
 
 ```css
 --font-display: 'Instrument Serif', 'Times New Roman', serif;

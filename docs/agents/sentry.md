@@ -11,8 +11,10 @@ mark it done before the checklist at the end passes.
 - Both pass events through `filterSentryEvent` (`server/sentry-event.mjs`) in `beforeSend`.
 - Sentry organisation and projects (`celex-tracker-frontend`, `celex-tracker-backend`) are in the EU/DE
   region; the ingest host is whitelisted in `deploy/security-headers.conf` (CSP `connect-src`).
-- Release name: `VITE_SENTRY_RELEASE` / `SENTRY_RELEASE` (a commit hash, set outside the repo on the
-  deploy host), frontend fallback `celex-tracker@<APP_VERSION>`. The backend has no fallback.
+- Release name: always `celex-tracker@<APP_VERSION>` in both frontend and backend (since v123). The
+  backend reads `src/data/version.js`, which the Dockerfile copies into the runtime image.
+  `VITE_SENTRY_RELEASE` / `SENTRY_RELEASE` are no longer read: a hash pinned on the deploy host had
+  filed every event after v108 under v108.
 
 ## Privacy model of the filter (allow-list)
 The event is rebuilt from scratch; everything not listed below is dropped.
