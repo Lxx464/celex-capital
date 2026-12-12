@@ -6,7 +6,9 @@ const dsn = import.meta.env.VITE_SENTRY_DSN;
 if (dsn) {
   Sentry.init({
     dsn,
-    release: import.meta.env.VITE_SENTRY_RELEASE || `celex-tracker@${APP_VERSION}`,
+    // Always the shipped version: a release pinned on the deploy host went
+    // stale (every event after v108 was filed under v108).
+    release: `celex-tracker@${APP_VERSION}`,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || import.meta.env.MODE,
     sendDefaultPii: false,
     sendClientReports: false,
