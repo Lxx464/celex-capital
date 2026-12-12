@@ -6,6 +6,7 @@ import FAQSection from '../components/FAQSection';
 import SectionSeam from '../ui/SectionSeam';
 import SculptureHero from '../components/sculpture/SculptureHero';
 import ProductAnatomy from '../components/landing/ProductAnatomy';
+import { scrollToTarget } from '../lib/smoothScroll';
 
 const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
@@ -42,7 +43,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
 
   const scrollToDropzone = () => {
     if (dropzoneRef.current) {
-      dropzoneRef.current.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+      scrollToTarget(dropzoneRef.current, { block: 'center' });
       dropzoneRef.current.focus({ preventScroll: true });
     }
   };

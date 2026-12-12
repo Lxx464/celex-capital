@@ -253,6 +253,17 @@ toasts and notices enter/exit through
 `AnimatePresence`; the FAQ accordion animates height. `MotionConfig
 reducedMotion="user"` (main.jsx) honours reduced motion.
 
+**Smooth scroll (Lenis)** runs on the start page only, where the scroll
+drives the sculpture: one instance (`components/SmoothScroll`, rendered once
+in `App`) on `.app-shell__scroll`, driven by its own `autoRaf` (no other
+frame loop scrolls), `lerp` 0.14, only for a mouse or trackpad
+(`(hover: hover) and (pointer: fine)`); touch devices, reduced motion and
+the working screens keep native scrolling. Programmatic scrolls go through
+`scrollToTarget` (`lib/smoothScroll.js`) and stay native (scroll anchoring
+keeps the target in place while content above it settles); Lenis follows. Nested scroll areas carry
+`data-lenis-prevent` (drawer/dialog bodies, command palette, sidebar) or
+`data-lenis-prevent-horizontal` (horizontal strips).
+
 **Test for every animation: what does it show?** A change of data or state,
 a relation (rank → group, part → whole), the direction of time (left to
 right) or progress through the page. Motion that only decorates is cut:
@@ -324,6 +335,7 @@ Load order is fixed in `src/styles/index.css`: library CSS lives in the
 | **PrimeReact 10** (unstyled, MIT) | Data-heavy widgets HeroUI lacks; in use for the simulation `Slider` | `PrimeReactProvider unstyled` in `main.jsx`; style via `pt` / `className` |
 | **shadcn/ui · Magic UI · Aceternity** | Magic UI `Marquee` drives the ticker band. Copy-in components: `npx shadcn add <name>`, `@magicui/<name>`, `@aceternity/<name>` → `src/ui/shadcn/` | shadcn variable bridge in `02-tokens.css`; review every addition against §12 |
 | **Framer Motion** (`motion` package, `motion/react`) | UI state changes: sliding selection marks (`ui/SlideMark`), list reorder, toast enter/exit, accordion height | Presets in `src/lib/fm.js` (no overshoot, ≤ 240ms); `MotionConfig reducedMotion="user"` |
+| **Lenis** (`lenis`, pinned) | Smooth wheel scrolling on the start page only (§8) | `components/SmoothScroll`; CSS for its classes in `05-layout.css`, not `lenis.css` (no `!important`) |
 | **Number tweens** (`useTween` in `lib/motion.js`) | Motion that carries information (§8): `useTween` / `TweenNum` tick figures to their new value | requestAnimationFrame, cubic ease-out (= GSAP power2.out); reduced motion → instant. GSAP was dropped in v118: it was only used here and cost ~60 kB gzip on the first screen |
 | **Three.js** (`three`, `@react-three/fiber`) | Marketing and empty states only, never inside the working screens. Line art: `ui/MarketTerrain` (lazy) behind the footer wordmark: it draws once, left to right, when the footer first shows, then rests (`frameloop="demand"`). One data sculpture: `components/sculpture` on the start page (see rules) | Line art: `--ink-1` / `--line-hard` wireframes, no fills. Sculpture: `--sculpt-*` tokens read at runtime, `RoomEnvironment` built locally, no HDRIs or maps from CDNs |
 

@@ -305,6 +305,7 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
             <div
               ref={tapeRef}
               className="sculpture__tape"
+              data-lenis-prevent-horizontal
               role="group"
               aria-labelledby="sculpture-tape-label"
               onKeyDown={onTapeKey}

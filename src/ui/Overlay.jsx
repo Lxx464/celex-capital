@@ -55,7 +55,7 @@ export function Drawer({ open, onClose, title, children, actions, variant }) {
               {close}
             </div>
           </div>
-          <div className="drawer__body">{children}</div>
+          <div className="drawer__body" data-lenis-prevent>{children}</div>
         </RDialog.Content>
       )}
     </Shell>
@@ -73,7 +73,7 @@ export function Dialog({ open, onClose, title, children }) {
               {heading}
               {close}
             </div>
-            <div className="dialog__body">{children}</div>
+            <div className="dialog__body" data-lenis-prevent>{children}</div>
           </RDialog.Content>
         </div>
       )}
