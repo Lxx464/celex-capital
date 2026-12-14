@@ -32,3 +32,19 @@ test-results/
 celex-release/
 .superpowers/
 /SKILL.md
+
+# AI assistant files (kept local, not published)
+.agents/
+.claude/
+.codex/
+.junie/
+.gemini/
+.antigravity/
+.agent/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claudeignore
+skills-lock.json
+docs/agents/
+docs/superpowers/

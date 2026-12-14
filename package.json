@@ -1,4 +1,7 @@
 {
+  "name": "celex-capital",
+  "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
