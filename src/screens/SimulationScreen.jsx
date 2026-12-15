@@ -3,7 +3,6 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
-import { Slider } from 'primereact/slider';
 import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
 import { buildScenarios } from '../lib/projection';
@@ -48,18 +47,16 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
           <span className="u-ink-3 s-sim__suffix">{suffix}</span>
         </span>
       </div>
-      <Slider
+      <input
+        type="range"
+        className="s-sim__slider"
         aria-label={label}
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={e => onChange(e.value)}
-        pt={{
-          root: { className: 's-sim__slider' },
-          range: { className: 's-sim__slider-range' },
-          handle: { className: 's-sim__slider-handle' },
-        }}
+        style={{ '--pct': `${((value - min) / (max - min)) * 100}%` }}
+        onChange={e => onChange(Number(e.target.value))}
       />
     </div>
   );
