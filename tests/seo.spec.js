@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { SEO_ROUTES, renderRoute } from '../scripts/seo-prerender.mjs';
 import { APP_VERSION } from '../src/data/changelog.js';
+import { BROKER_HELP_PATHS } from './broker-help-paths.js';
 
 const ORIGIN = 'https://celexstrategy.com';
 const head = page => page.evaluate(() => ({
@@ -47,7 +48,7 @@ test('unknown URLs are kept out of the index', async ({ page }) => {
 test('sitemap lists exactly the start page, the prerendered routes and the help page', () => {
   const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort();
-  const expected = ['/', '/hilfe/portfolio-csv-import/', ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
+  const expected = ['/', '/hilfe/portfolio-csv-import/', ...BROKER_HELP_PATHS, ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
   expect(locs).toEqual(expected);
   expect(sitemap).not.toContain('hreflang');
 });
