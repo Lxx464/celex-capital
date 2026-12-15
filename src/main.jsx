@@ -2,7 +2,6 @@ import './styles/index.css';
 import './lib/sentry';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PrimeReactProvider } from 'primereact/api';
 import { MotionConfig } from 'motion/react';
 import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
@@ -14,15 +13,12 @@ import { loadLang } from './lib/i18n';
 // anyway: t() falls back to the keys rather than leaving a blank page.
 loadLang(loadSettings().lang).catch(() => {}).then(() => createRoot(document.getElementById('app')).render(
   <StrictMode>
-    {/* PrimeReact runs unstyled: no theme CSS, styling via `pt` / className. */}
-    <PrimeReactProvider value={{ unstyled: true, ripple: false }}>
-      {/* Framer Motion honours prefers-reduced-motion for every motion.* below. */}
-      <MotionConfig reducedMotion="user">
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </MotionConfig>
-    </PrimeReactProvider>
+    {/* Framer Motion honours prefers-reduced-motion for every motion.* below. */}
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </MotionConfig>
   </StrictMode>
 )).then(() => {
   // Dismiss the loading splash as soon as React has painted the first frame.

@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v124',
+    date: '2026-12-15',
+    changes: {
+      de: [
+        'Simulation: Die Schieberegler sind jetzt native Bedienelemente des Browsers, mit Pfeiltasten und Screenreadern wie gewohnt bedienbar; eine Fremdbibliothek weniger',
+        'Server aufgeräumt: Ein internes Entwicklerwerkzeug ist entfernt, das Container-Image enthält 74 Pakete weniger',
+      ],
+      en: [
+        'Simulation: the sliders are now the browser\'s native controls and work with arrow keys and screen readers as usual; one third-party library fewer',
+        'Server cleanup: an internal developer tool was removed, so the container image carries 74 fewer packages',
+      ],
+      zh: [
+        '模拟：滑块现为浏览器原生控件，可照常使用方向键和屏幕阅读器操作；少用一个第三方库',
+        '服务器整理：移除了一个内部开发工具，容器镜像减少 74 个软件包',
+      ],
+    },
+  },
+  {
     version: 'v123',
     date: '2026-12-12',
     changes: {

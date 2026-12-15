@@ -2,14 +2,6 @@ const { reportException, setupErrorHandler } = require('./sentry.cjs');
 const express = require('express');
 const nodemailer = require('nodemailer');
 
-let stitchClientPromise;
-function getStitch() {
-  if (!stitchClientPromise) {
-    stitchClientPromise = import('@google/stitch-sdk').then(({ stitch }) => stitch);
-  }
-  return stitchClientPromise;
-}
-
 const app = express();
 app.disable('x-powered-by');
 // The only client payload is a short feedback form; 32 KB is generous.
@@ -112,39 +104,6 @@ app.post('/api/feedback', async (req, res) => {
     console.error('[Feedback Server] Error sending email:', error);
     // Never echo SMTP internals to the client.
     return res.status(500).json({ error: 'Failed to send feedback email.' });
-  }
-});
-
-// Internal tool, not routed by nginx. Still rate limited and length-capped,
-// since every call spends Stitch API quota.
-app.post('/api/stitch/generate', async (req, res) => {
-  if (rateLimited('stitch:' + clientIp(req))) {
-    return res.status(429).json({ error: 'Too many requests. Please try again later.' });
-  }
-  const body = req.body && typeof req.body === 'object' ? req.body : {};
-  const prompt = clip(body.prompt, 4000).trim();
-  const projectName = clip(body.projectName, 100).trim();
-
-  if (!prompt) {
-    return res.status(400).json({ error: 'prompt is required' });
-  }
-
-  if (!process.env.STITCH_API_KEY) {
-    console.error('[Stitch] Cannot generate: STITCH_API_KEY is missing.');
-    return res.status(503).json({ error: 'Stitch integration is not configured on the server.' });
-  }
-
-  try {
-    const stitch = await getStitch();
-    const project = await stitch.createProject(projectName || 'Celex UI');
-    const screen = await project.generate(prompt);
-    const [html, imageUrl] = await Promise.all([screen.getHtml(), screen.getImage()]);
-
-    return res.status(200).json({ html, imageUrl });
-  } catch (error) {
-    reportException(new Error('Screen generation failed', { cause: error }));
-    console.error('[Stitch] Error generating screen:', error);
-    return res.status(500).json({ error: 'Failed to generate Stitch screen.' });
   }
 });
 
