@@ -5,6 +5,33 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v126',
+    date: '2026-12-17',
+    changes: {
+      de: [
+        'Startseite: Zwei klare Wege, „Demo ansehen“ und „Eigenes Depot einrichten“, auch auf kleinen Handys ohne Scrollen erreichbar; die Grafik liegt nicht mehr hinter dem Text',
+        'Import: Broker suchen, Datei laden oder manuell eingeben an einem Ort; pro Broker steht, welche Datei Celex lesen kann, und die Vorschau zeigt vor dem Bestätigen, was erkannt und was ersetzt wird',
+        'Demo und Übersicht: Depotwert, Veränderung und Verlauf stehen vorn, Wiederholungen sind weg; in der Demo steht, warum Vergleiche nicht wählbar sind',
+        'Stabilität: Nach „Demo beenden“ stürzt die Startseite nicht mehr ab; ohne WebGL bleibt alles bedienbar',
+        'Fußzeile ruhiger, Hinweis zur Nutzungsstatistik verdeckt keine Bedienelemente mehr, neue Kontakt-E-Mail im Impressum',
+      ],
+      en: [
+        'Start page: two clear paths, “View demo” and “Set up your portfolio”, reachable without scrolling even on small phones; the drawing no longer sits behind the text',
+        'Import: find your broker, load a file or enter positions by hand in one place; each broker shows which file Celex can read, and the preview shows what was recognised and what will be replaced before you confirm',
+        'Demo and overview: portfolio value, change and history come first, without repeats; the demo explains why comparisons cannot be selected',
+        'Stability: the start page no longer crashes after “Exit Demo”; everything stays usable without WebGL',
+        'Calmer footer, the usage statistics notice no longer covers controls, new contact email in the imprint',
+      ],
+      zh: [
+        '首页：两个清晰入口，“查看演示”和“设置您的投资组合”，小屏手机上无需滚动即可看到；图形不再位于文字后面',
+        '导入：在同一处查找券商、上传文件或手动输入；每家券商都标明 Celex 可读取的文件，确认前的预览会显示识别了哪些内容、将替换哪些数据',
+        '演示和概览：组合价值、变化和走势优先显示，去掉重复信息；演示中说明为何无法选择对比基准',
+        '稳定性：点击“退出演示”后首页不再崩溃；没有 WebGL 时也可完整使用',
+        '页脚更简洁，使用统计提示不再遮挡操作按钮，法律声明中更新联系邮箱',
+      ],
+    },
+  },
+  {
     version: 'v125',
     date: '2026-12-16',
     changes: {
