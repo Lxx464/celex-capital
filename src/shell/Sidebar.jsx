@@ -55,7 +55,7 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
         <span className="sidebar__name">Celex Strategy</span>
       </button>
 
-      <div className="sidebar__group" role="tablist">
+      <div className={`sidebar__group${hasData ? '' : ' sidebar__group--quiet'}`} role="tablist">
         {SCREENS.map((id, i) => {
           const Icon = ICONS[id];
           // Without a portfolio, every screen past Overview opens with sample
