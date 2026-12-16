@@ -82,7 +82,7 @@ test('second import shows the replace effect and keeps old data until confirmed'
   await open(page);
   await page.locator('.s-import input[type=file]').setInputFiles({ name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from(GOOD) });
   await page.getByRole('dialog', { name: 'Import prüfen' }).getByRole('button', { name: 'Import bestätigen' }).click();
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
   await page.getByRole('button', { name: 'Anleitung', exact: true }).first().click();
   await page.locator('.drawer input[type=file]').setInputFiles({ name: 'n.csv', mimeType: 'text/csv', buffer: Buffer.from('Bezeichnung;ISIN;Bestand;Einstandskurs;Einstandswert;Kurs;Wert\nApple;US0378331005;12;100,00;1200,00;150,00;1800,00') });
   const check = page.getByRole('dialog', { name: 'Import prüfen' }).getByRole('region', { name: 'Das hat Celex gelesen' });
