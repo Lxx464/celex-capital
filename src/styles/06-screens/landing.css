@@ -132,9 +132,13 @@
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 8;
-    border-radius: var(--r-lg);
-    background: #0b0a09;
     isolation: isolate;
+    /* No box: the photo fades into the page on every side, so the desk
+       reads as part of the dark page rather than a picture pasted in. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 72%, transparent 100%), linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 72%, transparent 100%), linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    mask-composite: intersect;
   }
   .lp-scene__stage {
     position: absolute;
@@ -169,7 +173,18 @@
     border-radius: 0.4% / 0.6%;
     background: var(--bg-void);
   }
-  .lp-scene__screen picture { display: block; }
+  /* Glass on top of the screenshot: a soft edge shadow and a faint
+     reflection, so the real screen sits in the display instead of on it. */
+  .lp-scene__screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(115deg, rgba(249, 245, 239, 0.07) 0%, rgba(249, 245, 239, 0.02) 38%, transparent 38.5%), linear-gradient(to bottom, transparent 70%, rgba(0, 0, 0, 0.25));
+  }
+  .lp-scene__screen picture { display: block; filter: brightness(0.92); }
   .lp-scene__shot { display: block; width: 100%; height: auto; }
   .lp-scene__csv {
     position: absolute;
@@ -209,7 +224,12 @@
   }
 
   @media (max-width: 700px) {
-    .lp-scene__frame { aspect-ratio: 4 / 3.4; margin-inline: calc(-1 * clamp(16px, 3vw, 48px)); border-radius: 0; }
+    .lp-scene__frame {
+      aspect-ratio: 4 / 3.4;
+      margin-inline: calc(-1 * clamp(16px, 3vw, 48px));
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 76%, transparent 100%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 76%, transparent 100%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+    }
     .lp-scene__stage { width: 190%; }
     .lp-scene__caption { margin-top: var(--s-2); }
     .lp-scene__lead { font-size: var(--text-body); }
