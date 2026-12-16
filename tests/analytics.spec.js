@@ -169,11 +169,11 @@ test('direct demo entry counts once across demo navigation', async ({ page, base
 test('demo button counts a start and opt-out suppresses later starts', async ({ page, baseURL }) => {
   await prepareEvents(page, baseURL);
   await page.goto('https://celexstrategy.com/');
-  await page.getByRole('button', {name: /Try demo/i}).first().click();
+  await page.getByRole('button', {name: /View demo/i}).first().click();
   await expect.poll(() => page.evaluate(() => window.__events?.map(e => e.name))).toEqual(['demo_started']);
   await page.evaluate(() => localStorage.setItem('umami.disabled', '1'));
   await page.goBack();
-  await page.getByRole('button', {name: /Try demo/i}).first().click();
+  await page.getByRole('button', {name: /View demo/i}).first().click();
   expect(await page.evaluate(() => window.__events.map(e => e.name))).toEqual(['demo_started']);
 });
 

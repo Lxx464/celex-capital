@@ -260,4 +260,43 @@
     .sculpture__title { font-size: clamp(38px, 4vw, 56px); margin: var(--s-4) 0 var(--s-3); }
     .sculpture__sub { font-size: var(--text-body); }
   }
+
+  /* ── v126: a calmer entry ─────────────────────────────────
+     Two named paths, explanatory text in the UI face (mono stays for
+     numbers, tickers and labels on data), and the drawing kept out of the
+     text's area so no plinth edge or pillar runs behind the buttons. */
+  .sculpture__stage { grid-template-areas: "copy card" "copy card" "tape tape"; }
+  .sculpture--stack .sculpture__stage { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "copy" "." "tape"; }
+  .sculpture__eyebrow {
+    font: 500 var(--text-sm)/1.5 var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-2);
+  }
+  .sculpture__sub { color: color-mix(in oklab, var(--ink-1) 84%, var(--bg-void)); }
+  .sculpture__actions .button {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    padding-inline: 20px;
+  }
+  .sculpture__actions .button--lg { min-height: 48px; }
+  .sculpture__copy .landing-trust { font-size: var(--text-sm); color: var(--ink-2); }
+  .sculpture--side .sculpture__visual {
+    -webkit-mask-image: linear-gradient(to right, transparent calc(var(--gutter) + 470px), #000 calc(var(--gutter) + 540px));
+    mask-image: linear-gradient(to right, transparent calc(var(--gutter) + 470px), #000 calc(var(--gutter) + 540px));
+  }
+  .sculpture--stack .sculpture__visual {
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--copy-end, 45%) + 4px), #000 calc(var(--copy-end, 45%) + 28px));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--copy-end, 45%) + 4px), #000 calc(var(--copy-end, 45%) + 28px));
+  }
+  .sculpture--stack .sculpture__copy { padding-top: var(--s-6); }
+  .sculpture--stack .sculpture__sub { font-size: 15px; line-height: 1.6; }
+  @media (max-width: 599px) {
+    /* phones: both paths full width, one above the other, demo first */
+    .sculpture--stack .sculpture__copy > .sculpture__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+    .sculpture--stack .sculpture__copy > .sculpture__actions .button { width: 100%; justify-content: center; }
+  }
 }
