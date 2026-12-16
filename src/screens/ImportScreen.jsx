@@ -1,46 +1,18 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { UploadCloud, Play, Check, FileUp, FileText, AlertTriangle, ShieldCheck, TrendingUp, PieChart, ArrowDown, ArrowUpRight, PencilLine } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
+import { ShieldCheck, TrendingUp, PieChart } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
-import { Button } from '@heroui/react';
 import FAQSection from '../components/FAQSection';
 import SectionSeam from '../ui/SectionSeam';
 import SculptureHero from '../components/sculpture/SculptureHero';
 import ProductAnatomy from '../components/landing/ProductAnatomy';
 import DeviceScene from '../components/landing/DeviceScene';
+import ImportDock from '../components/import/ImportDock';
 import { scrollToTarget } from '../lib/smoothScroll';
-
-const STEP_KEYS = ['upload_step_1', 'upload_step_2', 'upload_step_3', 'upload_step_4'];
 
 export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, onManualEntry, focusImport, onFocusImportDone }) {
   const t = useLang();
-  const inputRef = useRef(null);
   const rootRef = useRef(null);
   const dropzoneRef = useRef(null);
-
-  const [dragging, setDragging] = useState(false);
-  const [step, setStep] = useState(-1);   // -1 = idle
-  const [file, setFile] = useState(null);  // { name, size }
-  const [error, setError] = useState(null); // translation key
-
-  const loadFile = useCallback(file => {
-    if (!file) return;
-    setError(null);
-    setFile({ name: file.name, size: file.size });
-    setStep(-1);
-    onImportFile(file);
-  }, [onImportFile]);
-
-  const busy = step >= 0;
-  const progress = busy ? Math.round(((step + 1) / STEP_KEYS.length) * 100) : 0;
-  const sizeLabel = file ? (file.size >= 1024 * 1024
-    ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(file.size / 1024))} KB`) : '';
-
-  const openFileChooser = () => {
-    if (!busy && inputRef.current) {
-      inputRef.current.click();
-    }
-  };
 
   const scrollToDropzone = () => {
     const dock = dropzoneRef.current;
@@ -73,15 +45,6 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
 
   return (
     <div className="s-import" ref={rootRef}>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".csv,.txt,.tsv,.pdf,text/csv,text/plain,text/tab-separated-values,application/vnd.ms-excel,application/pdf"
-        aria-label={t('import_csv')}
-        className="s-import__file"
-        onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
-      />
-
       <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
         <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
@@ -194,89 +157,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
 
       {/* ── 3. Import dock: the call to action after the visitor has seen and trusted it ── */}
       <SectionSeam index={3} total={4} label={t('seam_start')} />
-      <section ref={dropzoneRef} className="s-import-dock" tabIndex={-1} aria-label={t('import_csv')}>
-        <div className="s-import-dock__header">
-          <h2 className="s-import-dock__title">{t('story_step_4_title')}</h2>
-          <p className="s-import-dock__desc">{t('story_step_4_desc')}</p>
-          <p className="s-import-dock__steps-label" id="dock-steps-label">{t('dock_steps_label')}</p>
-          <ol className="s-import-dock__steps" aria-labelledby="dock-steps-label">
-            <li>{t('dock_step_1')}</li>
-            <li>{t('dock_step_2')}</li>
-            <li>{t('dock_step_3')}</li>
-          </ol>
-        </div>
-
-        <div
-          className={`s-import__zone${dragging ? ' is-dragging' : ''}${busy ? ' is-busy' : ''}`}
-          role="button"
-          tabIndex={0}
-          aria-disabled={busy}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFileChooser(); } }}
-          onDragOver={e => { e.preventDefault(); setDragging(true); }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); e.stopPropagation(); setDragging(false); if (!busy) loadFile(e.dataTransfer.files[0]); }}
-          onClick={openFileChooser}
-        >
-          {dragging && (
-            <div className="s-import__overlay">
-              <FileUp size={32} strokeWidth={1.5} />
-              <span className="s-import__overlay-title">{t('drop_hint_long')}</span>
-            </div>
-          )}
-
-          {busy && (
-            <div className="s-import__overlay">
-              <span className="s-import__overlay-title">{t('processing_title')}</span>
-              {file && (
-                <div className="s-import__filecard" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('import_progress_lbl')}>
-                  <span className="s-import__filecard-icon"><FileText size={16} strokeWidth={1.6} /></span>
-                  <div className="s-import__filecard-body">
-                    <span className="s-import__filecard-name">{file.name}</span>
-                    <span className="s-import__filecard-meta">CSV · {sizeLabel} · <span className="num">{progress}%</span></span>
-                    <span className="s-import__bar"><span className="s-import__bar-fill" style={{ width: `${progress}%` }} /></span>
-                  </div>
-                </div>
-              )}
-              <ol className="s-import__steps">
-                {STEP_KEYS.map((key, i) => (
-                  <li key={key} className={`s-import__step${step > i ? ' is-done' : step === i ? ' is-current' : ''}`}>
-                    <span className="s-import__step-dot">{step > i && <Check size={9} strokeWidth={4} />}</span>
-                    {t(key)}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-
-          <UploadCloud size={32} strokeWidth={1.4} className="s-import__icon" />
-          <span className="s-import__title">{t('upload_drop_title')}</span>
-          <span className="s-import__hint">
-            <strong>{t('supported_brokers')}</strong> {t('broker_list')}
-          </span>
-        </div>
-
-        <div className="s-import__actions">
-          <Button variant="primary" onPress={openFileChooser}>
-            <UploadCloud size={14} strokeWidth={2} />
-            {t('import_btn')}
-          </Button>
-          <Button variant="secondary" onPress={() => onManualEntry()}>
-            <PencilLine size={13} strokeWidth={2} />
-            {t('manual_entry')}
-          </Button>
-        </div>
-
-        {error && (
-          <p className="s-import__error" role="alert">
-            <AlertTriangle size={13} strokeWidth={2} />
-            {t(error)}
-          </p>
-        )}
-        <p className="s-import__note">
-          {t('import_formats')}
-          <button type="button" className="s-import__link" onClick={() => onOpenGuide()}>{t('view_guide')}</button>
-        </p>
-      </section>
+      <ImportDock dockRef={dropzoneRef} onImportFile={onImportFile} onManualEntry={onManualEntry} onOpenGuide={onOpenGuide} />
 
       {/* ── 4. FAQ Section ── */}
       <SectionSeam index={4} total={4} label={t('seam_faq')} />

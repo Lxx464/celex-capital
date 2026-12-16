@@ -1,0 +1,125 @@
+import { useContext, useId, useMemo, useRef, useState } from 'react';
+import { Download, UploadCloud, PencilLine, BookOpen } from 'lucide-react';
+import { useLang, LangCtx } from '../../context/LangCtx';
+import { BROKER_GUIDES } from '../../data/brokerGuides';
+import { POPULAR_BROKERS, findBrokers, supportFor } from '../../data/brokerSupport';
+import { downloadCSV, templateCSVLines } from '../../lib/csv';
+
+const SHORT_LIST = POPULAR_BROKERS.length;
+
+/**
+ * Broker finder: pick a broker, see which file Celex can read from it, and
+ * go straight on (choose file, template, manual entry). No wizard: the
+ * three ways in stay visible next to it. No motion here by design.
+ */
+export default function BrokerFinder({ onChooseFile, onManual, onOpenGuide }) {
+  const t = useLang();
+  const lang = useContext(LangCtx);
+  const id = useId();
+  const detailRef = useRef(null);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(null);
+  const [all, setAll] = useState(false);
+  const nameOf = g => (g.nameKey ? t(g.nameKey) : g.name);
+
+  const matches = useMemo(() => findBrokers(query, nameOf), [query, lang]);
+  const popular = POPULAR_BROKERS.map(bid => BROKER_GUIDES.find(g => g.id === bid)).filter(Boolean);
+  const searching = query.trim().length > 0;
+  const shown = searching || all ? matches : popular;
+  const chosen = BROKER_GUIDES.find(g => g.id === selected) || null;
+
+  const pick = g => {
+    setSelected(g.id);
+    requestAnimationFrame(() => detailRef.current?.focus({ preventScroll: false }));
+  };
+
+  return (
+    <div className="ifind" role="region" aria-labelledby={`${id}-t`}>
+      <h3 className="ifind__title" id={`${id}-t`}>{t('ip_finder_title')}</h3>
+      <label className="ifind__search">
+        <span className="ifind__label">{t('ip_finder_label')}</span>
+        <input
+          type="search"
+          className="cx-input"
+          value={query}
+          maxLength={60}
+          autoComplete="off"
+          placeholder={t('ip_finder_ph')}
+          onChange={e => setQuery(e.target.value)}
+        />
+      </label>
+      <p className="ifind__count" role="status">{t('ip_finder_count', { n: shown.length })}</p>
+      {shown.length === 0 ? (
+        <p className="ifind__none">{t('ip_finder_none')}</p>
+      ) : (
+        <ul className="ifind__chips">
+          {shown.map(g => (
+            <li key={g.id}>
+              <button type="button" className="ifind__chip" aria-pressed={selected === g.id} onClick={() => pick(g)}>{nameOf(g)}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!searching && matches.length > SHORT_LIST && (
+        <button type="button" className="ifind__more" aria-expanded={all} onClick={() => setAll(v => !v)}>
+          {all ? t('ip_show_less') : t('ip_show_all', { n: matches.length })}
+        </button>
+      )}
+      {chosen && <BrokerDetail key={chosen.id} guide={chosen} lang={lang} t={t} name={nameOf(chosen)} innerRef={detailRef} onChooseFile={onChooseFile} onManual={onManual} onOpenGuide={onOpenGuide} />}
+    </div>
+  );
+}
+
+function StateBadge({ state, t }) {
+  return <span className={`ifind__state ifind__state--${state}`}>{t('ip_state_' + state)}</span>;
+}
+
+function BrokerDetail({ guide, lang, t, name, innerRef, onChooseFile, onManual, onOpenGuide }) {
+  const sup = supportFor(guide);
+  const generic = /^generic/.test(guide.id);
+  const note = lang === 'en' ? guide.noteEN : lang === 'zh' ? guide.noteZH : guide.noteDE;
+  const posText = sup.positions === 'no' ? t('ip_pos_no', { name })
+    : generic ? t('ip_pos_generic')
+    : sup.positions === 'reads' ? t('ip_pos_reads') : t('ip_pos_unverified');
+  const download = () => {
+    const [head, ...rest] = templateCSVLines(guide.csvTemplate);
+    downloadCSV(`celex-vorlage-${guide.id}.csv`, ['﻿' + head, ...rest]);
+  };
+  const needsTemplate = sup.positions === 'no';
+  return (
+    <div className="ifind__detail" tabIndex={-1} ref={innerRef} role="group" aria-label={name}>
+      <h4 className="ifind__name">{name}</h4>
+      <p className="ifind__sub">{t('ip_detail_files')}</p>
+      <ul className="ifind__files">
+        <li>
+          <div className="ifind__filehead"><span>{t('ip_kind_positions')}</span><StateBadge state={sup.positions} t={t} /></div>
+          <p>{posText}</p>
+          {note && sup.positions !== 'no' && <p className="ifind__note">{note}</p>}
+        </li>
+        {sup.receipt && (
+          <li>
+            <div className="ifind__filehead"><span>{t('ip_kind_receipt')}</span><StateBadge state="limited" t={t} /></div>
+            <p>{t('ip_receipt_text')}</p>
+          </li>
+        )}
+        {sup.bookings && (
+          <li>
+            <div className="ifind__filehead"><span>{t('ip_kind_bookings')}</span><StateBadge state="no" t={t} /></div>
+            <p>{t('ip_bookings_text')}</p>
+          </li>
+        )}
+      </ul>
+      {sup.template && <p className="ifind__tpl">{needsTemplate ? t('ip_tpl_when_now') : t('ip_tpl_when_else')}</p>}
+      {guide.fmt && <p className="ifind__cols"><span className="ifind__sub">{t('ip_cols')}</span> <span className="ifind__mono">{guide.fmt}</span></p>}
+      <div className="ifind__actions">
+        {needsTemplate && sup.template && <button type="button" className="cx-btn cx-btn--primary" onClick={download}><Download size={14} strokeWidth={2} />{t('guide_download_template')}</button>}
+        {!needsTemplate && <button type="button" className="cx-btn cx-btn--primary" onClick={onChooseFile}><UploadCloud size={14} strokeWidth={2} />{t('ip_act_file')}</button>}
+        {sup.receipt && <button type="button" className="cx-btn" onClick={onChooseFile}><UploadCloud size={14} strokeWidth={2} />{t('ip_act_receipt')}</button>}
+        {!needsTemplate && sup.template && <button type="button" className="cx-btn" onClick={download}><Download size={14} strokeWidth={2} />{t('guide_download_template')}</button>}
+        {needsTemplate && <button type="button" className="cx-btn" onClick={onChooseFile}><UploadCloud size={14} strokeWidth={2} />{t('ip_act_file')}</button>}
+        <button type="button" className="cx-btn" onClick={onManual}><PencilLine size={14} strokeWidth={2} />{t('ip_act_manual')}</button>
+        <button type="button" className="cx-btn cx-btn--ghost" onClick={() => onOpenGuide(guide.id)}><BookOpen size={14} strokeWidth={2} />{t('ip_act_guide', { name })}</button>
+      </div>
+    </div>
+  );
+}
