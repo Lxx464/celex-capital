@@ -37,7 +37,7 @@
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.3",
     "three": "^0.186.1",
-    "vite": "^8.3.4"
+    "vite": "^8.4.4"
   },
   "overrides": {
     "css-what": "8.1.0"
