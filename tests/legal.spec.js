@@ -9,7 +9,7 @@ test.describe('legal pages and modal', () => {
     await expect(page.locator('.reader-style')).toContainText('Luca Brandt');
     await expect(page.locator('.reader-style')).toContainText('Eichenweg 29');
     await expect(page.locator('.reader-style')).toContainText('50259 Pulheim');
-    await expect(page.locator('.reader-style')).toContainText('info@celexstrategy.com');
+    await expect(page.locator('.reader-style')).toContainText('luca-b1@gmx.net');
   });
 
   test('switching tabs inside legal modal updates view and URL', async ({ page }) => {
