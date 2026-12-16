@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function openDemo(page) {
   await page.goto('/demo');
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
   await page.locator('.cx-footer__resources > summary').click();
   await page.waitForTimeout(500);
 }
