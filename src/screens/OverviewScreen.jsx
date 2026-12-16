@@ -14,7 +14,7 @@ import VisitDigest from '../components/VisitDigest';
 import Donut from '../ui/Donut';
 import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
-import { useTween, useChangeFlash, useRelativeTime, flashClass } from '../lib/motion';
+import { useTween, useChangeFlash, flashClass } from '../lib/motion';
 import ShareCardModal from '../overlays/ShareCardModal';
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
@@ -32,13 +32,12 @@ export default function OverviewScreen({ onNavigate }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
-  const { holdings, metrics, status, syncedAt, isDemo, updatedTimestamp } = usePortfolio();
+  const { holdings, metrics, status, syncedAt, isDemo } = usePortfolio();
   const [shareOpen, setShareOpen] = useState(false);
   // The hero shows the real figure at once (no count-up from zero): the
   // value is what the user came for, so it must not arrive late.
   const netWorth = useTween(metrics.totalValue, 240);
   const netDir = useChangeFlash(metrics.totalValue);
-  const ago = useRelativeTime(updatedTimestamp);
 
   const today = useMemo(() => new Date().toLocaleDateString(LOCALE[lang] || 'de-DE', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -60,36 +59,27 @@ export default function OverviewScreen({ onNavigate }) {
 
   return (
     <>
-      <header className="s-overview__greet cx-reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h2 className="s-overview__hello">{greeting}</h2>
-          <p className="s-overview__date">
-            <span>{today}</span>
-            {syncedAt && !isDemo && <span className="s-overview__sync">{t('last_sync')} {syncedAt}</span>}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="cx-btn cx-btn--ghost"
-          onClick={() => setShareOpen(true)}
-          title={t('share_card')}
-        >
-          <Share2 size={13} strokeWidth={2} />
-          {t('share_card')}
-        </button>
-      </header>
-
-      <section className="cx-panel s-overview__hero cx-reveal">
+      <section className="cx-panel s-overview__hero cx-reveal" aria-label={t('ux_value')}>
         <div className="s-overview__hero-main">
-          <span className="s-overview__eyebrow">
-            {t('ux_value')}
-            {status === 'ok' && (
-              <span className="s-overview__live">
-                <span className="s-overview__live-dot" />{t('live_lbl')}
-                {ago && <span className="s-overview__ago">{ago}</span>}
-              </span>
-            )}
-          </span>
+          <div className="s-overview__top">
+            <span className="s-overview__eyebrow">
+              {t('ux_value')}
+              {status === 'ok' && (
+                <span className="s-overview__live">
+                  <span className="s-overview__live-dot" />{t('live_lbl')}
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              className="cx-btn cx-btn--ghost"
+              onClick={() => setShareOpen(true)}
+              title={t('share_card')}
+            >
+              <Share2 size={13} strokeWidth={2} />
+              {t('share_card')}
+            </button>
+          </div>
           <span className={`s-overview__numeral num${flashClass(netDir)}`} data-private>{fmt(netWorth)}</span>
           <div className="s-overview__deltas">
             <span className="s-overview__delta">
@@ -103,6 +93,10 @@ export default function OverviewScreen({ onNavigate }) {
               <span className="s-overview__delta-lbl">{t('since_cost')}</span>
             </span>
           </div>
+          <p className="s-overview__date">
+            <span>{greeting} · {today}</span>
+            {syncedAt && !isDemo && <span className="s-overview__sync">{t('last_sync')} {syncedAt}</span>}
+          </p>
         </div>
         {donutSegments && donutSegments.length > 0 && (
           <div className="s-overview__hero-side">

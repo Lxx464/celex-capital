@@ -19,7 +19,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
   return (
     <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`}>
       {/* Only the header row toggles. The detail below holds real buttons, so it must not sit inside a role="button". */}
-      <div className="h-card__row" onClick={onToggle} role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
+      <div className="h-card__row" onClick={onToggle} role="button" tabIndex={0} aria-expanded={isExpanded} aria-label={t('pos_details_label', { name: h.name || '—' })} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
         <div className="h-card__left">
           <div className="h-card__name">{h.name || '—'}</div>
           <div className="h-card__meta">
@@ -30,9 +30,15 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
         </div>
         <div className="h-card__right">
           <div className="h-card__val"><span data-private>{fmt(h.value)}</span></div>
-          <div className={`h-card__pct ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</div>
+          <div className={`h-card__gain ${dirClass(h.gainEur)}`}>
+            <span className="h-card__eur" data-private>{signed(h.gainEur, fmt)}</span>
+            <span className="h-card__pct">{signedPct(h.gainPct)}</span>
+          </div>
         </div>
-        <div className="h-card__chev"><ChevronDown size={14} /></div>
+        <div className="h-card__chev">
+          <span className="h-card__more">{t(isExpanded ? 'pos_details_less' : 'pos_details')}</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </div>
       </div>
       <div className="h-card__track">
         <div className="h-card__fill" style={{ width: `${weight}%` }} />

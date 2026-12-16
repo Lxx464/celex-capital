@@ -14,9 +14,9 @@
   .cx-footer--terminal .cx-footer__hero { padding: var(--s-2) 0; min-height: 0; justify-content: flex-start; }
   .cx-footer--terminal .cx-footer__grid { padding: var(--s-4) 0; gap: var(--s-4); }
   .cx-footer--terminal .cx-footer__bottom { padding-top: var(--s-3); }
-  @media (max-width: 767px) {
-    .app-shell--overview .kpibar { display: none; }
-  }
+  /* The overview's hero card already is the headline row: value, day
+     change and gain. The bar would show the same three figures twice. */
+  .app-shell--overview .kpibar { display: none; }
 }
 @layer screens {
   .chart-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); }
@@ -47,6 +47,12 @@
   @media (max-width: 767px) {
     .s-div__distribution { display: none; }
     .s-overview__hero-side { display: none; }
+    /* Value first: the one-line page title is enough here, the longer
+       description stays one tap away under "Begriffe kurz erklärt". */
+    .app-shell--overview .screen-intro > .workspace-note { display: none; }
+    /* The demo notice is one short line plus a smaller button. */
+    .data-basis .workspace-toolbar { gap: var(--s-2); }
+    .data-basis .workspace-toolbar > button { min-height: 36px; padding-inline: var(--s-3); font-size: var(--text-label); }
     .s-overview__hero { padding: var(--s-4) var(--panel-gutter); }
     .s-overview__deltas { gap: var(--s-3); }
     .s-div__bars { height: 120px; }
