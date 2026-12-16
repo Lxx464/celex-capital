@@ -69,7 +69,7 @@ test('import jump moves keyboard focus and the CSV import still works', async ({
     buffer: Buffer.from('Bezeichnung;ISIN;Bestand;Einstandskurs;Einstandswert;Kurs;Wert\nApple;US0378331005;10;100,00;1000,00;150,00;1500,00'),
   });
   await page.getByRole('button', { name: 'Confirm import', exact: true }).click();
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(1);
 });
 

@@ -48,7 +48,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
-  const markId = useId();   // keeps each chart's sliding pill marks separate
+  const markId = useId();
+  const benchNoteId = useId();   // keeps each chart's sliding pill marks separate
   const { isPrivacyMode } = usePrivacy();
   const { isDemo, journal } = usePortfolio();
   const recorded = (source || (isDemo ? 'estimated' : 'recorded')) === 'recorded';
@@ -283,6 +284,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
               {BENCHMARKS.map(b => (
                 <button
                   key={b.id}
+                  aria-describedby={(isDemo || recorded) && b.id !== 'none' ? benchNoteId : undefined}
                   disabled={((isDemo || recorded) && b.id !== 'none') || (b.id === 'custom' && !validBenchmark(customWeights))}
                   title={isDemo ? t('sample_data') : b.label}
                   aria-pressed={((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id}
@@ -294,6 +296,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                 </button>
               ))}
             </div>
+            {(isDemo || recorded) && <p className="chart-compare__note" id={benchNoteId}>{t(isDemo ? 'bench_demo_off' : 'bench_recorded_off')}</p>}
           </div>
         </div>
       </div>

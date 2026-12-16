@@ -1,3 +1,4 @@
+import { fmtPercent } from '../lib/numfmt';
 import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
@@ -124,11 +125,11 @@ export default function SimulationScreen() {
       <section className="cx-panel s-scenarios"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('scenario_title')}</h2></header>
         <div className="cx-panel__body"><p className="workspace-note">{t('scenario_note')}</p></div>
         <div className="scenario-cards">{scenarios.map(s => <article key={s.id} className={`scenario-card${s.id === selectedScenario ? ' is-selected' : ''}`}>
-          <header><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button><span className="num u-ink-3">{s.growth.toFixed(1)}%</span></header>
+          <header><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button><span className="num u-ink-3">{fmtPercent(s.growth, 1)}</span></header>
           <div className="scenario-card__values">{[['scenario_nominal', s.finalWealth], ['scenario_real_wealth', realTerms ? s.realWealth : null], ['scenario_fees_paid', s.feesPaid]].map(([label, value]) => <div key={label}><span className="kpibar__label">{t(label)}</span><span className="num" data-private>{value == null ? '—' : fmt(value)}</span></div>)}</div>
         </article>)}</div>
         <div className="u-scroll-x scenario-table"><table className="cx-table"><thead><tr><th>{t('scenario_title')}</th><th className="is-num">{t('scenario_growth_column')}</th><th className="is-num">{t('scenario_nominal')}</th><th className="is-num">{t('scenario_real_wealth')}</th><th className="is-num">{t('scenario_fees_paid')}</th></tr></thead><tbody>
-          {scenarios.map(s => <tr key={s.id} className={s.id === selectedScenario ? 'is-selected' : ''}><td><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button></td><td className="is-num num">{s.growth.toFixed(1)}%</td><td className="is-num num" data-private>{fmt(s.finalWealth)}</td><td className="is-num num" data-private>{realTerms ? fmt(s.realWealth) : '—'}</td><td className="is-num num" data-private>{fmt(s.feesPaid)}</td></tr>)}
+          {scenarios.map(s => <tr key={s.id} className={s.id === selectedScenario ? 'is-selected' : ''}><td><Button className="cx-btn cx-btn--ghost" aria-pressed={s.id === selectedScenario} onPress={() => setSelectedScenario(s.id)}>{t('scenario_' + s.id)}</Button></td><td className="is-num num">{fmtPercent(s.growth, 1)}</td><td className="is-num num" data-private>{fmt(s.finalWealth)}</td><td className="is-num num" data-private>{realTerms ? fmt(s.realWealth) : '—'}</td><td className="is-num num" data-private>{fmt(s.feesPaid)}</td></tr>)}
         </tbody></table></div>
       </section>
       <div className="u-grid-2 s-sim__grid">

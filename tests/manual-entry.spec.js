@@ -66,7 +66,7 @@ test('after leaving the demo a position can be added by hand and saved without a
   await expect(review).toContainText('Vanguard FTSE All-World');
   await review.locator('.workspace-toolbar button').first().click();
   await expect(review).toBeHidden();
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')));
   expect(stored).toHaveLength(1);
