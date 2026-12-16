@@ -45,7 +45,11 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
   const scrollToDropzone = () => {
     const dock = dropzoneRef.current;
     if (!dock) return;
-    scrollToTarget(dock, { block: 'center' });
+    // A long way down (from the top of the page, or right after leaving
+    // the demo) is a jump, not a glide: animating across several screens
+    // of scenes only delays the step the visitor asked for.
+    const far = Math.abs(dock.getBoundingClientRect().top) > innerHeight * 2;
+    scrollToTarget(dock, { block: 'center', instant: far });
     dock.focus({ preventScroll: true });
     // Sections above the dock may still settle while the smooth scroll
     // runs (lazy images, deferred rendering, leaving the demo). If the
@@ -54,7 +58,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
     if (!scroller) return;
     const settle = () => {
       const r = dock.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) dock.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (r.top < 0 || r.bottom > innerHeight) dock.scrollIntoView({ block: 'center', behavior: 'instant' });
     };
     if ('onscrollend' in window) scroller.addEventListener('scrollend', settle, { once: true });
     setTimeout(settle, 1200);
