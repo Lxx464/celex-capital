@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v125',
+    date: '2026-12-16',
+    changes: {
+      de: [
+        'Startseite: Neue Szene zeigt beim Scrollen, wie aus dem CSV-Export deines Brokers die Celex-Übersicht wird (echter Screenshot mit Beispieldaten, Szene KI-generiert und so gekennzeichnet)',
+        'Startseite: Neue Reihenfolge (Ansehen, Grundprinzipien, Loslegen, Fragen) und drei kurze Importschritte direkt neben dem Dateifeld',
+        'Bei reduzierter Bewegung bleibt die Szene ein ruhiges Standbild',
+      ],
+      en: [
+        'Start page: a new scene shows, as you scroll, how your broker\'s CSV export becomes the Celex overview (real screenshot with sample data; the scene is AI-generated and labelled as such)',
+        'Start page: new order (see it, principles, get started, questions) and three short import steps right next to the file field',
+        'With reduced motion the scene stays a calm still image',
+      ],
+      zh: [
+        '首页：新场景在滚动时展示券商的 CSV 导出如何变成 Celex 概览（真实截图配示例数据；场景为 AI 生成并已标注）',
+        '首页：新的顺序（查看、核心原则、开始使用、常见问题），文件框旁新增三个简短导入步骤',
+        '开启“减少动态效果”时，场景保持为静态图片',
+      ],
+    },
+  },
+  {
     version: 'v124',
     date: '2026-12-15',
     changes: {

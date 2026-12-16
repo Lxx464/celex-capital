@@ -5,6 +5,7 @@ import { REFINEMENT_TRANSLATIONS } from './refinementTranslations';
 import { USABILITY_TRANSLATIONS } from './usabilityTranslations';
 import { TASK_TRANSLATIONS } from './taskTranslations';
 import { NAVIGATION_TRANSLATIONS } from './navigationTranslations';
+import { LANDING_TRANSLATIONS } from './landingTranslations';
 import { CLARITY_TRANSLATIONS } from './clarityTranslations';
 import { CARE_TRANSLATIONS } from './careTranslations';
 import { SELF_SERVE_TRANSLATIONS } from './selfServeTranslations';
@@ -20,6 +21,7 @@ export const TRANSLATIONS = {
     ...USABILITY_TRANSLATIONS.de,
     ...TASK_TRANSLATIONS.de,
     ...NAVIGATION_TRANSLATIONS.de,
+    ...LANDING_TRANSLATIONS.de,
     ...CLARITY_TRANSLATIONS.de,
     ...CARE_TRANSLATIONS.de,
     ...SELF_SERVE_TRANSLATIONS.de,
@@ -437,6 +439,7 @@ export const TRANSLATIONS = {
     ...USABILITY_TRANSLATIONS.en,
     ...TASK_TRANSLATIONS.en,
     ...NAVIGATION_TRANSLATIONS.en,
+    ...LANDING_TRANSLATIONS.en,
     ...CLARITY_TRANSLATIONS.en,
     ...CARE_TRANSLATIONS.en,
     ...SELF_SERVE_TRANSLATIONS.en,
@@ -855,6 +858,7 @@ export const TRANSLATIONS = {
     ...USABILITY_TRANSLATIONS.zh,
     ...TASK_TRANSLATIONS.zh,
     ...NAVIGATION_TRANSLATIONS.zh,
+    ...LANDING_TRANSLATIONS.zh,
     ...CLARITY_TRANSLATIONS.zh,
     ...CARE_TRANSLATIONS.zh,
     ...SELF_SERVE_TRANSLATIONS.zh,
