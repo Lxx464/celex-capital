@@ -565,7 +565,9 @@ export default function App() {
           if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(ev.target.result) ? 'import_err_transactions' : 'import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), numberFormat: info.numberFormat, previous: Array.isArray(previous) ? previous : [] });
+          // Row count of the file for the review summary (display only). IBKR-style files hold several sections, so no count.
+          const dataLines = /Open Positions,"?Header|Positions,"?Header/.test(ev.target.result) ? undefined : Math.max(0, ev.target.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).length - 1);
+          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), numberFormat: info.numberFormat, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');

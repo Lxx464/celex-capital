@@ -9,6 +9,7 @@ import { combineHoldings, compareHoldings, correctedRows, validIdentifier, valid
 import { readWorkspace } from '../lib/workspace';
 import { useFormDraft } from '../hooks/useFormDraft';
 import { useIsMobile } from '../context/BreakpointCtx';
+import ImportCheck from './import/ImportCheck';
 
 export default function ImportReview({ pending, previous, onCancel, onConfirm }) {
   const t = useLang(), fmt = useFmt(), mobile = useIsMobile();
@@ -48,6 +49,7 @@ export default function ImportReview({ pending, previous, onCancel, onConfirm })
   }));
   return <Dialog open onClose={cancel} title={t('review_title')}><div className="u-stack">
     <p>{t('care_review_hint')}</p><span className="u-ink-3">{pending.name}</span>
+    <ImportCheck pending={pending} previous={previous} mode={mode} resultCount={result.length} removedCount={diff.filter(h => h.change === 'removed').length} />
     <label className="u-stack">{t('care_mode')}<select className="cx-input" value={mode} onChange={e => setMode(e.target.value)}><option value="replace">{t('care_replace')}</option><option value="add">{t('care_add')}</option></select></label>
     {pending.numberFormat?.ambiguous && <p className="workspace-note" role="note">{t('care_numfmt_guess', { example: pending.numberFormat.example, reading: fmtNum(pending.numberFormat.reading, Number.isInteger(pending.numberFormat.reading) ? 0 : 3) })}</p>}
     <p className="workspace-note">{t(mode === 'add' ? 'care_add_hint' : 'care_replace_hint')}</p>
