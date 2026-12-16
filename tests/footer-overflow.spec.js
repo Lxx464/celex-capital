@@ -5,6 +5,9 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
     await page.setViewportSize(viewport);
     await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
     await page.goto('/');
+    // The static boot copy (public/boot.js) carries its own .app-shell__scroll
+    // until the app has mounted and faded it out.
+    await expect(page.locator('#cx-boot')).toHaveCount(0);
     // The restore panel is collapsed for new visitors; the overflow case needs it open.
     await page.locator('.landing-restore').evaluate(el => { el.open = true; });
     const backup = page.getByLabel('Import complete backup', { exact: true });
