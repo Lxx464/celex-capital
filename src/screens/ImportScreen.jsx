@@ -82,7 +82,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; }}
       />
 
-      <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} onOpenGuide={onOpenGuide} />
+      <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
         <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
           {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
