@@ -68,7 +68,7 @@ async function open(page, lang, path, settings = {}) {
   await page.addInitScript(([l, extra]) => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: l, showTicker: false, ...extra })), [lang, settings]);
   await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
   await page.goto(path);
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.contextbar')).toBeVisible();
 }
 
 for (const [lang, amount, delta, yieldPct] of [
@@ -78,7 +78,8 @@ for (const [lang, amount, delta, yieldPct] of [
 ]) {
   test(`demo screens write amounts and percentages in the ${lang} style`, async ({ page }) => {
     await open(page, lang, '/demo');
-    const kpi = await page.locator('.kpibar').innerText();
+    // The overview's hero card carries value, day change and gain (the KPI bar is hidden there).
+    const kpi = await page.locator('.s-overview__hero').innerText();
     expect(kpi).toMatch(amount);
     expect(kpi).toMatch(delta);
     expect(kpi).not.toMatch(/NaN|undefined/);
@@ -107,5 +108,5 @@ test('form fields keep a decimal point in every language (type=number needs it)'
 
 test('USD is marked approximate in the UI until a live EUR/USD rate arrived', async ({ page }) => {
   await open(page, 'en', '/demo', { displayCurrency: 'USD' });
-  expect(await page.locator('.kpibar').innerText()).toMatch(/≈ \$\d{2},\d{3}\.\d{2}/);
+  expect(await page.locator('.s-overview__hero').innerText()).toMatch(/≈ \$\d{2},\d{3}\.\d{2}/);
 });
