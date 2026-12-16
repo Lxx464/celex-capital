@@ -295,28 +295,42 @@
     user-select: none;
   }
 
-  /* Three.js ridge lines (ui/MarketTerrain) behind the watermark. */
-  .cx-footer__watermark-wrap { isolation: isolate; min-height: 160px; }
-  .cx-footer__terrain {
-    position: absolute;
-    inset: -40px 0 0;
-    z-index: -1;
-    pointer-events: none;
-  }
+  /* Wordmark first, ridge lines (ui/FooterRidge) below it: the two never
+     overlap, so the sign-off reads as type, and the lines as a horizon. */
+  .cx-footer__watermark-wrap { flex-direction: column; gap: var(--s-4); padding-bottom: var(--s-4); }
   .cx-footer__wm-char { display: inline-block; }
 
   .cx-footer__watermark {
     font-family: var(--font-display);
-    font-size: clamp(48px, 10vw, 104px);
+    font-size: clamp(44px, 9vw, 96px);
     font-weight: 400;
     letter-spacing: -0.01em;
-    line-height: 0.85;
+    line-height: 0.9;
     text-align: center;
     text-transform: uppercase;
     color: var(--ink-1);
-    opacity: 0.035;
+    opacity: 0.07;
     white-space: nowrap;
     pointer-events: none;
+  }
+
+  .cx-footer__ridge {
+    display: block;
+    width: min(100%, 880px);
+    height: clamp(56px, 7vw, 96px);
+    overflow: visible;
+  }
+  .cx-footer__ridge path {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes cx-ridge-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .cx-footer__ridge path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .cx-footer__ridge.is-drawn path { animation: cx-ridge-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
   }
 
   /* ── Bottom Metadata Bar ─────────────────────────────────────────── */
