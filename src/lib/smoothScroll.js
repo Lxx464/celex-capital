@@ -9,8 +9,8 @@
  */
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function scrollToTarget(target, { block = 'start' } = {}) {
-  const behavior = reduced() ? 'instant' : 'smooth';
+export function scrollToTarget(target, { block = 'start', instant = false } = {}) {
+  const behavior = reduced() || instant ? 'instant' : 'smooth';
   if (typeof target === 'number') {
     document.querySelector('.app-shell__scroll')?.scrollTo({ top: target, behavior });
     // Pages outside the app shell scroll the window instead.
