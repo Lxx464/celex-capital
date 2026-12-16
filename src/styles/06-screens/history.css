@@ -60,12 +60,11 @@
   .chart-pill--on { background: var(--bg-raised); color: var(--ink-1); }
   .chart-pill--sm { padding: 0 var(--s-3); font-size: var(--text-micro); }
 
-  .chart-compare { display: flex; align-items: center; gap: var(--s-2); }
+  .chart-compare { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; }
+  .chart-compare__note { flex-basis: 100%; margin: 0; max-width: 46ch; margin-left: auto; text-align: right; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
   .chart-compare__lbl {
-    font-size: var(--text-micro);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    color: var(--ink-3);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
   }
 
   .chart-svg {
@@ -231,5 +230,7 @@
   @media (max-width: 599px) {
     .chart-compare { flex-wrap: wrap; row-gap: var(--s-1); }
     .chart-compare__lbl { flex-basis: 100%; }
+    .chart-compare { justify-content: flex-start; }
+    .chart-compare__note { text-align: left; margin-left: 0; max-width: none; }
   }
 }

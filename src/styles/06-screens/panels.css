@@ -25,7 +25,11 @@
     color: var(--ink-1);
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
   }
   .h-card__meta {
     display: flex;
@@ -51,7 +55,11 @@
     font-size: var(--text-data);
     color: var(--ink-1);
   }
-  .h-card__chev { color: var(--ink-3); flex: none; transition: transform var(--dur) var(--ease); }
+  .h-card__gain { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--text-micro); }
+  .h-card__gain .h-card__eur { font-size: var(--text-micro); }
+  .h-card__chev { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-2); flex: none; }
+  .h-card__chev svg { transition: transform var(--dur) var(--ease); }
+  .h-card__more { font-family: var(--font-sans); font-size: var(--text-micro); }
   .h-card__track {
     height: 2px;
     background: var(--bg-raised);
@@ -64,7 +72,7 @@
     transition: grid-template-rows var(--dur-slow) var(--ease);
   }
   .h-card--exp .h-detail { grid-template-rows: 1fr; }
-  .h-card--exp .h-card__chev { transform: rotate(180deg); }
+  .h-card--exp .h-card__chev svg { transform: rotate(180deg); }
   .h-detail__inner { overflow: hidden; }
   .h-detail__cell {
     display: flex;

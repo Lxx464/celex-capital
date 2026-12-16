@@ -14,7 +14,7 @@ async function openDemo(page) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/demo');
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
   return errors;
 }
 
@@ -24,7 +24,10 @@ test.describe('terminal shell', () => {
     for (const s of SCREENS) {
       await page.keyboard.press(s.key);
       await expect(page.locator('.contextbar__title')).toHaveText(s.title);
-      await expect(page.locator('.kpibar')).toBeVisible();   // KPI bar is persistent
+      // The KPI bar is persistent on every data screen except the overview,
+      // whose hero card shows the same figures.
+      if (s.key === '1') await expect(page.locator('.kpibar')).toBeHidden();
+      else await expect(page.locator('.kpibar')).toBeVisible();
       await page.waitForTimeout(150);
     }
     expect(errors).toEqual([]);
@@ -50,7 +53,7 @@ test.describe('terminal shell', () => {
 
   test('privacy mode blurs monetary values but not the labels', async ({ page }) => {
     await openDemo(page);
-    const value = page.locator('.kpibar__value[data-private]').first();
+    const value = page.locator('.s-overview__numeral[data-private]').first();
     await expect(value).toBeVisible();
     const clear = await value.evaluate(el => getComputedStyle(el).filter);
 
