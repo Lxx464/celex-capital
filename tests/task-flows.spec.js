@@ -22,7 +22,7 @@ test('import a portfolio, find a transaction, create a goal and restore its real
   });
   await page.goto('/');
   await test.step('Import portfolio through the landing page', async () => {
-    await page.getByRole('button', { name: 'Start with your portfolio' }).click();
+    await page.getByRole('button', { name: 'Set up your portfolio' }).click();
     await page.locator('.s-import input[type=file]').setInputFiles({ name: 'portfolio.csv', mimeType: 'text/csv', buffer: Buffer.from('Bezeichnung;ISIN;Bestand;Einstandskurs;Einstandswert;Kurs;Wert\nTask Company;US0378331005;10;100,00;1000,00;150,00;1500,00') });
     await expect(page.getByRole('dialog', { name: 'Review import' })).toContainText('Task Company');
     await page.getByRole('button', { name: 'Confirm import', exact: true }).click();

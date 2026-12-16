@@ -373,14 +373,32 @@
   .stats-consent__link { color: var(--ink-1); text-decoration: underline; text-underline-offset: 2px; }
   .stats-consent__actions { display: flex; gap: var(--s-2); }
   .stats-consent__actions .cx-btn { flex: 1; }
+  /* v126: the question must not sit on the start page's actions or on data.
+     Wide start page: top right, under the context bar, where the hero has
+     air and no figures; elsewhere the scroller gets room at its end. Phones: compact above the tab bar, and the scroller
+     gets the same room at its end, so nothing stays trapped beneath it. */
+  @media (min-width: 600px) {
+    body:has(.sculpture) .stats-consent { top: calc(var(--contextbar-h) + var(--s-4)); bottom: auto; max-width: 360px; }
+    body:has(.stats-consent):not(:has(.sculpture)) .app-shell__scroll { padding-bottom: 220px; }
+  }
   @media (max-width: 599px) {
     .stats-consent {
-      left: var(--s-4);
+      left: var(--s-3);
+      right: var(--s-3);
       max-width: none;
+      gap: var(--s-2);
+      padding: var(--s-3);
+      font-size: var(--text-sm);
+      line-height: 1.45;
       bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--s-2));
     }
     .stats-consent__actions .cx-btn { min-height: 44px; }
+    body:has(.stats-consent) .app-shell__scroll { padding-bottom: 180px; }
   }
+  /* Without a portfolio the screen tabs stay usable (sample data) but
+     step back, so the start page's two paths lead. */
+  .sidebar__group--quiet .navitem:not(.navitem--on) { color: var(--ink-3); }
+  .sidebar__group--quiet .navitem__key { visibility: hidden; }
   /* ── Command Palette ───────────────────────────────── */
   .s-cmd {
     display: flex;

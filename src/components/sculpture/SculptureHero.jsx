@@ -83,7 +83,7 @@ function shortName(name) {
   return name.replace(/\b(Corporation|Inc\.|SE|ETF)\b/g, '').replace(/\s{2,}/g, ' ').trim();
 }
 
-export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
+export default function SculptureHero({ onStart, onLoadDemo }) {
   const t = useLang();
   const sculpture = useMemo(() => buildSculpture(DEMO_HOLDINGS), []);
   const largest = useMemo(() => largestPillar(sculpture), [sculpture]);
@@ -167,6 +167,10 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
       const tape = tapeWrapRef.current;
       const bottom = tape && tape.offsetHeight ? tape.offsetTop / h : 1;
       const top0 = bottomOf(copyRef.current) ?? 0.4;
+      // The drawing stays out of the text's area (stacked layout): the
+      // visual layer is masked above this line, so no plinth edge or
+      // pillar runs behind the buttons.
+      st.style.setProperty('--copy-end', `${Math.round(top0 * h)}px`);
       const top1 = bottomOf(capsRef.current) ?? top0;
       const next = { aspect: w / h, still: reduced, bands: [[top0, bottom], [top1, bottom]] };
       setFrame(prev => (prev && prev.still === next.still && Math.abs(prev.aspect - next.aspect) < 1e-3
@@ -228,10 +232,6 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
             )}
           </figure>
 
-          <div className="sculpture__masthead">
-            <span>CELEX <span className="sculpture__masthead-dim">/ {t('landing_workspace')}</span></span>
-            <button type="button" onClick={() => onOpenGuide()}>{t('nav_guide')} <ArrowUpRight size={13} /></button>
-          </div>
 
           <div ref={copyRef} className="sculpture__copy" inert={!reduced && phase > 0}>
             <p className="sculpture__eyebrow"><span className="sculpture__dot" />{t('landing_eyebrow')}</p>
@@ -240,13 +240,13 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
             </h1>
             <p className="sculpture__sub">{t('hero_sub')}</p>
             <div className="sculpture__actions">
-              <Button variant="primary" size="lg" onPress={onStart}>
-                <ArrowDown size={14} strokeWidth={2} />
-                <span>{t('landing_start')}</span>
-              </Button>
-              <Button variant="secondary" size="lg" onPress={() => onLoadDemo()}>
+              <Button variant="primary" size="lg" onPress={() => onLoadDemo()}>
                 <Play size={14} strokeWidth={2} />
                 <span>{t('demo_load')}</span>
+              </Button>
+              <Button variant="secondary" size="lg" onPress={onStart}>
+                <ArrowDown size={14} strokeWidth={2} />
+                <span>{t('landing_start')}</span>
               </Button>
             </div>
             <p className="landing-trust"><ShieldCheck size={14} />{t('landing_trust')}</p>
@@ -273,8 +273,8 @@ export default function SculptureHero({ onStart, onLoadDemo, onOpenGuide }) {
                 <h2>{t('sculpt_p4_title')}</h2>
                 <p>{t('sculpt_p4_text')}</p>
                 <div className="sculpture__actions">
-                  <Button variant="primary" onPress={onStart}>{t('landing_start')}</Button>
-                  <Button variant="ghost" onPress={() => onLoadDemo()}>{t('demo_load')} <ArrowUpRight size={14} /></Button>
+                  <Button variant="primary" onPress={() => onLoadDemo()}>{t('demo_load')} <ArrowUpRight size={14} /></Button>
+                  <Button variant="ghost" onPress={onStart}>{t('landing_start')}</Button>
                 </div>
               </div>
             </div>
