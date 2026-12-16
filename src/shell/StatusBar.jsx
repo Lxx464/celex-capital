@@ -94,7 +94,7 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
         </span>
       )}
 
-      {syncedAt && <span className="statusbar__item">CSV {syncedAt}</span>}
+      {syncedAt && !isDemo && <span className="statusbar__item">CSV {syncedAt}</span>}
 
       <span className="statusbar__spacer" />
 

@@ -28,7 +28,7 @@ test('creating and switching portfolios preserves separate journals and transact
   await expect(page.locator('.s-import')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('celex_workspace_v1:personal:transactions'))).toBeNull();
   await page.getByLabel('Active portfolio').selectOption('default');
-  await expect(page.locator('.kpibar')).toBeVisible();
+  await expect(page.locator('.contextbar')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:transactions')))).toHaveLength(1);
   expect(await page.evaluate(() => localStorage.getItem('celex_journal_v1'))).toBe(firstJournal);
 });
