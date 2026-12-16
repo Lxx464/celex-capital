@@ -45,7 +45,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
 
   return (
     <div className="s-import" ref={rootRef}>
-      <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} onOpenGuide={onOpenGuide} />
+      <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
         <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
           {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
