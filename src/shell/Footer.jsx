@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, lazy, Suspense } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles, BookOpen, ArrowUp, ShieldCheck, Lock,
   Eye, EyeOff,
@@ -12,8 +12,8 @@ import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/version';
 import { useInView } from '../hooks/useInView';
 import { scrollToTarget } from '../lib/smoothScroll';
+import FooterRidge from '../ui/FooterRidge';
 
-const MarketTerrain = lazy(() => import('../ui/MarketTerrain'));
 const WATERMARK = 'CELEX STRATEGY';
 
 export default function Footer({
@@ -50,7 +50,7 @@ export default function Footer({
 
   const footerRef = useRef(null);
   const heroRef = useRef(null);
-  const { inView, seen } = useInView(footerRef);
+  const { seen } = useInView(footerRef);
 
 
   useEffect(() => {
@@ -346,16 +346,12 @@ export default function Footer({
         {/* Agiloft Inspired: Atmospheric Ghost Typography Watermark */}
         </details>
         <div className="cx-footer__watermark-wrap" aria-hidden="true">
-          {!hasData && seen && (
-            <Suspense fallback={null}>
-              <MarketTerrain className="cx-footer__terrain" active={inView} />
-            </Suspense>
-          )}
           <span className="cx-footer__watermark">
             {[...WATERMARK].map((ch, i) => (
               <span key={i} className="cx-footer__wm-char">{ch === ' ' ? '\u00A0' : ch}</span>
             ))}
           </span>
+          {!hasData && <FooterRidge className="cx-footer__ridge" drawn={seen} />}
         </div>
 
         {/* Bottom Metadata & Quick Nav Row */}
