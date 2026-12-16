@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A09">
+  <title>Scalable Capital Depot importieren: so geht es | Celex</title>
+  <meta name="description" content="Scalable Capital exportiert keine Positionsliste. So überträgst du dein Depot trotzdem in einen Portfolio-Tracker: mit CSV-Vorlage und ohne Konto.">
+  <link rel="canonical" href="https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Scalable Capital Depot importieren: so geht es | Celex">
+  <meta property="og:description" content="Scalable Capital exportiert keine Positionsliste. So überträgst du dein Depot trotzdem in einen Portfolio-Tracker: mit CSV-Vorlage und ohne Konto.">
+  <meta property="og:url" content="https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <a href="/demo">Demo ansehen</a>
+  </header>
+  <main id="inhalt">
+    <article class="help-article">
+      <p class="help-eyebrow">Anleitung · Scalable Capital · Stand Dezember 2026</p>
+      <h1>Scalable-Capital-Depot in einen Portfolio-Tracker übernehmen</h1>
+      <p><strong>Kurz gesagt:</strong> Scalable Capital bietet keinen Export deiner aktuellen Positionen. Ein CSV-Export der Transaktionen ist laut Nutzerberichten nur im PRIME+-Tarif verfügbar, und Celex kann ihn noch nicht lesen. Der verlässliche Weg ist die Celex-CSV-Vorlage: Du überträgst deine Positionen einmal und importierst die Datei ohne Konto.</p>
+      <div class="help-actions"><a href="/demo">Erst die Demo mit Beispieldaten ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+
+      <h2 id="exporte">1. Was Scalable Capital exportieren kann</h2>
+      <div class="help-table"><table><thead><tr><th scope="col">Datei</th><th scope="col">Wo</th><th scope="col">Inhalt</th><th scope="col">In Celex</th></tr></thead><tbody>
+        <tr><td>Transaktionen (CSV)</td><td>Web: Broker → Transaktionen, laut Nutzerberichten nur PRIME+</td><td>Käufe, Verkäufe, Zahlungen</td><td>Noch nicht lesbar</td></tr>
+        <tr><td>Wertpapierabrechnung (PDF)</td><td>Mailbox bzw. Dokumente</td><td>Ein einzelner Kauf</td><td>Kauf wird ergänzt, Verkäufe nicht</td></tr>
+        <tr><td>Liste der aktuellen Positionen</td><td>gibt es nicht</td><td>–</td><td>über die Vorlage</td></tr>
+      </tbody></table></div>
+      <p>Ob dein Tarif den CSV-Export anbietet, siehst du am sichersten direkt unter „Transaktionen“ oder in der Hilfe von Scalable Capital.</p>
+
+      <h2 id="vorlage">2. Übertrage deine Positionen in die Vorlage</h2>
+      <ol>
+        <li><a href="/hilfe/portfolio-csv-import/celex-bestandsvorlage.csv" download>Lade die CSV-Vorlage herunter</a> und öffne sie in Excel, Numbers, LibreOffice oder Google Sheets.</li>
+        <li>Öffne Scalable Capital und gehe in die Depotübersicht. Öffne jede Position und lies Stückzahl, aktuellen Kurs und deinen Einstand ab. Die ISIN steht in den Wertpapierdetails. Die Bezeichnungen können je nach Version abweichen.</li>
+        <li>Trage je Position eine Zeile ein: <strong>Name</strong>, <strong>ISIN</strong>, <strong>Anzahl</strong>, aktueller <strong>Kurs</strong> und, falls angezeigt, deinen durchschnittlichen <strong>Kaufkurs</strong> in EUR.</li>
+        <li>Lösche die markierte Beispielzeile und speichere die Datei als CSV.</li>
+      </ol>
+      <p>Die ISIN ist wichtig: Mit ihr findet Celex später die aktuellen Kurse. Trage sie nicht geschätzt ein. Bei 10 Stück zu 100 EUR gehört in „Anzahl“ <code>10</code> und in „Kurs“ <code>100,00</code>, nicht der Gesamtwert.</p>
+      <p>Bei vielen Positionen dauert das einmalig etwa 10 bis 15 Minuten. Mehr Details zur Vorlage stehen in der <a href="/hilfe/portfolio-csv-import/">allgemeinen CSV-Anleitung</a>.</p>
+
+      <h2 id="import">3. Importiere und prüfe die Vorschau</h2>
+      <ol>
+        <li>Öffne <a href="/">Celex</a> und wähle „CSV importieren“.</li>
+        <li>Lade deine Datei hoch. Celex liest sie im Browser; du brauchst kein Konto.</li>
+        <li>Prüfe in der Vorschau Anzahl der Positionen, Stückzahlen, Kurse und Kaufkurse.</li>
+        <li>Bestätige erst, wenn alles stimmt.</li>
+      </ol>
+      <p>Später aktualisierst du den Stand mit einer neuen vollständigen Liste und dem Modus „Bestand ersetzen“. So werden Positionen nicht doppelt gezählt.</p>
+      <h2 id="fragen">Häufige Fragen</h2>
+
+      <h3>Kann Celex den Transaktionsexport von Scalable lesen?</h3>
+      <p>Noch nicht. Die Datei enthält Buchungen statt Bestände. Wenn du diese Funktion brauchst, sag es uns über „Feedback“ in der App.</p>
+      <h3>Ich habe Scalable und einen zweiten Broker. Geht beides?</h3>
+      <p>Ja. Lege in Celex für jeden Broker ein eigenes Depot an oder importiere beide Dateien nacheinander. In der Übersicht siehst du dann alles zusammen.</p>
+
+      <h3>Brauche ich ein Celex-Konto oder meine Broker-Zugangsdaten?</h3>
+      <p>Nein. Du lädst nur eine Datei hoch, und Celex speichert dein Depot in deinem Browser. Für Kurse schickt Celex nur Kennungen wie die ISIN über einen eigenen Server-Proxy an einen Kursdienst, keine Stückzahlen oder Werte.</p>
+      <h3>Was passiert, wenn ich Browserdaten lösche?</h3>
+      <p>Dann ist auch dein Depot in Celex weg. Erstelle nach dem Import mit „Vollständige Sicherung“ ein Backup und bewahre sie geschützt auf.</p>
+      <h2 id="mehr">Weitere Anleitungen</h2>
+      <ul><li><a href="/hilfe/trade-republic-depot-importieren/">Trade Republic</a></li><li><a href="/hilfe/comdirect-depot-importieren/">comdirect</a></li><li><a href="/hilfe/interactive-brokers-depot-importieren/">Interactive Brokers</a></li><li><a href="/hilfe/portfolio-csv-import/">Depot aus Excel mit CSV-Vorlage importieren</a></li></ul>
+      <p class="help-sources">Quellen zu den Menüwegen (Stand Dezember 2026; Broker ändern Menüs gelegentlich):</p>
+      <ul class="help-sources"><li><a href="https://forum.portfolio-performance.info/t/csv-import-von-scalable-capital/30113" rel="nofollow noopener">Portfolio Performance Forum: CSV-Import von Scalable Capital</a></li><li><a href="https://github.com/mirkandeniz-ai/depotdoktor" rel="nofollow noopener">DepotDoktor (GitHub): Hinweis zu PRIME+</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">Positionsliste in der Demo ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

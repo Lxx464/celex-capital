@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A09">
+  <title>comdirect Depot exportieren und importieren | Celex</title>
+  <meta name="description" content="So exportierst du deinen comdirect-Depotbestand als Datei und übernimmst ihn in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <link rel="canonical" href="https://celexstrategy.com/hilfe/comdirect-depot-importieren/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="comdirect Depot exportieren und importieren | Celex">
+  <meta property="og:description" content="So exportierst du deinen comdirect-Depotbestand als Datei und übernimmst ihn in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <meta property="og:url" content="https://celexstrategy.com/hilfe/comdirect-depot-importieren/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <a href="/demo">Demo ansehen</a>
+  </header>
+  <main id="inhalt">
+    <article class="help-article">
+      <p class="help-eyebrow">Anleitung · comdirect · Stand Dezember 2026</p>
+      <h1>comdirect-Depot exportieren und in Celex importieren</h1>
+      <p><strong>Kurz gesagt:</strong> In der comdirect-Depotübersicht kannst du deinen Bestand laut comdirect-Community über „Aktionen Gesamtes Depot“ → „Im Excel-Format speichern“ herunterladen. Celex versucht, diese Datei direkt zu lesen. comdirect beschreibt den Weg nicht offiziell, und wir haben ihn noch nicht mit einer echten Datei geprüft. Prüfe deshalb die Vorschau genau. Klappt es nicht, nimmst du die CSV-Vorlage.</p>
+      <div class="help-actions"><a href="/demo">Erst die Demo mit Beispieldaten ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+
+      <h2 id="exporte">1. Bestand bei comdirect herunterladen</h2>
+      <ol>
+        <li>Melde dich im Browser bei comdirect an und öffne die Depotübersicht.</li>
+        <li>Stelle die Ansicht auf die Tabelle um.</li>
+        <li>Wähle im Menü „Aktionen Gesamtes Depot“ den Punkt „Im Excel-Format speichern“.</li>
+        <li>Speichere die Datei. Ist es eine <code>.xls</code>- oder <code>.xlsx</code>-Datei, öffne sie und speichere sie als CSV.</li>
+      </ol>
+      <p>Die Menünamen können sich ändern. Die Umsatzliste („Umsätze“ → „Export als csv“) enthält Buchungen statt Bestände und passt hier nicht.</p>
+
+      <h2 id="vorlage">2. Plan B: die CSV-Vorlage</h2>
+      <p>Bleibt die Vorschau in Celex leer oder stimmen Werte nicht, <a href="/hilfe/portfolio-csv-import/celex-bestandsvorlage.csv" download>lade die CSV-Vorlage herunter</a> und trage je Position Name, ISIN, Anzahl, Kurs und Kaufkurs aus der Depotübersicht ein. Details stehen in der <a href="/hilfe/portfolio-csv-import/">allgemeinen CSV-Anleitung</a>.</p>
+      <p>Hilf uns gern: Schick über „Feedback“ in der App nur die <strong>Spaltenüberschriften</strong> deiner comdirect-Datei, ohne Werte. Dann können wir den direkten Import verbessern.</p>
+
+      <h2 id="import">3. Importiere und prüfe die Vorschau</h2>
+      <ol>
+        <li>Öffne <a href="/">Celex</a> und wähle „CSV importieren“.</li>
+        <li>Lade deine Datei hoch. Celex liest sie im Browser; du brauchst kein Konto.</li>
+        <li>Prüfe in der Vorschau Anzahl der Positionen, Stückzahlen, Kurse und Kaufkurse.</li>
+        <li>Bestätige erst, wenn alles stimmt.</li>
+      </ol>
+      <p>Später aktualisierst du den Stand mit einer neuen vollständigen Liste und dem Modus „Bestand ersetzen“. So werden Positionen nicht doppelt gezählt.</p>
+      <h2 id="fragen">Häufige Fragen</h2>
+
+      <h3>Celex erkennt keine Positionen in meiner comdirect-Datei.</h3>
+      <p>Prüfe, ob die Datei wirklich den Bestand und nicht die Umsätze enthält, und ob sie als CSV gespeichert ist. Hilft das nicht, nimm die Vorlage aus Schritt 2.</p>
+      <h3>In der Datei fehlt die ISIN.</h3>
+      <p>Celex kann Kurse auch über die WKN suchen. Prüfe nach dem Import, ob bei jeder Position ein aktueller Kurs erscheint.</p>
+
+      <h3>Brauche ich ein Celex-Konto oder meine Broker-Zugangsdaten?</h3>
+      <p>Nein. Du lädst nur eine Datei hoch, und Celex speichert dein Depot in deinem Browser. Für Kurse schickt Celex nur Kennungen wie die ISIN über einen eigenen Server-Proxy an einen Kursdienst, keine Stückzahlen oder Werte.</p>
+      <h3>Was passiert, wenn ich Browserdaten lösche?</h3>
+      <p>Dann ist auch dein Depot in Celex weg. Erstelle nach dem Import mit „Vollständige Sicherung“ ein Backup und bewahre sie geschützt auf.</p>
+      <h2 id="mehr">Weitere Anleitungen</h2>
+      <ul><li><a href="/hilfe/trade-republic-depot-importieren/">Trade Republic</a></li><li><a href="/hilfe/scalable-capital-depot-importieren/">Scalable Capital</a></li><li><a href="/hilfe/interactive-brokers-depot-importieren/">Interactive Brokers</a></li><li><a href="/hilfe/portfolio-csv-import/">Depot aus Excel mit CSV-Vorlage importieren</a></li></ul>
+      <p class="help-sources">Quellen zu den Menüwegen (Stand Dezember 2026; Broker ändern Menüs gelegentlich):</p>
+      <ul class="help-sources"><li><a href="https://community.comdirect.de/t5/Wertpapiere-Anlage/Gibt-es-eine-M%C3%B6glichkeit-das-Depot-als-CSV-Datei-zu-exportieren/m-p/41011" rel="nofollow noopener">comdirect Community: Depot als Datei exportieren</a></li><li><a href="https://www.comdirect.de/faq/umsaetze" rel="nofollow noopener">comdirect FAQ: Umsätze</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">Positionsliste in der Demo ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
