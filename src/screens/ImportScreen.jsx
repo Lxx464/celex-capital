@@ -43,10 +43,21 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
   };
 
   const scrollToDropzone = () => {
-    if (dropzoneRef.current) {
-      scrollToTarget(dropzoneRef.current, { block: 'center' });
-      dropzoneRef.current.focus({ preventScroll: true });
-    }
+    const dock = dropzoneRef.current;
+    if (!dock) return;
+    scrollToTarget(dock, { block: 'center' });
+    dock.focus({ preventScroll: true });
+    // Sections above the dock may still settle while the smooth scroll
+    // runs (lazy images, deferred rendering, leaving the demo). If the
+    // scroll ends with the dock out of view, finish the jump directly.
+    const scroller = dock.closest('.app-shell__scroll');
+    if (!scroller) return;
+    const settle = () => {
+      const r = dock.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) dock.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
+    if ('onscrollend' in window) scroller.addEventListener('scrollend', settle, { once: true });
+    setTimeout(settle, 1200);
   };
 
   // Arriving from the demo's "import your own portfolio": go straight to the import step.
