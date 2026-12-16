@@ -17,6 +17,10 @@ export default defineConfig({
       input: {
         app: fileURLToPath(new URL('./index.html', import.meta.url)),
         csvHelp: fileURLToPath(new URL('./hilfe/portfolio-csv-import/index.html', import.meta.url)),
+        helpTradeRepublic: fileURLToPath(new URL('./hilfe/trade-republic-depot-importieren/index.html', import.meta.url)),
+        helpScalable: fileURLToPath(new URL('./hilfe/scalable-capital-depot-importieren/index.html', import.meta.url)),
+        helpComdirect: fileURLToPath(new URL('./hilfe/comdirect-depot-importieren/index.html', import.meta.url)),
+        helpIbkr: fileURLToPath(new URL('./hilfe/interactive-brokers-depot-importieren/index.html', import.meta.url)),
       },
     },
     outDir: 'dist',

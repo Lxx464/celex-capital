@@ -1,11 +1,35 @@
 # Celex – Portfolio Tracker
 
-Free portfolio tracker for stocks, ETFs and dividends. Live at **[celexstrategy.com](https://celexstrategy.com/)**.
+**Every account. One screen.** A free, open-source portfolio tracker for stocks, ETFs and dividends that runs in your browser. No sign-up, your import stays on your device.
 
-- **Private by design:** your portfolio stays in your browser (`localStorage`). No account, no database.
-- **CSV import** with step-by-step guides for Smartbroker+, Baader, Scalable Capital, Zero/Comdirect, Trade Republic and Interactive Brokers.
-- **Minute-by-minute prices**, performance charts, dividends and portfolio analysis.
-- **Three languages:** German, English, Chinese.
+**[Try the live demo →](https://celexstrategy.com/demo)** · [celexstrategy.com](https://celexstrategy.com/)
+
+![Celex overview screen with sample data](docs/screenshots/01-overview-en.jpg)
+
+## Why Celex
+
+Most investors end up with holdings spread over several brokers. Cloud trackers combine them, but you need an account and your holdings live on someone else's server. Desktop tools keep data local, but are slow to learn. Celex sits in between:
+
+- **No account, no portfolio database.** Holdings are stored in your browser (`localStorage` / IndexedDB). To fetch prices, only security identifiers (ISIN, WKN or ticker) go through a same-origin proxy. Quantities and values are never sent.
+- **CSV import from many brokers.** Step-by-step guides for 26 brokers, e.g. Interactive Brokers, Fidelity, finanzen.net zero, Comdirect, Smartbroker+ and DEGIRO. Trade Republic and Scalable Capital PDF statements are read too; any other broker works with the CSV template.
+- **Self-hostable.** One Docker image with Nginx and an optional feedback server.
+
+## Features
+
+- Live prices, refreshed every minute
+- Performance and history charts, gain/loss since purchase
+- Dividend calendar and expected yearly income
+- Allocation by asset class, sector and region
+- Savings-plan simulation
+- News for your holdings
+- Privacy mode that blurs numbers
+- German, English and Chinese
+
+| Positions | Allocation |
+| --- | --- |
+| ![Positions table](docs/screenshots/02-positions-en.jpg) | ![Allocation view](docs/screenshots/03-allocation-en.jpg) |
+
+Screenshots show sample data.
 
 ## Tech stack
 
@@ -38,7 +62,7 @@ npm run server
 | `npm run test:math` | Calculation and CSV parser tests |
 | `npx playwright test` | End-to-end tests (needs a running server, set `BASE_URL`) |
 
-## Docker
+## Self-hosting with Docker
 
 ```bash
 docker build -t celex .
