@@ -62,7 +62,7 @@ test('the 3D chunk waits for a real interaction; until then the drawn sculpture 
 
 test('import jump moves keyboard focus and the CSV import still works', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Start with your portfolio' }).click();
+  await page.getByRole('button', { name: 'Set up your portfolio' }).click();
   await expect(page.locator('.s-import-dock')).toBeFocused();
   await page.locator('.s-import input[type=file]').setInputFiles({
     name: 'portfolio.csv', mimeType: 'text/csv',
