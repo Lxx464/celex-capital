@@ -27,6 +27,8 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const [active, setActive] = useState('overview');
+  const activeFeature = FEATURES.find(f => f.key === active);
+  const shortLabel = f => t(f.screen ? 'nav_' + f.screen : 'privacy_mode');
   const listRef = useRef(null);
 
   const data = useMemo(() => {
@@ -40,13 +42,14 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
   const onListKey = event => {
     const items = [...(listRef.current?.querySelectorAll('.anatomy__pick') || [])];
     const index = items.indexOf(document.activeElement);
+    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
     const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    if (move && index >= 0) {
-      event.preventDefault();
-      const next = items[(index + move + items.length) % items.length];
-      next.focus();
-      next.click();
-    }
+    const dest = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+      : move ? (index + move + items.length) % items.length : null;
+    if (dest === null) return;
+    event.preventDefault();
+    items[dest].focus();
+    items[dest].click();
   };
 
   // A part of the window: a pointer shortcut for the list on the left,
@@ -76,7 +79,7 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
       </header>
 
       <div className="anatomy__body">
-        <ol ref={listRef} className="anatomy__list" data-lenis-prevent-horizontal onKeyDown={onListKey}>
+        <ol ref={listRef} className="anatomy__list" onKeyDown={onListKey}>
           {FEATURES.map((f, i) => {
             const on = active === f.key;
             return (
@@ -88,26 +91,24 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
                   aria-controls="anatomy-window"
                   onClick={() => setActive(f.key)}
                 >
-                  <span className="anatomy__num num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="anatomy__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <span className="anatomy__name">{t(`anatomy_${f.key}_title`)}</span>
+                  <span className="anatomy__short">{shortLabel(f)}</span>
                 </button>
                 <div className="anatomy__detail" hidden={!on}>{on && detail(f)}</div>
               </li>
             );
           })}
         </ol>
-        <div className="anatomy__note" aria-live="polite">
-          {detail(FEATURES.find(f => f.key === active))}
-        </div>
 
         <figure
           id="anatomy-window"
           className={`anatomy__window${active === 'privacy' ? ' privacy-on' : ''}`}
           aria-label={t('anatomy_window')}
         >
-          <div className="anatomy__chrome" aria-hidden="true">
-            <span className="anatomy__dots"><i /><i /><i /></span>
-            <span className="anatomy__crumb">CELEX / {t('nav_' + (FEATURES.find(f => f.key === active)?.screen || 'overview'))}</span>
+          <div className="anatomy__chrome">
+            <span className="anatomy__dots" aria-hidden="true"><i /><i /><i /></span>
+            <span className="anatomy__crumb">{shortLabel(activeFeature)}</span>
             <span className="anatomy__sample">{t('landing_sample')}</span>
           </div>
 
@@ -195,6 +196,9 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
           </div>
           <span className="anatomy__privacy-mark" aria-hidden="true">{marker(5)}</span>
         </figure>
+        <div className="anatomy__note" aria-live="polite">
+          {detail(activeFeature)}
+        </div>
       </div>
     </section>
   );
