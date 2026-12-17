@@ -106,3 +106,49 @@ for (const [w, h] of [[360, 740], [390, 844]]) {
     await expect(dock(page).getByRole('button', { name: 'Datei importieren', exact: true })).toBeFocused();
   });
 }
+
+test('broker search focuses visibly, removes stale details and offers a real fallback', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const scope = dock(page);
+  const toggle = scope.getByRole('button', { name: 'Broker suchen', exact: true });
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  const search = scope.getByRole('searchbox', { name: 'Broker', exact: true });
+  await expect(search).toBeFocused();
+  await expect(search).toBeInViewport();
+  const id = await toggle.getAttribute('aria-controls');
+  await expect(scope.getByRole('region', { name: 'Welchen Broker nutzt du?' })).toHaveAttribute('id', id);
+
+  await search.fill('interactive');
+  await search.press('Enter');
+  await expect(scope.locator('.ifind__detail')).toBeFocused();
+  await search.fill('nicht-vorhandener-testbroker');
+  await expect(scope.locator('.ifind__detail')).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await scope.getByRole('button', { name: 'Vorlage herunterladen' }).click();
+  expect((await download).suggestedFilename()).toBe('celex-vorlage-generic-de.csv');
+  await expect(scope.getByRole('button', { name: 'Stattdessen manuell eintragen' })).toBeVisible();
+
+  await search.focus();
+  await search.press('Escape');
+  await expect(search).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
+});
+
+test('Chinese broker names remain searchable after normalization', async ({ page }) => {
+  await open(page, 'zh');
+  const scope = dock(page);
+  await scope.getByRole('button', { name: '查找券商', exact: true }).click();
+  const search = scope.getByRole('searchbox');
+  for (const [query, name] of [['富途', /富途/], ['老虎证券', /老虎证券/]]) {
+    await search.fill(query);
+    const results = scope.locator('.ifind__chip');
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toHaveText(name);
+  }
+  await search.fill('。。。');
+  await expect(scope.locator('.ifind__chip')).toHaveCount(0);
+});

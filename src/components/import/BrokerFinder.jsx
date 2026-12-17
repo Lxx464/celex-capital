@@ -1,4 +1,4 @@
-import { useContext, useId, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, UploadCloud, PencilLine, BookOpen } from 'lucide-react';
 import { useLang, LangCtx } from '../../context/LangCtx';
 import { BROKER_GUIDES } from '../../data/brokerGuides';
@@ -7,16 +7,22 @@ import { downloadCSV, templateCSVLines } from '../../lib/csv';
 
 const SHORT_LIST = POPULAR_BROKERS.length;
 
+function downloadTemplate(guide) {
+  const [head, ...rest] = templateCSVLines(guide.csvTemplate);
+  downloadCSV(`celex-vorlage-${guide.id}.csv`, ['\uFEFF' + head, ...rest]);
+}
+
 /**
  * Broker finder: pick a broker, see which file Celex can read from it, and
  * go straight on (choose file, template, manual entry). No wizard: the
  * three ways in stay visible next to it. No motion here by design.
  */
-export default function BrokerFinder({ onChooseFile, onManual, onOpenGuide }) {
+export default function BrokerFinder({ id, onClose, onChooseFile, onManual, onOpenGuide }) {
   const t = useLang();
   const lang = useContext(LangCtx);
-  const id = useId();
   const detailRef = useRef(null);
+  const searchRef = useRef(null);
+  useEffect(() => { searchRef.current?.focus(); }, []);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
   const [all, setAll] = useState(false);
@@ -26,7 +32,8 @@ export default function BrokerFinder({ onChooseFile, onManual, onOpenGuide }) {
   const popular = POPULAR_BROKERS.map(bid => BROKER_GUIDES.find(g => g.id === bid)).filter(Boolean);
   const searching = query.trim().length > 0;
   const shown = searching || all ? matches : popular;
-  const chosen = BROKER_GUIDES.find(g => g.id === selected) || null;
+  const chosen = shown.find(g => g.id === selected) || null;
+  const fallbackTemplate = BROKER_GUIDES.find(g => g.id === (lang === 'de' ? 'generic-de' : 'generic-intl'));
 
   const pick = g => {
     setSelected(g.id);
@@ -34,23 +41,42 @@ export default function BrokerFinder({ onChooseFile, onManual, onOpenGuide }) {
   };
 
   return (
-    <div className="ifind" role="region" aria-labelledby={`${id}-t`}>
+    <div id={id} className="ifind" role="region" onKeyDown={event => {
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing && !event.defaultPrevented) {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }
+    }} aria-labelledby={`${id}-t`}>
       <h3 className="ifind__title" id={`${id}-t`}>{t('ip_finder_title')}</h3>
       <label className="ifind__search">
         <span className="ifind__label">{t('ip_finder_label')}</span>
         <input
+          ref={searchRef}
           type="search"
           className="cx-input"
           value={query}
           maxLength={60}
           autoComplete="off"
           placeholder={t('ip_finder_ph')}
-          onChange={e => setQuery(e.target.value)}
+          onChange={e => { setQuery(e.target.value); setSelected(null); }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && searching && shown.length === 1) {
+              e.preventDefault();
+              pick(shown[0]);
+            }
+          }}
         />
       </label>
       <p className="ifind__count" role="status">{t('ip_finder_count', { n: shown.length })}</p>
       {shown.length === 0 ? (
-        <p className="ifind__none">{t('ip_finder_none')}</p>
+        <>
+          <p className="ifind__none">{t('ip_finder_none')}</p>
+          <div className="ifind__actions">
+            {fallbackTemplate && <button type="button" className="cx-btn cx-btn--primary" onClick={() => downloadTemplate(fallbackTemplate)}>{t('guide_download_template')}</button>}
+            <button type="button" className="cx-btn" onClick={onManual}>{t('ip_act_manual')}</button>
+          </div>
+        </>
       ) : (
         <ul className="ifind__chips">
           {shown.map(g => (
@@ -61,7 +87,7 @@ export default function BrokerFinder({ onChooseFile, onManual, onOpenGuide }) {
         </ul>
       )}
       {!searching && matches.length > SHORT_LIST && (
-        <button type="button" className="ifind__more" aria-expanded={all} onClick={() => setAll(v => !v)}>
+        <button type="button" className="ifind__more" aria-expanded={all} onClick={() => { setAll(v => !v); setSelected(null); }}>
           {all ? t('ip_show_less') : t('ip_show_all', { n: matches.length })}
         </button>
       )}
@@ -81,10 +107,7 @@ function BrokerDetail({ guide, lang, t, name, innerRef, onChooseFile, onManual, 
   const posText = sup.positions === 'no' ? t('ip_pos_no', { name })
     : generic ? t('ip_pos_generic')
     : sup.positions === 'reads' ? t('ip_pos_reads') : t('ip_pos_unverified');
-  const download = () => {
-    const [head, ...rest] = templateCSVLines(guide.csvTemplate);
-    downloadCSV(`celex-vorlage-${guide.id}.csv`, ['﻿' + head, ...rest]);
-  };
+  const download = () => downloadTemplate(guide);
   const needsTemplate = sup.positions === 'no';
   return (
     <div className="ifind__detail" tabIndex={-1} ref={innerRef} role="group" aria-label={name}>

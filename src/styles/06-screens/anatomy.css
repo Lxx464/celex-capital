@@ -20,6 +20,7 @@
   .anatomy__pick:hover { color: var(--ink-1); }
   .anatomy__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: var(--r-sm); }
   .anatomy__num { font: 500 var(--text-label)/1 var(--font-mono); color: var(--ink-3); letter-spacing: 0.04em; }
+  .anatomy__short { display: none; }
   .anatomy__name { font: 400 19px/1.25 var(--font-display); letter-spacing: -0.01em; }
   .anatomy__item.is-active .anatomy__pick { color: var(--ink-1); }
   .anatomy__item.is-active .anatomy__num { color: var(--signal); }
@@ -28,7 +29,7 @@
   .anatomy__note p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; margin: 0 0 var(--s-2); max-width: 60ch; }
   .anatomy__detail p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; margin: 0 0 var(--s-3); max-width: 40ch; }
   .anatomy__open {
-    display: inline-flex; align-items: center; gap: var(--s-1); min-height: 32px;
+    display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px;
     font: 500 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-1);
     transition: color var(--dur) var(--ease);
   }
@@ -123,6 +124,13 @@
 
   .anatomy .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0; }
 
+  /* A single edge ties the active choice to the highlighted area of the
+     desktop window. The accent changes without shifting the list. */
+  @media (min-width: 1100px) {
+    .anatomy__item { padding-inline: var(--s-3); border-inline-start: 2px solid transparent; }
+    .anatomy__item.is-active { border-inline-start-color: var(--signal); background: var(--bg-raised); }
+  }
+
   /* ── Narrower screens ── */
   @media (max-width: 1099px) {
     .anatomy__body { grid-template-columns: 1fr; gap: var(--s-6); }
@@ -140,14 +148,27 @@
     .anatomy__head h2 { font-size: var(--text-display); }
   }
   @media (max-width: 699px) {
-    .anatomy__list {
-      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-      margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4);
-    }
-    .anatomy__list::-webkit-scrollbar { display: none; }
-    .anatomy__item { flex: 0 0 auto; scroll-snap-align: start; }
-    .anatomy__pick { grid-template-columns: auto auto; align-items: baseline; gap: var(--s-2); min-height: 44px; padding: var(--s-2) var(--s-3); }
-    .anatomy__name { white-space: nowrap; font-size: 14px; }
+    /* Show the whole feature index; a hidden horizontal rail made three
+       out of five choices invisible at phone widths. */
+    .anatomy__body { grid-template-areas: "choices" "preview" "detail"; gap: var(--s-4); }
+    .anatomy__list { grid-area: choices; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+    .anatomy__item:last-child { grid-column: 1 / -1; }
+    .anatomy__item.is-active { background: var(--bg-raised); }
+    .anatomy__pick { grid-template-columns: 2ch minmax(0, 1fr); align-content: center; align-items: baseline; gap: var(--s-2); min-height: 44px; padding: var(--s-2) var(--s-3); }
+    .anatomy__name { display: none; }
+    .anatomy__short { display: block; font: 500 var(--text-body)/1.35 var(--font-sans); overflow-wrap: anywhere; }
+    .anatomy__note { grid-area: detail; margin: 0; }
+    .anatomy__window { grid-area: preview; }
+    .anatomy__part { cursor: default; }
+    /* Show the selected example immediately, rather than asking visitors to
+       scroll past unrelated tables. Privacy demonstrates its effect on KPIs. */
+    .anatomy .anatomy__part:not(.is-active),
+    .anatomy:is([data-active="overview"], [data-active="privacy"]) .anatomy__grid,
+    .anatomy[data-active="positions"] .anatomy__side { display: none; }
+    .anatomy[data-active="privacy"] .anatomy__part--overview { display: block; pointer-events: none; }
+    .anatomy__privacy-mark { display: none; }
+    .anatomy__chrome { padding-right: var(--s-4); }
+    .anatomy__bars { height: 110px; flex: none; }
     .anatomy__grid { grid-template-columns: 1fr; }
     .anatomy__side { border-left: 0; border-top: 1px solid var(--line); }
     .anatomy__kpis { flex-wrap: wrap; }
@@ -162,6 +183,12 @@
     .anatomy__kpis .kpibar__cell { flex-basis: 100%; }
     .anatomy__table th:nth-child(2), .anatomy__table td:nth-child(2) { display: none; }
     .anatomy__table th:first-child, .anatomy__table td:first-child { width: 58%; }
+  }
+  /* Only the newly chosen example settles in; no artificial delays, layout
+     animation or initial reveal that hides content without motion support. */
+  @media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+    @keyframes anatomy-change { from { opacity: .8; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .anatomy__part.is-active { animation: anatomy-change var(--dur) var(--ease); }
   }
   @media (prefers-reduced-motion: reduce) {
     .anatomy__part, .anatomy__part::after, .anatomy__detail { transition: none; }

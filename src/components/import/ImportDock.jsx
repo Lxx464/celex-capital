@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useId } from 'react';
 import { Search, FileUp, PencilLine, UploadCloud } from 'lucide-react';
 import { Button } from '@heroui/react';
 import { useLang } from '../../context/LangCtx';
@@ -12,9 +12,15 @@ import BrokerFinder from './BrokerFinder';
 export default function ImportDock({ dockRef, onImportFile, onManualEntry, onOpenGuide }) {
   const t = useLang();
   const inputRef = useRef(null);
+  const finderToggle = useRef(null);
+  const finderId = useId();
   const [dragging, setDragging] = useState(false);
   const [finderOpen, setFinderOpen] = useState(false);
   const chooseFile = useCallback(() => inputRef.current?.click(), []);
+  const closeFinder = useCallback(() => {
+    setFinderOpen(false);
+    finderToggle.current?.focus();
+  }, []);
 
   return (
     <section ref={dockRef} className="s-import-dock" tabIndex={-1} aria-label={t('import_csv')}>
@@ -35,7 +41,7 @@ export default function ImportDock({ dockRef, onImportFile, onManualEntry, onOpe
         <article className="ipath">
           <h3 className="ipath__title"><Search size={16} strokeWidth={1.8} aria-hidden="true" />{t('ip_find_title')}</h3>
           <p className="ipath__desc">{t('ip_find_desc')}</p>
-          <Button variant="secondary" aria-expanded={finderOpen} onPress={() => setFinderOpen(v => !v)}>{t('ip_find_btn')}</Button>
+          <Button ref={finderToggle} variant="secondary" aria-expanded={finderOpen} aria-controls={finderOpen ? finderId : undefined} onPress={() => setFinderOpen(v => !v)}>{t('ip_find_btn')}</Button>
         </article>
 
         <article
@@ -56,7 +62,7 @@ export default function ImportDock({ dockRef, onImportFile, onManualEntry, onOpe
         </article>
       </div>
 
-      {finderOpen && <BrokerFinder onChooseFile={chooseFile} onManual={() => onManualEntry()} onOpenGuide={onOpenGuide} />}
+      {finderOpen && <BrokerFinder id={finderId} onClose={closeFinder} onChooseFile={chooseFile} onManual={() => onManualEntry()} onOpenGuide={onOpenGuide} />}
 
       <p className="s-import__note">
         {t('import_formats')}

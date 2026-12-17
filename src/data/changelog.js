@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v127',
+    date: '2026-12-17',
+    changes: {
+      de: [
+        'Mobile Vorschau: Alle fünf Bereiche sind ohne Seitenwischen sichtbar. Das ausgewählte Beispiel erscheint direkt unter der Auswahl.',
+        'Brokersuche: direkter Tastaturfokus, Suche nach chinesischen Brokernamen und CSV-Vorlage oder manuelle Eingabe, wenn nichts gefunden wird.',
+      ],
+      en: [
+        'Mobile preview: all five areas are visible without sideways scrolling. The chosen example appears right below the controls.',
+        'Broker search: keyboard focus goes to the search field, Chinese broker names are supported, and no results offer a CSV template or manual entry.',
+      ],
+      zh: [
+        '移动端预览：无须横向滑动即可查看五个板块；所选示例直接显示在选项下方。',
+        '券商搜索：打开后聚焦搜索框，支持中文券商名称；没有结果时可下载 CSV 模板或手动录入。',
+      ],
+    },
+  },
+  {
     version: 'v126',
     date: '2026-12-17',
     changes: {

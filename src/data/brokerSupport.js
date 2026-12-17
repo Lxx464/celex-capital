@@ -31,11 +31,11 @@ export function supportFor(guide) {
   };
 }
 
-const norm = s => (s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+*]+/g, ' ').trim();
+const norm = s => (s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}+*]+/gu, ' ').trim();
 
 /** Brokers matching a free-text query (name or id); empty query returns all. */
 export function findBrokers(query, nameOf) {
   const q = norm(query);
-  if (!q) return BROKER_GUIDES;
+  if (!q) return query?.trim() ? [] : BROKER_GUIDES;
   return BROKER_GUIDES.filter(g => norm(nameOf(g)).includes(q) || norm(g.id).includes(q));
 }

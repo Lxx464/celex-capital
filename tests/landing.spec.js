@@ -39,7 +39,9 @@ test('hero sculpture: the position tape works by keyboard and the card shows exa
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
 });
 
-test('the 3D chunk waits for a real interaction; until then the drawn sculpture stands in', async ({ page }) => {
+test('on a phone the 3D chunk waits for real input; until then the drawn sculpture stands in', async ({ page }) => {
+  // Fast desktops intentionally preload when idle. Phone widths use the input-only tier.
+  await page.setViewportSize({ width: 390, height: 844 });
   const chunks = [];
   page.on('request', request => { if (/PortfolioSculpture|react-three-fiber/.test(request.url())) chunks.push(request.url()); });
   await page.addInitScript(EN);
