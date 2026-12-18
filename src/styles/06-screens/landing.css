@@ -235,6 +235,31 @@
     .lp-scene__lead { font-size: var(--text-body); }
   }
 
+  /* ── Scroll reveal ──────────────────────────────────────────────
+     Start-page blocks below the hero rise 12px and fade in as they enter
+     the viewport. Driven by the scroll position (view timeline), not by
+     time: nothing waits, a jump to the import dock lands on finished
+     content, and scrolling back up reverses it calmly. Only where the
+     browser supports it and the visitor allows motion, so without support,
+     JS or motion the content is simply there. `translate` (not transform)
+     keeps hover transforms on the cards untouched. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes lp-reveal { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+      .s-import .anatomy__head,
+      .s-import .anatomy__body,
+      .s-import-pillars-section__header,
+      .s-import-pillar-card,
+      .s-import-dock,
+      .s-import .faq-section {
+        animation: lp-reveal linear both;
+        animation-timeline: view();
+        /* A fixed distance, so tall blocks reveal as quickly as short ones. */
+        animation-range: entry 0px entry 220px;
+      }
+    }
+  }
+
   /* ── Import steps (dock, left column) ── */
   .s-import-dock__steps { display: grid; gap: var(--s-3); margin: var(--s-2) 0 0; padding: 0; list-style: none; counter-reset: dock; }
   .s-import-dock__steps-label { margin: var(--s-4) 0 0; color: var(--ink-3); font: var(--fw-medium) var(--text-label) / var(--lh-label) var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; }
