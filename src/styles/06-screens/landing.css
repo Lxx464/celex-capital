@@ -13,8 +13,6 @@
     padding: 0 clamp(16px, 3vw, 48px) 64px;
   }
 
-  .landing-trust { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 11px; margin: 16px 0 0; }
-  .landing-trust svg { flex: none; }
   .s-import-hero__brokers { justify-content: flex-start; padding: 24px 0; margin: 0; border-block: 1px solid var(--line); gap: 8px 16px; }
   .s-import-hero__brokers-lbl { width: 100%; }
   .s-import-hero__broker-pill { background: none; border: 0; border-radius: 0; padding: 4px 0; font-family: var(--font-sans); font-size: 12px; }
@@ -61,7 +59,6 @@
     .s-import-pillar-card:last-child { border-bottom: 0; }
   }
   @media (max-width: 540px) {
-    .landing-trust { font-size: 10px; }
     .s-import-dock { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
     .s-import-dock__header { grid-row: auto; }
     .s-import__note { grid-column: 1; }
