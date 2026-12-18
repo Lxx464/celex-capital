@@ -211,3 +211,27 @@ test('3D scenes log no three.js deprecation warnings', async ({ page }) => {
   await page.waitForTimeout(1500);
   expect(logs.filter(text => /THREE\./.test(text))).toEqual([]);
 });
+
+test('v129: real screenshot beside the headline, proof line with the GitHub link', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'de', refreshInterval: 0 })));
+  await page.goto('/');
+  const shot = page.locator('#app .sculpture__shot');
+  await expect(shot).toBeVisible();
+  await expect(shot.locator('.sculpture__shot-tag')).toHaveText('Beispieldaten');
+  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/demo-overview-de-1200.webp');
+  expect(await shot.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  // the screenshot sits beside the headline, not over it
+  const title = await page.locator('#sculpture-title').boundingBox();
+  const frame = await shot.locator('.sculpture__shot-frame').boundingBox();
+  expect(frame.x).toBeGreaterThan(title.x + title.width);
+  const link = page.locator('#app .landing-proof__link');
+  await expect(link).toHaveAttribute('href', 'https://github.com/Lxx464/celex-capital');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAccessibleName(/Open Source auf GitHub/);
+  await expect(page.locator('#app .landing-proof')).toContainText('Daten bleiben im Browser');
+  // once the scroll story starts, the sculpture takes over
+  await page.locator('#app .app-shell__scroll').evaluate(el => { el.scrollTop = 600; });
+  await expect(page.locator('#app .sculpture')).not.toHaveAttribute('data-phase', '0');
+  await expect(shot).toBeHidden();
+});

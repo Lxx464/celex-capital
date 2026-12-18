@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v129',
+    date: '2026-12-18',
+    changes: {
+      de: [
+        'Startseite: Neben der Überschrift steht jetzt ein echter Screenshot von Celex mit Beispieldaten. Die Balken-Skulptur tritt zurück und kommt beim Scrollen nach vorn.',
+        'Startseite: Seitenleiste, Kopf- und Statuszeile treten zurück, damit die Seite wie eine Startseite wirkt. Alle Links und Tabs funktionieren wie bisher.',
+        'Startseite: Unter den Buttons steht „Open Source“ mit Link zum Code auf GitHub und der Hinweis, dass deine Daten im Browser bleiben.',
+        'Der Hinweis zur Nutzungsstatistik ist kleiner und ruhiger. Text, Auswahl und Wirkung bleiben gleich.',
+      ],
+      en: [
+        'Start page: a real screenshot of Celex with sample data now sits next to the headline. The bar sculpture steps back and comes forward as you scroll.',
+        'Start page: the sidebar, header and status bar step back, so the page reads as a start page. All links and tabs work as before.',
+        'Start page: below the buttons, "Open source" links to the code on GitHub, next to a note that your data stays in your browser.',
+        'The usage statistics notice is smaller and calmer. Its text, choices and effect are unchanged.',
+      ],
+      zh: [
+        '首页：标题旁新增一张使用示例数据的 Celex 真实截图。柱状雕塑退居背景，滚动时再移到前方。',
+        '首页：侧边栏、顶栏和状态栏变得更低调，让页面更像首页。所有链接和标签页照常可用。',
+        '首页：按钮下方新增“开源”链接，指向 GitHub 上的代码，并说明你的数据保存在浏览器中。',
+        '使用统计提示更小、更安静。文字、选项和效果均未改变。',
+      ],
+    },
+  },
+  {
     version: 'v128',
     date: '2026-12-18',
     changes: {
