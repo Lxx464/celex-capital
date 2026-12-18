@@ -398,6 +398,50 @@
   /* Without a portfolio the screen tabs stay usable (sample data) but
      step back, so the start page's two paths lead. */
   .sidebar__group--quiet .navitem:not(.navitem--on) { color: var(--ink-3); }
+
+  /* v129: the start page reads as a page, not as the app around it.
+     The frame (sidebar, context row, status bar) melts into the page
+     background and its labels step back; every link and tab still works
+     and comes back to full contrast on hover and focus. */
+  body:has(.sculpture) .sidebar { background: var(--bg-void); border-right-color: var(--line-soft); }
+  body:has(.sculpture) .sidebar__brand { border-bottom-color: transparent; }
+  body:has(.sculpture) .sidebar__group + .sidebar__group { border-top-color: transparent; }
+  body:has(.sculpture) .sidebar .navitem--on { background: transparent; color: var(--ink-3); }
+  body:has(.sculpture) .sidebar .navitem--on::before,
+  body:has(.sculpture) .sidebar .cx-mark--nav { display: none; }
+  body:has(.sculpture) .sidebar .navitem svg { opacity: 0.6; }
+  body:has(.sculpture) .sidebar .navitem:hover svg, body:has(.sculpture) .sidebar .navitem:focus-visible svg { opacity: 1; }
+  body:has(.sculpture) .contextbar { border-bottom-color: transparent; }
+  body:has(.sculpture) .contextbar__title { color: var(--ink-3); }
+  body:has(.sculpture) .statusbar { background: var(--bg-void); border-top-color: var(--line-soft); }
+
+  /* v129: the statistics question stays, but quieter: smaller type, a
+     soft border, no heavy shadow, so it no longer rivals the headline.
+     Same text, same two equal answers, same logic. */
+  .stats-consent {
+    gap: var(--s-2);
+    max-width: 340px;
+    padding: var(--s-3);
+    border-color: var(--line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .stats-consent__title { font-size: var(--text-micro); color: var(--ink-2); }
+  .stats-consent__actions .cx-btn { font-size: var(--text-micro); }
+  .stats-consent__link { color: var(--ink-2); }
+  .stats-consent__actions .cx-btn { min-height: 32px; }
+  @media (min-width: 600px) {
+    body:has(.sculpture) .stats-consent { max-width: 290px; }
+  }
+  @media (max-width: 599px) {
+    .stats-consent { max-width: none; padding: var(--s-2) var(--s-3); gap: 6px; font-size: 11px; }
+    .stats-consent__actions .cx-btn { min-height: 44px; }
+    /* the text opens with the question itself; the heading stays for
+       screen readers (aria-labelledby) */
+    .stats-consent__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
   .sidebar__group--quiet .navitem__key { visibility: hidden; }
   /* ── Command Palette ───────────────────────────────── */
   .s-cmd {

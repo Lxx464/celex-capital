@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Play, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Play } from 'lucide-react';
 import { Button } from '@heroui/react';
 import { useLang } from '../../context/LangCtx';
 import { DEMO_HOLDINGS } from '../../data/demoData';
@@ -10,6 +10,8 @@ import { signed, signedPct, direction } from '../../lib/portfolio';
 import { useScrollProgress, useReducedMotion, usePageVisible } from '../../hooks/useScrollProgress';
 import { useInView } from '../../hooks/useInView';
 import SculptureFallback from './SculptureFallback';
+import HeroShot from '../landing/HeroShot';
+import ProofLine from '../landing/ProofLine';
 
 const PortfolioSculpture = lazy(() => import('./PortfolioSculpture'));
 
@@ -232,6 +234,8 @@ export default function SculptureHero({ onStart, onLoadDemo }) {
             )}
           </figure>
 
+          {/* v129: the product itself first; the sculpture steps back until the scroll story starts. */}
+          <HeroShot />
 
           <div ref={copyRef} className="sculpture__copy" inert={!reduced && phase > 0}>
             <p className="sculpture__eyebrow"><span className="sculpture__dot" />{t('landing_eyebrow')}</p>
@@ -249,7 +253,7 @@ export default function SculptureHero({ onStart, onLoadDemo }) {
                 <span>{t('landing_start')}</span>
               </Button>
             </div>
-            <p className="landing-trust"><ShieldCheck size={14} />{t('landing_trust')}</p>
+            <ProofLine />
             {/* Reduced motion: no captions, so the legend joins the intro
                 (one grid cell; a second element there would overlap it). */}
             {reduced && <div className="sculpture__still-legend"><Legend t={t} /></div>}
