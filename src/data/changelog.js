@@ -5,6 +5,21 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v128',
+    date: '2026-12-18',
+    changes: {
+      de: [
+        'Startseite: Die Abschnitte blenden beim Scrollen ruhig ein. Bei „Bewegung reduzieren“ oder in älteren Browsern bleibt alles sofort sichtbar.',
+      ],
+      en: [
+        'Start page: sections fade in calmly as you scroll. With "reduce motion" or in older browsers, everything stays visible right away.',
+      ],
+      zh: [
+        '首页：滚动时各板块平缓淡入。开启“减少动态效果”或使用旧版浏览器时，内容始终直接显示。',
+      ],
+    },
+  },
+  {
     version: 'v127',
     date: '2026-12-17',
     changes: {
