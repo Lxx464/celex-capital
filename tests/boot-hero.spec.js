@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // v119: the start page paints a static copy of the hero (scripts/boot-hero.mjs,
 // public/boot.js) before the app's JavaScript runs. It must sit exactly where
 // React puts the real hero, or the hand-over would jump.
-const PARTS = ['.sculpture__masthead', '.sculpture__eyebrow', '.sculpture__title', '.sculpture__sub', '.sculpture__actions', '.landing-trust', '.sculpture__tape-wrap'];
+const PARTS = ['.sculpture__masthead', '.sculpture__eyebrow', '.sculpture__title', '.sculpture__sub', '.sculpture__actions', '.landing-proof', '.sculpture__shot-frame', '.sculpture__tape-wrap'];
 const rects = ([root, parts]) => parts.map(s => {
   const el = document.querySelector(`${root} ${s}`);
   if (!el) return null;

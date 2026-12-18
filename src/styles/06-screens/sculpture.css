@@ -228,7 +228,6 @@
 
   @media (max-width: 599px) {
     .sculpture--stack .sculpture__card dl { grid-template-columns: 1fr 1fr; }
-    .sculpture--stack .landing-trust { display: none; }
   }
   /* Short phones (iPhone SE 1st gen, landscape-ish heights): the stage may
      not be taller than the scroller, or the tape and card sit below the
@@ -283,7 +282,6 @@
     padding-inline: 20px;
   }
   .sculpture__actions .button--lg { min-height: 48px; }
-  .sculpture__copy .landing-trust { font-size: var(--text-sm); color: var(--ink-2); }
   .sculpture--side .sculpture__visual {
     -webkit-mask-image: linear-gradient(to right, transparent calc(var(--gutter) + 470px), #000 calc(var(--gutter) + 540px));
     mask-image: linear-gradient(to right, transparent calc(var(--gutter) + 470px), #000 calc(var(--gutter) + 540px));
@@ -298,5 +296,107 @@
     /* phones: both paths full width, one above the other, demo first */
     .sculpture--stack .sculpture__copy > .sculpture__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
     .sculpture--stack .sculpture__copy > .sculpture__actions .button { width: 100%; justify-content: center; }
+  }
+
+  /* ── v129: the product first ──────────────────────────────
+     A real screenshot of the demo overview sits beside the headline (wide)
+     or under the buttons (stacked). The sculpture steps back behind it and
+     comes forward once the scroll story starts (phase 1+); the shot then
+     fades out. Reduced motion: phase stays 0, so the shot stays. */
+  .sculpture__shot {
+    grid-area: card;
+    align-self: center;
+    justify-self: end;
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    margin: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s;
+  }
+  .sculpture__shot-frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--line-hard);
+    border-radius: var(--r-lg);
+    background: var(--bg-panel);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  }
+  .sculpture__shot-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .sculpture__shot-tag {
+    position: absolute;
+    left: var(--s-3);
+    bottom: var(--s-3);
+    padding: 3px var(--s-2);
+    border: 1px solid var(--line-hard);
+    border-radius: var(--r-sm);
+    background: color-mix(in oklab, var(--bg-void) 88%, transparent);
+    font: 500 var(--text-micro)/1.4 var(--font-mono);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .sculpture:not([data-phase="0"]) .sculpture__shot {
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), visibility 0s var(--dur-slow);
+  }
+  .sculpture__visual { transition: opacity var(--dur-slow) var(--ease); }
+  .sculpture[data-phase="0"] .sculpture__visual { opacity: 0.22; }
+
+  /* Stacked: the shot fills the free band between the buttons and the
+     tape, as large as the band allows (container units), and gives way
+     when the band is too short for a readable picture. */
+  .sculpture--stack .sculpture__shot {
+    grid-area: auto;
+    grid-row: 2;
+    grid-column: 1;
+    align-self: stretch;
+    justify-self: stretch;
+    width: auto;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--s-4);
+  }
+  .sculpture--stack .sculpture__shot-frame { width: min(100cqw, 100cqh * 4 / 3, 520px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+  @container (max-height: 150px) { .sculpture__shot-frame { display: none; } }
+  .sculpture--stack[data-phase="0"] .sculpture__visual { opacity: 0.12; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sculpture__shot, .sculpture__visual { transition: none; }
+  }
+
+  /* Proof line under the buttons: open code, local data. */
+  .landing-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .landing-proof li { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .landing-proof svg { flex: none; color: var(--ink-3); }
+  .landing-proof__link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 24px; color: var(--ink-1); text-decoration: underline; text-decoration-color: var(--line-hard); text-underline-offset: 3px; }
+  .landing-proof__link:hover { text-decoration-color: currentColor; }
+  .landing-proof__link:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: var(--r-sm); }
+  .sculpture--stack .landing-proof { margin-top: var(--s-3); gap: var(--s-1) var(--s-4); }
+  /* Phones: one line; "auf GitHub" and "Kostenlos." stay for screen readers. */
+  @media (max-width: 599px) {
+    .landing-proof { flex-wrap: nowrap; font-size: var(--text-sm); }
+    .landing-proof__more {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    /* the shot needs the band under the buttons; the sub goes first */
+    @media (max-height: 779px) { .sculpture--stack .sculpture__sub { display: none; } }
   }
 }
