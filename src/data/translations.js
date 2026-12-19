@@ -795,7 +795,7 @@ export const TRANSLATIONS = {
 
     // SEO Meta Titles & Descriptions
     seo_title_overview: 'Portfolio Tracker for Stocks, ETFs & Dividends | Celex',
-    seo_desc_overview: 'Free portfolio tracker for stocks, ETFs & dividends. Prices updated every minute, CSV import with broker guides and a template, stored in your browser, no sign-up.',
+    seo_desc_overview: 'Free portfolio tracker for stocks, ETFs & dividends. Prices every minute, CSV import with broker guides and a template, stored in your browser, no sign-up.',
     seo_title_positions: 'Portfolio Holdings at a Glance | Celex',
     seo_desc_positions: 'Track all your stock and ETF positions with live prices, cost basis, unrealized P&L, and returns. Holdings are stored in your browser, not on a server.',
     seo_title_history: 'Portfolio History & Performance | Celex',

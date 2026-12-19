@@ -28,6 +28,8 @@ export default function Footer({
   onOpenShortcuts,
   onOpenCommand,
   onLoadDemo,
+  lang,
+  onSwitchLang,
 }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
@@ -371,6 +373,22 @@ export default function Footer({
           </button>
 
           <div className="cx-footer__bottom-nav">
+            {/* The other language's start page as a real link (crawlable,
+                hreflang); a click switches in place instead of reloading. */}
+            {(() => {
+              const to = lang === 'en' ? { lang: 'de', href: '/', label: 'Deutsch' } : { lang: 'en', href: '/en', label: 'English' };
+              return (
+                <a
+                  href={to.href}
+                  hrefLang={to.lang}
+                  lang={to.lang}
+                  className="cx-footer__meta-btn"
+                  onClick={e => { if (!onSwitchLang) return; e.preventDefault(); onSwitchLang(to.lang); scrollToTop(); }}
+                >
+                  {to.label}
+                </a>
+              );
+            })()}
             <a
               href="/datenschutz"
               className="cx-footer__meta-btn"
