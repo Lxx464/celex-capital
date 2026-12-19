@@ -1,0 +1,17 @@
+@layer screens {
+  /* "Share as image" dialog: the canvas is 1080 × 1350 and scales to fit. */
+  .share-img { display: flex; flex-direction: column; gap: var(--s-3); }
+  .share-img__frame {
+    width: min(100%, 360px); margin-inline: auto;
+    border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+  }
+  .share-img__canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; background: #0A0A09; }
+  .share-img__demo {
+    margin: 0; padding: var(--s-2) var(--s-3);
+    border: 1px solid #B98C5A; border-radius: var(--r-md);
+    color: var(--ink-1); font-size: var(--text-sm);
+  }
+  .share-img__opt { display: flex; align-items: center; gap: var(--s-2); cursor: pointer; font-size: var(--text-sm); color: var(--ink-1); }
+  .share-img__note { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
+  .share-img__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+}
