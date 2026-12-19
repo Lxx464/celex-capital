@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { TRANSLATIONS } from '../src/data/translations.js';
+import { EN_FALLBACK, EN_NOSCRIPT } from './start-en.mjs';
 
 /**
  * Writes dist/<route>/index.html for every route that has its own content, so
@@ -10,6 +11,7 @@ import { TRANSLATIONS } from '../src/data/translations.js';
  * <html lang="de">. nginx serves these files via `try_files $uri/index.html`.
  */
 const de = TRANSLATIONS.de;
+const en = TRANSLATIONS.en;
 const ORIGIN = 'https://celexstrategy.com';
 const DEMO_SCREENS = [
   ['positionen', 'positions'], ['verlauf', 'history'], ['allokation', 'allocation'],
@@ -23,6 +25,8 @@ export const SEO_ROUTES = [
     title: `${de['nav_' + screen]} – ${de.demo_meta_title}`,
     desc: de['seo_desc_' + screen],
   })),
+  // The English start page: same app, English text and metadata (lib/langPath.js).
+  { path: '/en', title: en.seo_title_overview, desc: en.seo_desc_overview, lang: 'en' },
   { path: '/impressum', title: de.seo_title_imprint, desc: de.seo_desc_imprint },
   { path: '/datenschutz', title: de.seo_title_privacy, desc: de.seo_desc_privacy },
   { path: '/terms', title: de.seo_title_terms, desc: de.seo_desc_terms },
@@ -30,8 +34,32 @@ export const SEO_ROUTES = [
 
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-export function renderRoute(html, { path: route, title, desc }) {
+// Only the start page has language versions; every other route drops the
+// hreflang links (and their comment) it inherits from index.html.
+const ALTERNATES = /<!-- The start page in each language[\s\S]*?-->\n(?:<link rel="alternate" hreflang="[^"]+" href="[^"]+" \/>\n)+/;
+
+// The English start page also swaps the language markers and the no-JS text.
+const EN_SWAPS = [
+  [/<html lang="de"/, '<html lang="en"'],
+  [/(<meta property="og:locale" content=")de_DE(" \/>\n<meta property="og:locale:alternate" content=")en_US(")/, '$1en_US$2de_DE$3'],
+  [/(<meta property="og:image:alt" content=")[^"]*(")/, '$1Celex Strategy – Free portfolio tracker for stocks, ETFs and dividends$2'],
+  [/(<meta name="twitter:image:alt" content=")[^"]*(")/, '$1Celex Strategy – Portfolio tracker for stocks, ETFs &amp; dividends$2'],
+  [/(<meta name="keywords" content=")[^"]*(")/, '$1portfolio tracker, free portfolio tracker, stock portfolio tracker, ETF tracker, dividend tracker, portfolio manager, CSV portfolio import, celex tracker, celex strategy$2'],
+  [/(<div class="noscript-note">\s*)[^<]*?(\s*<\/div>)/, `$1${EN_NOSCRIPT}$2`],
+  [/(<div id="app"><div id="app-fallback">\n)[\s\S]*?(\n<\/div><\/div>)/, `$1${EN_FALLBACK}$2`],
+];
+
+export function renderRoute(html, { path: route, title, desc, lang }) {
   const url = ORIGIN + route;
+  if (lang === 'en') {
+    for (const [re, to] of EN_SWAPS) {
+      if (!re.test(html)) throw new Error(`seo-prerender: ${re} not found in index.html`);
+      html = html.replace(re, to);
+    }
+  } else {
+    if (!ALTERNATES.test(html)) throw new Error('seo-prerender: hreflang links not found in index.html');
+    html = html.replace(ALTERNATES, '');
+  }
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`],
     [/(<meta name="description" content=")[^"]*(")/, `$1${attr(desc)}$2`],
