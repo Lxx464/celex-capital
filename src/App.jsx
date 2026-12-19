@@ -7,6 +7,7 @@ import { PortfolioCtx } from './context/PortfolioCtx';
 import { BreakpointCtx, BREAKPOINTS } from './context/BreakpointCtx';
 import { mkT, useLoadedLang } from './lib/i18n';
 import { loadSettings, saveSettings } from './lib/settings';
+import { langFromPath, startPathFor, isStartPath, syncStartAlternates } from './lib/langPath';
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
@@ -222,6 +223,19 @@ export default function App() {
     });
   }, []);
 
+  // A language the visitor picks moves the start page between "/" and
+  // "/en" (replaceState, no reload). Arriving never redirects: the first
+  // render keeps whatever address the visitor came in on.
+  const shownLang = useRef(settings.lang);
+  useEffect(() => {
+    if (shownLang.current === settings.lang) return;
+    shownLang.current = settings.lang;
+    const here = window.location.pathname;
+    if (!isStartPath(here) || legalModal) return;
+    const next = startPathFor(settings.lang);
+    if (here !== next) window.history.replaceState(window.history.state, '', next + window.location.search + window.location.hash);
+  }, [settings.lang, legalModal]);
+
   const setHoldings = useCallback((next, stamp) => {
     setRawHoldings(next);
     if (stamp !== undefined) setSyncedAt(stamp);
@@ -310,7 +324,9 @@ export default function App() {
     // Without a saved portfolio every app screen shows the start page, so
     // crawlers see one page: point those duplicates at "/".
     const showsStart = !hasData && !isDemo && !legalModal;
-    const canonicalPath = showsStart ? '/' : currentPath;
+    // The English start page (/en) is its own URL; "/" covers the rest.
+    const startPath = langFromPath(window.location.pathname) ? window.location.pathname.replace(/\/+$/, '') : '/';
+    const canonicalPath = showsStart ? startPath : currentPath;
     const fullUrl = `https://celexstrategy.com${canonicalPath === '/' ? '/' : canonicalPath}`;
     const legalKey = { imprint: 'imprint', privacy: 'privacy', terms: 'terms' }[legalModal];
 
@@ -353,6 +369,7 @@ export default function App() {
     setAttr('meta[name="robots"]', 'content', robots);
     setAttr('meta[name="googlebot"]', 'content', robots);
     setAttr('meta[name="bingbot"]', 'content', robots);
+    syncStartAlternates(showsStart);
   }, [screen, isDemo, hasData, legalModal, uiLang, t]);
 
   const clearAll = useCallback(() => {
@@ -733,6 +750,8 @@ export default function App() {
                       onOpenShortcuts={() => setOverlay('shortcuts')}
                       onOpenCommand={() => setOverlay('command')}
                       onLoadDemo={loadDemo}
+                      lang={uiLang}
+                      onSwitchLang={lang => updateSettings(s => ({ ...s, lang }))}
                     />
                   </div>
                 </div>

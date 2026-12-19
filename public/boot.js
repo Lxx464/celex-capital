@@ -4,14 +4,18 @@
       downloads alongside the app instead of after it.
    2. On the start page of a visitor without a saved portfolio, shows the
       static hero copy (scripts/boot-hero.mjs) in place of the logo splash.
-   Language and layout follow the same rules as lib/settings.js and
+   Language and layout follow the same rules as lib/settings.js (and
+   lib/langPath.js: /en is always English) and
    SculptureHero.jsx; tests/boot-hero.spec.js checks they still agree.
    Reads localStorage only; writes nothing. */
 (function () {
   var LANGS = ['de', 'en', 'zh'];
   var store = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
+  // The English start page (lib/langPath.js) shows English whatever is saved.
+  var path = location.pathname.replace(/\/+$/, '') || '/';
   function lang() {
+    if (path === '/en') return 'en';
     var raw = store('app_settings_v2') || store('app_settings_v1');
     if (raw) {
       try {
@@ -49,7 +53,7 @@
   var tpl = boot.querySelector('template[data-boot-lang="' + l + '"]');
   // Reduced motion shows the still hero (legend in the intro): keep the splash.
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (location.pathname !== '/' || hasData || still || !tpl) { boot.remove(); return; }
+  if ((path !== '/' && path !== '/en') || hasData || still || !tpl) { boot.remove(); return; }
 
   var stage = boot.querySelector('[data-boot-copy]');
   stage.insertBefore(tpl.content.cloneNode(true), stage.firstChild);

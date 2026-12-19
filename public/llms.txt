@@ -33,7 +33,8 @@ Celex Tracker (developed by Celex Strategy) is a free web application for managi
 
 The app screens show the start page until a portfolio is imported; the demo URLs show each screen with sample data.
 
-- Home: https://celexstrategy.com/
+- Home (German): https://celexstrategy.com/
+- Home (English): https://celexstrategy.com/en
 - Interactive demo: https://celexstrategy.com/demo
 - Positions (demo): https://celexstrategy.com/demo/positionen
 - Dividends (demo): https://celexstrategy.com/demo/dividenden

@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Only URLs with their own content. App screens without a saved portfolio
      show the start page and point their canonical at "/"; their demo versions
-     (/demo/…) are listed instead. Prerendered by scripts/seo-prerender.mjs. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+     (/demo/…) are listed instead. Prerendered by scripts/seo-prerender.mjs.
+     Only the start page has a language version (/en, lib/langPath.js). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://celexstrategy.com/</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo</loc>

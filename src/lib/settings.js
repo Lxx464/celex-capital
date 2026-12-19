@@ -1,3 +1,5 @@
+import { langFromPath } from './langPath';
+
 const KEY = 'app_settings_v2';
 const LEGACY_KEY = 'app_settings_v1';
 
@@ -32,7 +34,18 @@ export function browserLang(languages = typeof navigator !== 'undefined' ? (navi
   return DEFAULT_SETTINGS.lang;
 }
 
-export function loadSettings() {
+/**
+ * Saved settings; on a language start page (/en) that page's language is
+ * shown instead, without saving it: the URL decides what this page shows,
+ * the saved choice still applies everywhere else.
+ */
+export function loadSettings(pathname = typeof window !== 'undefined' ? window.location.pathname : '/') {
+  const s = readSettings();
+  const urlLang = langFromPath(pathname);
+  return urlLang ? { ...s, lang: urlLang } : s;
+}
+
+function readSettings() {
   try {
     const current = localStorage.getItem(KEY);
     if (current) return sanitize(JSON.parse(current));

@@ -1,0 +1,66 @@
+/**
+ * The English start page (/en) before the JavaScript: what crawlers without
+ * a renderer and visitors without JavaScript see. Same facts as the German
+ * fallback in index.html, in English; the app replaces it on first render.
+ * scripts/seo-prerender.mjs swaps it in for dist/en/index.html.
+ */
+export const EN_NOSCRIPT = 'Note: live prices and the automatic CSV import need JavaScript. Portfolio data is stored in your browser.';
+
+export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for Stocks, ETFs &amp; Dividends</h1>
+<p>Your free, private portfolio tracker for stocks, ETFs, crypto and dividends. Manage your portfolio with prices updated every minute via Yahoo Finance, CSV import with broker guides and a template, detailed dividend analysis and asset allocation – no sign-up, your holdings stay in your browser.</p>
+<nav aria-label="Sections">
+  <a href="/en">Portfolio Tracker</a>
+  <a href="/demo">Interactive demo</a>
+  <a href="/demo/positionen">Positions</a>
+  <a href="/demo/dividenden">Dividend tracker</a>
+  <a href="/demo/allokation">Asset allocation</a>
+  <a href="/demo/verlauf">Portfolio history</a>
+  <a href="/demo/simulation">Savings plan calculator</a>
+  <a href="/" hreflang="de" lang="de">Deutsch</a>
+</nav>
+<section class="fb-sec">
+<h2>What the Celex portfolio tracker does</h2>
+<ul class="fb-list">
+<li><strong>Current prices:</strong> every minute via Yahoo Finance</li>
+<li><strong>Dividend tracker:</strong> automatic yearly forecast &amp; cash flow</li>
+<li><strong>Asset allocation:</strong> charts by asset class, sector &amp; region</li>
+<li><strong>CSV import:</strong> direct import, unverified export paths or CSV template – marked per broker</li>
+<li><strong>Performance history:</strong> total return, gain/loss and history</li>
+<li><strong>Currency conversion:</strong> automatic EUR / USD switch</li>
+<li><strong>No account:</strong> holdings stored in your browser</li>
+<li><strong>Free for good:</strong> no subscription, no paywall, no ads</li>
+</ul>
+</section>
+<section class="fb-sec">
+<h2>Broker export guides</h2>
+<p>The in-app guide explains how to export your holdings from these brokers or enter them with the CSV template:</p>
+<p><strong>USA &amp; international:</strong> Robinhood, Fidelity, Charles Schwab, E*TRADE, Vanguard, Merrill Edge, Interactive Brokers, Webull, DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛)</p>
+<p><strong>Germany &amp; DACH:</strong> Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero</p>
+</section>
+<section class="fb-sec">
+<h2>Frequently asked questions</h2>
+<div>
+<h3>What is a portfolio tracker?</h3>
+<p>A portfolio tracker keeps your stocks, ETFs, funds and dividends in one place. Celex Tracker shows current prices, total return, dividend income and asset allocation – free and without sign-up.</p>
+</div>
+<div>
+<h3>Is this portfolio tracker really free?</h3>
+<p>Yes. Celex Tracker is completely free – no subscription, no hidden costs, no ads. No sign-up or email address is needed.</p>
+</div>
+<div>
+<h3>Which brokers are supported for CSV import?</h3>
+<p>The in-app guide covers 26 brokers. For Fidelity and Interactive Brokers the export path is confirmed (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Brokers without a readable positions export, such as Robinhood, Vanguard, Trading 212 or Trade Republic, are entered with the CSV template or manually.</p>
+</div>
+<div>
+<h3>Where is my portfolio data stored?</h3>
+<p>In your browser's storage (LocalStorage / IndexedDB) on your device. There is no server database and no account. To look up prices, security identifiers are sent through our server to Yahoo Finance; quantities and values are not sent.</p>
+</div>
+<div>
+<h3>How does the dividend calculation work?</h3>
+<p>Celex Tracker gets past and expected dividends from Yahoo Finance and works out your yearly and monthly dividend cash flow and your yield on cost.</p>
+</div>
+<div>
+<h3>Does it work on a phone?</h3>
+<p>Yes. Celex Tracker is a responsive PWA and runs on desktop, iPad, iPhone and Android without an app store install.</p>
+</div>
+</section>`;
