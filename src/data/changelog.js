@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v130',
+    date: '2026-12-19',
+    changes: {
+      de: [
+        'Neu: Englische Startseite unter /en. Im Footer kannst du zwischen Deutsch und Englisch wechseln.',
+        'Neu: „Als Bild teilen“ zeigt die Aufteilung deines Depots nur in Prozent, ohne Beträge. Das Bild entsteht lokal in deinem Browser.',
+        'Neue Import-Anleitungen für Smartbroker+ und Consorsbank. Die README auf GitHub ist überarbeitet.',
+      ],
+      en: [
+        'New: an English start page at /en. Switch between German and English in the footer.',
+        'New: "Share as image" shows your portfolio split in percent only, without amounts. The image is made locally in your browser.',
+        'New import guides for Smartbroker+ and Consorsbank. The README on GitHub has been reworked.',
+      ],
+      zh: [
+        '新增：/en 英文首页。可在页脚切换德语和英语。',
+        '新增：“分享为图片”仅以百分比显示你的持仓分布，不含金额。图片在你的浏览器中本地生成。',
+        '新增 Smartbroker+ 和 Consorsbank 的导入指南。GitHub 上的 README 已更新。',
+      ],
+    },
+  },
+  {
     version: 'v129',
     date: '2026-12-18',
     changes: {
