@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A09">
+  <title>Consorsbank Depot exportieren und importieren | Celex</title>
+  <meta name="description" content="So exportierst du deine Consorsbank-Depotübersicht als Datei und übernimmst sie in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <link rel="canonical" href="https://celexstrategy.com/hilfe/consorsbank-depot-importieren/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Consorsbank Depot exportieren und importieren | Celex">
+  <meta property="og:description" content="So exportierst du deine Consorsbank-Depotübersicht als Datei und übernimmst sie in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <meta property="og:url" content="https://celexstrategy.com/hilfe/consorsbank-depot-importieren/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <a href="/demo">Demo ansehen</a>
+  </header>
+  <main id="inhalt">
+    <article class="help-article">
+      <p class="help-eyebrow">Anleitung · Consorsbank · Stand Dezember 2026</p>
+      <h1>Consorsbank-Depot exportieren und in Celex importieren</h1>
+      <p><strong>Kurz gesagt:</strong> Laut Nutzern im Forum von Portfolio Performance lässt sich die Depotübersicht der Consorsbank als CSV- oder XLSX-Datei exportieren. Die Consorsbank selbst schreibt nur, dass „manche Tabellen exportiert werden können“, und nennt keinen genauen Menüweg. Wir haben den Weg noch nicht mit einer echten Datei geprüft. Celex versucht, die Datei direkt zu lesen. Prüfe deshalb die Vorschau genau. Klappt es nicht, nimmst du die CSV-Vorlage.</p>
+      <div class="help-actions"><a href="/demo">Erst die Demo mit Beispieldaten ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+
+      <h2 id="exporte">1. Depotübersicht bei der Consorsbank exportieren</h2>
+      <ol>
+        <li>Melde dich im Browser bei der Consorsbank an und öffne die Depotübersicht.</li>
+        <li>Suche an der Tabelle die Export-Funktion und wähle das CSV-Format. Den genauen Namen des Buttons beschreibt die Consorsbank nicht öffentlich.</li>
+        <li>Speichere die Datei. Hast du nur eine <code>.xlsx</code>-Datei bekommen, öffne sie und speichere sie als CSV.</li>
+      </ol>
+      <p>Laut Forum stehen über der eigentlichen Tabelle einige Infozeilen. Du musst sie nicht löschen: Celex sucht die Kopfzeile mit Spalten wie Name oder ISIN selbst. Eine Liste einzelner Käufe (Orderübersicht) gibt es laut Forum nicht; für Celex reicht die aktuelle Depotübersicht.</p>
+
+      <h2 id="vorlage">2. Plan B: die CSV-Vorlage</h2>
+      <p>Bleibt die Vorschau in Celex leer oder stimmen Werte nicht, <a href="/hilfe/portfolio-csv-import/celex-bestandsvorlage.csv" download>lade die CSV-Vorlage herunter</a> und trage je Position Name, ISIN, Anzahl, Kurs und Kaufkurs aus der Depotübersicht ein. Details stehen in der <a href="/hilfe/portfolio-csv-import/">allgemeinen CSV-Anleitung</a>.</p>
+      <p>Hilf uns gern: Schick über „Feedback“ in der App nur die <strong>Spaltenüberschriften</strong> deiner Consorsbank-Datei, ohne Werte. Dann können wir den direkten Import verbessern.</p>
+
+      <h2 id="import">3. Importiere und prüfe die Vorschau</h2>
+      <ol>
+        <li>Öffne <a href="/">Celex</a> und wähle „CSV importieren“.</li>
+        <li>Lade deine Datei hoch. Celex liest sie im Browser; du brauchst kein Konto.</li>
+        <li>Prüfe in der Vorschau Anzahl der Positionen, Stückzahlen, Kurse und Kaufkurse.</li>
+        <li>Bestätige erst, wenn alles stimmt.</li>
+      </ol>
+      <p>Später aktualisierst du den Stand mit einer neuen vollständigen Liste und dem Modus „Bestand ersetzen“. So werden Positionen nicht doppelt gezählt.</p>
+      <h2 id="fragen">Häufige Fragen</h2>
+
+      <h3>Celex erkennt keine Positionen in meiner Consorsbank-Datei.</h3>
+      <p>Prüfe, ob die Datei wirklich die Depotübersicht enthält und als CSV gespeichert ist. Hilft das nicht, nimm die Vorlage aus Schritt 2.</p>
+      <h3>Geht der Export auch in der App?</h3>
+      <p>Das haben wir nicht belegt gefunden. Nutze für den Export am besten das Online-Banking im Browser.</p>
+
+      <h3>Brauche ich ein Celex-Konto oder meine Broker-Zugangsdaten?</h3>
+      <p>Nein. Du lädst nur eine Datei hoch, und Celex speichert dein Depot in deinem Browser. Für Kurse schickt Celex nur Kennungen wie die ISIN über einen eigenen Server-Proxy an einen Kursdienst, keine Stückzahlen oder Werte.</p>
+      <h3>Was passiert, wenn ich Browserdaten lösche?</h3>
+      <p>Dann ist auch dein Depot in Celex weg. Erstelle nach dem Import mit „Vollständige Sicherung“ ein Backup und bewahre sie geschützt auf.</p>
+      <h2 id="mehr">Weitere Anleitungen</h2>
+      <ul><li><a href="/hilfe/trade-republic-depot-importieren/">Trade Republic</a></li><li><a href="/hilfe/scalable-capital-depot-importieren/">Scalable Capital</a></li><li><a href="/hilfe/comdirect-depot-importieren/">comdirect</a></li><li><a href="/hilfe/smartbroker-plus-depot-importieren/">Smartbroker+</a></li><li><a href="/hilfe/interactive-brokers-depot-importieren/">Interactive Brokers</a></li><li><a href="/hilfe/portfolio-csv-import/">Depot aus Excel mit CSV-Vorlage importieren</a></li></ul>
+      <p class="help-sources">Quellen (Stand Dezember 2026; Broker ändern Menüs gelegentlich):</p>
+      <ul class="help-sources"><li><a href="https://forum.portfolio-performance.info/t/consors-depot-import/18908" rel="nofollow noopener">Portfolio Performance Forum: Consors-Depot Import</a></li><li><a href="https://www.consorsbank.de/web/Wertpapierhandel/Depotanalyse" rel="nofollow noopener">Consorsbank: Depot-Analyse (FAQ zum Export)</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">Positionsliste in der Demo ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
