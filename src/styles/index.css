@@ -25,6 +25,7 @@
 @import './06-screens/terminal.css';
 @import './06-screens/workspace.css';
 @import './06-screens/analysis.css';
+@import './06-screens/share-image.css';
 /* Screen-only sheets (allocation, dividends, simulation, news, shortcuts)
    are imported by their lazy modules and arrive with those chunks. They stay
    in the `screens` layer, so loading later never lets them outrank layout,
