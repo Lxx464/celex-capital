@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { confirmDraftLeave } from './useFormDraft';
 import { readWorkspace, writeWorkspace } from '../lib/workspace';
+import { langFromPath } from '../lib/langPath';
 
 /**
  * Screen ↔ URL sync on the History API. No router dependency.
@@ -61,7 +62,7 @@ export function screenFromPath(pathname) {
 /** True for every URL the app answers on purpose; anything else is a soft 404 for crawlers. */
 export function isKnownPath(pathname) {
   const p = (pathname || '/').replace(/\/+$/, '') || '/';
-  if (legalFromPath(p)) return true;
+  if (legalFromPath(p) || langFromPath(p)) return true;
   const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
   return Object.hasOwn(BY_PATH, bare);
 }

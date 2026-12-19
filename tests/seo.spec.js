@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { SEO_ROUTES, renderRoute } from '../scripts/seo-prerender.mjs';
 import { APP_VERSION } from '../src/data/changelog.js';
 import { BROKER_HELP_PATHS } from './broker-help-paths.js';
+import { START_ALTERNATES } from '../src/lib/langPath.js';
 
 const ORIGIN = 'https://celexstrategy.com';
 const head = page => page.evaluate(() => ({
@@ -50,7 +51,14 @@ test('sitemap lists exactly the start page, the prerendered routes and the help 
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort();
   const expected = ['/', '/hilfe/portfolio-csv-import/', ...BROKER_HELP_PATHS, ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
   expect(locs).toEqual(expected);
-  expect(sitemap).not.toContain('hreflang');
+  // Only the two start pages carry language alternates, and both the same set.
+  const alternates = loc => {
+    const block = sitemap.match(new RegExp(`<loc>${ORIGIN}${loc}</loc>[\\s\\S]*?</url>`))[0];
+    return [...block.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1], m[2]]);
+  };
+  expect(alternates('/')).toEqual(START_ALTERNATES);
+  expect(alternates('/en')).toEqual(START_ALTERNATES);
+  expect(sitemap.match(/hreflang=/g).length).toBe(2 * START_ALTERNATES.length);
 });
 
 test('prerendered HTML matches what the app sets at runtime', () => {
@@ -62,7 +70,12 @@ test('prerendered HTML matches what the app sets at runtime', () => {
     expect(out.match(/<title>([^<]*)<\/title>/)[1].length, route.path).toBeLessThanOrEqual(60);
     expect(out.match(/<meta name="description" content="([^"]*)"/)[1].length, route.path).toBeLessThanOrEqual(160);
   }
-  expect(html).not.toContain('hreflang');
+  // index.html (the start page) lists the language versions; other routes drop them.
+  const listed = html => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map(m => [m[1], m[2]]);
+  expect(listed(html)).toEqual(START_ALTERNATES);
+  for (const route of SEO_ROUTES) {
+    expect(listed(renderRoute(html, route)), route.path).toEqual(route.lang ? START_ALTERNATES : []);
+  }
   const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   expect(jsonLd['@graph'].find(g => g['@type'] === 'WebApplication').softwareVersion).toBe(APP_VERSION);
 });
@@ -102,6 +115,8 @@ test('nginx route list matches the routes the app knows', () => {
     expect(served('/demo' + path + '/'), '/demo' + path + '/').toBe(true);
   }
   expect(served('/demo') && served('/demo/')).toBe(true);
+  expect(served('/en') && served('/en/'), '/en').toBe(true);
+  expect(served('/EN') || served('/en/x') || served('/english'), 'other /en paths').toBe(false);
   for (const path of legal) {
     expect(served(path), path).toBe(true);
     expect(served(path.toUpperCase()), path.toUpperCase()).toBe(true);
