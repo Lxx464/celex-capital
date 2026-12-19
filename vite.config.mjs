@@ -20,6 +20,8 @@ export default defineConfig({
         helpTradeRepublic: fileURLToPath(new URL('./hilfe/trade-republic-depot-importieren/index.html', import.meta.url)),
         helpScalable: fileURLToPath(new URL('./hilfe/scalable-capital-depot-importieren/index.html', import.meta.url)),
         helpComdirect: fileURLToPath(new URL('./hilfe/comdirect-depot-importieren/index.html', import.meta.url)),
+        helpConsorsbank: fileURLToPath(new URL('./hilfe/consorsbank-depot-importieren/index.html', import.meta.url)),
+        helpSmartbroker: fileURLToPath(new URL('./hilfe/smartbroker-plus-depot-importieren/index.html', import.meta.url)),
         helpIbkr: fileURLToPath(new URL('./hilfe/interactive-brokers-depot-importieren/index.html', import.meta.url)),
       },
     },

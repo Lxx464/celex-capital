@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A09">
+  <title>Smartbroker+ Depot exportieren und importieren | Celex</title>
+  <meta name="description" content="So lädst du deinen Smartbroker+-Depotbestand als CSV herunter und übernimmst ihn in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <link rel="canonical" href="https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Smartbroker+ Depot exportieren und importieren | Celex">
+  <meta property="og:description" content="So lädst du deinen Smartbroker+-Depotbestand als CSV herunter und übernimmst ihn in einen Portfolio-Tracker, ohne Konto. Mit Plan B über die CSV-Vorlage.">
+  <meta property="og:url" content="https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <a href="/demo">Demo ansehen</a>
+  </header>
+  <main id="inhalt">
+    <article class="help-article">
+      <p class="help-eyebrow">Anleitung · Smartbroker+ · Stand Dezember 2026</p>
+      <h1>Smartbroker+-Depot exportieren und in Celex importieren</h1>
+      <p><strong>Kurz gesagt:</strong> Smartbroker+ beschreibt in seiner offiziellen FAQ, wie du dein Depot im Webinterface mit dem Button „Exportieren“ als CSV-Datei herunterlädst. Celex erkennt mehrere bekannte Smartbroker+-Spaltenformate und überspringt Infozeilen über der Tabelle. Eine aktuelle echte Datei haben wir noch nicht geprüft. Kontrolliere deshalb die Vorschau. Klappt es nicht, nimmst du die CSV-Vorlage.</p>
+      <div class="help-actions"><a href="/demo">Erst die Demo mit Beispieldaten ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+
+      <h2 id="exporte">1. Depot bei Smartbroker+ als CSV herunterladen</h2>
+      <ol>
+        <li>Melde dich im Browser im Webinterface von Smartbroker+ an.</li>
+        <li>Wähle das Depot aus der Liste deiner Depots aus.</li>
+        <li>Klicke oben rechts auf „Exportieren“.</li>
+        <li>Der Download der CSV-Datei startet automatisch. Du findest sie meist im Ordner „Downloads“.</li>
+      </ol>
+      <p>Laut FAQ geht der Export über das Webinterface. Hast du mehrere Depots (zum Beispiel Unterdepots), exportierst du jedes einzeln.</p>
+
+      <h2 id="vorlage">2. Plan B: die CSV-Vorlage</h2>
+      <p>Bleibt die Vorschau in Celex leer oder stimmen Werte nicht, <a href="/hilfe/portfolio-csv-import/celex-bestandsvorlage.csv" download>lade die CSV-Vorlage herunter</a> und trage je Position Name, ISIN, Anzahl, Kurs und Kaufkurs aus der Depotübersicht ein. Details stehen in der <a href="/hilfe/portfolio-csv-import/">allgemeinen CSV-Anleitung</a>.</p>
+      <p>Hilf uns gern: Schick über „Feedback“ in der App nur die <strong>Spaltenüberschriften</strong> deiner Smartbroker+-Datei, ohne Werte. Dann können wir den direkten Import absichern.</p>
+
+      <h2 id="import">3. Importiere und prüfe die Vorschau</h2>
+      <ol>
+        <li>Öffne <a href="/">Celex</a> und wähle „CSV importieren“.</li>
+        <li>Lade die Datei unverändert hoch. Celex liest sie im Browser; du brauchst kein Konto.</li>
+        <li>Prüfe in der Vorschau Anzahl der Positionen, Stückzahlen, Kurse und Einstandskurse.</li>
+        <li>Bestätige erst, wenn alles stimmt.</li>
+      </ol>
+      <p>Später aktualisierst du den Stand mit einer neuen vollständigen Liste und dem Modus „Bestand ersetzen“. So werden Positionen nicht doppelt gezählt.</p>
+      <h2 id="fragen">Häufige Fragen</h2>
+
+      <h3>Muss ich die Datei vorher in Excel öffnen?</h3>
+      <p>Nein. Lade die heruntergeladene CSV-Datei direkt hoch. Wenn du sie in Excel öffnest und neu speicherst, können sich Trennzeichen oder Zahlenformate ändern.</p>
+      <h3>Kurse und Einstandskurse sind vertauscht oder falsch.</h3>
+      <p>Brich den Import ab und schick uns die Spaltenüberschriften über „Feedback“. Bis dahin hilft die Vorlage aus Schritt 2.</p>
+
+      <h3>Brauche ich ein Celex-Konto oder meine Broker-Zugangsdaten?</h3>
+      <p>Nein. Du lädst nur eine Datei hoch, und Celex speichert dein Depot in deinem Browser. Für Kurse schickt Celex nur Kennungen wie die ISIN über einen eigenen Server-Proxy an einen Kursdienst, keine Stückzahlen oder Werte.</p>
+      <h3>Was passiert, wenn ich Browserdaten lösche?</h3>
+      <p>Dann ist auch dein Depot in Celex weg. Erstelle nach dem Import mit „Vollständige Sicherung“ ein Backup und bewahre sie geschützt auf.</p>
+      <h2 id="mehr">Weitere Anleitungen</h2>
+      <ul><li><a href="/hilfe/trade-republic-depot-importieren/">Trade Republic</a></li><li><a href="/hilfe/scalable-capital-depot-importieren/">Scalable Capital</a></li><li><a href="/hilfe/comdirect-depot-importieren/">comdirect</a></li><li><a href="/hilfe/consorsbank-depot-importieren/">Consorsbank</a></li><li><a href="/hilfe/interactive-brokers-depot-importieren/">Interactive Brokers</a></li><li><a href="/hilfe/portfolio-csv-import/">Depot aus Excel mit CSV-Vorlage importieren</a></li></ul>
+      <p class="help-sources">Quellen zu den Menüwegen (Stand Dezember 2026; Broker ändern Menüs gelegentlich):</p>
+      <ul class="help-sources"><li><a href="https://www.smartbrokerplus.de/de-de/faq/Konto-%20und%20Depotf%C3%BChrung/Wie%20kannst%20du%20eine%20CSV-Datei%20deines%20Depots%20erstellen%3F/" rel="nofollow noopener">Smartbroker+ FAQ: CSV-Datei deines Depots erstellen</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">Positionsliste in der Demo ansehen</a><a href="/">Celex zum Import öffnen</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
