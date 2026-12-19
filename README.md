@@ -1,25 +1,46 @@
 # Celex – Portfolio Tracker
 
-**Every account. One screen.** A free, open-source portfolio tracker for stocks, ETFs and dividends that runs in your browser. No sign-up, your import stays on your device.
+**All your brokers on one screen. No account. Your holdings never leave your browser.**
 
-**[Try the live demo →](https://celexstrategy.com/demo)** · [celexstrategy.com](https://celexstrategy.com/)
+Celex is a free, open-source (MIT) portfolio tracker for stocks, ETFs and dividends. You import the CSV export from your broker, and Celex shows value, gains, allocation, dividends and history. Everything is stored locally in your browser.
 
-![Celex overview screen with sample data](docs/screenshots/01-overview-en.jpg)
+**[Open the demo with sample data →](https://celexstrategy.com/demo)** · no sign-up, nothing to install · [celexstrategy.com](https://celexstrategy.com/)
+
+![Celex overview with sample data: portfolio value, gain since cost, positions ring and history chart](docs/screenshots/01-overview-en.jpg)
 
 ## Why Celex
 
-Most investors end up with holdings spread over several brokers. Cloud trackers combine them, but you need an account and your holdings live on someone else's server. Desktop tools keep data local, but are slow to learn. Celex sits in between:
+Most investors end up with holdings spread over several brokers. Cloud trackers combine them, but you need an account and your holdings live on someone else's server. Desktop tools keep data local, but are slow to learn. Celex sits in between.
 
-- **No account, no portfolio database.** Holdings are stored in your browser (`localStorage` / IndexedDB). To fetch prices, only security identifiers (ISIN, WKN or ticker) go through a same-origin proxy. Quantities and values are never sent.
-- **CSV import from many brokers.** Step-by-step guides for 26 brokers, e.g. Interactive Brokers, Fidelity, finanzen.net zero, Comdirect, Smartbroker+ and DEGIRO. Trade Republic and Scalable Capital PDF statements are read too; any other broker works with the CSV template.
-- **Self-hostable.** One Docker image with Nginx and an optional feedback server.
+| | Cloud trackers | Desktop tools | **Celex** |
+| --- | --- | --- | --- |
+| Account needed | Yes | No | **No** |
+| Where holdings are stored | Provider's server | Your computer | **Your browser** |
+| Install | No | Yes | **No** (or self-host with Docker) |
+| Source code | Usually closed | Often open | **Open, MIT** |
+| Sync between devices | Yes | Via files | Not yet (backup file) |
+
+## What stays private
+
+- **No account, no portfolio database.** Holdings live in your browser (`localStorage` / IndexedDB).
+- **Prices without your positions.** To fetch quotes, only security identifiers (ISIN, WKN or ticker) go through a same-origin proxy. Quantities and values are never sent.
+- **Backups are files you keep.** Export a full backup and restore it on another device.
+
+## Import from your broker
+
+- **CSV import with in-app guides for 26 brokers**, e.g. Interactive Brokers (Flex Query), Fidelity, finanzen.net zero, comdirect, Smartbroker+ and DEGIRO.
+- **PDF purchase confirmations** from Trade Republic and Scalable Capital (text PDFs, one purchase per file).
+- **CSV template** for every other broker or a spreadsheet you already keep.
+- **Preview before import.** You check positions, quantities and prices before anything is saved.
+
+Step-by-step guides (German): [Trade Republic](https://celexstrategy.com/hilfe/trade-republic-depot-importieren/) · [Scalable Capital](https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/) · [comdirect](https://celexstrategy.com/hilfe/comdirect-depot-importieren/) · [Consorsbank](https://celexstrategy.com/hilfe/consorsbank-depot-importieren/) · [Smartbroker+](https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/) · [Interactive Brokers](https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/) · [CSV template](https://celexstrategy.com/hilfe/portfolio-csv-import/)
 
 ## Features
 
 - Live prices, refreshed every minute
 - Performance and history charts, gain/loss since purchase
 - Dividend calendar and expected yearly income
-- Allocation by asset class, sector and region
+- Allocation by asset class, sector and region, with target weights
 - Savings-plan simulation
 - News for your holdings
 - Privacy mode that blurs numbers
@@ -27,9 +48,9 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 
 | Positions | Allocation |
 | --- | --- |
-| ![Positions table](docs/screenshots/02-positions-en.jpg) | ![Allocation view](docs/screenshots/03-allocation-en.jpg) |
+| ![Positions table with sample data](docs/screenshots/02-positions-en.jpg) | ![Allocation by asset class with sample data](docs/screenshots/03-allocation-en.jpg) |
 
-Screenshots show sample data.
+Screenshots show the demo with sample data.
 
 ## Tech stack
 
@@ -75,6 +96,7 @@ The image serves the build with Nginx and runs the feedback server alongside it.
 
 ```
 src/        React app (screens, components, hooks, lib, styles, data)
+hilfe/      Static broker import guides (German)
 server/     Express feedback API
 deploy/     Nginx config and container start script
 scripts/    Build plugins and checks
@@ -84,6 +106,8 @@ tests/      Playwright specs
 ## Contributing
 
 Bug reports and ideas are welcome. Open an [issue](https://github.com/Lxx464/celex-capital/issues) first before larger pull requests.
+
+The most useful contribution if you use a broker we don't read well yet: send the **column headers** of its export (no values) in an issue or via “Feedback” in the app.
 
 ## Security
 
