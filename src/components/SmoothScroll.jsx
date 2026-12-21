@@ -3,8 +3,8 @@ import Lenis from 'lenis';
 
 /**
  * Smooth wheel scrolling (Lenis) for the app's scroll container. Rendered
- * once in the root layout (App), active only on the start page, where the
- * scroll drives the sculpture; working screens keep native scrolling for
+ * once in the root layout (App), active only on the start page, a
+ * long read; working screens keep native scrolling for
  * exact jumps, scroll memory and keyboard work. Only for a mouse or
  * trackpad: touch is never smoothed (syncTouch off), so phones and
  * tablets skip Lenis entirely and keep the browser's own scrolling and

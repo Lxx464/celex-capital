@@ -378,8 +378,8 @@
      air and no figures; elsewhere the scroller gets room at its end. Phones: compact above the tab bar, and the scroller
      gets the same room at its end, so nothing stays trapped beneath it. */
   @media (min-width: 600px) {
-    body:has(.sculpture) .stats-consent { top: calc(var(--contextbar-h) + var(--s-4)); bottom: auto; max-width: 360px; }
-    body:has(.stats-consent):not(:has(.sculpture)) .app-shell__scroll { padding-bottom: 220px; }
+    body:has(.lp-hero) .stats-consent { top: calc(var(--contextbar-h) + var(--s-4)); bottom: auto; max-width: 360px; }
+    body:has(.stats-consent):not(:has(.lp-hero)) .app-shell__scroll { padding-bottom: 220px; }
   }
   @media (max-width: 599px) {
     .stats-consent {
@@ -403,17 +403,17 @@
      The frame (sidebar, context row, status bar) melts into the page
      background and its labels step back; every link and tab still works
      and comes back to full contrast on hover and focus. */
-  body:has(.sculpture) .sidebar { background: var(--bg-void); border-right-color: var(--line-soft); }
-  body:has(.sculpture) .sidebar__brand { border-bottom-color: transparent; }
-  body:has(.sculpture) .sidebar__group + .sidebar__group { border-top-color: transparent; }
-  body:has(.sculpture) .sidebar .navitem--on { background: transparent; color: var(--ink-3); }
-  body:has(.sculpture) .sidebar .navitem--on::before,
-  body:has(.sculpture) .sidebar .cx-mark--nav { display: none; }
-  body:has(.sculpture) .sidebar .navitem svg { opacity: 0.6; }
-  body:has(.sculpture) .sidebar .navitem:hover svg, body:has(.sculpture) .sidebar .navitem:focus-visible svg { opacity: 1; }
-  body:has(.sculpture) .contextbar { border-bottom-color: transparent; }
-  body:has(.sculpture) .contextbar__title { color: var(--ink-3); }
-  body:has(.sculpture) .statusbar { background: var(--bg-void); border-top-color: var(--line-soft); }
+  body:has(.lp-hero) .sidebar { background: var(--bg-void); border-right-color: var(--line-soft); }
+  body:has(.lp-hero) .sidebar__brand { border-bottom-color: transparent; }
+  body:has(.lp-hero) .sidebar__group + .sidebar__group { border-top-color: transparent; }
+  body:has(.lp-hero) .sidebar .navitem--on { background: transparent; color: var(--ink-3); }
+  body:has(.lp-hero) .sidebar .navitem--on::before,
+  body:has(.lp-hero) .sidebar .cx-mark--nav { display: none; }
+  body:has(.lp-hero) .sidebar .navitem svg { opacity: 0.6; }
+  body:has(.lp-hero) .sidebar .navitem:hover svg, body:has(.lp-hero) .sidebar .navitem:focus-visible svg { opacity: 1; }
+  body:has(.lp-hero) .contextbar { border-bottom-color: transparent; }
+  body:has(.lp-hero) .contextbar__title { color: var(--ink-3); }
+  body:has(.lp-hero) .statusbar { background: var(--bg-void); border-top-color: var(--line-soft); }
 
   /* v129: the statistics question stays, but quieter: smaller type, a
      soft border, no heavy shadow, so it no longer rivals the headline.
@@ -433,7 +433,7 @@
   .stats-consent__link { color: var(--ink-2); }
   .stats-consent__actions .cx-btn { min-height: 32px; }
   @media (min-width: 600px) {
-    body:has(.sculpture) .stats-consent { max-width: 290px; }
+    body:has(.lp-hero) .stats-consent { max-width: 290px; }
   }
   @media (max-width: 599px) {
     .stats-consent { max-width: none; padding: var(--s-2) var(--s-3); gap: 6px; font-size: 11px; }

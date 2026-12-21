@@ -4,9 +4,8 @@
       downloads alongside the app instead of after it.
    2. On the start page of a visitor without a saved portfolio, shows the
       static hero copy (scripts/boot-hero.mjs) in place of the logo splash.
-   Language and layout follow the same rules as lib/settings.js (and
-   lib/langPath.js: /en is always English) and
-   SculptureHero.jsx; tests/boot-hero.spec.js checks they still agree.
+   The language follows the same rules as lib/settings.js (and
+   lib/langPath.js: /en is always English); tests/boot-hero.spec.js checks they still agree.
    Reads localStorage only; writes nothing. */
 (function () {
   var LANGS = ['de', 'en', 'zh'];
@@ -51,22 +50,13 @@
   var hasData = false;
   try { var h = JSON.parse(store('port_v2') || 'null'); hasData = !!(h && h.length); } catch (e) {}
   var tpl = boot.querySelector('template[data-boot-lang="' + l + '"]');
-  // Reduced motion shows the still hero (legend in the intro): keep the splash.
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ((path !== '/' && path !== '/en') || hasData || still || !tpl) { boot.remove(); return; }
+  if ((path !== '/' && path !== '/en') || hasData || !tpl) { boot.remove(); return; }
 
   var stage = boot.querySelector('[data-boot-copy]');
   stage.insertBefore(tpl.content.cloneNode(true), stage.firstChild);
   boot.hidden = false;
   document.documentElement.lang = l;
   document.documentElement.setAttribute('data-boot', 'hero');
-
-  // SculptureHero: the scroller's size decides the layout and the stage height.
-  var scroller = boot.querySelector('.app-shell__scroll');
-  var w = scroller.clientWidth, ht = scroller.clientHeight || window.innerHeight;
-  var section = boot.querySelector('.sculpture');
-  section.className = 'sculpture sculpture--' + (w < 900 || ht > w * 1.15 ? 'stack' : 'side');
-  section.style.setProperty('--stage-h', Math.round(ht) + 'px');
 
   // The splash stays on top until the three faces are in: text that first
   // paints in a fallback font would reflow when they swap in.

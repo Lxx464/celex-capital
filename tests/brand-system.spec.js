@@ -13,7 +13,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       expect(response.status()).toBe(200);
       await expect(page.locator('#workspace-main').first()).toBeVisible();
       if (route === '/') {
-        const screenshot = page.locator('#app .sculpture__shot-img').first();
+        const screenshot = page.locator('#app .lp-hero__shot-img').first();
         await expect(screenshot).toBeVisible();
         await expect.poll(() => screenshot.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
       }
