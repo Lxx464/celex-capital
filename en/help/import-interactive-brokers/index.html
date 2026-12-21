@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Import Interactive Brokers with a Flex Query | Celex</title>
+  <meta name="description" content="How to export your open positions from Interactive Brokers as CSV with a Flex Query and import them into a portfolio tracker, without an account.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/import-interactive-brokers/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-interactive-brokers/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-interactive-brokers/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Import Interactive Brokers with a Flex Query | Celex">
+  <meta property="og:description" content="How to export your open positions from Interactive Brokers as CSV with a Flex Query and import them into a portfolio tracker, without an account.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/import-interactive-brokers/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/interactive-brokers-depot-importieren/" hreflang="de" lang="de">Deutsch</a><a href="/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · Interactive Brokers · As of December 2026</p>
+      <h1>Import your Interactive Brokers portfolio with a Flex Query</h1>
+      <p><strong>In short:</strong> At Interactive Brokers (IBKR), create an Activity Flex Query with the “Open Positions” section in the Client Portal and have it output as CSV. Celex reads this file directly, without an account and without your broker login. The setup takes about five minutes, once; after that you can download the query again at any time.</p>
+      <div class="help-actions"><a href="/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+
+      <h2 id="exports">1. Create the Flex Query</h2>
+      <ol>
+        <li>Log in to the Interactive Brokers Client Portal.</li>
+        <li>Open “Performance &amp; Reports” → “Flex Queries”.</li>
+        <li>Under “Activity Flex Query”, create a new query, for example named “Celex positions”.</li>
+        <li>Select the “Open Positions” section and at least these fields: Symbol, Description, Quantity, Mark Price, Position Value, Cost Basis Price, Cost Basis Money.</li>
+        <li>Set the format to CSV and save the query.</li>
+        <li>Run it (“Run”) and download the file.</li>
+      </ol>
+      <p>An Activity Statement as CSV with the “Open Positions” section can be read too.</p>
+
+      <h2 id="template">2. What Celex takes from the file</h2>
+      <div class="help-table"><table><thead><tr><th scope="col">IBKR field</th><th scope="col">In Celex</th></tr></thead><tbody>
+        <tr><td>Description</td><td>Name of the position</td></tr>
+        <tr><td>Symbol</td><td>Identifier for the price lookup</td></tr>
+        <tr><td>Quantity</td><td>Quantity</td></tr>
+        <tr><td>Mark Price, Position Value</td><td>Price and value</td></tr>
+        <tr><td>Cost Basis Price, Cost Basis Money</td><td>Cost per share and in total</td></tr>
+      </tbody></table></div>
+      <p>For positions in USD or other currencies, check in the preview that prices and values appear as you expect.</p>
+
+      <h2 id="import">3. Import and check the preview</h2>
+      <ol>
+        <li>Open <a href="/en">Celex</a> and choose “Import CSV”.</li>
+        <li>Upload your file. Celex reads it in your browser; you don't need an account.</li>
+        <li>In the preview, check the number of positions, the quantities, prices and purchase prices.</li>
+        <li>Confirm only when everything is right.</li>
+      </ol>
+      <p>To update later, import a new complete list with the “Replace holdings” mode. That way no position is counted twice.</p>
+      <h2 id="faq">Frequently asked questions</h2>
+
+      <h3>Do I have to create the Flex Query again every time?</h3>
+      <p>No. The query stays saved. To update, run it again and import the file with “Replace holdings”.</p>
+      <h3>Celex shows no price for a position.</h3>
+      <p>Some symbols have different names on different exchanges. If the price lookup cannot find a symbol, add the position with its ISIN through the <a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>CSV template</a> and let us know through “Feedback” in the app.</p>
+
+      <h3>Do I need a Celex account or my broker login?</h3>
+      <p>No. You only upload a file, and Celex stores your portfolio in your browser. To get prices, Celex sends only identifiers such as the ISIN through its own server proxy to a price service, never quantities or values.</p>
+      <h3>What happens if I clear my browser data?</h3>
+      <p>Then your portfolio in Celex is gone too. After the import, create a backup with “Complete backup” and keep it somewhere safe.</p>
+      <h2 id="more">More guides</h2>
+      <ul><li><a href="/en/help/import-trade-republic/">Trade Republic</a></li><li><a href="/en/help/import-scalable-capital/">Scalable Capital</a></li><li><a href="/en/help/import-comdirect/">comdirect</a></li><li><a href="/en/help/import-consorsbank/">Consorsbank</a></li><li><a href="/en/help/import-smartbroker-plus/">Smartbroker+</a></li><li><a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel with the CSV template</a></li></ul>
+      <p class="help-sources">Sources for the menu paths (as of December 2026; brokers change their menus from time to time):</p>
+      <ul class="help-sources"><li><a href="https://www.interactivebrokers.com/campus/wp-json/wp/v2/trading-lessons/175617" rel="nofollow noopener">IBKR Campus: custom statements and reports</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
