@@ -57,14 +57,6 @@
     --brand-lime: #E1FF24;
     --accent: var(--brand-lime);
 
-    /* ── Sculpture materials (start-page hero, 3D and its SVG fallback) ── */
-    --sculpt-stone: #121211;
-    --sculpt-stone-front: var(--brand-ink);
-    --sculpt-core: #33312E;
-    --sculpt-side: #1B1A19;
-    --sculpt-top: #3A3936;
-    --sculpt-gain-top: #E9E3D6;
-    --sculpt-gain: #CFC7B6;
 
     /* ── Typography ──────────────────────────────────── */
     --font-display: var(--font-sans);

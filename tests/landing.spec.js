@@ -1,67 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 const EN = () => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', showTicker: false }));
-const NO_WEBGL = () => {
-  const original = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-    return /webgl/.test(kind) ? null : original.call(this, kind, ...args);
-  };
-};
-
-test('hero sculpture: the position tape works by keyboard and the card shows exact sample figures', async ({ page }) => {
-  await page.addInitScript(EN);
-  await page.goto('/');
-  await expect(page.locator('#sculpture-title')).toContainText('Your portfolio.');
-  const tape = page.getByRole('group', { name: /Sample portfolio/ });
-  const chips = tape.getByRole('button');
-  await expect(chips).toHaveCount(8);
-  await chips.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(chips.nth(1)).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(chips.last()).toBeFocused();
-  await page.keyboard.press('Home');
-  await expect(chips.first()).toBeFocused();
-  const bond = tape.getByRole('button', { name: /iShares Core € Corp Bond/ });
-  await bond.focus();
-  await page.keyboard.press('Enter');
-  await expect(bond).toHaveAttribute('aria-pressed', 'true');
-  const card = page.locator('.sculpture__card');
-  // Largest demo position: a bond ETF bought for 5,920 € and worth 5,610 € today.
-  await expect(card).toContainText('iShares Core € Corp Bond');
-  await expect(card).toContainText('€5,610.00');
-  await expect(card).toContainText('€5,920.00');
-  await expect(card).toContainText('−5.24%');
-  await expect(card).toContainText('−€310.00');
-  await expect(card).toContainText('Sample data');
-  await page.keyboard.press('Escape');
-  await expect(bond).toHaveAttribute('aria-pressed', 'false');
-  expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull();
-});
-
-test('on a phone the 3D chunk waits for real input; until then the drawn sculpture stands in', async ({ page }) => {
-  // Fast desktops intentionally preload when idle. Phone widths use the input-only tier.
-  await page.setViewportSize({ width: 390, height: 844 });
-  const chunks = [];
-  page.on('request', request => { if (/PortfolioSculpture|react-three-fiber/.test(request.url())) chunks.push(request.url()); });
-  await page.addInitScript(EN);
-  await page.goto('/');
-  await expect(page.locator('.sculpture__fallback')).toBeVisible();
-  await page.waitForTimeout(1500);
-  expect(chunks).toEqual([]);
-  await expect(page.locator('.sculpture canvas')).toHaveCount(0);
-  await page.mouse.move(10, 10);
-  await page.mouse.move(300, 300, { steps: 4 });
-  const webgl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
-  if (webgl) {
-    await expect(page.locator('.sculpture__webgl.is-ready')).toBeAttached({ timeout: 20000 });
-    await expect(page.locator('.sculpture__fallback')).toHaveClass(/is-hidden/);
-  } else {
-    await page.waitForTimeout(2000);
-    await expect(page.locator('.sculpture__fallback')).toBeVisible();
-  }
-});
-
 test('import jump moves keyboard focus and the CSV import still works', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Set up your portfolio' }).click();
@@ -75,19 +14,6 @@ test('import jump moves keyboard focus and the CSV import still works', async ({
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(1);
 });
 
-test('without WebGL the hero shows the drawn sculpture and stays interactive', async ({ page }) => {
-  await page.addInitScript(NO_WEBGL);
-  await page.addInitScript(EN);
-  await page.goto('/');
-  const fallback = page.locator('.sculpture__fallback');
-  await expect(fallback).toBeVisible();
-  await page.waitForTimeout(2500);
-  await expect(page.locator('.sculpture canvas')).toHaveCount(0);
-  await expect(fallback).not.toHaveClass(/is-hidden/);
-  await page.getByRole('group', { name: /Sample portfolio/ }).getByRole('button').nth(2).click();
-  await expect(page.locator('.sculpture__card')).toContainText('Sample data');
-});
-
 for (const [lang, heading, sample] of [
   ['de', ['Dein Portfolio.', 'Eine klare Perspektive.'], 'Beispieldaten'],
   ['en', ['Your portfolio.', 'One clear perspective.'], 'Sample data'],
@@ -98,20 +24,14 @@ for (const [lang, heading, sample] of [
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(value => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: value })), lang);
     await page.goto('/');
-    for (const part of heading) await expect(page.locator('#sculpture-title')).toContainText(part);
-    await expect(page.locator('.sculpture')).toHaveClass(/sculpture--still/);
-    await expect(page.locator('.sculpture__still-legend')).toBeVisible();
+    for (const part of heading) await expect(page.locator('#hero-title')).toContainText(part);
     await expect(page.locator('.anatomy__sample')).toHaveText(sample);
-    const overflow = await page.locator('.s-import').evaluate(root => ({ actual: root.scrollWidth, available: root.clientWidth }));
+    const overflow = await page.locator('#app .s-import').evaluate(root => ({ actual: root.scrollWidth, available: root.clientWidth }));
     expect(overflow.actual).toBeLessThanOrEqual(overflow.available);
-    const chips = page.locator('.sculpture__chip');
-    await chips.first().focus();
-    await page.keyboard.press('End');
-    await expect(chips.last()).toBeFocused();
   });
 }
 
-test('the landing, sculpture and anatomy make no third-party requests and throw no errors', async ({ page }) => {
+test('the landing and anatomy make no third-party requests and throw no errors', async ({ page }) => {
   const external = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -120,7 +40,6 @@ test('the landing, sculpture and anatomy make no third-party requests and throw 
   });
   await page.addInitScript(EN);
   await page.goto('/');
-  await page.locator('.sculpture__chip').nth(3).click();
   await page.locator('.anatomy').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'Where your money is concentrated' }).click();
   await page.waitForTimeout(500);
@@ -177,61 +96,40 @@ for (const [lang, cta, csv, manual, guide] of [
   }
 }
 
-for (const [w, h, motion] of [[360, 740, 'no-preference'], [390, 844, 'reduce'], [1440, 900, 'reduce']]) {
-  test(`hero: the drawn pillars never sit behind the intro text (${w}×${h}, ${motion})`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h });
-    await page.emulateMedia({ reducedMotion: motion });
-    await page.addInitScript(EN);
-    await page.goto('/');
-    await page.waitForTimeout(2200); // entrance done
-    const box = await page.evaluate(() => {
-      const copy = document.querySelector('.sculpture__copy').getBoundingClientRect();
-      let top = Infinity, left = Infinity;
-      document.querySelectorAll('.sculpture__fallback .sf-pillar polygon').forEach(p => {
-        const r = p.getBoundingClientRect();
-        if (r.height > 0) { top = Math.min(top, r.top); left = Math.min(left, r.left); }
-      });
-      return { copyBottom: copy.bottom, copyRight: copy.right, top, left };
-    });
-    // Stacked: below the text. Side by side: right of it.
-    if (w < 900) expect(box.top).toBeGreaterThanOrEqual(box.copyBottom - 1);
-    else expect(box.left).toBeGreaterThanOrEqual(box.copyRight - 1);
-  });
-}
-
-test('3D scenes log no three.js deprecation warnings', async ({ page }) => {
-  const logs = [];
-  page.on('console', m => { if (['warning', 'error'].includes(m.type())) logs.push(m.text()); });
-  await page.addInitScript(EN);
-  await page.goto('/');
-  await page.mouse.move(100, 100);
-  await page.mouse.move(300, 240); // first interaction loads the sculpture
-  await expect(page.locator('.sculpture__canvas canvas, canvas.sculpture__canvas').first()).toBeAttached({ timeout: 15000 });
-  await page.locator('.cx-footer').scrollIntoViewIfNeeded(); // footer terrain is a second R3F root
-  await page.waitForTimeout(1500);
-  expect(logs.filter(text => /THREE\./.test(text))).toEqual([]);
-});
-
-test('v129: real screenshot beside the headline, proof line with the GitHub link', async ({ page }) => {
+test('hero: real screenshot beside the headline, proof line with the GitHub link, no 3D', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'de', refreshInterval: 0 })));
   await page.goto('/');
-  const shot = page.locator('#app .sculpture__shot');
+  const shot = page.locator('#app .lp-hero__shot');
   await expect(shot).toBeVisible();
-  await expect(shot.locator('.sculpture__shot-tag')).toHaveText('Beispieldaten');
-  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/demo-overview-de-1200.webp');
-  expect(await shot.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(shot.locator('.lp-hero__shot-note')).toHaveText('Beispieldaten');
+  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/hero-overview-de-1448.webp');
+  await expect.poll(() => shot.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   // the screenshot sits beside the headline, not over it
-  const title = await page.locator('#sculpture-title').boundingBox();
-  const frame = await shot.locator('.sculpture__shot-frame').boundingBox();
+  const title = await page.locator('#hero-title').boundingBox();
+  const frame = await shot.locator('img').boundingBox();
   expect(frame.x).toBeGreaterThan(title.x + title.width);
   const link = page.locator('#app .landing-proof__link');
   await expect(link).toHaveAttribute('href', 'https://github.com/Lxx464/celex-capital');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAccessibleName(/Open Source auf GitHub/);
   await expect(page.locator('#app .landing-proof')).toContainText('Daten bleiben im Browser');
-  // once the scroll story starts, the sculpture takes over
-  await page.locator('#app .app-shell__scroll').evaluate(el => { el.scrollTop = 600; });
-  await expect(page.locator('#app .sculpture')).not.toHaveAttribute('data-phase', '0');
-  await expect(shot).toBeHidden();
+  // v131: no sticky scroll stage; the hero scrolls away like any section
+  await page.locator('#app .app-shell__scroll').evaluate(el => { el.scrollTop = 1000; });
+  await expect(shot).not.toBeInViewport();
+  await expect(page.locator('canvas')).toHaveCount(0);
 });
+
+for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768]]) {
+  test(`hero stacks without overlap or sideways scroll (${w}×${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.addInitScript(EN);
+    await page.goto('/');
+    await expect(page.locator('#cx-boot')).toHaveCount(0);
+    const proof = await page.locator('#app .landing-proof').boundingBox();
+    const img = await page.locator('#app .lp-hero__shot-img').boundingBox();
+    expect(img.y).toBeGreaterThanOrEqual(proof.y + proof.height);
+    expect(img.x + img.width).toBeLessThanOrEqual(w);
+    expect(await page.locator('.s-import').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}

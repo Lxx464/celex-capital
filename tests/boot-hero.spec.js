@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // v119: the start page paints a static copy of the hero (scripts/boot-hero.mjs,
 // public/boot.js) before the app's JavaScript runs. It must sit exactly where
 // React puts the real hero, or the hand-over would jump.
-const PARTS = ['.sculpture__masthead', '.sculpture__eyebrow', '.sculpture__title', '.sculpture__sub', '.sculpture__actions', '.landing-proof', '.sculpture__shot-frame', '.sculpture__tape-wrap'];
+const PARTS = ['.lp-hero__eyebrow', '.lp-hero__title', '.lp-hero__sub', '.lp-hero__actions', '.landing-proof', '.lp-hero__shot-img', '.lp-hero__shot-note'];
 const rects = ([root, parts]) => parts.map(s => {
   const el = document.querySelector(`${root} ${s}`);
   if (!el) return null;
@@ -38,7 +38,7 @@ for (const lang of ['de', 'en', 'zh']) {
         boot[i].forEach((v, k) => expect(Math.abs(v - app[i][k]), `${part} [${k}]`).toBeLessThanOrEqual(1));
       });
       // Same text: the copy is built from the same translations.
-      for (const s of ['.sculpture__title', '.sculpture__sub']) {
+      for (const s of ['.lp-hero__title', '.lp-hero__sub']) {
         const text = await page.locator(`#app ${s}`).first().textContent();
         expect(await before.locator(`#cx-boot ${s}`).textContent()).toBe(text);
       }
@@ -47,14 +47,13 @@ for (const lang of ['de', 'en', 'zh']) {
   }
 }
 
-test('the static hero stays away from returning users, other paths and reduced motion', async ({ browser }) => {
+test('the static hero stays away from returning users and other paths', async ({ browser }) => {
   const cases = [
     { path: '/', init: () => localStorage.setItem('port_v2', JSON.stringify([{ isin: 'US0378331005', name: 'Apple', qty: 1, buyPrice: 100 }])) },
     { path: '/demo' },
-    { path: '/', reducedMotion: 'reduce' },
   ];
   for (const c of cases) {
-    const ctx = await browser.newContext({ reducedMotion: c.reducedMotion });
+    const ctx = await browser.newContext();
     if (c.init) await ctx.addInitScript(c.init);
     const page = await ctx.newPage();
     await page.route(APP_JS, r => r.abort());

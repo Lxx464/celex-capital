@@ -3,7 +3,7 @@ import { ShieldCheck, TrendingUp, PieChart } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import FAQSection from '../components/FAQSection';
 import SectionSeam from '../ui/SectionSeam';
-import SculptureHero from '../components/sculpture/SculptureHero';
+import LandingHero from '../components/landing/LandingHero';
 import ProductAnatomy from '../components/landing/ProductAnatomy';
 import DeviceScene from '../components/landing/DeviceScene';
 import ImportDock from '../components/import/ImportDock';
@@ -45,7 +45,7 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
 
   return (
     <div className="s-import" ref={rootRef}>
-      <SculptureHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
+      <LandingHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
         <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
           {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
