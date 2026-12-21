@@ -5,7 +5,7 @@
     width: min(100%, 360px); margin-inline: auto;
     border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
   }
-  .share-img__canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; background: #0A0A09; }
+  .share-img__canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; background: var(--brand-ink); }
   .share-img__demo {
     margin: 0; padding: var(--s-2) var(--s-3);
     border: 1px solid #B98C5A; border-radius: var(--r-md);

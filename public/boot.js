@@ -72,7 +72,7 @@
   // paints in a fallback font would reflow when they swap in.
   var splash = document.getElementById('cx-apple-splash');
   if (!splash || !document.fonts || !document.fonts.load) return;
-  Promise.all(['400 40px "Instrument Serif"', '400 13px "Instrument Sans"', '500 11px "Martian Mono"']
+  Promise.all(['700 40px "Inter"', '400 13px "Inter"', '500 11px "Martian Mono"']
     .map(function (f) { return document.fonts.load(f); }))
     .then(function () {
       if (!splash.isConnected) return;

@@ -28,20 +28,7 @@ const LABEL_KEY = {
 
 export function CelexMark({ size = 20 }) {
   return (
-    <svg className="sidebar__logo" width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true">
-      <rect width="512" height="512" rx="112" fill="#141938" />
-      <g fill="#F1EBDD">
-        <rect x="104" y="104" width="48" height="48" rx="8" />
-        <rect x="168" y="168" width="48" height="48" rx="8" />
-        <rect x="232" y="232" width="48" height="48" rx="8" />
-        <rect x="296" y="296" width="48" height="48" rx="8" />
-        <rect x="360" y="360" width="48" height="48" rx="8" />
-        <rect x="360" y="104" width="48" height="48" rx="8" />
-        <rect x="296" y="168" width="48" height="48" rx="8" />
-        <rect x="168" y="296" width="48" height="48" rx="8" />
-        <rect x="104" y="360" width="48" height="48" rx="8" />
-      </g>
-    </svg>
+    <img className="sidebar__logo" src="/celex-mark.svg?v=brand1" width={size} height={size} alt="" aria-hidden="true" />
   );
 }
 

@@ -73,20 +73,19 @@ export function shareFileName(date = new Date()) {
 /* ── Drawing ─────────────────────────────────────────────────────────── */
 
 const C = {
-  bg: '#0A0A09',
-  ink: '#F9F5EF',
+  bg: '#101010',
+  ink: '#F8F7F2',
   stone: '#A9A49C',
   dim: '#6E6A63',
   line: '#262524',
   track: '#1A1A18',
   bronze: '#B98C5A',
-  logo: '#F1EBDD',
+  logo: '#E1FF24',
 };
 /** Warm monochrome ramp for the segments, light to dark. */
-export const SEGMENT_COLORS = ['#F9F5EF', '#A9A49C', '#6E6A63', '#45423E'];
+export const SEGMENT_COLORS = ['#F8F7F2', '#A9A49C', '#6E6A63', '#45423E'];
 
-const SANS = '"Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
-const SERIF = '"Instrument Serif", "Songti SC", "Noto Serif CJK SC", serif';
+const SANS = '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 const MONO = '"Martian Mono", ui-monospace, monospace';
 
 /** Makes sure the brand fonts are ready before drawing (canvas does not wait). */
@@ -94,7 +93,7 @@ export async function loadShareFonts(doc = typeof document !== 'undefined' ? doc
   if (!doc?.fonts?.load) return;
   try {
     await Promise.all([
-      doc.fonts.load(`400 40px ${SERIF}`),
+      doc.fonts.load(`700 40px ${SANS}`),
       doc.fonts.load(`500 24px ${SANS}`),
       doc.fonts.load(`400 24px ${MONO}`),
     ]);
@@ -108,12 +107,16 @@ function fit(ctx, text, maxW) {
   return `${s.trimEnd()}…`;
 }
 
-/** The Celex mark (nine squares forming an X), without its tile. */
+/** Celex v1.0 signet: nine circles in an X, in its untiled variant. */
 function drawMark(ctx, x, y, size, color) {
-  const u = size / 512;
-  const cells = [[104, 104], [168, 168], [232, 232], [296, 296], [360, 360], [360, 104], [296, 168], [168, 296], [104, 360]];
+  const u = size / 100;
+  const cells = [[10, 10], [10, 90], [30, 30], [30, 70], [50, 50], [70, 30], [70, 70], [90, 10], [90, 90]];
   ctx.fillStyle = color;
-  for (const [cx, cy] of cells) ctx.fillRect(x + (cx - 104) * u, y + (cy - 104) * u, 48 * u, 48 * u);
+  for (const [cx, cy] of cells) {
+    ctx.beginPath();
+    ctx.arc(x + cx * u, y + cy * u, 10 * u, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function tracked(ctx, text, x, y, spacing) {
@@ -164,7 +167,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
   // Title
   y = 330;
   ctx.fillStyle = C.ink;
-  ctx.font = `400 96px ${SERIF}`;
+  ctx.font = `700 96px ${SANS}`;
   ctx.fillText(fit(ctx, labels.title || '', inner), P, y);
   ctx.fillStyle = C.stone;
   ctx.font = `400 26px ${SANS}`;
