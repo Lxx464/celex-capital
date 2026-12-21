@@ -27,10 +27,8 @@ export default defineConfig({
     },
     outDir: 'dist',
     emptyOutDir: true,
-    // three.js (lib/threeLog) is one ~900 kB chunk. It only loads after the
-    // first interaction on capable devices, so it never blocks the first
-    // paint; the limit sits just above it so a new oversized chunk still warns.
-    chunkSizeWarningLimit: 950,
+    // The app chunk is just under 800 kB; a new oversized chunk still warns.
+    chunkSizeWarningLimit: 800,
     cssTarget: ['chrome87', 'safari14', 'firefox78', 'edge88'],
   },
   server: {

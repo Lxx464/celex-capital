@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v131',
+    date: '2026-12-21',
+    changes: {
+      de: [
+        'Startseite aufgeräumt: Neben der Überschrift stehen jetzt nur noch Depotwert und Verlauf aus der Demo, größer und besser lesbar.',
+        'Die 3D-Säulen und die Scroll-Animation am Anfang sind weg. Die Seite lädt weniger Daten und scrollt sofort weiter.',
+      ],
+      en: [
+        'Tidier start page: next to the headline you now see only the portfolio value and history from the demo, larger and easier to read.',
+        'The 3D pillars and the scroll animation at the top are gone. The page loads less data and scrolls on right away.',
+      ],
+      zh: [
+        '首页更简洁：标题旁现在只显示演示中的组合市值和走势，更大、更易读。',
+        '移除了顶部的 3D 柱体和滚动动画。页面加载的数据更少，可直接向下滚动。',
+      ],
+    },
+  },
+  {
     version: 'v130',
     date: '2026-12-19',
     changes: {

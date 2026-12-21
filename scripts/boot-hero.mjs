@@ -9,12 +9,11 @@ import { GITHUB_MARK_PATH, REPO_URL } from '../src/components/landing/githubMark
  *
  * The start page used to show the logo splash until React had downloaded,
  * parsed and rendered (≈ 89 % of the mobile LCP). This plugin puts a static
- * copy of the hero's first screen into index.html: the app shell and the
- * hero masthead and intro, built from the same class names, so the bundled
- * stylesheet (render-blocking anyway) lays it out exactly where React will
- * put it. One <template> per language holds the strings, taken from
+ * copy of the hero into index.html: the app shell and the hero, built from
+ * the same class names, so the bundled stylesheet (render-blocking anyway) lays it
+ * out exactly where React will put it. One <template> per language holds the strings, taken from
  * data/translations.js at build time. public/boot.js picks the visitor's
- * language and the hero layout before the first paint, and only on the
+ * language before the first paint, and only on the
  * start page of a visitor without a saved portfolio; everyone else keeps
  * the splash. main.jsx removes the copy once React has painted.
  *
@@ -35,14 +34,14 @@ const ARROW_UP_RIGHT = icon(12, '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>');
 const GITHUB = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${GITHUB_MARK_PATH}"/></svg>`;
 const SHIELD = icon(14, '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>');
 
-/** Intro of SculptureHero in one language. */
+/** Intro of LandingHero in one language. */
 export function heroCopy(lang) {
   const d = dictFor(lang);
   const t = k => esc(d[k] || k);
-  return `<div class="sculpture__copy"><p class="sculpture__eyebrow"><span class="sculpture__dot"></span>${t('landing_eyebrow')}</p>`
-    + `<p class="sculpture__title">${t('hero_title')} <em>${t('hero_title_em')}</em></p>`
-    + `<p class="sculpture__sub">${t('hero_sub')}</p>`
-    + `<div class="sculpture__actions"><button type="button" tabindex="-1" class="button button--lg button--primary">${PLAY}<span>${t('demo_load')}</span></button>`
+  return `<div class="lp-hero__copy"><p class="lp-hero__eyebrow"><span class="lp-hero__dot"></span>${t('landing_eyebrow')}</p>`
+    + `<p class="lp-hero__title">${t('hero_title')} <em>${t('hero_title_em')}</em></p>`
+    + `<p class="lp-hero__sub">${t('hero_sub')}</p>`
+    + `<div class="lp-hero__actions"><button type="button" tabindex="-1" class="button button--lg button--primary">${PLAY}<span>${t('demo_load')}</span></button>`
     + `<button type="button" tabindex="-1" class="button button--lg button--secondary">${ARROW_DOWN}<span>${t('landing_start')}</span></button></div>`
     + `<ul class="landing-proof" aria-label="${t('proof_label')}"><li><a class="landing-proof__link" tabindex="-1" href="${REPO_URL}">${GITHUB}<span>${t('proof_oss')}<span class="landing-proof__more"> ${t('proof_oss_where')}</span></span>${ARROW_UP_RIGHT}<span class="sr-only">${t('opens_new_tab')}</span></a></li>`
     + `<li>${SHIELD}<span><span class="landing-proof__more">${t('proof_free')} </span>${t('proof_local')}</span></li></ul></div>`
@@ -52,24 +51,21 @@ export function heroCopy(lang) {
 /** components/landing/HeroShot.jsx, same files and sizes, so the browser
  *  starts the picture before the JavaScript and React reuses it. */
 function heroShot(lang, t) {
-  const shot = `/landing/demo-overview-${lang}`;
-  const sizes = '(max-width: 899px) 92vw, min(560px, 40vw)';
-  return `<figure class="sculpture__shot" aria-label="${t('hero_shot_label')}"><div class="sculpture__shot-frame"><picture>`
-    + `<source type="image/avif" srcset="${shot}-720.avif 720w, ${shot}-1200.avif 1200w" sizes="${sizes}">`
-    + `<img class="sculpture__shot-img" src="${shot}-1200.webp" srcset="${shot}-720.webp 720w, ${shot}-1200.webp 1200w" sizes="${sizes}" width="1200" height="1417" alt="${t('hero_shot_alt')}" decoding="async">`
-    + `</picture><figcaption class="sculpture__shot-tag">${t('landing_sample')}</figcaption></div></figure>`;
+  const shot = `/landing/hero-overview-${lang}`;
+  const sizes = '(max-width: 639px) 92vw, 600px';
+  return `<figure class="lp-hero__shot" aria-label="${t('hero_shot_label')}"><picture>`
+    + `<source type="image/avif" srcset="${shot}-724.avif 724w, ${shot}-1448.avif 1448w" sizes="${sizes}">`
+    + `<img class="lp-hero__shot-img" src="${shot}-1448.webp" srcset="${shot}-724.webp 724w, ${shot}-1448.webp 1448w" sizes="${sizes}" width="724" height="756" alt="${t('hero_shot_alt')}" decoding="async">`
+    + `</picture><figcaption class="lp-hero__shot-note">${t('landing_sample')}</figcaption></figure>`;
 }
 
 /** The shell around it; boot.js moves the chosen template into [data-boot-copy]. */
 export function bootMarkup() {
   const templates = LANGS.map(l => `<template data-boot-lang="${l}">${heroCopy(l)}</template>`).join('\n');
-  // The tape keeps its height (one label line, a row of chips) so the
-  // intro centres between masthead and tape as it does in the app.
-  const tape = `<div class="sculpture__tape-wrap"><p class="sculpture__tape-label">&nbsp;<span class="num">0</span><span class="sculpture__tape-hint">&nbsp;</span></p><div class="sculpture__tape">${'<span class="sculpture__chip"><span class="sculpture__chip-bar"></span><span class="sculpture__chip-name">&nbsp;</span> <span class="sculpture__chip-weight num">0</span></span>'.repeat(8)}</div></div>`;
   return `<div id="cx-boot" hidden aria-hidden="true" inert>
 <div class="app-shell app-shell--overview"><div class="app-shell__sidebar"><nav class="sidebar"></nav></div>
 <div class="app-shell__main"><header class="contextbar"></header><div class="app-shell__scroll"><main class="app-shell__inner"><div class="s-import">
-<section class="sculpture sculpture--stack" data-phase="0"><div class="sculpture__track"><div class="sculpture__stage" data-boot-copy>${tape}</div></div></section>
+<section class="lp-hero"><div class="lp-hero__stage" data-boot-copy></div></section>
 </div></main></div></div>
 <div class="app-shell__status"><div class="statusbar"></div></div><nav class="mobilenav"></nav></div>
 ${templates}
