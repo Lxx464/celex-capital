@@ -102,10 +102,10 @@
     text-transform: uppercase;
     color: var(--ink-2);
   }
-  .sculpture__dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink-3); flex: none; }
+  .sculpture__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-lime); flex: none; }
   .sculpture__title {
     margin: var(--s-6) 0 var(--s-5);
-    font: 400 clamp(44px, 4.9vw, 76px)/1.02 var(--font-display);
+    font: 700 clamp(42px, 4.35vw, 68px)/1.06 var(--font-display);
     letter-spacing: -0.035em;
     color: var(--ink-1);
     text-wrap: balance;

@@ -74,7 +74,7 @@ test('theme colour is dark on every document, also with a light system theme', a
   for (const path of ['/', '/hilfe/portfolio-csv-import/']) {
     await page.goto(path);
     const metas = await page.locator('meta[name=theme-color]').evaluateAll(els => els.map(el => ({ content: el.content, media: el.media })));
-    expect(metas, path).toEqual([{ content: '#0A0A09', media: '' }]);
+    expect(metas, path).toEqual([{ content: '#101010', media: '' }]);
   }
 });
 
