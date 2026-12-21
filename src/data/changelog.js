@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v132',
+    date: '2026-12-21',
+    changes: {
+      de: [
+        'Neu: Alle sieben Import-Anleitungen gibt es jetzt auch auf Englisch, mit eigener englischer CSV-Vorlage. Auf jeder Anleitung kannst du zwischen Deutsch und Englisch wechseln.',
+        'Behoben: Wer offline war, nachdem er eine Broker-Anleitung geöffnet hatte, sah statt der App die Anleitung.',
+      ],
+      en: [
+        'New: all seven import guides are now available in English, with an English CSV template. Every guide lets you switch between English and German.',
+        'Fixed: going offline after opening a broker guide showed that guide instead of the app.',
+      ],
+      zh: [
+        '新增：全部七篇导入指南现已提供英文版，并附英文 CSV 模板。每篇指南都可在英语和德语之间切换。',
+        '修复：打开券商指南后离线时，会显示该指南而不是应用。',
+      ],
+    },
+  },
+  {
     version: 'v131',
     date: '2026-12-21',
     changes: {

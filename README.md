@@ -33,7 +33,9 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 - **CSV template** for every other broker or a spreadsheet you already keep.
 - **Preview before import.** You check positions, quantities and prices before anything is saved.
 
-Step-by-step guides (German): [Trade Republic](https://celexstrategy.com/hilfe/trade-republic-depot-importieren/) · [Scalable Capital](https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/) · [comdirect](https://celexstrategy.com/hilfe/comdirect-depot-importieren/) · [Consorsbank](https://celexstrategy.com/hilfe/consorsbank-depot-importieren/) · [Smartbroker+](https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/) · [Interactive Brokers](https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/) · [CSV template](https://celexstrategy.com/hilfe/portfolio-csv-import/)
+Step-by-step guides: [Trade Republic](https://celexstrategy.com/en/help/import-trade-republic/) · [Scalable Capital](https://celexstrategy.com/en/help/import-scalable-capital/) · [comdirect](https://celexstrategy.com/en/help/import-comdirect/) · [Consorsbank](https://celexstrategy.com/en/help/import-consorsbank/) · [Smartbroker+](https://celexstrategy.com/en/help/import-smartbroker-plus/) · [Interactive Brokers](https://celexstrategy.com/en/help/import-interactive-brokers/) · [CSV template](https://celexstrategy.com/en/help/import-portfolio-csv/)
+
+Also available in German: [Trade Republic](https://celexstrategy.com/hilfe/trade-republic-depot-importieren/) · [Scalable Capital](https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/) · [comdirect](https://celexstrategy.com/hilfe/comdirect-depot-importieren/) · [Consorsbank](https://celexstrategy.com/hilfe/consorsbank-depot-importieren/) · [Smartbroker+](https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/) · [Interactive Brokers](https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/) · [CSV template](https://celexstrategy.com/hilfe/portfolio-csv-import/)
 
 ## Features
 
@@ -96,7 +98,8 @@ The image serves the build with Nginx and runs the feedback server alongside it.
 
 ```
 src/        React app (screens, components, hooks, lib, styles, data)
-hilfe/      Static broker import guides (German)
+en/help/    Static broker import guides (English)
+hilfe/      The same guides in German
 server/     Express feedback API
 deploy/     Nginx config and container start script
 scripts/    Build plugins and checks

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Export and import a comdirect portfolio | Celex</title>
+  <meta name="description" content="How to export your comdirect holdings as a file and move them into a portfolio tracker, without an account. With the CSV template as plan B.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/import-comdirect/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-comdirect/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/comdirect-depot-importieren/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-comdirect/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Export and import a comdirect portfolio | Celex">
+  <meta property="og:description" content="How to export your comdirect holdings as a file and move them into a portfolio tracker, without an account. With the CSV template as plan B.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/import-comdirect/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/comdirect-depot-importieren/" hreflang="de" lang="de">Deutsch</a><a href="/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · comdirect · As of December 2026</p>
+      <h1>Export your comdirect portfolio and import it into Celex</h1>
+      <p><strong>In short:</strong> According to the comdirect community, you can download your holdings from the comdirect portfolio overview via “Aktionen Gesamtes Depot” (actions for the whole portfolio) → “Im Excel-Format speichern” (save in Excel format). Celex tries to read this file directly. comdirect does not officially describe this path, and we have not tested it with a real file yet. So check the preview carefully. If it doesn't work, use the CSV template.</p>
+      <div class="help-actions"><a href="/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+
+      <h2 id="exports">1. Download your holdings from comdirect</h2>
+      <ol>
+        <li>Log in to comdirect in your browser and open the portfolio overview (“Depotübersicht”).</li>
+        <li>Switch the view to the table.</li>
+        <li>In the menu “Aktionen Gesamtes Depot”, choose “Im Excel-Format speichern”.</li>
+        <li>Save the file. If it is an <code>.xls</code> or <code>.xlsx</code> file, open it and save it as CSV.</li>
+      </ol>
+      <p>Menu names can change. The transaction list (“Umsätze” → “Export als csv”) contains bookings instead of holdings and does not fit here.</p>
+
+      <h2 id="template">2. Plan B: the CSV template</h2>
+      <p>If the preview in Celex stays empty or values are wrong, <a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>download the CSV template</a> and enter the name, ISIN, quantity, price and buy price of each position from your portfolio overview. The <a href="/en/help/import-portfolio-csv/">general CSV guide</a> has the details.</p>
+      <p>You can help: use “Feedback” in the app to send us only the <strong>column headers</strong> of your comdirect file, without any values. Then we can improve the direct import.</p>
+
+      <h2 id="import">3. Import and check the preview</h2>
+      <ol>
+        <li>Open <a href="/en">Celex</a> and choose “Import CSV”.</li>
+        <li>Upload your file. Celex reads it in your browser; you don't need an account.</li>
+        <li>In the preview, check the number of positions, the quantities, prices and purchase prices.</li>
+        <li>Confirm only when everything is right.</li>
+      </ol>
+      <p>To update later, import a new complete list with the “Replace holdings” mode. That way no position is counted twice.</p>
+      <h2 id="faq">Frequently asked questions</h2>
+
+      <h3>Celex finds no positions in my comdirect file.</h3>
+      <p>Check that the file really contains your holdings and not your transactions, and that it is saved as CSV. If that doesn't help, use the template from step 2.</p>
+      <h3>The file has no ISIN.</h3>
+      <p>Celex can also look up prices by WKN, the German security number. After the import, check that every position shows a current price.</p>
+
+      <h3>Do I need a Celex account or my broker login?</h3>
+      <p>No. You only upload a file, and Celex stores your portfolio in your browser. To get prices, Celex sends only identifiers such as the ISIN through its own server proxy to a price service, never quantities or values.</p>
+      <h3>What happens if I clear my browser data?</h3>
+      <p>Then your portfolio in Celex is gone too. After the import, create a backup with “Complete backup” and keep it somewhere safe.</p>
+      <h2 id="more">More guides</h2>
+      <ul><li><a href="/en/help/import-trade-republic/">Trade Republic</a></li><li><a href="/en/help/import-scalable-capital/">Scalable Capital</a></li><li><a href="/en/help/import-consorsbank/">Consorsbank</a></li><li><a href="/en/help/import-smartbroker-plus/">Smartbroker+</a></li><li><a href="/en/help/import-interactive-brokers/">Interactive Brokers</a></li><li><a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel with the CSV template</a></li></ul>
+      <p class="help-sources">Sources for the menu paths (as of December 2026; brokers change their menus from time to time):</p>
+      <ul class="help-sources"><li><a href="https://community.comdirect.de/t5/Wertpapiere-Anlage/Gibt-es-eine-M%C3%B6glichkeit-das-Depot-als-CSV-Datei-zu-exportieren/m-p/41011" rel="nofollow noopener">comdirect community: export the portfolio as a file (German)</a></li><li><a href="https://www.comdirect.de/faq/umsaetze" rel="nofollow noopener">comdirect FAQ: transactions (German)</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
