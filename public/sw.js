@@ -7,7 +7,7 @@
      so it posts their URLs once the worker is active (message 'cache').
    - Unhashed files (critical.css, boot.js) are linked with ?v=<hash> by the
      build, so a cached copy never outlives a change. */
-const VERSION = 'celex-v4';
+const VERSION = 'celex-v5';
 const SHELL = ['/', '/manifest.json', '/critical.css', '/celex-mark.svg', '/icon-512.png', '/icon-48.png', '/favicon.ico'];
 
 self.addEventListener('install', event => {
