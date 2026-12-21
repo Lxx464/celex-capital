@@ -27,7 +27,7 @@ test.describe('Share as image', () => {
       for (let i = 0; i < area.length; i += 4) if (area[i] > 200) light++;
       return { bg, light };
     });
-    expect(px.bg.slice(0, 3)).toEqual([10, 10, 9]);
+    expect(px.bg.slice(0, 3)).toEqual([16, 16, 16]);
     expect(px.light).toBeGreaterThan(200);
 
     const [download] = await Promise.all([

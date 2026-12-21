@@ -14,10 +14,13 @@
 import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/styles/02-tokens.css', import.meta.url), 'utf8');
-const token = name => {
-  const m = css.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`));
+const token = (name, seen = new Set()) => {
+  if (seen.has(name)) throw new Error(`circular token --${name}`);
+  const m = css.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6}|var\\(--[\\w-]+\\))`));
   if (!m) throw new Error(`token --${name} not found in 02-tokens.css`);
-  return m[1];
+  if (m[1][0] === '#') return m[1];
+  seen.add(name);
+  return token(m[1].slice(6, -1), seen);
 };
 
 const SURFACE = token('bg-void');
