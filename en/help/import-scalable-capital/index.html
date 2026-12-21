@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Import a Scalable Capital portfolio: how it works | Celex</title>
+  <meta name="description" content="Scalable Capital has no export for your list of positions. Here is how to move your portfolio into a tracker anyway: with a CSV template and no account.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/import-scalable-capital/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-scalable-capital/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-scalable-capital/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Import a Scalable Capital portfolio: how it works | Celex">
+  <meta property="og:description" content="Scalable Capital has no export for your list of positions. Here is how to move your portfolio into a tracker anyway: with a CSV template and no account.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/import-scalable-capital/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/scalable-capital-depot-importieren/" hreflang="de" lang="de">Deutsch</a><a href="/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · Scalable Capital · As of December 2026</p>
+      <h1>Move your Scalable Capital portfolio into a portfolio tracker</h1>
+      <p><strong>In short:</strong> Scalable Capital offers no export of your current positions. According to user reports, a CSV export of transactions is only available on the PRIME+ plan, and Celex cannot read it yet. The reliable way is the Celex CSV template: copy your positions once and import the file without an account.</p>
+      <div class="help-actions"><a href="/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+
+      <h2 id="exports">1. What Scalable Capital can export</h2>
+      <div class="help-table"><table><thead><tr><th scope="col">File</th><th scope="col">Where</th><th scope="col">Contents</th><th scope="col">In Celex</th></tr></thead><tbody>
+        <tr><td>Transactions (CSV)</td><td>Web: Broker → Transactions (German: “Transaktionen”), according to user reports PRIME+ only</td><td>Buys, sells, payments</td><td>Not readable yet</td></tr>
+        <tr><td>Trade confirmation (PDF)</td><td>Mailbox or documents (German: “Wertpapierabrechnung”)</td><td>One single buy</td><td>Buy is added, sells are not</td></tr>
+        <tr><td>List of current positions</td><td>does not exist</td><td>–</td><td>via the template</td></tr>
+      </tbody></table></div>
+      <p>The safest way to see whether your plan includes the CSV export is to look under “Transactions” or in the Scalable Capital help pages.</p>
+
+      <h2 id="template">2. Copy your positions into the template</h2>
+      <ol>
+        <li><a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>Download the CSV template</a> and open it in Excel, Numbers, LibreOffice or Google Sheets.</li>
+        <li>Open Scalable Capital and go to your portfolio overview. Open each position and note the quantity, the current price and your cost price. The ISIN is in the security details. Labels can differ between versions.</li>
+        <li>Fill in one row per position: <strong>Name</strong>, <strong>ISIN</strong>, <strong>Quantity</strong>, current <strong>Price</strong> and, if shown, your average <strong>Buy Price</strong> in EUR.</li>
+        <li>Delete the marked example row and save the file as CSV.</li>
+      </ol>
+      <p>The ISIN matters: Celex uses it to find current prices later. Never guess it. For 10 shares at 100 EUR, enter <code>10</code> under “Quantity” and <code>100.00</code> under “Price”, not the total value.</p>
+      <p>With many positions this takes about 10 to 15 minutes, once. The <a href="/en/help/import-portfolio-csv/">general CSV guide</a> explains the template in more detail.</p>
+
+      <h2 id="import">3. Import and check the preview</h2>
+      <ol>
+        <li>Open <a href="/en">Celex</a> and choose “Import CSV”.</li>
+        <li>Upload your file. Celex reads it in your browser; you don't need an account.</li>
+        <li>In the preview, check the number of positions, the quantities, prices and purchase prices.</li>
+        <li>Confirm only when everything is right.</li>
+      </ol>
+      <p>To update later, import a new complete list with the “Replace holdings” mode. That way no position is counted twice.</p>
+      <h2 id="faq">Frequently asked questions</h2>
+
+      <h3>Can Celex read the Scalable transaction export?</h3>
+      <p>Not yet. The file contains bookings instead of holdings. If you need this, tell us through “Feedback” in the app.</p>
+      <h3>I use Scalable and a second broker. Do both work?</h3>
+      <p>Yes. Create a separate portfolio in Celex for each broker, or import both files one after the other. The overview then shows everything together.</p>
+
+      <h3>Do I need a Celex account or my broker login?</h3>
+      <p>No. You only upload a file, and Celex stores your portfolio in your browser. To get prices, Celex sends only identifiers such as the ISIN through its own server proxy to a price service, never quantities or values.</p>
+      <h3>What happens if I clear my browser data?</h3>
+      <p>Then your portfolio in Celex is gone too. After the import, create a backup with “Complete backup” and keep it somewhere safe.</p>
+      <h2 id="more">More guides</h2>
+      <ul><li><a href="/en/help/import-trade-republic/">Trade Republic</a></li><li><a href="/en/help/import-comdirect/">comdirect</a></li><li><a href="/en/help/import-consorsbank/">Consorsbank</a></li><li><a href="/en/help/import-smartbroker-plus/">Smartbroker+</a></li><li><a href="/en/help/import-interactive-brokers/">Interactive Brokers</a></li><li><a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel with the CSV template</a></li></ul>
+      <p class="help-sources">Sources for the menu paths (as of December 2026; brokers change their menus from time to time):</p>
+      <ul class="help-sources"><li><a href="https://forum.portfolio-performance.info/t/csv-import-von-scalable-capital/30113" rel="nofollow noopener">Portfolio Performance forum: CSV import from Scalable Capital (German)</a></li><li><a href="https://github.com/mirkandeniz-ai/depotdoktor" rel="nofollow noopener">DepotDoktor (GitHub): note on PRIME+ (German)</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

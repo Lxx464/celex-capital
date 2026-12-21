@@ -165,7 +165,9 @@ export function parsePortfolioCSV(text, info) {
   // guards direct callers and pasted text.
   if (text.length > MAX_FILE_BYTES) text = text.slice(0, MAX_FILE_BYTES);
   // The example row of a downloaded template is never a holding.
-  if (text.includes(TEMPLATE_EXAMPLE_NAME)) text = text.split(/\r?\n/).filter(l => !l.includes(TEMPLATE_EXAMPLE_NAME)).join('\n');
+  for (const example of [TEMPLATE_EXAMPLE_NAME, TEMPLATE_EXAMPLE_NAME_EN]) {
+    if (text.includes(example)) text = text.split(/\r?\n/).filter(l => !l.includes(example)).join('\n');
+  }
   try {
     return parseRows(text, info).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
   } finally {
@@ -544,6 +546,8 @@ export function exportPortfolioCSV(holdings) {
  * Semicolon-separated so spreadsheet apps with German locale split it.
  */
 export const TEMPLATE_EXAMPLE_NAME = 'Beispielzeile – vor dem Import ersetzen';
+/** The same marker in the English template (public/en/help/import-portfolio-csv/). */
+export const TEMPLATE_EXAMPLE_NAME_EN = 'Example row – replace before importing';
 
 export function templateCSVLines(header) {
   const cols = String(header || '').split(',').map(c => c.trim()).filter(Boolean);

@@ -57,7 +57,7 @@ self.addEventListener('fetch', event => {
 
   // Standalone help pages are not the SPA shell, including their downloads.
   // Never store their HTML as '/' or show the app in place of offline help.
-  if (url.pathname === '/hilfe/portfolio-csv-import' || url.pathname.startsWith('/hilfe/portfolio-csv-import/')) return;
+  if (/^\/(hilfe|en\/help)\//.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

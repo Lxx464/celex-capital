@@ -1,24 +1,23 @@
 # Celex Strategy – Portfolio Tracker & Manager
 
-> Kostenloser Portfolio-Manager für Aktien, ETFs und Dividenden – Depotdaten im Browser gespeichert, ohne Registrierung.
 > Free portfolio tracker for stocks, ETFs, and dividends – no account required, holdings are stored in the browser.
 
 Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. Portfolio holdings, transactions, and values are stored in the user's browser via localStorage / IndexedDB; there is no server database for portfolio data. To fetch prices, the app sends security identifiers (ISIN, WKN or ticker; the security name as a search fallback) through its own server proxy to Yahoo Finance. Quantities and values are not sent.
 
-## Key Features / Kernfunktionen
+## Key features
 
-- **Aktuelle Kurse / Market Data**: Stock, ETF, and crypto quotes via Yahoo Finance, refreshed every minute by default.
-- **CSV-Import**: The in-app guide covers 26 brokers, each marked as *direct* (export path confirmed by public sources: Fidelity, Interactive Brokers Flex Query), *unverified* (Celex reads the expected export format, but the path is not confirmed, e.g. finanzen.net zero, Comdirect, Smartbroker+, DEGIRO) or *template* (no readable positions export, e.g. Trade Republic, Scalable Capital, Robinhood, Trading 212: enter positions in the downloadable CSV template or manually). Accepted files: CSV, TXT, TSV, and PDF statements from Trade Republic and Scalable (purchases are added).
-- **Dividenden-Tracker**: Automatic dividend income calculation, payout calendar, and monthly cashflow projections.
-- **Asset-Allokation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
-- **Performance & Verlauf**: Total return, unrealized P&L, day change, and historical chart visualization.
-- **Sparplan-Simulation**: Compound interest and recurring savings plan projection tool.
-- **Finanznachrichten / News**: Live market news curated for the user's holdings.
+- **Current prices**: Stock, ETF, and crypto quotes via Yahoo Finance, refreshed every minute by default.
+- **CSV import**: The in-app guide covers 26 brokers, each marked as *direct* (export path confirmed by public sources: Fidelity, Interactive Brokers Flex Query), *unverified* (Celex reads the expected export format, but the path is not confirmed, e.g. finanzen.net zero, Comdirect, Smartbroker+, DEGIRO) or *template* (no readable positions export, e.g. Trade Republic, Scalable Capital, Robinhood, Trading 212: enter positions in the downloadable CSV template or manually). Accepted files: CSV, TXT, TSV, and PDF statements from Trade Republic and Scalable (purchases are added).
+- **Dividend tracker**: Automatic dividend income calculation, payout calendar, and monthly cashflow projections.
+- **Asset allocation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
+- **Performance & history**: Total return, unrealized P&L, day change, and historical chart visualization.
+- **Savings plan simulation**: Compound interest and recurring savings plan projection tool.
+- **News**: Live market news curated for the user's holdings.
 - **Privacy**: No backend storage of portfolio data, no account, Privacy Mode to blur numbers in public.
 
-## Broker guides / Export-Anleitungen (CSV)
+## Broker guides (CSV)
 
-- **Deutschland / DACH**: Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero.
+- **Germany / DACH**: Trade Republic, Scalable Capital, Smartbroker+, ING DiBa, Comdirect, Flatex, DKB, Consorsbank, finanzen.net zero.
 - **USA**: Robinhood, Charles Schwab, Fidelity, Vanguard, E*TRADE, Merrill Edge, Interactive Brokers, Webull.
 - **International**: DEGIRO, Revolut, Trading 212, eToro, Lightyear, Saxo Bank, XTB, Tiger Brokers (老虎证券), Futu/Moomoo (富途牛牛).
 
@@ -41,5 +40,12 @@ The app screens show the start page until a portfolio is imported; the demo URLs
 - Asset allocation (demo): https://celexstrategy.com/demo/allokation
 - History & performance (demo): https://celexstrategy.com/demo/verlauf
 - Savings plan simulation (demo): https://celexstrategy.com/demo/simulation
+- CSV import guide: https://celexstrategy.com/en/help/import-portfolio-csv/
+- Trade Republic import guide: https://celexstrategy.com/en/help/import-trade-republic/
+- Scalable Capital import guide: https://celexstrategy.com/en/help/import-scalable-capital/
+- comdirect import guide: https://celexstrategy.com/en/help/import-comdirect/
+- Consorsbank import guide: https://celexstrategy.com/en/help/import-consorsbank/
+- Smartbroker+ import guide: https://celexstrategy.com/en/help/import-smartbroker-plus/
+- Interactive Brokers import guide: https://celexstrategy.com/en/help/import-interactive-brokers/
 - CSV import guide (German): https://celexstrategy.com/hilfe/portfolio-csv-import/
 - Sitemap: https://celexstrategy.com/sitemap.xml
