@@ -10,7 +10,6 @@ CLAUDE.md
 node_modules
 tests
 playwright.config.js
-scripts/run-playwright.sh
 dist
 # Secrets and build-plugin tokens stay out of the build context; the
 # template (.env.example) holds no values and stays.
