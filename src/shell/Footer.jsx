@@ -12,6 +12,7 @@ import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/version';
 import { useInView } from '../hooks/useInView';
 import { scrollToTarget } from '../lib/smoothScroll';
+import { csvHelpFor } from '../lib/langPath';
 import FooterRidge from '../ui/FooterRidge';
 
 const WATERMARK = 'CELEX STRATEGY';
@@ -249,7 +250,7 @@ export default function Footer({
                 </button>
               </li>
               <li>
-                <a className="cx-footer__link" href="/hilfe/portfolio-csv-import/" hrefLang="de">{t('csv_help_link')}</a>
+                <a className="cx-footer__link" {...csvHelpFor(lang)}>{t('csv_help_link')}</a>
               </li>
               <li>
                 <button type="button" className="cx-footer__link" onClick={() => onOpenSettings?.()}>

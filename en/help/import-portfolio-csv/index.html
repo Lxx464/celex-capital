@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Import a portfolio from Excel: CSV template | Celex</title>
+  <meta name="description" content="Move your holdings from Excel into Celex. With a CSV template, a fictional example, an import preview and clear limits – no Celex account needed.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/import-portfolio-csv/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-portfolio-csv/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/portfolio-csv-import/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-portfolio-csv/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Import a portfolio from Excel: CSV template | Celex">
+  <meta property="og:description" content="Move your holdings from Excel into Celex. With a CSV template, a fictional example, an import preview and clear limits – no Celex account needed.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/import-portfolio-csv/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/portfolio-csv-import/" hreflang="de" lang="de">Deutsch</a><a href="/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · Portfolio import</p>
+      <h1>Import a portfolio from Excel: into Celex with a CSV template</h1>
+      <p><strong>How to import your portfolio from Excel:</strong> Copy your current positions into the CSV template, save it as CSV and check the import preview in Celex. Nothing is saved until you confirm. You need neither a Celex account nor a connection to your broker.</p>
+      <p>This guide transfers <strong>today's holdings</strong>. It does not replace a full history of purchases and sales.</p>
+      <div class="help-actions"><a href="/demo">Look at the demo with sample data first</a><a href="./celex-portfolio-template.csv" download>Download the CSV template</a></div>
+      <nav class="help-contents" aria-label="Steps to import your portfolio">
+        <p><strong>Your way to an imported portfolio</strong></p>
+        <ol>
+          <li><a href="#data">Tell holdings from transactions</a></li>
+          <li><a href="#template">Fill the template with your positions</a></li>
+          <li><a href="#save-csv">Save the Excel sheet as CSV</a></li>
+          <li><a href="#preview">Check the preview and import</a></li>
+          <li><a href="#update">Update your holdings later</a></li>
+          <li><a href="#backup">Create a complete backup</a></li>
+        </ol>
+        <a href="#faq">Import not working? Go to the FAQ</a>
+      </nav>
+      <h2 id="data">1. Check which data you have</h2>
+      <p>A holdings list contains, for example, the security name, the quantity and the current price. A transaction list contains individual purchases, sales, fees or payouts. The two file types are not interchangeable.</p>
+      <p>For this method you need one row per current position. You can take the values from your own Excel list or from your broker's portfolio overview. An XLSX file does not become a CSV file just because you change its extension.</p>
+      <p>Only want to get to know the interface? Use the demo. You don't need real portfolio data for it.</p>
+      <h2 id="template">2. Fill in the CSV template</h2>
+      <p>Open the template in Excel or LibreOffice. The first row contains the column headers:</p>
+      <div class="help-table"><table><thead><tr><th scope="col">Column</th><th scope="col">What to enter</th></tr></thead><tbody>
+        <tr><td>Name</td><td>The name of the security</td></tr>
+        <tr><td>ISIN</td><td>The security identifier, if available; never guess it</td></tr>
+        <tr><td>Quantity</td><td>The number of shares, including fractions</td></tr>
+        <tr><td>Price</td><td>The current price per share in EUR</td></tr>
+        <tr><td>Buy Price</td><td>Optional: your average cost per share in EUR</td></tr>
+      </tbody></table></div>
+      <p>For a meaningful portfolio value you need correct quantities and prices. A missing buy price does not mean the position cost you nothing. Without reliable cost values, gains and losses are not dependable.</p>
+      <p>The generic template has no currency per row. So make sure to enter Price and Buy Price in EUR. Choosing another display currency in Celex does not automatically change the imported amounts behind it.</p>
+      <p>The downloadable template contains one clearly marked example row. Replace it with your own positions. If the marked example row is left unchanged, the import skips it.</p>
+      <p><strong>This is what purely fictional test holdings look like:</strong></p>
+      <pre tabindex="0" aria-label="Fictional CSV test holdings"><code>Name,ISIN,Quantity,Price,Buy Price
+Sample position A,,10,100.00,80.00
+Sample position B,,5,50.00,40.00</code></pre>
+      <p>These names are made up. They only serve to check the file format and are neither investment recommendations nor real prices. Without real security identifiers, prices cannot be matched reliably.</p>
+      <p><a href="./celex-sample-portfolio.csv" download>Download the fictional test holdings</a></p>
+      <h2 id="save-csv">3. Save as CSV</h2>
+      <ol>
+        <li>In Excel, select the sheet that contains only your column headers and current positions.</li>
+        <li>Open “Save As” or “Export” and choose CSV as the file type, with UTF-8 encoding if possible. The exact name depends on your Excel version.</li>
+        <li>Save a new file with the extension <code>.csv</code>. The prepared files use commas between columns and points for decimals. Files with semicolons and decimal commas, as Excel saves them with German settings, are read too.</li>
+      </ol>
+      <p>If Excel warns about features that may be lost: CSV stores table values, not formatting or additional sheets. Keep your original Excel file as well.</p>
+      <p>If needed, open the saved CSV in a text editor. The headers should form separate columns, and every position has its own row. It is best not to use thousands separators in numbers.</p>
+      <h2 id="preview">4. Import and check the preview</h2>
+      <p>Open <a href="/en">Celex</a> and choose “Import CSV”. For help with the format, see “Guide” → “Generic CSV”.</p>
+      <p>Check before you confirm:</p>
+      <ul><li>Was the expected number of positions recognised?</li><li>Are names, quantities and identifiers correct?</li><li>Are price and cost not swapped?</li><li>Do value and quantity after the import match what you want?</li><li>Is the right portfolio selected?</li></ul>
+      <p>The fictional test holdings give you two positions with a calculated value of 1,250 EUR and a cost of 1,000 EUR at first. This only checks the file against the test values entered. It does not test later price lookups.</p>
+      <p>Confirm the import only when the preview is right.</p>
+      <h2 id="update">5. Update your holdings later</h2>
+      <p>When you import your complete current holdings list again, look at the “Replace holdings” mode. It is meant to show the current state instead of adding the same holdings again as purchases.</p>
+      <p>“Add purchases” is meant for additional purchases. If you import purchases there that are already recorded, you can end up with double quantities. So check the changes and the mode at every update.</p>
+      <p>Create a complete backup before changing a portfolio that matters to you.</p>
+      <h2 id="backup">6. Back up your data</h2>
+      <p>After the setup, use “Complete backup” and “Export everything”. A positions CSV is not the same as a complete backup of all portfolio data and settings.</p>
+      <p>The complete JSON backup contains financial data in plain text. Keep it protected. You need your backup when you clear browser data or change devices; local storage does not replace a backup.</p>
+      <h2 id="faq">Frequently asked questions</h2>
+      <h3>Celex recognises no positions. What do I check first?</h3>
+      <p>Check that the file really contains current holdings and that the template's column headers are there. An unchanged template contains only a marked example row, which is skipped on purpose. Replace it with your own positions or download the fictional test holdings from step 2. If the test holdings work, compare your file with their structure. If they don't work either, do not confirm any import and note down the error message.</p>
+      <h3>Excel shows the whole CSV row in one column.</h3>
+      <p>Open the file through the text/CSV import of your spreadsheet app and choose the comma as the separator. Check that Name, ISIN, Quantity, Price and Buy Price are in separate columns. The exact menu name can differ between versions.</p>
+      <h3>Quantity or value is wrong.</h3>
+      <p>Compare quantity and price per share with the template. For 10 shares at 100 EUR, enter <code>10</code> under “Quantity” and <code>100.00</code> under “Price” – not the total value <code>1000.00</code>. Also check decimal and thousands separators and that amounts are in EUR. Correct the file or the preview before you confirm.</p>
+      <h3>My XLSX file is not recognised. What do I do?</h3>
+      <p>Open it in your spreadsheet app and save the right sheet as CSV. Just renaming the file is not enough.</p>
+      <h3>I have a transaction file instead of a holdings list.</h3>
+      <p>Don't use it as a list of today's holdings. In Celex, look at the separate transaction import under “History” and the formats it supports. This guide does not promise compatibility with any broker's transaction export.</p>
+      <h3>Does this work with every broker?</h3>
+      <p>A generic template that you fill in by hand does not depend on your broker's export layout. But that does not mean Celex can read every unchanged broker export directly. Check the guide for your broker and its status, for example for <a href="/en/help/import-trade-republic/">Trade Republic</a>, <a href="/en/help/import-scalable-capital/">Scalable Capital</a>, <a href="/en/help/import-comdirect/">comdirect</a>, <a href="/en/help/import-consorsbank/">Consorsbank</a>, <a href="/en/help/import-smartbroker-plus/">Smartbroker+</a> or <a href="/en/help/import-interactive-brokers/">Interactive Brokers</a>.</p>
+      <h3>Do I have to create a Celex account or share my broker login?</h3>
+      <p>For this process you need no Celex account and give Celex no broker login. The file is read in your browser. Price features use external data sources through a server proxy. So processing holdings locally does not mean the app works without network communication.</p>
+      <h3>Does this import reconstruct my historical return?</h3>
+      <p>No. Today's holdings and cost values do not automatically include all earlier purchases, sales, fees, deposits and payouts. A holdings overview is not a complete historical statement.</p>
+      <p><strong>Look first, then import your own data.</strong> The demo lets you explore the positions list with sample data. For your own holdings, open Celex and choose “Import CSV”.</p>
+      <div class="help-actions"><a href="/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

@@ -71,7 +71,7 @@ test('landmarks: one banner, the status bar is a named region, the input help si
 
 test('theme colour is dark on every document, also with a light system theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  for (const path of ['/', '/hilfe/portfolio-csv-import/']) {
+  for (const path of ['/', '/hilfe/portfolio-csv-import/', '/en/help/import-portfolio-csv/']) {
     await page.goto(path);
     const metas = await page.locator('meta[name=theme-color]').evaluateAll(els => els.map(el => ({ content: el.content, media: el.media })));
     expect(metas, path).toEqual([{ content: '#101010', media: '' }]);

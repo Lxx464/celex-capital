@@ -19,6 +19,11 @@ export function langFromPath(pathname = '') {
 /** Start-page address for a language: "/en" for English, "/" for the others. */
 export const startPathFor = lang => LANG_START_PATHS[lang] || '/';
 
+/** The static CSV import guide: German for German, English for every other language. */
+export const csvHelpFor = lang => lang === 'de'
+  ? { href: '/hilfe/portfolio-csv-import/', hrefLang: 'de' }
+  : { href: '/en/help/import-portfolio-csv/', hrefLang: 'en' };
+
 /** True for "/" and every language start page. */
 export const isStartPath = pathname => (pathname || '/') === '/' || !!langFromPath(pathname);
 

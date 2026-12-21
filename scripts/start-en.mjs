@@ -16,6 +16,7 @@ export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for St
   <a href="/demo/allokation">Asset allocation</a>
   <a href="/demo/verlauf">Portfolio history</a>
   <a href="/demo/simulation">Savings plan calculator</a>
+  <a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel</a>
   <a href="/" hreflang="de" lang="de">Deutsch</a>
 </nav>
 <section class="fb-sec">

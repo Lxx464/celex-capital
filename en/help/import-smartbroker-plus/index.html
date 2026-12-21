@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Export and import a Smartbroker+ portfolio | Celex</title>
+  <meta name="description" content="How to download your Smartbroker+ holdings as CSV and move them into a portfolio tracker, without an account. With the CSV template as plan B.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/import-smartbroker-plus/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-smartbroker-plus/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-smartbroker-plus/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Export and import a Smartbroker+ portfolio | Celex">
+  <meta property="og:description" content="How to download your Smartbroker+ holdings as CSV and move them into a portfolio tracker, without an account. With the CSV template as plan B.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/import-smartbroker-plus/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/smartbroker-plus-depot-importieren/" hreflang="de" lang="de">Deutsch</a><a href="/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · Smartbroker+ · As of December 2026</p>
+      <h1>Export your Smartbroker+ portfolio and import it into Celex</h1>
+      <p><strong>In short:</strong> In its official FAQ, Smartbroker+ describes how to download your portfolio as a CSV file in the web interface with the “Exportieren” (export) button. Celex recognises several known Smartbroker+ column formats and skips info lines above the table. We have not tested a current real file yet. So check the preview. If it doesn't work, use the CSV template.</p>
+      <div class="help-actions"><a href="/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+
+      <h2 id="exports">1. Download your portfolio from Smartbroker+ as CSV</h2>
+      <ol>
+        <li>Log in to the Smartbroker+ web interface in your browser.</li>
+        <li>Select the portfolio from your list of portfolios.</li>
+        <li>Click “Exportieren” in the top right.</li>
+        <li>The CSV download starts automatically. You will usually find the file in your “Downloads” folder.</li>
+      </ol>
+      <p>According to the FAQ, the export works through the web interface. If you have several portfolios (for example sub-accounts), export each one separately.</p>
+
+      <h2 id="template">2. Plan B: the CSV template</h2>
+      <p>If the preview in Celex stays empty or values are wrong, <a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>download the CSV template</a> and enter the name, ISIN, quantity, price and buy price of each position from your portfolio overview. The <a href="/en/help/import-portfolio-csv/">general CSV guide</a> has the details.</p>
+      <p>You can help: use “Feedback” in the app to send us only the <strong>column headers</strong> of your Smartbroker+ file, without any values. Then we can make the direct import more reliable.</p>
+
+      <h2 id="import">3. Import and check the preview</h2>
+      <ol>
+        <li>Open <a href="/en">Celex</a> and choose “Import CSV”.</li>
+        <li>Upload the file unchanged. Celex reads it in your browser; you don't need an account.</li>
+        <li>In the preview, check the number of positions, the quantities, prices and cost prices.</li>
+        <li>Confirm only when everything is right.</li>
+      </ol>
+      <p>To update later, import a new complete list with the “Replace holdings” mode. That way no position is counted twice.</p>
+      <h2 id="faq">Frequently asked questions</h2>
+
+      <h3>Do I have to open the file in Excel first?</h3>
+      <p>No. Upload the downloaded CSV file directly. If you open it in Excel and save it again, separators or number formats can change.</p>
+      <h3>Prices and cost prices are swapped or wrong.</h3>
+      <p>Cancel the import and send us the column headers through “Feedback”. Until then, the template from step 2 helps.</p>
+
+      <h3>Do I need a Celex account or my broker login?</h3>
+      <p>No. You only upload a file, and Celex stores your portfolio in your browser. To get prices, Celex sends only identifiers such as the ISIN through its own server proxy to a price service, never quantities or values.</p>
+      <h3>What happens if I clear my browser data?</h3>
+      <p>Then your portfolio in Celex is gone too. After the import, create a backup with “Complete backup” and keep it somewhere safe.</p>
+      <h2 id="more">More guides</h2>
+      <ul><li><a href="/en/help/import-trade-republic/">Trade Republic</a></li><li><a href="/en/help/import-scalable-capital/">Scalable Capital</a></li><li><a href="/en/help/import-comdirect/">comdirect</a></li><li><a href="/en/help/import-consorsbank/">Consorsbank</a></li><li><a href="/en/help/import-interactive-brokers/">Interactive Brokers</a></li><li><a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel with the CSV template</a></li></ul>
+      <p class="help-sources">Sources for the menu paths (as of December 2026; brokers change their menus from time to time):</p>
+      <ul class="help-sources"><li><a href="https://www.smartbrokerplus.de/de-de/faq/Konto-%20und%20Depotf%C3%BChrung/Wie%20kannst%20du%20eine%20CSV-Datei%20deines%20Depots%20erstellen%3F/" rel="nofollow noopener">Smartbroker+ FAQ: create a CSV file of your portfolio (German)</a></li></ul>
+      <div class="help-actions"><a href="/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
