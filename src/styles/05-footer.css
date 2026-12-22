@@ -167,11 +167,23 @@
     width: 100%;
     height: auto;
     overflow: visible;
-    pointer-events: none;
   }
-  .cx-footer__wordmark-board { fill: var(--line-soft); }
-  .cx-footer__wordmark-word { fill: color-mix(in oklab, var(--ink-3) 60%, var(--bg-panel)); }
+  .cx-footer__wordmark-board { fill: var(--line-hard); }
+  .cx-footer__wordmark-word { fill: var(--ink-1); }
   .cx-footer__wordmark-signet { fill: var(--brand-lime); }
+
+  /* The pointer leaves a short lime trail: on at once, off slowly. The
+     unpainted stroke closes the gaps between the hit areas. */
+  @media (hover: hover) and (pointer: fine) {
+    .cx-footer__wordmark-dot {
+      stroke-width: 12;
+      pointer-events: all;
+      transition: r 900ms var(--ease), fill 900ms var(--ease), fill-opacity 900ms var(--ease);
+    }
+    .cx-footer__wordmark-dot:hover { fill: var(--brand-lime); fill-opacity: 1; transition-duration: 0ms; }
+    .cx-footer__wordmark-board:hover,
+    .cx-footer__wordmark-word:hover { r: 9px; }
+  }
 
   /* ── Legal row ───────────────────────────────────────────────────── */
   .cx-footer__bottom {

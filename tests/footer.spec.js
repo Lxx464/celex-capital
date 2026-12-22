@@ -20,7 +20,7 @@ test.describe('footer component', () => {
 
     await expect(page.locator('.cx-footer__col')).toHaveCount(4);
 
-    // The sign-off is a static drawing: brand name in dots, no animation.
+    // The sign-off is the brand name in dots; at rest nothing animates.
     const wordmark = page.locator('svg.cx-footer__wordmark');
     await expect(wordmark).toBeVisible();
     await expect(wordmark).toHaveAttribute('aria-hidden', 'true');
@@ -40,6 +40,20 @@ test.describe('footer component', () => {
     await expect(page.locator('.cx-footer__hero-title')).toBeHidden();
     await expect(page.locator('.cx-footer__guide-btn')).toBeVisible();
     await expect(page.locator('.cx-footer__col').first()).toBeVisible();
+  });
+
+  test('a wordmark dot lights up under the mouse and fades back to rest', async ({ page }) => {
+    await page.goto('/');
+    const dot = page.locator('.cx-footer__wordmark-board').nth(40);
+    const look = () => dot.evaluate(el => { const { fill, r } = getComputedStyle(el); return `${fill} ${r}`; });
+    await dot.scrollIntoViewIfNeeded();
+    const rest = await look();
+    await dot.hover();
+    await expect.poll(look).toBe('rgb(225, 255, 36) 9px');
+    await page.locator('.cx-footer__brand-area').hover();
+    await expect.poll(look).toBe(rest);
+    // Nothing keeps running once the trail is gone.
+    expect(await page.locator('.cx-footer__wordmark').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   });
 
   for (const width of [320, 390, 600, 768, 1440]) {
