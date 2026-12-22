@@ -32,6 +32,7 @@ test('portfolio preview cancels safely, corrects values and restores journal alo
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('port_v2'))[0].value)).toBe(180);
   await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
   await page.getByRole('button', { name: 'Restore', exact: true }).click();
+  await page.locator('section[aria-labelledby="restore-confirm-title"]').getByRole('button').last().click();
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBe(original);
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('celex_journal_v1')));
   expect(restored).toEqual(originalJournal);

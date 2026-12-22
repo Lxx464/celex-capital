@@ -9,6 +9,7 @@ import { signed, signedPct, dirClass } from '../lib/portfolio';
 import { cashBalance } from '../lib/accounts';
 import MetricLabel from './MetricLabel';
 import { useFormDraft } from '../hooks/useFormDraft';
+import { NumberField } from '../ui/NumberInput';
 
 export default function PortfolioJournal() {
   const t = useLang(), fmt = useFmt();
@@ -88,7 +89,7 @@ export default function PortfolioJournal() {
         <form className="journal-form" onSubmit={addSnapshot}>
           <h3>{t('journal_add_snapshot')}</h3>
           <label>{t('journal_date')}<input aria-describedby="input-help" className="cx-input" type="date" max={todayISO()} value={snapshotDate} onChange={e => setSnapshotDate(e.target.value)} required /></label>
-          <label>{t('journal_value_eur')}<input aria-describedby="input-help" className="cx-input" type="number" min="0" max="1000000000000" step="0.01" value={snapshotValue} onChange={e => setSnapshotValue(e.target.value)} required data-private /></label>
+          <label>{t('journal_value_eur')}<NumberField aria-describedby="input-help" className="cx-input" min="0" max="1000000000000" step="0.01" value={snapshotValue} onValue={setSnapshotValue} required data-private /></label>
           <div className="workspace-toggle"><span>{t('cash_snapshot_included')}</span><Switch aria-label={t('cash_snapshot_included')} isSelected={snapshotIncludesCash} onChange={setSnapshotIncludesCash}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
           <div className="u-row"><Button type="submit" className="cx-btn" isDisabled={!validDate(snapshotDate) || !validAmount(snapshotValue, true)}>{t('journal_save_snapshot')}</Button><Button className="cx-btn cx-btn--ghost" onPress={() => { const cash = cashBalance(cashState?.opening, cashState?.rows || []); setSnapshotValue((metrics.totalValue + (cash ?? 0)).toFixed(2)); setSnapshotIncludesCash(cash !== null); setSnapshotDate(todayISO()); }}>{t('journal_use_current')}</Button></div>
           <p className="workspace-note">{t('journal_replace_day')}</p>
@@ -98,7 +99,7 @@ export default function PortfolioJournal() {
           <h3>{t('journal_add_flow')}</h3>
           <label>{t('journal_date')}<input aria-describedby="input-help" className="cx-input" type="date" max={todayISO()} value={eventDate} onChange={e => setEventDate(e.target.value)} required /></label>
           <label>{t('journal_type')}<select className="cx-input" aria-label={t('journal_type')} value={eventType} onChange={e => setEventType(e.target.value)}>{EVENT_TYPES.map(type => <option key={type} value={type}>{t('journal_' + type)}</option>)}</select></label>
-          <label>{t('journal_amount_eur')}<input aria-describedby="input-help" className="cx-input" type="number" min="0.01" max="1000000000000" step="0.01" value={eventValue} onChange={e => setEventValue(e.target.value)} required data-private /></label>
+          <label>{t('journal_amount_eur')}<NumberField aria-describedby="input-help" className="cx-input" min="0.01" max="1000000000000" step="0.01" value={eventValue} onValue={setEventValue} required data-private /></label>
           <Button type="submit" className="cx-btn" isDisabled={!validDate(eventDate) || !validAmount(eventValue)}>{t('journal_save_flow')}</Button>
         </form>
       </div></details>

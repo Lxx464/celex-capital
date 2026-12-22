@@ -8,7 +8,7 @@ import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
 import { safe } from '../lib/utils';
-import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
+import { sortHoldings, dirClass, hasCost, signed, signedPct, weightOf } from '../lib/portfolio';
 import { exportPortfolioCSV } from '../lib/csv';
 import { classifyAsset, TAG_KEY } from '../lib/assetClass';
 import { copyText } from '../lib/clipboard';
@@ -25,6 +25,8 @@ import { SNAP } from '../lib/fm';
 import { Dialog } from '../ui/Overlay';
 import EditPositionModal from '../overlays/EditPositionModal';
 import ShareCardModal from '../overlays/ShareCardModal';
+
+const symbolText = h => { const s = h.liveSymbol || h.symbol || h.wkn || ''; return s === '—' ? '' : s.toUpperCase(); };
 
 function CopySymbol({ text }) {
   const [copied, setCopied] = useState(false);
@@ -364,7 +366,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
               {COLUMNS.map(c => (
                 <th
                   key={c.key}
-                  className={`is-sortable${c.num ? ' is-num' : ''}`}
+                  className={`is-sortable${c.num ? ' is-num' : ''}${c.key === 'symbol' ? ' s-pos__symbol' : ''}`}
                   aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                 >
                   <button type="button" className="s-pos__sort" onClick={() => toggleSort(c.key)}>
@@ -395,16 +397,22 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                       <span className="cx-table__primary">{h.name}</span>
                       <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{t(TAG_KEY[classifyAsset(h)])}</span>
                     </div>
-                    <IsinCopy isin={h.isin} />
+                    <div className="s-pos__ids">
+                      <IsinCopy isin={h.isin} />
+                      {/* Stands in for the symbol column where that one does not fit. */}
+                      {symbolText(h) && <span className="s-pos__symbol-inline"><CopySymbol text={symbolText(h)} /></span>}
+                    </div>
                     <QuoteBadge holding={h} />
                   </td>
-                  <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
+                  <td className="s-pos__symbol"><CopySymbol text={symbolText(h) || '—'} /></td>
                   <td className={`is-num num${flash}`} data-private>{fmtQty(h.qty)}</td>
                   <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
                   <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
                   <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
-                  <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
-                  <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
+                  {hasCost(h) ? <>
+                    <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
+                    <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
+                  </> : <td className="is-num u-ink-3" colSpan={2}>{t('cost_missing')}</td>}
                   <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
                     {h.isLive ? signedPct(h.livePct) : '—'}
                   </td>
@@ -437,7 +445,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
 
           <tfoot>
             <tr>
-              <td colSpan={4}>{t('total_row')}</td>
+              <td>{t('total_row')}</td><td className="s-pos__symbol" /><td colSpan={2} />
               <td className="is-num num" data-private>{fmt(metrics.totalValue)}</td>
               <td className="is-num num">{fmtPercent(100, 1)}</td>
               <td className={`is-num num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</td>

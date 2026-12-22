@@ -8,7 +8,7 @@ import { Marquee } from '../ui/shadcn/marquee';
 export default function Ticker() {
   const t = useLang();
   const [quotes, setQuotes] = useState(() =>
-    TICKER_SYMBOLS.map(([, label, kind, p, pct]) => ({ label, kind, price: p, pct }))
+    TICKER_SYMBOLS.map(([, label, kind]) => ({ label, kind, price: null, pct: null }))
   );
   const [status, setStatus] = useState('seed');
   const [updatedIndices, setUpdatedKeys] = useState(() => new Map());
@@ -35,8 +35,9 @@ export default function Ticker() {
     const next = TICKER_SYMBOLS.map(([sym, label, kind], i) => {
       const n = resultMap[sym];
       if (n && n.price) { 
-        const before = prev[i]?.price || 0;
-        if (Math.abs(before - n.price) > 0.00001) {
+        // The first price is no change, so nothing flashes for it.
+        const before = prev[i].price;
+        if (before !== null && Math.abs(before - n.price) > 0.00001) {
           newUpdatedIndices.set(i, n.price > before ? 'up' : 'down');
         }
         return { label, kind, price: n.price, pct: n.pct }; 
@@ -87,10 +88,10 @@ export default function Ticker() {
   const row = quotes.map((q, i) => (
     <div className={`ticker__item${flashClass(updatedIndices.get(i))}`} key={i}>
       <span className="ticker__label">{q.label}</span>
-      <span className="ticker__price">{fmtTkr(q.price, q.kind)}</span>
-      <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>
+      <span className="ticker__price">{q.price === null ? '—' : fmtTkr(q.price, q.kind)}</span>
+      {q.price !== null && <span className={q.pct > 0 ? 'is-up' : q.pct < 0 ? 'is-down' : 'is-flat'}>
         {fmtPct(q.pct)}
-      </span>
+      </span>}
     </div>
   ));
 

@@ -3,7 +3,7 @@ import { useLang } from '../context/LangCtx';
 import { safe } from '../lib/utils';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { useFmt } from '../context/CurrencyCtx';
-import { dirClass, signed, signedPct } from '../lib/portfolio';
+import { dirClass, hasCost, signed, signedPct } from '../lib/portfolio';
 import { classifyAsset, TAG_KEY } from '../lib/assetClass';
 import { ChevronDown } from 'lucide-react';
 import QuoteBadge from './QuoteBadge';
@@ -14,6 +14,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
   const { isPrivacyMode } = usePrivacy();
   const weight = totalValue > 0 ? safe(h.value) / totalValue * 100 : 0;
   const typeLabel = t(TAG_KEY[classifyAsset(h)]);
+  const costKnown = hasCost(h);
 
   return (
     <div className={`h-card${isExpanded ? ' h-card--exp' : ''}`}>
@@ -29,10 +30,10 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
         </div>
         <div className="h-card__right">
           <div className="h-card__val"><span data-private>{fmt(h.value)}</span></div>
-          <div className={`h-card__gain ${dirClass(h.gainEur)}`}>
+          {costKnown ? <div className={`h-card__gain ${dirClass(h.gainEur)}`}>
             <span className="h-card__eur" data-private>{signed(h.gainEur, fmt)}</span>
             <span className="h-card__pct">{signedPct(h.gainPct)}</span>
-          </div>
+          </div> : <div className="h-card__gain u-ink-3">{t('cost_missing')}</div>}
         </div>
         <div className="h-card__chev">
           <span className="h-card__more">{t(isExpanded ? 'pos_details_less' : 'pos_details')}</span>
@@ -46,10 +47,10 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
       <div className="h-detail" inert={!isExpanded}>
         <div className="h-detail__inner">
           <div className="h-detail__cell"><div className="h-detail__lbl">{t('qty')}</div><div className="h-detail__num"><span data-private>{fmtQty(h.qty)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyPrice)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('buy_price')}</div><div className="h-detail__num">{costKnown ? <span data-private>{fmt(h.buyPrice)}</span> : '—'}</div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">{h.isLive ? t('live_price_lbl') : t('csv_price_lbl')}</div><div className="h-detail__num"><span data-private>{fmt(h.price)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num"><span data-private>{fmt(h.buyCost)}</span></div></div>
-          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${dirClass(h.gainEur)}`}><span data-private>{signed(h.gainEur, fmt)}</span></div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('invested')}</div><div className="h-detail__num">{costKnown ? <span data-private>{fmt(h.buyCost)}</span> : '—'}</div></div>
+          <div className="h-detail__cell"><div className="h-detail__lbl">{t('gain_loss')}</div><div className={`h-detail__num ${dirClass(h.gainEur)}`}>{costKnown ? <span data-private>{signed(h.gainEur, fmt)}</span> : '—'}</div></div>
           <div className="h-detail__cell"><div className="h-detail__lbl">ISIN</div><div className="h-detail__num h-detail__num--isin">{h.isin || '—'}</div></div>
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
           <div className="h-detail__src"><QuoteBadge holding={h} /></div>

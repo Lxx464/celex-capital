@@ -8,7 +8,7 @@
     .workspace-source { width: 100%; border-radius: var(--r-lg); }
     .workspace-source .cx-seg__btn { white-space: normal; min-width: 0; flex: 1; height: auto; min-height: 44px; padding: var(--s-2) var(--s-3); line-height: 1.3; border-radius: var(--r-md); }
   }
-  .s-goals input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .s-goals input[data-number] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .benchmark-editor > summary { cursor: pointer; font-family: var(--font-mono); font-size: var(--text-label); text-transform: uppercase; }
   .review-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; gap: var(--s-3); padding: var(--s-3) 0; border: 0; }
   .review-fields label { display: grid; gap: var(--s-2); min-width: 0; }

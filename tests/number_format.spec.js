@@ -95,16 +95,20 @@ for (const [lang, amount, delta, yieldPct] of [
   });
 }
 
-test('form fields keep a decimal point in every language (type=number needs it)', async ({ page }) => {
-  await open(page, 'de', '/demo');
-  for (const path of ['/demo/allokation', '/demo/simulation']) {
-    await page.goto(path);
-    await expect(page.locator('input[type=number]').first()).toBeVisible();
-    const values = await page.locator('input[type=number]').evaluateAll(els => els.map(el => el.value));
-    expect(values.length, path).toBeGreaterThan(0);
-    for (const value of values) expect(value, `${path} input value`).not.toContain(',');
-  }
-});
+for (const [lang, own, other] of [['de', ',', '.'], ['en', '.', ',']]) {
+  test(`form fields use the decimal sign of the language (${lang})`, async ({ page }) => {
+    await open(page, lang, '/demo');
+    for (const path of ['/demo/allokation', '/demo/simulation']) {
+      await page.goto(path);
+      await expect(page.locator('input[data-number]').first()).toBeVisible();
+      const values = await page.locator('input[data-number]').evaluateAll(els => els.map(el => el.value));
+      expect(values.length, path).toBeGreaterThan(0);
+      for (const value of values) expect(value, `${path} input value`).not.toContain(other);
+      // The simulation starts with a return of 6 % and a savings growth with a fraction somewhere.
+      if (path.endsWith('simulation')) expect(values.join(' ')).toContain(own);
+    }
+  });
+}
 
 test('USD is marked approximate in the UI until a live EUR/USD rate arrived', async ({ page }) => {
   await open(page, 'en', '/demo', { displayCurrency: 'USD' });

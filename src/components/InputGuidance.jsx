@@ -3,14 +3,18 @@ import { LangCtx } from '../context/LangCtx';
 import { mkT } from '../lib/i18n';
 import { LOCALES } from '../lib/displayData';
 
-// Native validation and calendar/number controls, with the same messages in
-// the selected UI language. Clear custom errors when the value is edited.
+// Native validation and calendar controls, with the same messages in the
+// selected UI language. Clear custom errors when the value is edited. Number
+// fields (ui/NumberInput) set their own messages and are left alone.
+const own = field => field?.dataset?.number !== undefined;
+
 export default function InputGuidance() {
   const lang = useContext(LangCtx);
   useEffect(() => {
     const t = mkT(lang);
     const invalid = event => {
       const field = event.target;
+      if (own(field)) return;
       if (!(field instanceof HTMLInputElement) && !(field instanceof HTMLSelectElement) && !(field instanceof HTMLTextAreaElement)) return;
       field.setCustomValidity('');
       const v = field.validity;
@@ -19,8 +23,8 @@ export default function InputGuidance() {
       const message = v.valueMissing ? t('input_required') : field.type === 'date' ? t('input_date') : v.badInput ? t('input_number') : v.rangeUnderflow ? t('input_min', { value: number(field.min) }) : v.rangeOverflow ? t('input_max', { value: number(field.max) }) : v.stepMismatch ? t('input_step', { value: number(field.step) }) : t('input_invalid');
       field.setCustomValidity(message);
     };
-    const clear = event => event.target.setCustomValidity?.('');
-    const fields = () => document.querySelectorAll('input,select,textarea').forEach(field => field.setCustomValidity(''));
+    const clear = event => { if (!own(event.target)) event.target.setCustomValidity?.(''); };
+    const fields = () => document.querySelectorAll('input,select,textarea').forEach(field => { if (!own(field)) field.setCustomValidity(''); });
     fields();
     document.addEventListener('invalid', invalid, true);
     document.addEventListener('input', clear, true);
