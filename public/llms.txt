@@ -2,7 +2,7 @@
 
 > Free portfolio tracker for stocks, ETFs, and dividends – no account required, holdings are stored in the browser.
 
-Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. Portfolio holdings, transactions, and values are stored in the user's browser via localStorage / IndexedDB; there is no server database for portfolio data. To fetch prices, the app sends security identifiers (ISIN, WKN or ticker; the security name as a search fallback) through its own server proxy to Yahoo Finance. Quantities and values are not sent.
+Celex Tracker (developed by Celex Strategy) is a free web application for managing investment portfolios. Portfolio holdings, transactions, and values are stored in the user's browser via localStorage / IndexedDB; there is no server database for portfolio data. To fetch prices, the app sends security identifiers (ISIN, WKN or ticker; the security name as a search fallback and for news) through its own server proxy to Yahoo Finance. Quantities and values are not sent.
 
 ## Key features
 

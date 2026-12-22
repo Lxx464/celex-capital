@@ -1,21 +1,15 @@
 import { classifyAsset } from './assetClass';
+import { payoutCalendar } from './dividends';
 
 /**
  * Figures the start page draws from a holdings list (the demo portfolio):
  * pure functions, so the anatomy section and tests share one calculation.
  */
-const PAYMENTS = { freq_annual: 1, freq_semi: 2, freq_quarterly: 4, freq_monthly: 12 };
 const CLASSES = ['asset_etf', 'asset_stock', 'asset_crypto'];
 
-/** Expected payouts per calendar month: each holding's last payment month,
- *  repeated at its frequency. Returns { months: number[12], year, peak }. */
+/** Expected payouts per calendar month, as on the dividends screen. Returns { months: number[12], year, peak }. */
 export function dividendMonths(dividends) {
-  const months = Array(12).fill(0);
-  for (const d of dividends || []) {
-    const count = PAYMENTS[d.freq] || 1;
-    const first = new Date((d.lastDivs?.[0]?.date || 0) * 1000).getUTCMonth();
-    for (let k = 0; k < count; k++) months[(first + k * (12 / count)) % 12] += (Number(d.annualTotal) || 0) / count;
-  }
+  const { monthly: months } = payoutCalendar(dividends || []);
   return { months, year: months.reduce((s, v) => s + v, 0), peak: Math.max(0, ...months) };
 }
 

@@ -1,5 +1,4 @@
 @layer screens {
-  .s-history__note { font-size: var(--text-micro); }
 
   /* ── Performance chart ────────────────────────────── */
   .chart-wrap { position: relative; }

@@ -8,6 +8,7 @@ import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
 import NumberInput from '../ui/NumberInput';
 import { buildScenarios } from '../lib/projection';
+import { useDividends } from '../hooks/useDividends';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import '../styles/06-screens/dividends.css';
 import '../styles/06-screens/simulation.css';
@@ -15,7 +16,7 @@ import '../styles/06-screens/simulation.css';
 const W = 600, H = 220;
 
 /** Slider plus an exact numeric field — a terminal never hides the number. */
-function Control({ label, value, onChange, min, max, step, suffix }) {
+function Control({ label, value, onChange, min, max, step, suffix, children }) {
   return (
     <div className="s-sim__control">
       <div className="s-sim__control-head">
@@ -45,6 +46,7 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
         style={{ '--pct': `${((value - min) / (max - min)) * 100}%` }}
         onChange={e => onChange(Number(e.target.value))}
       />
+      {children}
     </div>
   );
 }
@@ -72,7 +74,11 @@ export default function SimulationScreen() {
 
   const number = (min, max) => v => Number.isFinite(v) && v >= min && v <= max;
   const [monthly, setMonthly] = useWorkspaceState('simulation.monthly', 500, number(0, 5000));
-  const [divYield, setDivYield] = useWorkspaceState('simulation.dividendYield', 3.5, number(0, 12));
+  // The portfolio's own yield until another one is entered. A fixed 3.5 % promised three times what most portfolios pay.
+  const { avgYield, loading: yieldLoading } = useDividends(holdings);
+  const [ownYield, setDivYield] = useWorkspaceState('simulation.dividendYield', null, v => v === null || number(0, 12)(v));
+  const portfolioYield = Math.min(12, Math.round(avgYield * 100) / 100);
+  const divYield = ownYield ?? portfolioYield;
   const [growth, setGrowth] = useWorkspaceState('simulation.growth', 6, number(-15, 20));
   const [years, setYears] = useWorkspaceState('simulation.years', 25, v => Number.isInteger(v) && v >= 1 && v <= 50);
   const [reinvest, setReinvest] = useWorkspaceState('simulation.reinvest', true, v => typeof v === 'boolean');
@@ -223,7 +229,13 @@ export default function SimulationScreen() {
           </header>
           <div className="cx-panel__body u-stack">
             <Control label={t('sim_monthly') + ' (EUR)'} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="EUR" />
-            <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%" />
+            <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%">
+              <p className="workspace-note s-sim__source">
+                {ownYield !== null && ownYield !== portfolioYield && !yieldLoading
+                  ? <button type="button" className="s-sim__reset" onClick={() => setDivYield(null)}>{t('sim_yield_use', { value: fmtPercent(portfolioYield, 2) })}</button>
+                  : t(yieldLoading ? 'sim_yield_loading' : portfolioYield > 0 ? 'sim_yield_portfolio' : 'sim_yield_none')}
+              </p>
+            </Control>
             <Control label={t('scenario_growth')} value={growth} onChange={setGrowth} min={-15} max={20} step={0.1} suffix="%" />
             <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
             <div className="row">

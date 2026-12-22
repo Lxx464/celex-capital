@@ -12,6 +12,7 @@ import { langFromPath, startPathFor, isStartPath, alternatesFor, syncAlternates,
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
+import { forgetSymbols } from './lib/market';
 import { useRoute, SCREENS, isDemoPath, depotFromPath, pathOf, screenFromPath, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEFAULT_DEPOT, demoDepot } from './data/demoDepots';
@@ -33,7 +34,7 @@ import { importSource } from './lib/portfolioImport';
 import { rememberProfile } from './lib/importProfiles';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
 import { clearReminder, snoozeReminder } from './lib/backupReminder';
-import { activateAccount } from './lib/accounts';
+import { activateAccount, accountHoldings } from './lib/accounts';
 import { useCashState } from './hooks/useCashState';
 import { useVisitDigest } from './hooks/useVisitDigest';
 import AccountsPanel from './components/AccountsPanel';
@@ -223,7 +224,9 @@ export default function App() {
   setNumberLocale(uiLang);
   const hasData = !!(holdings && holdings.length);
 
-  const live = useLivePrices(holdings, settings.refreshInterval, isDemo);
+  // Positions of the accounts that are not open: the total over all accounts needs their prices too.
+  const otherHoldings = useMemo(() => accountsState.accounts.filter(a => a.id !== accountsState.active).flatMap(accountHoldings), [accountsState]);
+  const live = useLivePrices(holdings, settings.refreshInterval, isDemo, otherHoldings);
   const enriched = useMemo(() => applyLivePrices(holdings, live.prices), [holdings, live.prices]);
   const metrics = useMemo(() => portfolioMetrics(enriched), [enriched]);
   const cashState = useCashState(isDemo, accountsState.active);
@@ -314,7 +317,7 @@ export default function App() {
   const loadAccountState = next => {
     importGeneration.current++;
     setPendingImport(null);
-    live.reset();
+    live.reset(true);
     journalState.restorePersonalJournal(JSON.parse(localStorage.getItem('celex_journal_v1') || '{"snapshots":[],"events":[],"flowsConfirmed":false}'));
     setRawHoldings(JSON.parse(localStorage.getItem('port_v2') || 'null'));
     setSyncedAt(localStorage.getItem('port_synced') || null);
@@ -418,12 +421,13 @@ export default function App() {
       clearReminder();
       setAccountsState(readAccounts());
       Object.keys(localStorage).filter(k => k.startsWith('celex_workspace_v1:personal:')).forEach(k => localStorage.removeItem(k));
-      Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem('sector_data_v4');
+      forgetSymbols();
     } catch {}
   }, [live, navigate, journalState.resetJournal]);
 
   const clearCache = useCallback(() => {
-    try { Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k)); } catch {}
+    forgetSymbols();
   }, []);
 
   const showDepot = useCallback(id => {
