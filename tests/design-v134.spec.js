@@ -120,15 +120,17 @@ test('an import error fades out, and a second one takes its place without overla
   expect((await exits(page)).at(-1)).toMatchObject({ name: 'toast-out', role: 'alert' });
 });
 
-test('the page does not jump on a phone when the prices arrive', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const release = await start(page, '/positionen', { hold: true });
-  await expect(page.locator('.data-basis [aria-busy]')).toBeVisible();
-  const before = (await box(page.locator('.accounts-panel'))).top;
-  release();
-  await expect(page.locator('.data-basis__counts')).toBeVisible();
-  expect(Math.abs((await box(page.locator('.accounts-panel'))).top - before)).toBeLessThan(4);
-});
+for (const width of [390, 320]) {
+  test(`the page does not jump at ${width}px when the prices arrive`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const release = await start(page, '/positionen', { hold: true });
+    await expect(page.locator('.data-basis [aria-busy]')).toBeVisible();
+    const before = (await box(page.locator('.accounts-panel'))).top;
+    release();
+    await expect(page.locator('.data-basis__counts')).toBeVisible();
+    expect(Math.abs((await box(page.locator('.accounts-panel'))).top - before)).toBeLessThan(4);
+  });
+}
 
 test('the ticker has no gap on very wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 3440, height: 900 });
