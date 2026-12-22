@@ -58,7 +58,7 @@ export const DEMO_HOLDINGS = [
   },
 ];
 
-export function getDemoHistoryData(range = '3mo', totalValue = 28193) {
+export function getDemoHistoryData(range = '3mo', totalValue = 28193, swing = 1) {
   const days = range === '5d' ? 5 : range === '1mo' ? 30 : range === '1y' ? 250 : range === 'max' ? 500 : 90;
   const now = Math.floor(Date.now() / 1000);
   const step = 86400;
@@ -70,7 +70,7 @@ export function getDemoHistoryData(range = '3mo', totalValue = 28193) {
   for (let i = 0; i <= days; i++) {
     const t = start + i * step;
     const progress = i / days;
-    const noise = Math.sin(i * 0.42) * 0.012 + Math.cos(i * 1.15) * 0.008 + Math.sin(i * 2.2) * 0.005;
+    const noise = swing * (Math.sin(i * 0.42) * 0.012 + Math.cos(i * 1.15) * 0.008 + Math.sin(i * 2.2) * 0.005);
     const growth = Math.pow(progress, 0.92);
     const val = startVal + (totalValue - startVal) * growth * (1 + noise);
     pts.push({ ts: t, val: Math.round(val * 100) / 100 });

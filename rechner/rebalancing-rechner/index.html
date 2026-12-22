@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Rebalancing-Rechner: Depot ohne Verkauf ausgleichen | Celex</title>
+  <meta name="description" content="Verteile neues Geld so, dass dein Depot wieder zur Zielaufteilung passt. Mit oder ohne Verkäufe, für beliebig viele ETFs und Aktien, ohne Anmeldung.">
+  <link rel="canonical" href="https://celexstrategy.com/rechner/rebalancing-rechner/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/rebalancing-rechner/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Rebalancing-Rechner: Depot ohne Verkauf ausgleichen | Celex">
+  <meta property="og:description" content="Verteile neues Geld so, dass dein Depot wieder zur Zielaufteilung passt. Mit oder ohne Verkäufe, für beliebig viele ETFs und Aktien, ohne Anmeldung.">
+  <meta property="og:url" content="https://celexstrategy.com/rechner/rebalancing-rechner/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+  <link rel="stylesheet" href="/src/styles/calculators.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Finanzrechner","item":"https://celexstrategy.com/rechner/"},{"@type":"ListItem","position":2,"name":"Rebalancing-Rechner"}]}</script>
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/en/calculators/portfolio-rebalancing/" hreflang="en" lang="en">English</a><a href="/demo">Demo ansehen</a></div>
+  </header>
+  <main id="inhalt">
+    <article class="help-article calc-page">
+      <p class="help-eyebrow"><a href="/rechner/">Finanzrechner</a></p>
+      <h1>Rebalancing-Rechner</h1>
+      <p class="calc-lead">Trage ein, was deine Positionen heute wert sind und welchen Anteil sie haben sollen. Der Rechner zeigt, wohin dein neues Geld gehört, auf Wunsch ganz ohne Verkauf.</p>
+      <form class="calc" data-calc="rebalancing" novalidate>
+        <section class="calc__inputs" aria-label="Eingaben">
+          <div class="calc-rows" data-rows>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 1">
+              <div class="calc-row__head"><span data-row-title>Position 1</span><button type="button" class="calc-row__remove" data-remove aria-label="Position 1 entfernen">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="ETF Industrieländer"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Wert heute</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="14200"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Ziel</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="60"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 2">
+              <div class="calc-row__head"><span data-row-title>Position 2</span><button type="button" class="calc-row__remove" data-remove aria-label="Position 2 entfernen">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="ETF Schwellenländer"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Wert heute</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="4100"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Ziel</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="20"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 3">
+              <div class="calc-row__head"><span data-row-title>Position 3</span><button type="button" class="calc-row__remove" data-remove aria-label="Position 3 entfernen">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="Anleihen-ETF"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Wert heute</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="6900"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Ziel</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="20"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+          </div>
+          <template>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 4">
+              <div class="calc-row__head"><span data-row-title>Position 4</span><button type="button" class="calc-row__remove" data-remove aria-label="Position 4 entfernen">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value=""></span></label>
+                <label class="calc-field"><span class="calc-field__label">Wert heute</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value=""><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Ziel</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value=""><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+          </template>
+          <div class="calc-rows__foot"><button type="button" class="calc-add" data-add>Position hinzufügen</button><p>Summe der Ziele <strong data-out="sum">100 %</strong></p></div>
+          <label class="calc-field"><span class="calc-field__label">Neues Geld</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="money" data-min="0" data-max="10000000000" data-optional value="2000"><span class="calc-field__unit" data-unit>€</span></span></label>
+          <fieldset class="calc-mode"><legend>Wie willst du ausgleichen?</legend><label><input type="radio" name="mode" value="buy" checked><span>Nur kaufen</span></label><label><input type="radio" name="mode" value="sell"><span>Kaufen und verkaufen</span></label></fieldset>
+        </section>
+        <section class="calc__results" aria-label="Ergebnis">
+          <p class="calc-message" data-message role="status"></p>
+          <div class="calc-plan" data-result>
+            <h2 class="calc-plan__title" data-out="title">So verteilst du 2.000,00 €</h2>
+            <ul data-table="plan">
+              <li><div class="calc-plan__head"><span class="calc-plan__name">ETF Industrieländer</span><strong>Kaufen 1.025,00&nbsp;€</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="55.97%" height="100%"></rect><line x1="60%" x2="60%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Heute 56,3 % · Danach 56,0 % · Ziel 60,0 %</span></li>
+              <li><div class="calc-plan__head"><span class="calc-plan__name">ETF Schwellenländer</span><strong>Kaufen 975,00&nbsp;€</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="18.66%" height="100%"></rect><line x1="20%" x2="20%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Heute 16,3 % · Danach 18,7 % · Ziel 20,0 %</span></li>
+              <li><div class="calc-plan__head"><span class="calc-plan__name">Anleihen-ETF</span><strong>nichts tun</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="25.37%" height="100%"></rect><line x1="20%" x2="20%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Heute 27,4 % · Danach 25,4 % · Ziel 20,0 %</span></li>
+            </ul>
+            <p class="calc-plan__key">Balken: Anteil danach. Strich: dein Ziel.</p>
+            <p class="calc-answer" data-out="without">Ganz ohne Verkauf erreichst du das Ziel mit 9.300,00 € neuem Geld.</p>
+          </div>
+          <noscript><p class="calc-note">Das Ergebnis gehört zu den eingetragenen Beispielwerten. Zum Rechnen mit eigenen Zahlen braucht die Seite JavaScript.</p></noscript>
+        </section>
+      </form>
+
+      <h2 id="formel">So rechnet der Rechner</h2>
+      <p><strong>Kaufen und verkaufen:</strong> Jede Position wird genau auf ihren Zielanteil gebracht. Kaufbetrag = Zielanteil × (Depotwert + neues Geld) − heutiger Wert. Ist das Ergebnis negativ, wird verkauft.</p>
+      <p><strong>Nur kaufen:</strong> Das neue Geld geht zuerst an die Positionen, die am weitesten unter ihrem Ziel liegen, bis sie gleich weit zurückliegen. Positionen über dem Ziel bekommen nichts.</p>
+      <p>Im Beispiel liegt der Anleihen-ETF mit 27 % über seinem Ziel von 20 %. Er bekommt nichts, die 2.000 € gehen an die beiden Aktien-ETFs. Das Ziel ist damit noch nicht erreicht, aber dein Depot ist näher dran.</p>
+
+      <h2 id="fragen">Häufige Fragen</h2>
+      <h3>Wie oft sollte ich ausgleichen?</h3>
+      <p>Eine Regel für alle gibt es nicht. Verbreitet ist ein fester Termin im Jahr oder eine Grenze, zum Beispiel wenn eine Position mehr als 5 Prozentpunkte vom Ziel abweicht. Öfter ist nicht automatisch besser, weil jeder Handel Gebühren kosten kann.</p>
+      <h3>Warum zuerst mit neuem Geld?</h3>
+      <p>Beim Verkauf mit Gewinn fallen in Deutschland Steuern an, sobald dein Pauschbetrag verbraucht ist. Wer neues Geld gezielt verteilt oder den Sparplan anpasst, vermeidet das.</p>
+      <h3>Welche Zielaufteilung ist richtig?</h3>
+      <p>Das hängt davon ab, wie lange du anlegst und wie viel Schwankung du aushältst. Der Rechner gibt nichts vor, die Beispielwerte sind keine Empfehlung.</p>
+      <h3>Was mache ich mit ganzen Stücken?</h3>
+      <p>Der Rechner nennt Beträge in Euro. Teile den Betrag durch den Kurs und runde auf ganze Stücke, wenn dein Broker keine Bruchstücke anbietet.</p>
+
+      <h2 id="depot">Mit deinem echten Depot rechnen</h2>
+      <p>Celex rechnet die Anteile deiner echten Positionen aus und zeigt sie nach Anlageklasse und Branche. Für Aktien, ETFs und Krypto kannst du dort Zielanteile speichern und mit dem Stand vergleichen.</p>
+      <div class="help-actions"><a href="/#import">Eigenes Depot importieren</a><a href="/demo/allokation">Allokation in der Demo ansehen</a></div>
+
+      <h2 id="weitere">Weitere Rechner</h2>
+      <ul>
+        <li><a href="/rechner/durchschnittskurs-rechner/">Durchschnittskurs-Rechner</a>: Kaufkurs aus mehreren Käufen, mit Gebühren und Nachkauf</li>
+        <li><a href="/rechner/dividendenrechner/">Dividendenrechner</a>: Netto-Dividende im Monat oder nötiges Kapital, mit Steuern</li>
+        <li><a href="/rechner/etf-sparplanrechner/">ETF-Sparplanrechner</a>: Endvermögen mit Kosten und Inflation, Jahr für Jahr</li>
+        <li><a href="/beispieldepots/">Beispieldepots</a>: vier Musterdepots zum Ansehen, ohne Anmeldung</li>
+      </ul>
+      <p class="calc-note">Der Rechner arbeitet in deinem Browser, deine Zahlen werden nicht übertragen. Die Ergebnisse sind Rechenbeispiele und keine Anlage- oder Steuerberatung.</p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script type="module" src="/src/calculators/main.js"></script>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

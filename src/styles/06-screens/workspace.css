@@ -80,6 +80,14 @@
     .data-basis__status { flex-basis: 100%; }
     .data-basis .workspace-toolbar > .button--ghost { margin-left: calc(-1 * var(--s-3)); }
   }
+  /* Sample portfolios of the demo: the switch leads, the note beside it gives way first. */
+  .demo-depots { max-width: 100%; }
+  .demo-depots__note { flex: 1 1 200px; }
+  @media (max-width: 767px) {
+    .demo-depots { width: 100%; }
+    .demo-depots .cx-seg__btn { flex: 1 1 auto; height: 40px; padding-inline: var(--s-1); }
+    .demo-depots__note { flex-basis: 150px; }
+  }
   .advanced-tools > .u-stack { margin-top: var(--s-3); }
   input[data-number], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .s-scenarios .workspace-note { max-width: 80ch; }

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Dividendenrechner mit Steuern: netto pro Monat | Celex</title>
+  <meta name="description" content="Wie viel Dividende bleibt nach Steuern übrig, und wie viel Kapital brauchst du für 100, 500 oder 1.000 € im Monat? Mit Sparerpauschbetrag und Teilfreistellung.">
+  <link rel="canonical" href="https://celexstrategy.com/rechner/dividendenrechner/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/dividend-income/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/dividendenrechner/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/dividend-income/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Dividendenrechner mit Steuern: netto pro Monat | Celex">
+  <meta property="og:description" content="Wie viel Dividende bleibt nach Steuern übrig, und wie viel Kapital brauchst du für 100, 500 oder 1.000 € im Monat? Mit Sparerpauschbetrag und Teilfreistellung.">
+  <meta property="og:url" content="https://celexstrategy.com/rechner/dividendenrechner/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+  <link rel="stylesheet" href="/src/styles/calculators.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Finanzrechner","item":"https://celexstrategy.com/rechner/"},{"@type":"ListItem","position":2,"name":"Dividendenrechner"}]}</script>
+</head>
+<body>
+  <a class="help-skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="help-header">
+    <a class="help-brand" href="/" aria-label="Celex Startseite"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/en/calculators/dividend-income/" hreflang="en" lang="en">English</a><a href="/demo">Demo ansehen</a></div>
+  </header>
+  <main id="inhalt">
+    <article class="help-article calc-page">
+      <p class="help-eyebrow"><a href="/rechner/">Finanzrechner</a></p>
+      <h1>Dividendenrechner</h1>
+      <p class="calc-lead">Rechne aus, was dein Depot nach Steuern im Monat ausschüttet. Oder dreh die Frage um: Wie viel Kapital brauchst du für deine Wunsch-Dividende?</p>
+      <form class="calc" data-calc="dividends" novalidate>
+        <section class="calc__inputs" aria-label="Eingaben">
+          <fieldset class="calc-mode"><legend>Was willst du wissen?</legend><label><input type="radio" name="mode" value="have" checked><span>Was bringt mein Depot?</span></label><label><input type="radio" name="mode" value="need"><span>Wie viel Kapital brauche ich?</span></label></fieldset>
+          <div class="calc-duo">
+            <div data-mode="have"><label class="calc-field"><span class="calc-field__label">Depotwert</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="capital" data-min="0" data-max="10000000000" value="50000"><span class="calc-field__unit" data-unit>€</span></span></label></div>
+            <div data-mode="need" hidden><label class="calc-field"><span class="calc-field__label">Netto im Monat</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="net" data-min="0" data-max="10000000" value="500"><span class="calc-field__unit" data-unit>€</span></span></label></div>
+            <label class="calc-field"><span class="calc-field__label">Dividendenrendite</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="yield" data-min="0" data-max="30" value="3,5"><span class="calc-field__unit">%</span></span></label>
+          </div>
+          <label class="calc-field"><span class="calc-field__label">Was schüttet aus?</span><span class="calc-field__box"><select data-in="exempt"><option value="0">Einzelne Aktien</option><option value="30">Aktien-ETFs (30 % steuerfrei)</option></select></span></label>
+          <label class="calc-field"><span class="calc-field__label">Steuersatz</span><span class="calc-field__box"><select data-in="tax"><option value="26.375">26,38 % (Abgeltungsteuer und Soli)</option><option value="27.8186">27,82 % (mit 8 % Kirchensteuer)</option><option value="27.9951">28,00 % (mit 9 % Kirchensteuer)</option><option value="0">0 % (keine Steuer)</option></select></span></label>
+          <label class="calc-field"><span class="calc-field__label">Freier Sparerpauschbetrag im Jahr</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="allowance" data-min="0" data-max="1000000" data-optional value="1000"><span class="calc-field__unit" data-unit>€</span></span><span class="calc-field__hint">1.000 € für dich allein, 2.000 € für gemeinsam veranlagte Paare. Ziehe ab, was Zinsen oder Gewinne schon verbrauchen.</span></label>
+        </section>
+        <section class="calc__results" aria-label="Ergebnis">
+          <p class="calc-message" data-message role="status"></p>
+          <div data-mode="have"><p class="calc-main"><span class="calc-main__label">Netto im Monat, im Schnitt</span><output class="calc-main__value" data-out="month">129,35 €</output></p></div>
+          <div data-mode="need" hidden><p class="calc-main"><span class="calc-main__label">Nötiges Kapital</span><output class="calc-main__value" data-out="need">50.000 €</output></p></div>
+          <dl class="calc-list">
+            <div><dt>Brutto im Jahr</dt><dd data-out="gross">1.750,00 €</dd></div>
+            <div><dt>Steuern</dt><dd data-out="taxes">197,81 €</dd></div>
+            <div><dt>Netto im Jahr</dt><dd data-out="year">1.552,19 €</dd></div>
+            <div><dt>Brutto im Monat</dt><dd data-out="grossMonth">145,83 €</dd></div>
+          </dl>
+          <noscript><p class="calc-note">Das Ergebnis gehört zu den eingetragenen Beispielwerten. Zum Rechnen mit eigenen Zahlen braucht die Seite JavaScript.</p></noscript>
+        </section>
+      </form>
+
+      <h2 id="kapital">Wie viel Kapital brauche ich für Dividenden im Monat?</h2>
+      <p>Die Tabelle nutzt den Steuersatz und den Pauschbetrag, die du oben eingetragen hast. Voreingestellt sind einzelne Aktien, 26,38 % Steuern und 1.000 € Pauschbetrag.</p>
+      <div class="help-table calc-table"><table><thead><tr><th scope="col">Netto im Monat</th><th scope="col">Bei 3 % Rendite</th><th scope="col">Bei 4 % Rendite</th><th scope="col">Bei 5 % Rendite</th></tr></thead><tbody data-table="capital">
+        <tr><th scope="row">100&nbsp;€</th><td>42.388&nbsp;€</td><td>31.791&nbsp;€</td><td>25.433&nbsp;€</td></tr>
+        <tr><th scope="row">250&nbsp;€</th><td>123.882&nbsp;€</td><td>92.912&nbsp;€</td><td>74.329&nbsp;€</td></tr>
+        <tr><th scope="row">500&nbsp;€</th><td>259.706&nbsp;€</td><td>194.779&nbsp;€</td><td>155.823&nbsp;€</td></tr>
+        <tr><th scope="row">1.000&nbsp;€</th><td>531.353&nbsp;€</td><td>398.514&nbsp;€</td><td>318.812&nbsp;€</td></tr>
+      </tbody></table></div>
+
+      <h2 id="formel">So rechnet der Rechner</h2>
+      <p class="calc-formula">Netto = Brutto − (steuerpflichtiger Teil − Pauschbetrag) × Steuersatz</p>
+      <p>Ein Beispiel: 50.000 € mit 3,5 % Rendite schütten 1.750 € im Jahr aus. Nach 1.000 € Pauschbetrag sind 750 € steuerpflichtig, darauf fallen 197,81 € Steuern an. Es bleiben 1.552,19 € im Jahr oder rund 129 € im Monat.</p>
+      <p>Ausgezahlt wird aber nicht jeden Monat gleich viel. Viele deutsche Aktien zahlen einmal im Jahr, meist im Frühjahr. US-Aktien zahlen oft viermal im Jahr.</p>
+
+      <h2 id="fragen">Häufige Fragen</h2>
+      <h3>Welche Steuern fallen auf Dividenden an?</h3>
+      <p>In Deutschland 25 % Abgeltungsteuer plus 5,5 % Solidaritätszuschlag darauf, zusammen 26,375 %. Mit Kirchensteuer sind es rund 27,8 % oder 28 %. Bis zum Sparerpauschbetrag von 1.000 € (Paare 2.000 €) zahlst du nichts, wenn du deinem Broker einen Freistellungsauftrag erteilt hast. Stand: Dezember 2026.</p>
+      <h3>Warum sind Aktien-ETFs günstiger besteuert?</h3>
+      <p>Bei Fonds mit mehr als 50 % Aktien bleiben 30 % der Ausschüttung steuerfrei. Das heißt Teilfreistellung. Der Steuersatz auf die ganze Ausschüttung sinkt dadurch auf rund 18,5 %.</p>
+      <h3>Was ist mit Quellensteuer aus dem Ausland?</h3>
+      <p>Viele Länder behalten vorab eine Quellensteuer ein, die USA zum Beispiel 15 %. In der Regel rechnet dein Broker sie bis 15 % auf die deutsche Steuer an. Was darüber liegt, musst du dir im Ausland zurückholen. Der Rechner berücksichtigt das nicht.</p>
+      <h3>Ist eine hohe Dividendenrendite besser?</h3>
+      <p>Nicht unbedingt. Die Rendite steigt auch dann, wenn der Kurs fällt. Unternehmen können Dividenden kürzen oder streichen. Rechne deshalb lieber mit einer vorsichtigen Rendite.</p>
+
+      <h2 id="depot">Mit deinem echten Depot rechnen</h2>
+      <p>Celex zeigt die erwarteten Ausschüttungen deiner Positionen als Kalender, Monat für Monat. In der Demo liegt dafür ein Dividendendepot mit acht Werten bereit.</p>
+      <div class="help-actions"><a href="/#import">Eigenes Depot importieren</a><a href="/demo/dividendendepot/dividenden">Dividendendepot in der Demo öffnen</a></div>
+
+      <h2 id="weitere">Weitere Rechner</h2>
+      <ul>
+        <li><a href="/rechner/durchschnittskurs-rechner/">Durchschnittskurs-Rechner</a>: Kaufkurs aus mehreren Käufen, mit Gebühren und Nachkauf</li>
+        <li><a href="/rechner/rebalancing-rechner/">Rebalancing-Rechner</a>: Neues Geld so verteilen, dass dein Depot zum Ziel passt</li>
+        <li><a href="/rechner/etf-sparplanrechner/">ETF-Sparplanrechner</a>: Endvermögen mit Kosten und Inflation, Jahr für Jahr</li>
+        <li><a href="/beispieldepots/">Beispieldepots</a>: vier Musterdepots zum Ansehen, ohne Anmeldung</li>
+      </ul>
+      <p class="calc-note">Der Rechner arbeitet in deinem Browser, deine Zahlen werden nicht übertragen. Die Ergebnisse sind Rechenbeispiele und keine Anlage- oder Steuerberatung.</p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/">Celex öffnen</a>
+    <nav aria-label="Rechtliche Informationen"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/terms">Nutzungsbedingungen</a></nav>
+  </footer>
+<script type="module" src="/src/calculators/main.js"></script>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

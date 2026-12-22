@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { SEO_ROUTES, renderRoute } from '../scripts/seo-prerender.mjs';
 import { APP_VERSION } from '../src/data/changelog.js';
-import { HELP_HUB, HELP_PAIRS, helpAlternates } from './broker-help-paths.js';
+import { STATIC_PAIRS, helpAlternates } from './broker-help-paths.js';
+import { DEFAULT_DEPOT, DEMO_DEPOTS } from '../src/data/demoDepots.js';
 import { START_ALTERNATES, alternatesFor, stripLang } from '../src/lib/langPath.js';
 
 const ORIGIN = 'https://celexstrategy.com';
@@ -46,10 +47,10 @@ test('unknown URLs are kept out of the index', async ({ page }) => {
   await expect.poll(async () => (await head(page)).robots).toMatch(/^index/);
 });
 
-test('sitemap lists exactly the start page, the prerendered routes and the help pages', () => {
+test('sitemap lists exactly the start page, the prerendered routes and the static pages', () => {
   const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort();
-  const expected = ['/', ...[HELP_HUB, ...HELP_PAIRS].flatMap(p => [p.en, p.de]), ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
+  const expected = ['/', ...STATIC_PAIRS.flatMap(p => [p.en, p.de]), ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
   expect(locs).toEqual(expected);
   // Every page with a twin in the other language names it; the legal pages have none.
   const alternates = loc => {
@@ -58,7 +59,7 @@ test('sitemap lists exactly the start page, the prerendered routes and the help 
   };
   expect(alternates('/')).toEqual(START_ALTERNATES);
   for (const r of SEO_ROUTES) expect(alternates(r.path), r.path).toEqual(r.twins ? alternatesFor(stripLang(r.path)) : []);
-  for (const pair of [HELP_HUB, ...HELP_PAIRS]) for (const path of [pair.en, pair.de]) expect(alternates(path), path).toEqual(helpAlternates(pair));
+  for (const pair of STATIC_PAIRS) for (const path of [pair.en, pair.de]) expect(alternates(path), path).toEqual(helpAlternates(pair));
 });
 
 test('prerendered HTML matches what the app sets at runtime', () => {
@@ -127,6 +128,17 @@ test('nginx route list matches the routes the app knows', () => {
   expect(served('/en') && served('/en/'), '/en').toBe(true);
   expect(served('/en/demo') && served('/en/demo/'), '/en/demo').toBe(true);
   expect(served('/EN') || served('/en/x') || served('/english'), 'other /en paths').toBe(false);
+  // The further sample portfolios: an address each, the same screens below it.
+  const viewRoute = conf.match(/location ~ (\^\(\?<lang>[^ ]+) \{[^}]*try_files \$lang\/demo\/\$view\/index\.html \$lang\/demo\/index\.html \/index\.html;/)[1];
+  for (const { id } of DEMO_DEPOTS.filter(d => d.id !== DEFAULT_DEPOT)) for (const lang of ['', '/en']) {
+    const root = `${lang}/demo/${id}`;
+    expect(served(root) && served(root + '/'), root).toBe(true);
+    for (const path of screens.filter(p => p !== '/')) expect(root + path).toMatch(new RegExp(viewRoute));
+    expect(root + '/unknown').not.toMatch(new RegExp(viewRoute));
+  }
+  // The static pages are files of their own, and a wrong address among them a real 404.
+  const pageRoute = new RegExp(conf.match(/location ~ (\^\/\(rechner[^ ]+\/\$) \{[^}]*try_files \/\$1\/index\.html =404;/)[1]);
+  for (const path of STATIC_PAIRS.flatMap(p => [p.en, p.de]).filter(p => !/^\/(hilfe|en\/help)\//.test(p))) expect(path).toMatch(pageRoute);
   // The guides are static files: a wrong /en/help/ URL must be a real 404, not the app.
   expect(conf).toContain('try_files /en/help/$1/index.html =404;');
   // One address for the start page and for each list of guides.

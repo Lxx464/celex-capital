@@ -50,7 +50,9 @@ export function reconcileJournal(journal) {
   return { first, last, deposits, withdrawals, netFlows, marketGain, dividends, totalGain, matchingBasis, returnPct: journal.flowsConfirmed && matchingBasis && denominator > 0 ? totalGain / denominator * 100 : null };
 }
 
-export function makeDemoJournal() {
+/** Sample journal that ends at the value of the shown sample portfolio. */
+export function makeDemoJournal(total = 28193) {
+  const share = amount => Math.round(amount * total / 28193);
   const date = days => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-  return { snapshots: [{ id: 'demo-start', date: date(90), value: 24000, source: 'manual', holdings: [] }, { id: 'demo-mid', date: date(45), value: 26000, source: 'manual', holdings: [] }, { id: 'demo-end', date: date(0), value: 28193, source: 'manual', holdings: [] }], events: [{ id: 'demo-deposit', date: date(60), type: 'deposit', amount: 2000 }, { id: 'demo-dividend', date: date(30), type: 'dividend', amount: 120 }], flowsConfirmed: true };
+  return { snapshots: [{ id: 'demo-start', date: date(90), value: share(24000), source: 'manual', holdings: [] }, { id: 'demo-mid', date: date(45), value: share(26000), source: 'manual', holdings: [] }, { id: 'demo-end', date: date(0), value: total, source: 'manual', holdings: [] }], events: [{ id: 'demo-deposit', date: date(60), type: 'deposit', amount: share(2000) }, { id: 'demo-dividend', date: date(30), type: 'dividend', amount: share(120) }], flowsConfirmed: true };
 }
