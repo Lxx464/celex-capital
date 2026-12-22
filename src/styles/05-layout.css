@@ -102,13 +102,11 @@
     align-items: center;
     gap: var(--s-3);
     width: 100%;
-    height: 30px;
+    min-height: 44px;
     padding: 0 var(--s-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: var(--fw-medium);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
     color: var(--ink-2);
     border-radius: var(--r-md);
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
