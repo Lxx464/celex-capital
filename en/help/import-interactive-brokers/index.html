@@ -37,7 +37,7 @@
         <li>Log in to the Interactive Brokers Client Portal.</li>
         <li>Open “Performance &amp; Reports” → “Flex Queries”.</li>
         <li>Under “Activity Flex Query”, create a new query, for example named “Celex positions”.</li>
-        <li>Select the “Open Positions” section and at least these fields: Symbol, Description, Quantity, Mark Price, Position Value, Cost Basis Price, Cost Basis Money.</li>
+        <li>Select the “Open Positions” section and at least these fields: Symbol, Description, Currency, Quantity, Mark Price, Position Value, Cost Basis Price, Cost Basis Money.</li>
         <li>Set the format to CSV and save the query.</li>
         <li>Run it (“Run”) and download the file.</li>
       </ol>
@@ -48,10 +48,11 @@
         <tr><td>Description</td><td>Name of the position</td></tr>
         <tr><td>Symbol</td><td>Identifier for the price lookup</td></tr>
         <tr><td>Quantity</td><td>Quantity</td></tr>
+        <tr><td>Currency</td><td>Currency of the position, for the conversion to euros</td></tr>
         <tr><td>Mark Price, Position Value</td><td>Price and value</td></tr>
         <tr><td>Cost Basis Price, Cost Basis Money</td><td>Cost per share and in total</td></tr>
       </tbody></table></div>
-      <p>For positions in USD or other currencies, check in the preview that prices and values appear as you expect.</p>
+      <p>On import, Celex converts positions in USD or other currencies to euros at the current exchange rate. If the “Currency” field is missing, you choose the currency in the preview.</p>
 
       <h2 id="import">3. Import and check the preview</h2>
       <ol>
