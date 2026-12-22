@@ -2,19 +2,20 @@ import { useRef, useState } from 'react';
 import { Button } from '@heroui/react';
 import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { makeFullBackup, validateFullBackup, downloadJSON } from '../lib/fullBackup';
+import { validateFullBackup } from '../lib/fullBackup';
+import { exportFullBackup, lastBackup } from '../lib/backupReminder';
 import { displayTime } from '../lib/displayData';
 
 export default function FullBackup() {
   const t = useLang(), input = useRef(null), verifyInput = useRef(null);
   const { restoreBackup, isDemo } = usePortfolio();
   const [pending, setPending] = useState(null), [error, setError] = useState(false);
-  const [started, setStarted] = useState(() => { try { const value = Number(localStorage.getItem('celex_backup_export_started_v1')); return Number.isFinite(value) && value > 0 ? value : null; } catch { return null; } });
+  const [started, setStarted] = useState(lastBackup);
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [exported, setExported] = useState(null);
   const [verified, setVerified] = useState(false), [verifyError, setVerifyError] = useState(false);
   const exportBackup = () => {
-    try { const backup = makeFullBackup(); downloadJSON(backup, 'celex-complete-' + new Date().toISOString().slice(0, 10) + '.json'); setExported(JSON.stringify(backup)); setVerified(false); setVerifyError(false); const stamp = Date.now(); setStarted(stamp); setDownloadStarted(true); setError(false); try { localStorage.setItem('celex_backup_export_started_v1', String(stamp)); } catch { /* download is independent of storage */ } } catch { setError(true); }
+    try { const { backup, at } = exportFullBackup(); setExported(JSON.stringify(backup)); setVerified(false); setVerifyError(false); setStarted(at); setDownloadStarted(true); setError(false); } catch { setError(true); }
   };
   const verify = async file => {
     if (!file) return;

@@ -9,6 +9,7 @@ import { toSegments } from '../hooks/useInsights';
 import { sortHoldings, dirClass, hasCost, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
+import BackupReminder from '../components/BackupReminder';
 import LocalNotices from '../components/LocalNotices';
 import VisitDigest from '../components/VisitDigest';
 import Donut from '../ui/Donut';
@@ -114,6 +115,8 @@ export default function OverviewScreen({ onNavigate }) {
           </div>
         )}
       </section>
+
+      {!isDemo && <BackupReminder />}
 
       <section className="cx-panel cx-reveal">
         <header className="cx-panel__head">

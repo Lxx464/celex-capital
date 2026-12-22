@@ -15,7 +15,7 @@ import { convertHolding } from '../lib/importCurrency';
 import { loadRateToEur } from '../lib/market';
 import { NumberField } from '../ui/NumberInput';
 
-export default function ImportReview({ open = true, pending, previous, onCancel, onConfirm }) {
+export default function ImportReview({ open = true, pending, previous, onCancel, onConfirm, onColumns, onTransactions, onManual }) {
   const t = useLang(), fmt = useFmt(), mobile = useIsMobile();
   const source = pending.source || 'manual';
   const [profiles] = useState(() => readWorkspace('personal', 'import.corrections', {}));
@@ -39,7 +39,8 @@ export default function ImportReview({ open = true, pending, previous, onCancel,
   }, [missing]);
   const retryRates = () => setRates(old => Object.fromEntries(Object.entries(old).filter(([, rate]) => rate !== null)));
   const [dirty] = useFormDraft({ rows, mode, remember, currency });
-  const cancel = () => { if (!dirty || window.confirm(t('unsaved_leave'))) onCancel(); };
+  const leave = next => { if (!dirty || window.confirm(t('unsaved_leave'))) next(); };
+  const cancel = () => leave(onCancel);
   const incoming = rows.map(h => { const next = convertHolding(h, rates[currencyOf(h)] || 1); return Object.fromEntries(Object.entries(next).filter(([key]) => key !== '_importIndex')); });
   const result = combineHoldings(previous, incoming, mode);
   const diff = compareHoldings(previous, result);
@@ -67,9 +68,27 @@ export default function ImportReview({ open = true, pending, previous, onCancel,
     next.gainPct = next.buyCost > 0 ? next.gainEur / next.buyCost * 100 : 0;
     return next;
   }));
+  const check = <ImportCheck pending={pending} previous={previous} mode={mode} resultCount={result.length} removedCount={diff.filter(h => h.change === 'removed').length} />;
+  // The exports of Trade Republic and Scalable are known; other columns would only read them worse.
+  const columns = pending.table && !pending.bookings?.broker;
+  const otherWays = <>
+    {columns && <Button variant="secondary" onPress={() => leave(onColumns)}>{t('ipm_open')}</Button>}
+    {pending.bookings && onTransactions && <Button variant="secondary" onPress={() => leave(onTransactions)}>{t('import_err_open_transactions')}</Button>}
+  </>;
+  // Everything sold again, or nothing that adds up: there is nothing to confirm, only to explain.
+  if (!pending.rows.length) return <Dialog open={open} onClose={onCancel} title={t('review_title')}><div className="u-stack">
+    <span className="u-ink-3">{pending.name}</span>
+    {check}
+    <div className="review-other">{otherWays}</div>
+    <div className="workspace-toolbar review-actions"><Button variant="primary" onPress={onManual}>{t('import_err_manual')}</Button><Button variant="secondary" onPress={onCancel}>{t('close')}</Button></div>
+  </div></Dialog>;
   return <Dialog open={open} onClose={cancel} title={t('review_title')}><div className="u-stack">
     <p>{t('care_review_hint')}</p><span className="u-ink-3">{pending.name}</span>
-    <ImportCheck pending={pending} previous={previous} mode={mode} resultCount={result.length} removedCount={diff.filter(h => h.change === 'removed').length} />
+    {check}
+    {(columns || (pending.bookings && onTransactions)) && <div className="review-other">
+      {pending.bookings && onTransactions && <p className="workspace-note">{t('ip_book_journal')}</p>}
+      {otherWays}
+    </div>}
     {pending.currency && <ImportCurrency detected={pending.currency} choice={currency} onChoose={setCurrency} used={used} rates={rates} onRetry={retryRates} />}
     <label className="u-stack">{t('care_mode')}<select className="cx-input" value={mode} onChange={e => setMode(e.target.value)}><option value="replace">{t('care_replace')}</option><option value="add">{t('care_add')}</option></select></label>
     {pending.numberFormat?.ambiguous && <p className="workspace-note" role="note">{t('care_numfmt_guess', { example: pending.numberFormat.example, reading: fmtNum(pending.numberFormat.reading, Number.isInteger(pending.numberFormat.reading) ? 0 : 3) })}</p>}

@@ -42,7 +42,7 @@ test('primary actions open the relevant tools and empty position filters can be 
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
   await expect(page.locator('.s-pos tbody tr').first()).toBeVisible();
   await page.locator('.screen-intro__action').click();
-  await expect(page.locator('.drawer input[type=file]')).toHaveCount(1);
+  await expect(page.getByRole('dialog', { name: 'Add positions' }).locator('input[type=file]')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.goto('/demo/allokation');
   await page.locator('.screen-intro__action').click();

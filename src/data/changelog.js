@@ -5,6 +5,39 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v143',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Celex berechnet deinen Bestand aus dem Transaktionsexport, zum Beispiel von Trade Republic, Scalable Capital, Trading 212 und Revolut. Passen die Buchungen einer Position nicht zusammen, nennt Celex sie, statt zu raten.',
+        'Neu: Kennt Celex die Spalten einer Datei nicht, ordnest du sie einmal selbst zu. Die nächste Datei mit denselben Spalten wird direkt gelesen.',
+        'Neu: Die Übersicht erinnert dich ab und zu an eine Sicherung, weil deine Daten nur in deinem Browser liegen.',
+        'Neu: „Positionen hinzufügen“ öffnet jetzt ein Fenster mit manueller Eingabe, Datei und Broker-Suche statt nur die Anleitung.',
+        'Verbessert: Mehr Spaltennamen werden erkannt, etwa von ING, comdirect, DEGIRO und Consorsbank. Summenzeilen zählen nicht mehr als Position.',
+        'Behoben: Auszüge von Interactive Brokers werden auch auf Deutsch gelesen und zeigen Kurs, Name und ISIN.',
+        'Behoben: Der Knopf „Celex zum Import öffnen“ in den Anleitungen führt jetzt direkt zum Import.',
+      ],
+      en: [
+        'New: Celex works out your holdings from the transaction export, for example from Trade Republic, Scalable Capital, Trading 212 and Revolut. If the bookings of a position do not add up, Celex names it instead of guessing.',
+        'New: if Celex does not know the columns of a file, you match them yourself once. The next file with the same columns is read directly.',
+        'New: the overview reminds you of a backup now and then, because your data exists only in your browser.',
+        'New: "Add positions" now opens a window with manual entry, file and broker search instead of just the guide.',
+        'Improved: more column names are recognised, for example from ING, comdirect, DEGIRO and Consorsbank. Totals rows no longer count as a position.',
+        'Fixed: Interactive Brokers statements are also read in German and show price, name and ISIN.',
+        'Fixed: the "Open Celex to import" button in the guides now leads straight to the import.',
+      ],
+      zh: [
+        '新增：Celex 可根据交易导出计算你的持仓，例如 Trade Republic、Scalable Capital、Trading 212 和 Revolut。若某个持仓的记录前后不符，Celex 会指出，而不会猜测。',
+        '新增：若 Celex 不认识文件中的列，你只需自行匹配一次。之后相同列的文件会直接读取。',
+        '新增：由于数据只保存在你的浏览器中，概览页会不时提醒你备份。',
+        '新增：“添加持仓”现在会打开一个窗口，提供手动录入、文件导入和券商查找，而不只是指南。',
+        '改进：可识别更多列名，例如 ING、comdirect、DEGIRO 和 Consorsbank。合计行不再被当作持仓。',
+        '修复：Interactive Brokers 的德语报表现在也能读取，并显示价格、名称和 ISIN。',
+        '修复：指南中的导入按钮现在直接进入导入步骤。',
+      ],
+    },
+  },
+  {
     version: 'v141',
     date: '2026-12-22',
     changes: {
