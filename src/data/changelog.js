@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v141',
+    date: '2026-12-22',
+    changes: {
+      de: ['Neu gestaltet: Statt des großen Schriftzugs steht in der Fußzeile der Startseite jetzt eine feine Linie, die klein „CELEX“ schreibt. Die Fußzeile ist dadurch ruhiger und kürzer.'],
+      en: ['Redesigned: instead of the large lettering, the start page footer now has a fine line that spells a small "CELEX". This makes the footer calmer and shorter.'],
+      zh: ['重新设计：首页页脚的大号字样换成了一条细线，线上以小字写出“CELEX”。页脚因此更安静、更短。'],
+    },
+  },
+  {
     version: 'v140',
     date: '2026-12-22',
     changes: {
