@@ -7,6 +7,9 @@ export let latestEurUsd = 1.08;
 export let eurUsdIsLive = false;
 export let latestGbpUsd = 1.26;
 
+/** The latest quote of each rate ("EURUSD=X"), for its change since the day before. */
+const rateQuotes = new Map();
+
 export function setLatestEurUsd(v) { latestEurUsd = v; eurUsdIsLive = true; }
 export function setLatestGbpUsd(v) { latestGbpUsd = v; }
 
@@ -17,13 +20,16 @@ export function setEurRate(code, rate) {
   if (Number.isFinite(rate) && rate > 0) eurRates.set(code, rate); else eurRates.delete(code);
 }
 
-/** Loads the rates `convertToEur` needs for these listing currencies. */
-async function loadEurRates(currencies, ts = Date.now()) {
+/** Loads the rates `convertToEur` needs for these listing currencies; `known` quotes are not asked for again. */
+async function loadEurRates(currencies, ts = Date.now(), known = new Map()) {
   const codes = [...new Set(currencies.map(c => fxCode(c).code))].filter(c => !['EUR', 'USD', 'GBP'].includes(c));
-  await parallelMap(codes, 8, async code => {
-    const q = await fetchSingleChart(fxSymbol(code), ts).catch(() => null);
+  const missing = codes.map(fxSymbol).filter(sym => !known.has(sym));
+  const loaded = missing.length ? await fetchQuotes(missing, ts) : new Map();
+  for (const code of codes) {
+    const q = known.get(fxSymbol(code)) || loaded.get(fxSymbol(code));
     setEurRate(code, q?.price);
-  });
+    if (q) rateQuotes.set(q.symbol, q);
+  }
 }
 
 /** Like `loadEurRates`, for one currency and only when its rate is not known yet. */
@@ -60,56 +66,93 @@ export function fetchWithTimeout(url, opts = {}, ms = 10000) {
 }
 
 
-async function fetchSingleChart(sym, ts) {
-  // Primary: /yf2/ (query2)
-  let url = `/yf2/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
-  let r = await fetchWithTimeout(url, {}, 6000).catch(() => null);
-
-  // Fallback: /yf1/ (query1) if query2 is unreachable or rate limited
-  if (!r || !r.ok) {
-    url = `/yf1/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`;
-    r = await fetchWithTimeout(url, {}, 6000).catch(() => null);
-  }
-
-  if (!r || !r.ok) return null;
-  const j = await r.json().catch(() => null);
-  const meta = j?.chart?.result?.[0]?.meta;
-  if (!meta || !meta.regularMarketPrice) return null;
+/** The quote in a chart answer's `meta`, or null when it has no price. */
+function toQuote(meta, sym) {
+  if (!meta?.regularMarketPrice || !(meta.regularMarketPrice > 0)) return null;
   const prev = meta.chartPreviousClose || meta.regularMarketPreviousClose || meta.regularMarketPrice;
-  const pct = prev > 0 ? (meta.regularMarketPrice - prev) / prev * 100 : 0;
   return {
-    symbol: meta.symbol || sym,
+    symbol: sym,
     price: meta.regularMarketPrice,
-    pct,
+    pct: prev > 0 ? (meta.regularMarketPrice - prev) / prev * 100 : 0,
     currency: meta.currency || 'USD',
+    kind: meta.instrumentType || '',
     marketAt: Number.isFinite(meta.regularMarketTime) ? meta.regularMarketTime * 1000 : null,
   };
 }
 
+async function fetchSingleChart(sym, ts) {
+  // /yf1/ (query1) when /yf2/ (query2) is unreachable or rate limited
+  for (const host of ['yf2', 'yf1']) {
+    const r = await fetchWithTimeout(`/${host}/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d&_=${ts}`, {}, 6000).catch(() => null);
+    if (r?.ok) return toQuote((await r.json().catch(() => null))?.chart?.result?.[0]?.meta, sym);
+  }
+  return null;
+}
+
+/** Yahoo answers at most this many symbols in one call and refuses longer lists. */
+const BULK_MAX = 20;
+
+const inGroups = symbols => Array.from({ length: Math.ceil(symbols.length / BULK_MAX) }, (_, i) => symbols.slice(i * BULK_MAX, (i + 1) * BULK_MAX));
+
+/**
+ * Daily prices of up to `BULK_MAX` symbols in one call, as a lookup from
+ * symbol to its answer. Null when the call itself failed; a symbol Yahoo does
+ * not know is just missing.
+ */
+async function fetchSpark(symbols, range, ts, ms = 6000) {
+  const query = `symbols=${symbols.map(encodeURIComponent).join(',')}&range=${range}&interval=1d&_=${ts}`;
+  for (const host of ['yf2', 'yf1']) {
+    const r = await fetchWithTimeout(`/${host}/v7/finance/spark?${query}`, {}, ms).catch(() => null);
+    const list = r?.ok ? (await r.json().catch(() => null))?.spark?.result : null;
+    if (!Array.isArray(list)) continue;
+    const bySymbol = new Map(list.map(x => [String(x?.symbol).toUpperCase(), x?.response?.[0]]));
+    return sym => bySymbol.get(sym.toUpperCase());
+  }
+  return null;
+}
+
+/** Quotes by symbol: twenty per request, one by one only where that request fails. */
+async function fetchQuotes(symbols, ts) {
+  const answers = await parallelMap(inGroups(symbols), 4, async group => {
+    const found = await fetchSpark(group, '1d', ts);
+    return found ? group.map(sym => toQuote(found(sym)?.meta, sym)) : parallelMap(group, 8, sym => fetchSingleChart(sym, ts));
+  });
+  return new Map(answers.flat().filter(Boolean).map(q => [q.symbol, q]));
+}
+
+/** Quotes for `symbols`, in their order; a symbol without a price is left out. */
 export async function fetchBulkQuotes(symbols) {
   if (!symbols || !symbols.length) return [];
+  const wanted = [...new Set(symbols)], ts = Date.now();
+  // The rates needed last time come along, so a portfolio usually takes one request.
+  const quotes = await fetchQuotes([...new Set([...wanted, 'EURUSD=X', 'GBPUSD=X', ...[...eurRates.keys()].map(fxSymbol)])], ts);
 
-  const uniqueSymbols = [...new Set([...symbols, 'EURUSD=X', 'GBPUSD=X'])];
-  const ts = Date.now();
-
-  console.log(`[Market] Bulk sync for ${uniqueSymbols.length} symbols via v8/chart...`);
-
-  const results = await parallelMap(uniqueSymbols, 8, sym =>
-    fetchSingleChart(sym, ts).catch(() => null)
-  );
-
-  const quotes = results.filter(q => q && Number.isFinite(q.price) && q.price > 0);
-
-  quotes.forEach(q => {
-    if (q.symbol === 'EURUSD=X' && q.price > 0) setLatestEurUsd(q.price);
-    if (q.symbol === 'GBPUSD=X' && q.price > 0) setLatestGbpUsd(q.price);
-  });
-
+  for (const [sym, store] of [['EURUSD=X', setLatestEurUsd], ['GBPUSD=X', setLatestGbpUsd]]) {
+    const q = quotes.get(sym);
+    if (q) { store(q.price); rateQuotes.set(sym, q); }
+  }
   // Other currencies need their own rate before a quote can be shown in euros.
-  await loadEurRates(quotes.filter(q => !q.symbol.endsWith('=X')).map(q => q.currency), ts);
+  const found = wanted.map(sym => quotes.get(sym)).filter(Boolean);
+  await loadEurRates(found.filter(q => !q.symbol.endsWith('=X')).map(q => q.currency), ts, quotes);
+  return found;
+}
 
-  console.log(`[Market] Bulk sync: ${quotes.length}/${uniqueSymbols.length} symbols resolved.`);
-  return quotes;
+/**
+ * The day's change of a quote in euros. Yahoo states it in the currency of the
+ * listing, but a share that stands still in New York loses value in euros on a
+ * day the dollar falls. A rate of another day (a share before its exchange
+ * opens, bitcoin on a Sunday) says nothing about it and is left out.
+ */
+export function dayChangeInEur({ pct, currency, marketAt }) {
+  const { code } = fxCode(currency);
+  const dayOf = ts => new Date(ts).toISOString().slice(0, 10);
+  const day = sym => {
+    const rate = rateQuotes.get(sym);
+    return rate && (!marketAt || !rate.marketAt || dayOf(marketAt) === dayOf(rate.marketAt)) ? 1 + rate.pct / 100 : 1;
+  };
+  // Rates count units per euro: when one rises, the foreign currency got cheaper.
+  const factor = code === 'EUR' ? 1 : code === 'GBP' ? day('GBPUSD=X') / day('EURUSD=X') : 1 / day(fxSymbol(code));
+  return factor > 0 ? ((1 + pct / 100) * factor - 1) * 100 : pct;
 }
 
 // Listings in euros first; other European exchanges (CHF, DKK, SEK, NOK) next.
@@ -127,6 +170,7 @@ const KNOWN_ISIN_FALLBACK = {
   'DE0002635307': 'EXSA.DE', // iShares STOXX Europe 600
   'DE0005933931': 'EXS1.DE', // iShares Core DAX
   'DE000A1E0HR8': 'XAD5.DE', // Xtrackers Physical Gold
+  'DE000A0S9GB0': '4GLD.DE', // Xetra-Gold
   'US02079K3059': 'ABEA.DE', // Alphabet A
   'US8740391003': 'TSM', // TSMC ADR
   'CH0012032048': 'ROP.SW', // Roche, replaced by CH1499059983 in March 2026
@@ -179,6 +223,45 @@ async function searchQuotes(term) {
   return null;
 }
 
+/**
+ * What the search says about a listing: sector (shares only) and full name.
+ * It changes so rarely that one answer per listing is enough. An answer
+ * without a sector is kept for this visit only, in case it was incomplete.
+ */
+const infoKey = symbol => 'sym_info_' + symbol;
+const infoMemory = new Map();
+
+export function knownInfo(symbol) {
+  if (!symbol) return null;
+  if (infoMemory.has(symbol)) return infoMemory.get(symbol);
+  let info = null;
+  try { info = JSON.parse(localStorage.getItem(infoKey(symbol)) || 'null'); } catch {}
+  if (info) infoMemory.set(symbol, info);
+  return info;
+}
+function rememberInfo(quote) {
+  // Yahoo's one name that differs from the table below.
+  const info = { sector: quote.sector === 'Communication Services' ? 'Communication' : quote.sector || '', name: quote.longname || quote.shortname || '' };
+  infoMemory.set(quote.symbol, info);
+  if (info.sector) try { localStorage.setItem(infoKey(quote.symbol), JSON.stringify(info)); } catch {}
+  return info;
+}
+
+/** Like `knownInfo`, but asks the search when nothing is known yet. Null when it could not be reached. */
+export async function infoOf(symbol) {
+  const known = knownInfo(symbol);
+  if (known || !symbol) return known;
+  const quotes = await searchQuotes(symbol);
+  return quotes && rememberInfo(quotes.find(q => q.symbol === symbol) || { symbol });
+}
+
+/** Forgets what is stored about symbols: they name the securities somebody holds. */
+export function forgetSymbols() {
+  infoMemory.clear();
+  misses.clear();
+  try { Object.keys(localStorage).filter(k => /^(isin_|sym_info_|sec_cache_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+}
+
 /** Of several listings of one security: euros first, then other European exchanges. */
 const preferredListing = quotes => quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes.find(q => EUROPE_EXCH_RE.test(q.symbol)) || quotes[0];
 
@@ -186,17 +269,19 @@ export async function isinToSymbol(isin) {
   const key = upper(isin);
   if (!key) return null;
   const cached = readSymbol(key);
-  if (cached) return cached;
+  if (cached || missed(key)) return cached;
   const quotes = await searchQuotes(key);
   // Some gold and crypto ETCs are only listed as "mutual fund" (EUWAX Gold II).
   const best = quotes && (quotes.find(q => q.symbol.toUpperCase() === key)
     || preferredListing(quotes.filter(q => q.quoteType !== 'MUTUALFUND')) || preferredListing(quotes));
   const symbol = best?.symbol || KNOWN_ISIN_FALLBACK[key] || null;
+  if (best) rememberInfo(best);
   if (symbol || quotes) saveSymbol(key, symbol || '__NONE__');
+  if (!symbol && quotes) misses.set(key, Date.now());
   return symbol;
 }
 
-// WKNs and names nothing was found for, so the minute refresh does not search them again and again.
+// ISINs, WKNs and names nothing was found for, so the minute refresh does not search them again and again.
 const RETRY = 30 * 60 * 1000;
 const misses = new Map();
 const missed = key => Date.now() - (misses.get(key) || 0) < RETRY;
@@ -216,7 +301,7 @@ async function wknToSymbol(h) {
   // fits, the ticker is from another exchange (ENR: Energizer or Siemens Energy).
   const exact = quotes.find(q => q.symbol.toUpperCase() === ticker);
   const best = exact && (!named.length || namesOverlap(h.name, exact)) ? exact : preferredListing(named);
-  if (best) saveSymbol(key, best.symbol); else misses.set(key, Date.now());
+  if (best) { saveSymbol(key, best.symbol); rememberInfo(best); } else misses.set(key, Date.now());
   return best?.symbol || null;
 }
 
@@ -237,7 +322,7 @@ async function nameToSymbol(h) {
     // Files without a ticker column sometimes carry the ticker as the name.
     const typed = /^[A-Z0-9][A-Z0-9.^=-]*$/.test(name) ? quotes.filter(q => q.symbol.toUpperCase().split('.')[0] === name.split('.')[0]) : [];
     const best = preferredListing(matchesByName(name, quotes)) || typed.find(q => q.symbol.toUpperCase() === name) || preferredListing(typed);
-    if (best) { saveSymbol(key, best.symbol); return best.symbol; }
+    if (best) { saveSymbol(key, best.symbol); rememberInfo(best); return best.symbol; }
   }
   if (reached) misses.set(key, Date.now());
   return null;
@@ -295,18 +380,6 @@ export function convertToEur(price, currency) {
   const { code, scale } = fxCode(currency);
   const rate = eurRates.get(code);
   return rate ? price * scale / rate : null;
-}
-
-export async function fetchLiveForHolding(h) {
-  const symbol = await symbolOf(h);
-  if (!symbol) return null;
-  const quotes = await fetchBulkQuotes([symbol]);
-  const q = quotes[0];
-  if (!q || !q.price) return null;
-  const cur = q.currency || 'EUR';
-  let eurPrice = convertToEur(q.price, cur);
-  if (!eurPrice) return null;
-  return { symbol, price: eurPrice, pct: q.pct, currency: cur };
 }
 
 export async function parallelMap(items, limit, fn) {
@@ -401,16 +474,42 @@ const HISTORY_TTL = 10 * 60 * 1000;
 const HISTORY_MAX = 300;
 const historyCache = new Map();
 
-export function fetchHistory(symbol, range = '3mo') {
-  const key = `${symbol}|${range}`;
+function cachedHistory(key) {
   const hit = historyCache.get(key);
-  if (hit && Date.now() - hit.at < HISTORY_TTL) return hit.promise;
-  const promise = loadHistory(symbol, range);
+  return hit && Date.now() - hit.at < HISTORY_TTL ? hit.promise : null;
+}
+function cacheHistory(key, promise) {
   historyCache.delete(key);
   historyCache.set(key, { at: Date.now(), promise });
   if (historyCache.size > HISTORY_MAX) historyCache.delete(historyCache.keys().next().value);
   promise.then(v => { if (!v && historyCache.get(key)?.promise === promise) historyCache.delete(key); });
   return promise;
+}
+
+export function fetchHistory(symbol, range = '3mo') {
+  const key = `${symbol}|${range}`;
+  return cachedHistory(key) || cacheHistory(key, loadHistory(symbol, range));
+}
+
+/**
+ * Closing prices of many listings, twenty per request: symbol → { timestamps,
+ * closes, currency }, or null without data. Dividends and splits only come
+ * with `fetchHistory`.
+ */
+export async function fetchCloses(symbols, range) {
+  const wanted = [...new Set(symbols)], keyOf = sym => `${sym}|${range}|closes`;
+  const known = new Map(wanted.map(sym => [sym, cachedHistory(`${sym}|${range}`) || cachedHistory(keyOf(sym))]));
+  for (const group of inGroups(wanted.filter(sym => !known.get(sym)))) {
+    const answer = fetchSpark(group, range, Date.now(), 10000);
+    for (const sym of group) {
+      known.set(sym, cacheHistory(keyOf(sym), answer.then(found => {
+        if (!found) return fetchHistory(sym, range);
+        const res = found(sym);
+        return res?.timestamp?.length ? { timestamps: res.timestamp, closes: res.indicators?.quote?.[0]?.close || [], currency: res.meta?.currency || 'EUR' } : null;
+      })));
+    }
+  }
+  return new Map(await Promise.all(wanted.map(async sym => [sym, await known.get(sym)])));
 }
 
 /** Test hook: forget cached histories. */
@@ -419,13 +518,15 @@ export function clearHistoryCache() { historyCache.clear(); }
 async function loadHistory(symbol, range) {
   try {
     const ts = Date.now();
-    const url = `/yf2/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}&events=div&_=${ts}`;
+    const url = `/yf2/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}&events=div,split&_=${ts}`;
     const r = await fetchWithTimeout(url);
     if (!r.ok) return null;
     const j = await r.json();
     const res = j?.chart?.result?.[0];
     if (!res) return null;
     const divEvents = Object.values(res.events?.dividends || {});
+    const splits = Object.values(res.events?.splits || {})
+      .map(e => ({ ts: e.date, ratio: e.numerator / e.denominator })).filter(e => e.ts > 0 && e.ratio > 0 && Number.isFinite(e.ratio));
     const price = res.meta?.regularMarketPrice || 0;
     // Yahoo no longer returns trailingAnnualDividendRate in v8/chart meta:
     // one year of payments, by rhythm (lib/dividends), not by window count.
@@ -438,7 +539,9 @@ async function loadHistory(symbol, range) {
       timestamps: res.timestamp || [],
       closes: res.indicators?.quote?.[0]?.close || [],
       currency: res.meta?.currency || 'EUR',
+      splits,
       dividends: profile.payments,
+      yearly: profile.yearly,
       freq: profile.freq,
       annualDiv,
       divYield,

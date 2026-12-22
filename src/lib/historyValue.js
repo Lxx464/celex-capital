@@ -74,38 +74,59 @@ export function qtyAt(r, day) {
 }
 
 /**
+ * Past closes are stated in today's shares: after a 10:1 split every older
+ * close is a tenth. Quantities traded before a split have to follow.
+ * @param splits [{ ts, ratio }] with the seconds of the first day in new shares
+ */
+export function tradesInTodaysShares(trades, splits = []) {
+  if (!trades?.length || !splits.length) return trades;
+  return trades.map(t => ({ ...t, delta: splits.reduce((d, s) => (dayOf(s.ts) > t.day ? d * s.ratio : d), t.delta) }));
+}
+
+/**
  * @param series [{ qty, ts:[sec], cl:[close], cur, trades?:[{ day, delta }] }]
  *               one per holding; with `trades` the quantity follows them back
  *               in time, without them today's quantity is used for every day
  * @param fxBy   { [code]: { ts, cl } } rate series per currency code
- * @returns { points: [{ ts, val }], missing } — `missing` counts holdings
- *          left out because no rate for their currency was available.
+ * @returns { points: [{ ts, val, growth }], missing, traded }. `growth` is
+ *          what one euro became by then through prices alone: a purchase
+ *          raises `val`, not `growth`. `missing` counts holdings left out
+ *          because no rate for their currency was available, `traded` says
+ *          whether quantities changed on the way.
  */
 export function portfolioSeries(series, fxBy = {}) {
   const withData = series.filter(r => r && r.ts?.length > 0);
   const valid = withData.filter(r => fxCode(r.cur).code === 'EUR' || fxBy[fxCode(r.cur).code]?.ts?.length);
   const missing = withData.length - valid.length;
-  if (!valid.length) return { points: [], missing };
+  if (!valid.length) return { points: [], missing, traded: false };
   // Clip to the period where every holding has data, so holdings with a
   // shorter history do not make the line ramp up at the start. A holding
   // that was not yet held before its first close does not clip.
   const needsStart = valid.filter(r => qtyAt(r, dayOf(r.ts[0] - 86400)) > 0);
   const startTs = needsStart.length ? Math.max(...needsStart.map(r => r.ts[0])) : Math.min(...valid.map(r => r.ts[0]));
   const sorted = [...new Set(valid.flatMap(r => r.ts.filter(t => t >= startTs)))].sort((a, b) => a - b);
-  const points = sorted.map(ts => {
-    let val = 0;
-    const day = dayOf(ts);
-    for (const r of valid) {
-      const qty = qtyAt(r, day);
-      if (!qty) continue;
-      const idx = lastAtOrBefore(r.ts, ts);
-      if (idx < 0 || r.cl[idx] == null) return null;
-      const { code, scale } = fxCode(r.cur);
-      const rate = code === 'EUR' ? 1 : rateAt(fxBy[code], ts);
-      if (!rate) return null;
-      val += qty * r.cl[idx] * scale / rate;
-    }
-    return { ts, val };
-  }).filter(Boolean);
-  return { points, missing };
+  /** Euro price of one share at `ts`, or null. */
+  const priceAt = (r, ts) => {
+    const idx = lastAtOrBefore(r.ts, ts);
+    if (idx < 0 || r.cl[idx] == null) return null;
+    const { code, scale } = fxCode(r.cur);
+    const rate = code === 'EUR' ? 1 : rateAt(fxBy[code], ts);
+    return rate ? r.cl[idx] * scale / rate : null;
+  };
+
+  const points = [];
+  let growth = 1, before = null;   // the last point's quantities and prices
+  for (const ts of sorted) {
+    const day = dayOf(ts), qty = valid.map(r => qtyAt(r, day)), price = valid.map(r => priceAt(r, ts));
+    if (qty.some((q, i) => q && price[i] === null)) continue;
+    const val = qty.reduce((sum, q, i) => sum + (q ? q * price[i] : 0), 0);
+    if (!val && !points.length) continue;   // the line starts with the first purchase
+    // What the shares held until now are worth today; a share without a price today stands still.
+    if (before?.val > 0) growth *= before.qty.reduce((sum, q, i) => sum + (q ? q * (price[i] ?? before.price[i]) : 0), 0) / before.val;
+    points.push({ ts, val, growth });
+    before = { qty, price, val };
+  }
+  const first = points.length && dayOf(points[0].ts), last = points.length && dayOf(points.at(-1).ts);
+  const traded = valid.some(r => r.trades?.some(t => t.day > first && t.day <= last));
+  return { points, missing, traded };
 }

@@ -2,8 +2,8 @@ import { fmtPercent } from '../lib/numfmt';
 import { useState, useEffect, useMemo, useContext, useId, useRef } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
-import { fetchHistory, parallelMap, symbolOf } from '../lib/market';
-import { fxCode, fxSymbol, portfolioSeries, tradesByIsin } from '../lib/historyValue';
+import { fetchHistory, fetchCloses, parallelMap, symbolOf } from '../lib/market';
+import { fxCode, fxSymbol, portfolioSeries, tradesByIsin, tradesInTodaysShares } from '../lib/historyValue';
 import { validTransactions } from '../lib/analysis';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
@@ -26,24 +26,35 @@ async function fetchPortfolioHistory(holdings, range, transactions) {
   const held = new Set(holdings.map(h => h.isin).filter(Boolean));
   const soldOut = [...trades.keys()].filter(isin => !held.has(isin)).map(isin => ({ isin, name: isin, qty: 0 }));
   const active = [...holdings.filter(h => h.qty > 0 && (h.isin || h.name)), ...soldOut];
-  const results = await parallelMap(active, 3, async h => {
-    const sym = await symbolOf(h);
-    if (!sym) return null;
-    const hist = await fetchHistory(sym, range).catch(() => null);
-    if (!hist) return null;
-    return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency, trades: (h.isin && trades.get(h.isin)) || null };
+  const symbols = await parallelMap(active, 3, symbolOf);
+  const tradesOf = h => (h.isin && trades.get(h.isin)) || null;
+  // Only traded quantities have to follow a split, so only those need the longer answer that names splits.
+  const closes = await fetchCloses(symbols.filter((sym, i) => sym && !tradesOf(active[i])), range);
+  const results = await parallelMap(active, 3, async (h, i) => {
+    const own = tradesOf(h);
+    const hist = !symbols[i] ? null : own ? await fetchHistory(symbols[i], range) : closes.get(symbols[i]);
+    return hist && { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency, trades: tradesInTodaysShares(own, hist.splits) };
   });
   // One rate series per foreign currency, same range, so each day is
   // converted at that day's rate.
   const codes = [...new Set(results.filter(Boolean).map(r => fxCode(r.cur).code))].filter(c => c !== 'EUR');
-  const rates = await Promise.all(codes.map(c => fetchHistory(fxSymbol(c), range).catch(() => null)));
-  const fxBy = Object.fromEntries(codes.map((c, i) => [c, rates[i] ? { ts: rates[i].timestamps, cl: rates[i].closes } : null]).filter(([, v]) => v?.ts?.length));
+  const rates = await fetchCloses(codes.map(fxSymbol), range);
+  const fxBy = Object.fromEntries(codes.map(c => [c, rates.get(fxSymbol(c))]).filter(([, r]) => r?.timestamps?.length).map(([c, r]) => [c, { ts: r.timestamps, cl: r.closes }]));
   // Current holdings that are part of the line: prices found and, for a
   // foreign currency, a rate as well.
   const covered = results.filter((r, i) => r?.ts?.length && active[i].qty > 0 && (fxCode(r.cur).code === 'EUR' || fxBy[fxCode(r.cur).code])).length;
   return { ...portfolioSeries(results, fxBy), covered };
 }
 
+const RANGE_DAYS = { '5d': 7, '1mo': 31, '3mo': 93, '1y': 366 };
+/** Two states of this week say little about a quarter: recorded values are shown once they span half the range. */
+const spansRange = (points, range) => points.length > 1 && points.at(-1).ts - points[0].ts >= (RANGE_DAYS[range] || 366) * 43200;
+
+/**
+ * `source` is 'recorded' (values saved day by day) or 'estimated' (past prices
+ * of the positions). Without it the chart picks: recorded once there is enough
+ * of it, estimated from the first day until then.
+ */
 export default function PerformanceChart({ holdings, embedded = false, source = null }) {
   const t = useLang();
   const lang = useContext(LangCtx);
@@ -52,18 +63,26 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const benchNoteId = useId();   // keeps each chart's sliding pill marks separate
   const { isPrivacyMode } = usePrivacy();
   const { isDemo, journal } = usePortfolio();
-  const recorded = (source || (isDemo ? 'estimated' : 'recorded')) === 'recorded';
-
   const [range, setRange] = useWorkspaceState('history.range', '3mo', value => RANGES.some(([r]) => r === value));
-  const [allData, setData] = useState(() => {
+  const [estimate, setEstimate] = useState(() => {
     if (isDemo && holdings && holdings.length) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      return getDemoHistoryData('3mo', totalVal);
+      return { points: getDemoHistoryData('3mo', totalVal), coverage: 100 };
     }
-    return [];
+    return { points: [], coverage: 0 };
   });
-  const [loading, setLoading] = useState(false);
-  const [coverage, setCoverage] = useState(isDemo ? 100 : 0);
+  const [pending, setLoading] = useState(() => !isDemo && !!holdings?.length);
+  const own = useMemo(() => {
+    const cutoff = RANGE_DAYS[range] ? Date.now() - RANGE_DAYS[range] * 86400000 : 0;
+    return (journal?.snapshots || []).filter(s => dateEnd(s.date) >= cutoff).map(s => ({ ts: dateEnd(s.date) / 1000, val: s.value }));
+  }, [journal?.snapshots, range]);
+  const auto = !source && !isDemo;
+  const estimating = source ? source === 'estimated' : isDemo || !spansRange(own, range);
+  const loading = estimating && pending;
+  // Without any price (offline) two recorded values are still better than an empty chart.
+  const recorded = !estimating || (auto && !loading && !estimate.points.length && own.length > 1);
+  const allData = recorded ? own : estimate.points;
+  const coverage = recorded ? 100 : estimate.coverage;
 
   const [selectedBenchmark, setSelectedBenchmark] = useWorkspaceState('history.benchmark', 'none', value => ['none', '^GSPC', 'URTH', 'custom'].includes(value));
   const [transactions] = useWorkspaceState('transactions', [], validTransactions);
@@ -83,17 +102,11 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
-    if (recorded || isDemo) loaded.current = null;
-    if (recorded) {
-      const days = ({ '5d': 7, '1mo': 31, '3mo': 93, '1y': 366 })[range];
-      const cutoff = days ? Date.now() - days * 86400000 : 0;
-      setData((journal?.snapshots || []).filter(s => dateEnd(s.date) >= cutoff).map(s => ({ ts: dateEnd(s.date) / 1000, val: s.value })));
-      setCoverage(100); setLoading(false); return;
-    }
+    if (!estimating || isDemo) loaded.current = null;
+    if (!estimating) return;
     if (isDemo) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      setData(getDemoHistoryData(range, totalVal));
-      setCoverage(100);
+      setEstimate({ points: getDemoHistoryData(range, totalVal), coverage: 100 });
       setLoading(false);
       return;
     }
@@ -102,15 +115,14 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     // another range, set of positions or list of trades starts from a skeleton.
     const key = [range, transactions, holdings.map(h => `${h.isin || h.name}:${h.qty}`).join('|')];
     if (!loaded.current || key.some((part, i) => part !== loaded.current[i])) setLoading(true);
-    fetchPortfolioHistory(holdings, range, transactions).then(({ points, covered }) => {
+    fetchPortfolioHistory(holdings, range, transactions).then(({ points, traded, covered }) => {
       if (!alive) return;
       loaded.current = key;
-      setData(points);
-      setCoverage(holdings.length ? Math.round(100 * covered / holdings.length) : 0);
+      setEstimate({ points, traded, coverage: Math.round(100 * covered / holdings.length) });
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range, isDemo, recorded, journal?.snapshots, transactions]);
+  }, [holdings, range, isDemo, estimating, transactions]);
   useEffect(() => { setHoveredIdx(null); }, [range, isDemo, recorded]);
 
   useEffect(() => {
@@ -185,7 +197,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   if (loading) return <div className="chart-loading" role="status" aria-busy="true"><span className="sr-only">{t('chart_loading')}</span><SkeletonChart /></div>;
   if (!data.length || (recorded && data.length < 2)) return <div className="chart-empty"><p>{t(recorded ? 'journal_need_two' : 'chart_empty')}</p><div className="chart-pills">{RANGES.map(([r, l]) => <button key={r} className={`chart-pill${range === r ? ' chart-pill--on' : ''}`} aria-pressed={range === r} onClick={() => setRange(r)}>{rangeLabel(r, l, lang)}</button>)}</div></div>;
 
-  const firstPortVal = data[0]?.val || 1;
+  // A purchase raises the value, not the return: the reconstruction carries both.
+  const change = d => (d.growth ? d.growth / data[0].growth - 1 : data[0].val > 0 ? d.val / data[0].val - 1 : 0) * 100;
   const isCompareActive = selectedBenchmark !== 'none' && alignedBenchmark.length > 0;
   
   let firstBenchVal = 1;
@@ -195,7 +208,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
 
   const chartPoints = data.map((d, i) => ({
     ts: d.ts,
-    plotVal: isCompareActive ? ((d.val - firstPortVal) / firstPortVal) * 100 : d.val,
+    plotVal: isCompareActive ? change(d) : d.val,
     originalVal: d.val
   }));
 
@@ -223,11 +236,9 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const pts = chartPoints.map((p, i) => `${x(i).toFixed(1)},${y(p.plotVal).toFixed(1)}`).join(' ');
   const areaPts = `0,${H} ${pts} ${W},${H}`;
   
-  const lastOriginal = data[data.length-1]?.val || 0;
-  const last = lastOriginal;
-  const lastPlot = plotVals[plotVals.length-1];
+  const last = data[data.length-1]?.val || 0;
   const canCalculateChange = data[0].val > 0;
-  const pct = isCompareActive ? lastPlot : canCalculateChange ? ((lastOriginal - firstPortVal) / firstPortVal) * 100 : 0;
+  const pct = change(data[data.length-1]);
   const up = pct >= 0;
   // DS §7: a single series is drawn in ink; direction lives in the delta.
   const color = 'var(--ink-1)';
@@ -269,7 +280,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
               at the last close. The history screen keeps it. */}
           {!embedded && <div className="chart-val" data-private>{fmt(last)}</div>}
           <div className={`chart-pct ${up?'up':'dn'}`}>
-            <span data-private>{recorded ? t('history_value_change') + ': ' : ''}{canCalculateChange ? `${up ? '+' : ''}${fmtPercent(pct, 2)}` : '—'} ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
+            <span data-private>{recorded ? t('history_value_change') + ': ' : estimate.traded ? t('history_return') + ': ' : ''}{canCalculateChange ? `${up ? '+' : ''}${fmtPercent(pct, 2)}` : '—'} ({rangeLabel(range, RANGES.find(x => x[0] === range)?.[1] || range, lang)})</span>
             {isCompareActive && (
               <span className="chart-pct__bench">
                 <span className="chart-pct__sep">•</span> vs. {BENCHMARKS.find(b => b.id === selectedBenchmark)?.label}: {benchPct >= 0 ? '+' : ''}{fmtPercent(benchPct, 2)}
@@ -429,7 +440,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
         </div>
       )}
-      <p className="workspace-note">{t(recorded ? 'history_recorded_note' : isDemo ? 'sample_data' : 'history_estimated_note')}</p>
+      <p className="workspace-note">{t(recorded ? 'history_recorded_note' : isDemo ? 'sample_data' : 'history_estimated_note')}{auto && !recorded && ' ' + t('history_auto_note')}</p>
     </div>
   );
 }

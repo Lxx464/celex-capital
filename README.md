@@ -23,7 +23,7 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 ## What stays private
 
 - **No account, no portfolio database.** Holdings live in your browser (`localStorage` / IndexedDB).
-- **Prices without your positions.** To fetch quotes, only security identifiers (ISIN, WKN or ticker) go through a same-origin proxy. Quantities and values are never sent.
+- **Prices without your positions.** To fetch quotes, only security identifiers (ISIN, WKN or ticker, or the name as a search term) go through a same-origin proxy. Quantities and values are never sent.
 - **Backups are files you keep.** Export a full backup and restore it on another device.
 
 ## Import from your broker

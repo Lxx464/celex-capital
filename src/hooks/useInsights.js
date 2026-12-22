@@ -1,18 +1,19 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  fetchWithTimeout, countryFromISIN, getRegionalBreakdown,
-  ETF_DOMICILE, sectorFromName, symbolOf, knownSymbol, parallelMap,
+  countryFromISIN, getRegionalBreakdown,
+  sectorFromName, symbolOf, knownSymbol, infoOf, knownInfo, parallelMap,
 } from '../lib/market';
+import { classifyAsset } from '../lib/assetClass';
 import { safe } from '../lib/utils';
 import { usePortfolio } from '../context/PortfolioCtx';
 
 const CACHE_KEY = 'sector_data_v4';
 
-const isEtf = h => h.type === 'ETF' || ETF_DOMICILE.has((h.isin || '').slice(0, 2).toUpperCase());
+const isEtf = h => classifyAsset(h) === 'asset_etf';
 
 /** One answer for the bars and the list behind them; nothing is left out silently. */
 const sectorOf = (h, fromQuote = '') =>
-  (fromQuote && fromQuote !== 'N/A' ? fromQuote : '') || sectorFromName(h.name) || (isEtf(h) ? 'ETF' : 'Other');
+  (isEtf(h) ? '' : fromQuote) || sectorFromName(h.name) || (isEtf(h) ? 'ETF' : 'Other');
 
 /**
  * Sector and region resolution, lifted out of AnalyseTab so the
@@ -26,6 +27,7 @@ export function useInsights(holdings) {
   const [loading, setLoading] = useState(false);
   const [reload, setReload] = useState(0);
   const loaded = useRef(null);   // the positions the sectors on screen belong to
+  const asked = useRef(new Map());   // symbol → its request, until the reload button is pressed; a failed one is forgotten
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
@@ -84,27 +86,19 @@ export function useInsights(holdings) {
         return;
       }
 
-      const symsStr = symList.map(encodeURIComponent).join(',');
-      const batch = {};
-      try {
-        const r = await fetchWithTimeout(
-          `/yf1/v7/finance/quote?symbols=${symsStr}&lang=en&region=US`
-        );
-        if (r.ok) {
-          const j = await r.json();
-          (j?.quoteResponse?.result || []).forEach(q => {
-            const sector = q.sectorDisp || q.sector || '';
-            batch[q.symbol] = { sector };
-            try { localStorage.setItem('sec_cache_' + q.symbol, sector); } catch {}
-          });
-        }
-      } catch {}
+      // Only shares have a sector. Each is asked for once: this runs again with every price update.
+      await parallelMap(holdings, 5, h => {
+        const sym = symByHolding.get(h);
+        if (!sym || classifyAsset(h) !== 'asset_stock') return null;
+        if (!asked.current.has(sym)) asked.current.set(sym, infoOf(sym).then(info => { if (!info) asked.current.delete(sym); }));
+        return asked.current.get(sym);
+      });
       if (!alive) return;
 
       const sec = {}, cnt = {};
       holdings.forEach(h => {
         const v = safe(h.value);
-        const key = sectorOf(h, batch[symByHolding.get(h)]?.sector);
+        const key = sectorOf(h, knownInfo(symByHolding.get(h))?.sector);
         sec[key] = (sec[key] || 0) + v;
         const country = countryFromISIN(h.isin || '');
         if (country && !isEtf(h)) cnt[country] = (cnt[country] || 0) + v;
@@ -123,11 +117,10 @@ export function useInsights(holdings) {
 
   const enriched = useMemo(() => (holdings || []).map(h => {
     const sym = isDemo ? '' : knownSymbol(h);
-    const cachedSector = sym ? localStorage.getItem('sec_cache_' + sym) : '';
     return {
       ...h,
       sym,
-      sector: sectorOf(h, cachedSector),
+      sector: sectorOf(h, knownInfo(sym)?.sector),
       country: countryFromISIN(h.isin || ''),
       regionBreakdown: getRegionalBreakdown(h.name, isEtf(h) ? 'r_etf' : countryFromISIN(h.isin || '')),
     };
@@ -147,6 +140,7 @@ export function useInsights(holdings) {
 
   const refresh = useCallback(() => {
     loaded.current = null;
+    asked.current.clear();
     try { localStorage.removeItem(CACHE_KEY); } catch {}
     setSectors({});
     setCountries({});
