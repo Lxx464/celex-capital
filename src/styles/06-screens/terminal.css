@@ -2,18 +2,16 @@
 @layer layout {
   .cx-footer--terminal { background: var(--bg-panel); }
   .cx-footer--terminal .cx-footer__hero-title,
-  .cx-footer--terminal .cx-footer__eyebrow,
   .cx-footer--terminal .cx-footer__hero-desc,
   .cx-footer--terminal .cx-footer__cta-btn,
-  .cx-footer--terminal .cx-footer__trust-strip,
-  .cx-footer--terminal .cx-footer__watermark-wrap,
-  .cx-footer--terminal .cx-footer__hero-content { display: none; }
-  .cx-footer--terminal .cx-footer__inner { padding-top: var(--s-4); }
-  /* Only the guide button remains: keep it on the content's left edge
-     instead of floating alone at the far right. */
-  .cx-footer--terminal .cx-footer__hero { padding: var(--s-2) 0; min-height: 0; justify-content: flex-start; }
-  .cx-footer--terminal .cx-footer__grid { padding: var(--s-4) 0; gap: var(--s-4); }
-  .cx-footer--terminal .cx-footer__bottom { padding-top: var(--s-3); }
+  .cx-footer--terminal .cx-footer__facts { display: none; }
+  /* A working screen keeps the footer short: guide button, collapsed links,
+     legal row. */
+  .cx-footer--terminal .cx-footer__inner { padding-top: var(--s-4); gap: var(--s-4); }
+  .cx-footer--terminal .cx-footer__hero { display: block; }
+  .cx-footer--terminal .cx-footer__hero-actions { width: auto; }
+  .cx-footer--terminal .cx-footer__hero-actions > .cx-btn { height: 38px; font-size: var(--text-body); }
+  .cx-footer--terminal .cx-footer__grid { padding: var(--s-5) 0 var(--s-4); }
   /* The overview's hero card already is the headline row: value, day
      change and gain. The bar would show the same three figures twice. */
   .app-shell--overview .kpibar { display: none; }
@@ -64,6 +62,5 @@
     .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .s-news__filters { flex-wrap: wrap; }
     .s-news__filters .cx-seg { flex-wrap: wrap; }
-    .cx-footer--terminal .cx-footer__col-title { font-size: var(--text-label); }
   }
 }

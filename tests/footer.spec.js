@@ -8,32 +8,58 @@ async function openDemo(page) {
 }
 
 test.describe('footer component', () => {
-  test('renders footer with Taito and Agiloft elements', async ({ page }) => {
+  test('start page footer: statement, links, dot wordmark, legal row', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.cx-footer')).toBeVisible();
 
-    // Taito elements: Hero CTA
     await expect(page.locator('.cx-footer__hero-title')).toHaveText(/CSV/);
     await expect(page.locator('.cx-footer__cta-btn')).toBeVisible();
     await expect(page.locator('.cx-footer__guide-btn')).toBeVisible();
+    await expect(page.locator('.cx-footer__hero-side')).toContainText(/Browser/i);
+    await expect(page.locator('.cx-footer__facts')).toContainText(/Yahoo Finance/i);
 
-    // Agiloft elements: Trust & status badges
-    await expect(page.locator('.cx-footer__trust-strip')).toBeVisible();
-    await expect(page.locator('.cx-footer__trust-strip')).toContainText(/Yahoo Finance/i);
-    await expect(page.locator('.cx-footer__trust-strip')).toContainText(/Browser/i);
+    await expect(page.locator('.cx-footer__col')).toHaveCount(4);
 
-    // 4 Columns
-    const cols = page.locator('.cx-footer__col');
-    await expect(cols).toHaveCount(4);
+    // The sign-off is a static drawing: brand name in dots, no animation.
+    const wordmark = page.locator('svg.cx-footer__wordmark');
+    await expect(wordmark).toBeVisible();
+    await expect(wordmark).toHaveAttribute('aria-hidden', 'true');
+    expect(await wordmark.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 
-    // Agiloft watermark
-    await expect(page.locator('.cx-footer__watermark')).toHaveText('CELEX STRATEGY');
-
-    // Bottom metadata bar & version
     await expect(page.locator('.cx-footer__bottom')).toBeVisible();
     await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v\d+/);
     await expect(page.locator('.cx-footer__back-to-top')).toBeVisible();
+    for (const path of ['/impressum', '/datenschutz', '/terms']) {
+      await expect(page.locator(`.cx-footer a[href="${path}"]`)).toHaveCount(1);
+    }
   });
+
+  test('with a portfolio the footer stays short: no statement, no wordmark', async ({ page }) => {
+    await openDemo(page);
+    await expect(page.locator('.cx-footer__wordmark')).toHaveCount(0);
+    await expect(page.locator('.cx-footer__hero-title')).toBeHidden();
+    await expect(page.locator('.cx-footer__guide-btn')).toBeVisible();
+    await expect(page.locator('.cx-footer__col').first()).toBeVisible();
+  });
+
+  for (const width of [320, 390, 600, 768, 1440]) {
+    test(`no footer element leaves its column at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await expect(page.locator('.cx-footer__wordmark')).toBeAttached();
+      const outside = await page.locator('.cx-footer').evaluate(footer => {
+        const box = footer.getBoundingClientRect();
+        return [...footer.querySelectorAll('a, button, h2, h3, p, svg')]
+          .filter(el => el.offsetParent !== null || el instanceof SVGElement)
+          .filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.left < box.left - 1 || r.right > box.right + 1 || el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+          })
+          .map(el => `${el.tagName} ${el.className} ${el.textContent}`);
+      });
+      expect(outside).toEqual([]);
+    });
+  }
 
   test('clicking changelog version opens changelog modal', async ({ page }) => {
     await openDemo(page);
