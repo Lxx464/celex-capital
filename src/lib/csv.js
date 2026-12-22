@@ -1,4 +1,5 @@
 import { validQuoteSymbol } from './portfolioImport';
+import { amountsAgree, currencyColumns, fileCurrency, rowCurrency } from './importCurrency';
 
 /**
  * Import limits. Everything runs in the browser, so the threats are a
@@ -170,7 +171,9 @@ function fillPrices(h) {
 
 /**
  * `info`, when given, receives `numberFormat: { format, ambiguous }` so the
- * import review can say when "1.234" had to be read by a guess.
+ * import review can say when "1.234" had to be read by a guess, and
+ * `currency` (see fileCurrency). Amounts are returned as the file has them;
+ * the review converts them to euros.
  */
 export function parsePortfolioCSV(text, info) {
   if (typeof text !== 'string') return [];
@@ -182,28 +185,49 @@ export function parsePortfolioCSV(text, info) {
     if (text.includes(example)) text = text.split(/\r?\n/).filter(l => !l.includes(example)).join('\n');
   }
   try {
-    return parseRows(text, info).slice(0, MAX_ROWS).map(fillPrices).map(sanitizeHolding).filter(Boolean);
+    const facts = {};
+    const rows = parseRows(text, info, facts).slice(0, MAX_ROWS).map(fillPrices)
+      .map(h => ({ holding: sanitizeHolding(h), currency: h.currency }))
+      .filter(r => r.holding);
+    if (info) info.currency = fileCurrency(rows.map(r => r.currency), facts.brokerCurrency);
+    return rows.map(r => r.holding);
   } finally {
     fileFormat = null;
   }
 }
 
+const BOOKING_DATE = /^(datum|date|time|zeit|uhrzeit|buchungstag|buchungsdatum|handelstag|handelsdatum|ausführungsdatum|valuta|wertstellung|date ?time|datum\/zeit|date\/time|(trade|run|activity|process|settle|settlement|transaction) ?date)$/;
+const BOOKING_KIND = /^(typ|type|art|buchungsart|umsatzart|vorgang|aktion|action|side|trans code|buy\/sell|kauf\/verkauf|transaktion|transaction|(transaktions|order)(art|typ)|(transaction|order) ?type)$/;
+const BOOKING_ID = /^(order|transaction|transaktions|auftrags)[ -]?(id|nr\.?|nummer|number)$/;
+// Only a list of positions knows what the holding cost on average or is worth now.
+const POSITION_COLUMN = /kaufkurs|kaufpreis|kaufwert|einstand|average|\bavg\b|cost ?(basis|price)|unit ?cost|market ?value|marktwert|mark ?price|unrealized|(buy|open) ?price/;
+const BOOKING_WORD = /kauf|buy|bought|sell|sold|sale|purchase|dividend|ausschüttung|coupon|einzahlung|auszahlung|deposit|withdraw|payment|zins|interest|sparplan|savings ?plan|steuer|\btax|gebühr|\bfee|übertrag|transfer|split|\border|storno|cancel|^[bskv]$/i;
+
 /**
- * True when the first line reads like a booking list (date + booking type):
- * such a file belongs in the transaction import, not in the holdings
- * import. Only consulted after no holding was recognised, to word the error.
+ * True for a list of bookings (date + buy/sell/dividend per row). It belongs in
+ * the transaction import: read as holdings, every sale and every cancelled
+ * order would count as a position. Asked before the file is read as holdings,
+ * so a holdings list that happens to have a date and a type column ("ETF",
+ * "Aktie") must not end up here.
  */
 export function looksLikeTransactions(text) {
-  if (typeof text !== 'string') return false;
-  const head = (text.replace(/^\uFEFF/, '').trim().split(/\r?\n/)[0] || '').toLowerCase();
-  const cols = head.split(/[;,\t]/).map(c => c.trim().replace(/^"(.*)"$/, '$1'));
-  const has = re => cols.some(c => re.test(c));
-  const date = has(/^(datum|date|buchungstag|valuta|wertstellung|trade date|time|zeit)$/);
-  const kind = has(/^(typ|type|art|buchungsart|transaktion|transaction|transaction type|action|aktion|vorgang)$/);
-  return date && kind;
+  if (typeof text !== 'string' || /^"?(Open )?Positions,"?Header/m.test(text)) return false;
+  const lines = text.slice(0, 200000).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  for (let at = 0; at < Math.min(lines.length, 15); at++) {
+    const delimiter = [';', '\t', ','].map(d => [d, lines[at].split(d).length]).sort((x, y) => y[1] - x[1])[0][0];
+    const cols = splitCSV(lines[at], delimiter).map(c => c.toLowerCase().replace(/_/g, ' ').replace(/\s*\(.*\)$/, '').trim());
+    if (cols.length < 3 || !cols.some(c => BOOKING_DATE.test(c))) continue;
+    if (cols.some(c => POSITION_COLUMN.test(c))) return false;
+    if (cols.some(c => BOOKING_ID.test(c))) return true;
+    const kinds = cols.flatMap((c, i) => BOOKING_KIND.test(c) ? [i] : []);
+    if (!kinds.length) continue;
+    const rows = lines.slice(at + 1, at + 201).map(l => splitCSV(l, delimiter)).filter(c => c.length > 2);
+    return !rows.length || kinds.some(i => rows.filter(c => BOOKING_WORD.test((c[i] || '').replace(/_/g, ' '))).length * 2 >= rows.length);
+  }
+  return false;
 }
 
-function parseRows(text, info) {
+function parseRows(text, info, facts) {
   const rawLines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (rawLines.length < 2) return [];
 
@@ -218,7 +242,10 @@ function parseRows(text, info) {
       ['Symbol','Description','Quantity','Mark Price','Mark Value','Cost Price','Cost Basis'].map(si);
     const dataLines = rawLines.filter(l => /^"?Open Positions,"?Data,"?Summary|^"?Positions,"?Data/.test(l));
     // IBKR activity statements are comma-separated and always US-formatted.
+    // Every row is in the currency of its listing, so without that column the user has to say.
     fileFormat = 'en';
+    facts.brokerCurrency = '';
+    const currencyIdx = currencyColumns(colNames);
     if (info) info.numberFormat = { format: 'en', ambiguous: false };
     return dataLines.map(line => {
       const cells = splitCSV(line, ',');
@@ -228,7 +255,7 @@ function parseRows(text, info) {
       const qty = parseDE(data[qtyIdx]), price = parseDE(data[markPriceIdx]);
       const value = parseDE(data[markValueIdx]), buyPrice = parseDE(data[costPriceIdx]);
       const buyCost = parseDE(data[costBasisIdx]);
-      return { name: descIdx >= 0 ? data[descIdx] : sym, isin: '', wkn: sym, type: 'Asset',
+      return { currency: rowCurrency(data, currencyIdx), name: descIdx >= 0 ? data[descIdx] : sym, isin: '', wkn: sym, type: 'Asset',
         qty, buyPrice, buyCost, price, priceDate: '', value,
         gainEur: value - buyCost, gainPct: buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0 };
     }).filter(Boolean);
@@ -278,9 +305,25 @@ function parseRows(text, info) {
     buyPrice: flexCol(/^(costprice|costbasisprice)$/i), buyCost: flexCol(/^(costbasis|costbasismoney)$/i) };
   const isIBKRFlex = Boolean(flex.sym && flex.qty && flex.price && (flex.buyPrice || flex.buyCost));
 
+  // US brokers report in dollars without saying so. IBKR, Futu and Tiger trade
+  // in several currencies: a file that names none leaves the question open.
+  const isMultiCurrency = isIBKRFlex || isFutu || isTigerBrokers;
+  const isUS = !isMultiCurrency && (isRobinhood || isFidelity || isSchwab || isWebull || isETrade || isVanguard || isMerrillEdge
+    || headers.some(h => h.includes('$')));   // "Gain/Loss $"
+  facts.brokerCurrency = isUS ? 'USD' : isMultiCurrency ? '' : 'EUR';
+  const currencyIdx = currencyColumns(headers);
+
   return lines.slice(1).map(line => {
     if (!line.trim()) return null;
     const cells = splitCSV(line, delimiter);
+    const holding = readRow(cells);
+    if (!holding) return null;
+    const currency = rowCurrency(cells, currencyIdx);
+    const unclear = currency && currency !== 'EUR' && !isUS && !isMultiCurrency && !amountsAgree(holding);
+    return { ...holding, currency: unclear ? null : currency };
+  }).filter(Boolean);
+
+  function readRow(cells) {
     const r = {};
     headers.forEach((h, i) => { r[h] = cells[i] ?? ''; });
 
@@ -505,7 +548,7 @@ function parseRows(text, info) {
         gainPct:gainPKey?parseDE(r[gainPKey]):(buyCost>0?(value-buyCost)/buyCost*100:0) };
     }
     return null;
-  }).filter(Boolean);
+  }
 }
 
 /**
