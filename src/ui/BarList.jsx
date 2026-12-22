@@ -11,12 +11,15 @@ import { fmtPercent } from '../lib/numfmt';
 export default function BarList({ segments, onSelect, selectedKey, formatValue, hoverKey, onHover }) {
   const max = segments.reduce((m, s) => Math.max(m, s.pct), 0) || 1;
 
+  // Measure the rows only when their order changes, not on every hover or refresh.
+  const order = segments.map(s => s.key).join('|');
+
   return (
     <ul className="chart-bars">
       {segments.map((seg, i) => {
         const dim = (selectedKey && selectedKey !== seg.key) || (hoverKey && hoverKey !== seg.key);
         return (
-          <motion.li layout="position" transition={SNAP} key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
+          <motion.li layout="position" layoutDependency={order} transition={SNAP} key={seg.key} className={`chart-bars__row${dim ? ' is-dim' : ''}${hoverKey === seg.key ? ' is-hover' : ''}${selectedKey === seg.key ? ' is-selected' : ''}`}>
             <button
               className="chart-bars__hit"
               onClick={() => onSelect && onSelect(selectedKey === seg.key ? null : seg.key)}

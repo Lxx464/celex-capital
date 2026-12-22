@@ -1,5 +1,5 @@
 import { fmtPercent } from '../lib/numfmt';
-import { useState, useEffect, useMemo, useContext, useId } from 'react';
+import { useState, useEffect, useMemo, useContext, useId, useRef } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { fetchHistory, parallelMap, symbolOf } from '../lib/market';
@@ -71,7 +71,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const [benchmarkData, setBenchmarkData] = useState([]);
   const [benchmarkError, setBenchmarkError] = useState(false);
   const [loadingBenchmark, setLoadingBenchmark] = useState(false);
-  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [hoverState, setHoveredIdx] = useState(null);
+  const loaded = useRef(null);   // what the line on screen shows: positions, range, trades
 
   const BENCHMARKS = useMemo(() => [
     { id: 'none', label: t('comp_none') || 'None' },
@@ -82,7 +83,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
-    setHoveredIdx(null);
+    if (recorded || isDemo) loaded.current = null;
     if (recorded) {
       const days = ({ '5d': 7, '1mo': 31, '3mo': 93, '1y': 366 })[range];
       const cutoff = days ? Date.now() - days * 86400000 : 0;
@@ -97,15 +98,20 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
       return;
     }
     let alive = true;
-    setLoading(true);
+    // Every price update calls this again. The line stays up meanwhile; only
+    // another range, set of positions or list of trades starts from a skeleton.
+    const key = [range, transactions, holdings.map(h => `${h.isin || h.name}:${h.qty}`).join('|')];
+    if (!loaded.current || key.some((part, i) => part !== loaded.current[i])) setLoading(true);
     fetchPortfolioHistory(holdings, range, transactions).then(({ points, covered }) => {
       if (!alive) return;
+      loaded.current = key;
       setData(points);
       setCoverage(holdings.length ? Math.round(100 * covered / holdings.length) : 0);
       setLoading(false);
     });
     return () => { alive = false; };
   }, [holdings, range, isDemo, recorded, journal?.snapshots, transactions]);
+  useEffect(() => { setHoveredIdx(null); }, [range, isDemo, recorded]);
 
   useEffect(() => {
     if (selectedBenchmark === 'none' || isDemo || recorded) {
@@ -145,6 +151,9 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     const days = new Set(benchmarkData.timestamps.map(ts => new Date(ts * 1000).toISOString().slice(0, 10)));
     return allData.filter(p => days.has(new Date(p.ts * 1000).toISOString().slice(0, 10)));
   }, [allData, benchmarkData, selectedBenchmark, isDemo, recorded]);
+
+  // A shorter line may no longer have the point under the pointer.
+  const hoveredIdx = hoverState !== null && hoverState < data.length ? hoverState : null;
 
   const alignedBenchmark = useMemo(() => {
     if (selectedBenchmark === 'none' || !data.length || !benchmarkData || !benchmarkData.timestamps || !benchmarkData.timestamps.length) {

@@ -2,7 +2,8 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { direction, dirClass, signed, signedPct } from '../lib/portfolio';
-import { useTween, useChangeFlash, flashClass } from '../lib/motion';
+import { useChangeFlash, flashClass } from '../lib/motion';
+import TweenNum from '../ui/TweenNum';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 
@@ -21,7 +22,6 @@ export function DeltaTag({ value, digits = 2 }) {
  *  so the figure ticks to its new value and flashes in the direction
  *  it moved. */
 function Cell({ label, raw, render, tone, priv = true, delta, unknown }) {
-  const shown = useTween(raw);
   const dir = useChangeFlash(raw);
   return (
     <div className="kpibar__cell">
@@ -31,7 +31,7 @@ function Cell({ label, raw, render, tone, priv = true, delta, unknown }) {
           className={`kpibar__value${tone ? ' ' + tone : ''}${flashClass(dir)}`}
           {...(priv ? { 'data-private': '' } : {})}
         >
-          {unknown ? '—' : render(shown)}
+          {unknown ? '—' : <TweenNum value={raw} render={render} />}
         </span>
         {delta !== undefined && !unknown && <DeltaTag value={delta} />}
       </span>
