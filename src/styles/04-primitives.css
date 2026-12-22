@@ -30,6 +30,10 @@
   .cx-btn:active:not(:disabled) { background: var(--bg-active); transform: scale(0.98); }
   .cx-btn:disabled { opacity: 0.4; }
 
+  @media (prefers-reduced-motion: reduce) {
+    .cx-btn { transition: none; }
+    .cx-btn:active:not(:disabled) { transform: none; }
+  }
   .cx-btn--primary {
     background: var(--accent);
     border-color: var(--accent);
