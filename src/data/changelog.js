@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v136',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Jede Sprache hat ihre feste Adresse. celexstrategy.com und die Demo dort sind deutsch, celexstrategy.com/en ist englisch. Deine gespeicherte Sprache und dein eigenes Depot bleiben, wie sie sind.',
+        'Neu: Oben und in der Fußzeile wechselst du auf der Startseite und in der Demo direkt zwischen Deutsch und Englisch.',
+        'Neu: Alle Import-Anleitungen stehen auf einer Übersichtsseite. Du erreichst sie über die Fußzeile, den Import und die Hilfe in der App.',
+        'Impressum und Datenschutz lassen sich mit einem Klick auf Deutsch oder Englisch lesen.',
+      ],
+      en: [
+        'New: each language has its own address. celexstrategy.com and its demo are in German, celexstrategy.com/en is in English. Your saved language and your own portfolio stay as they are.',
+        'New: on the start page and in the demo you can switch between German and English at the top and in the footer.',
+        'New: all import guides are listed on one overview page. You reach it from the footer, the import and the help inside the app.',
+        'The imprint and the privacy policy can be read in German or English with one click.',
+      ],
+      zh: [
+        '新增：每种语言都有固定网址。celexstrategy.com 及其演示为德语，celexstrategy.com/en 为英语。你保存的语言和自己的投资组合保持不变。',
+        '新增：在首页和演示中，可通过顶部和页脚直接切换德语和英语。',
+        '新增：所有导入指南集中在一个概览页面，可从页脚、导入页面和应用内帮助进入。',
+        '版权信息和隐私政策可一键切换德语或英语阅读。',
+      ],
+    },
+  },
+  {
     version: 'v135',
     date: '2026-12-22',
     changes: {

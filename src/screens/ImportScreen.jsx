@@ -8,8 +8,14 @@ import ProductAnatomy from '../components/landing/ProductAnatomy';
 import DeviceScene from '../components/landing/DeviceScene';
 import ImportDock from '../components/import/ImportDock';
 import { scrollToTarget } from '../lib/smoothScroll';
+import GuideLink from '../shell/GuideLink';
 
-export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, onManualEntry, focusImport, onFocusImportDone }) {
+const BROKERS = [
+  ['scalable', 'Scalable Capital'], ['tr', 'Trade Republic'], ['smartbroker', 'Smartbroker+'], ['ibkr', 'Interactive Brokers'],
+  ['comdirect', 'Comdirect'], ['ing', 'ING'], ['consorsbank', 'Consorsbank'],
+];
+
+export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFile, onManualEntry, focusImport, onFocusImportDone }) {
   const t = useLang();
   const rootRef = useRef(null);
   const dropzoneRef = useRef(null);
@@ -48,8 +54,8 @@ export default function ImportScreen({ onLoadDemo, onOpenGuide, onImportFile, on
       <LandingHero onStart={scrollToDropzone} onLoadDemo={onLoadDemo} />
         <div className="s-import-hero__brokers" aria-label={t('supported_brokers')}>
           <span className="s-import-hero__brokers-lbl">{t('supported_brokers')}</span>
-          {['Scalable Capital', 'Trade Republic', 'Smartbroker+', 'Interactive Brokers', 'Comdirect', 'ING', 'Consorsbank'].map(b => (
-            <span key={b} className="s-import-hero__broker-pill">{b}</span>
+          {BROKERS.map(([id, name]) => (
+            <GuideLink key={id} id={id} lang={lang} onOpenGuide={onOpenGuide} className="s-import-hero__broker-pill">{name}</GuideLink>
           ))}
           <button
             type="button"

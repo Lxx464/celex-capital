@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { HELP_PAIRS, helpAlternates } from './broker-help-paths.js';
+import { HELP_HUB, HELP_PAIRS, helpAlternates } from './broker-help-paths.js';
 
 const ORIGIN = 'https://celexstrategy.com';
-const GUIDES = HELP_PAIRS.flatMap(pair => ['en', 'de'].map(lang => ({ lang, path: pair[lang], other: pair[lang === 'en' ? 'de' : 'en'], pair })));
+const GUIDES = [...HELP_PAIRS, HELP_HUB].flatMap(pair => ['en', 'de'].map(lang => ({ lang, path: pair[lang], other: pair[lang === 'en' ? 'de' : 'en'], pair })));
 
 for (const { lang, path, other, pair } of GUIDES) {
   test(`guide ${path} is complete without JavaScript`, async ({ browser }) => {
@@ -23,7 +23,7 @@ for (const { lang, path, other, pair } of GUIDES) {
     expect(alternates).toEqual(helpAlternates(pair));
     await expect(page.locator(`.help-header a[href="${other}"]`)).toBeVisible();
     // Every other guide in the same language is linked, and none in the other language.
-    for (const sibling of HELP_PAIRS.filter(p => p !== pair)) {
+    for (const sibling of [...HELP_PAIRS, HELP_HUB].filter(p => p !== pair)) {
       await expect(page.locator(`main a[href="${sibling[lang]}"]`).first()).toBeAttached();
     }
     await expect(page.locator(`main a[href^="${lang === 'en' ? '/hilfe/' : '/en/'}"]`)).toHaveCount(0);

@@ -2,141 +2,215 @@
 <!-- Only URLs with their own content. App screens without a saved portfolio
      show the start page and point their canonical at "/"; their demo versions
      (/demo/…) are listed instead. Prerendered by scripts/seo-prerender.mjs.
-     The start page (/en, lib/langPath.js) and the import guides (/en/help/)
-     have language versions. -->
+     The start page and the demo (/en, lib/langPath.js) and the import guides
+     (/en/help/) have language versions. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://celexstrategy.com/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo/positionen</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/positionen"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/positionen"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/positionen"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/positionen</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/positionen"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/positionen"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/positionen"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo/verlauf</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/verlauf"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/verlauf"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/verlauf"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/verlauf</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/verlauf"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/verlauf"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/verlauf"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo/allokation</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/allokation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/allokation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/allokation"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/allokation</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/allokation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/allokation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/allokation"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo/dividenden</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/dividenden"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/dividenden"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/dividenden"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/dividenden</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/dividenden"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/dividenden"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/dividenden"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/demo/simulation</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/simulation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/simulation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/simulation"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/simulation</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/simulation"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/simulation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/simulation"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/help/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/hilfe/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-portfolio-csv/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-portfolio-csv/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/portfolio-csv-import/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-portfolio-csv/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/portfolio-csv-import/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-portfolio-csv/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/portfolio-csv-import/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-portfolio-csv/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-trade-republic/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-trade-republic/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/trade-republic-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-trade-republic/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/trade-republic-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-trade-republic/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/trade-republic-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-trade-republic/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-scalable-capital/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-scalable-capital/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-scalable-capital/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-scalable-capital/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-scalable-capital/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-comdirect/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-comdirect/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/comdirect-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-comdirect/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/comdirect-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-comdirect/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/comdirect-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-comdirect/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-consorsbank/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-consorsbank/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/consorsbank-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-consorsbank/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/consorsbank-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-consorsbank/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/consorsbank-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-consorsbank/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-smartbroker-plus/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-smartbroker-plus/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-smartbroker-plus/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-smartbroker-plus/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-smartbroker-plus/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/help/import-interactive-brokers/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-interactive-brokers/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-interactive-brokers/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-interactive-brokers/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/import-interactive-brokers/"/>

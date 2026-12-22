@@ -10,6 +10,9 @@ export const HELP_PAIRS = [
   { en: '/en/help/import-portfolio-csv/', de: '/hilfe/portfolio-csv-import/' },
 ];
 
+/** The pages that list all guides. */
+export const HELP_HUB = { en: '/en/help/', de: '/hilfe/' };
+
 /** hreflang set of a pair; English is the default language of the guides. */
 export const helpAlternates = ({ en, de }) => [['en', en], ['de', de], ['x-default', en]]
   .map(([lang, path]) => [lang, 'https://celexstrategy.com' + path]);

@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { confirmDraftLeave } from './useFormDraft';
 import { readWorkspace, writeWorkspace } from '../lib/workspace';
-import { langFromPath } from '../lib/langPath';
+import { EN_PREFIX, langFromPath, startPathFor, stripLang } from '../lib/langPath';
+import { hasSavedPortfolio } from '../lib/settings';
 
 /**
  * Screen ↔ URL sync on the History API. No router dependency.
  *
  * `/demo` is an entry flag, not a screen. In demo mode every screen keeps
  * the prefix (`/demo/positionen`) so the URL stays honest about which mode
- * the app is in and a reload still lands in the demo portfolio.
+ * the app is in and a reload still lands in the demo portfolio. The English
+ * demo has its own addresses (`/en/demo/positionen`, lib/langPath.js).
  */
 export const SCREENS = [
   'overview', 'positions', 'history', 'allocation',
@@ -54,30 +56,35 @@ export function pathToLegal(type) {
 }
 
 export function isDemoPath(pathname) {
-  return pathname === DEMO_PREFIX || pathname.startsWith(DEMO_PREFIX + '/');
+  const p = stripLang(pathname);
+  return p === DEMO_PREFIX || p.startsWith(DEMO_PREFIX + '/');
 }
 
+/** A path as PATHS lists it, without the language and demo prefixes. */
+const barePath = pathname => {
+  const p = trimSlash(stripLang(pathname));
+  return isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
+};
+
 export function screenFromPath(pathname) {
-  const p = trimSlash(pathname);
-  const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
-  return BY_PATH[bare] || 'overview';
+  return BY_PATH[barePath(pathname)] || 'overview';
 }
 
 /** True for every URL the app answers on purpose; anything else is a soft 404 for crawlers. */
 export function isKnownPath(pathname) {
-  const p = trimSlash(pathname);
-  if (legalFromPath(p) || langFromPath(p)) return true;
-  const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
-  return Object.hasOwn(BY_PATH, bare);
+  return !!legalFromPath(pathname) || Object.hasOwn(BY_PATH, barePath(pathname));
 }
 
-export function pathOf(screen, demo = false) {
+export function pathOf(screen, demo = false, lang = 'de') {
   const bare = PATHS[screen] || '/';
   if (!demo) return bare;
-  return bare === '/' ? DEMO_PREFIX : DEMO_PREFIX + bare;
+  return (lang === 'en' ? EN_PREFIX : '') + DEMO_PREFIX + (bare === '/' ? '' : bare);
 }
 
-export function useRoute(demo = false) {
+/** Address to open a screen at: without a portfolio the overview is the start page, which has one per language. */
+const addressOf = (screen, demo, lang) => !demo && pathOf(screen) === '/' && !hasSavedPortfolio() ? startPathFor(lang) : pathOf(screen, demo, lang);
+
+export function useRoute(demo = false, lang = 'de') {
   const acceptedPath = useRef(window.location.pathname);
   const [screen, setScreen] = useState(() => {
     const path = window.location.pathname;
@@ -109,13 +116,13 @@ export function useRoute(demo = false) {
 
   const navigate = useCallback((next, demoOverride, skipDraftGuard = false) => {
     const d = demoOverride !== undefined ? demoOverride : demo;
-    const path = pathOf(next, d);
+    const path = addressOf(next, d, lang);
     if (!skipDraftGuard && window.location.pathname !== path && !confirmDraftLeave()) return false;
     setScreen(next);
     acceptedPath.current = path;
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     return true;
-  }, [demo]);
+  }, [demo, lang]);
 
   return [screen, navigate];
 }

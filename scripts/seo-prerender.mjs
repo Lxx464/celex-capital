@@ -1,14 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { TRANSLATIONS } from '../src/data/translations.js';
+import { alternatesFor, stripLang } from '../src/lib/langPath.js';
 import { EN_FALLBACK, EN_NOSCRIPT } from './start-en.mjs';
 
 /**
  * Writes dist/<route>/index.html for every route that has its own content, so
  * crawlers that do not run JavaScript get the right title, description and
  * canonical instead of the start page's. The app sets the same values at
- * runtime (App.jsx); the wording comes from the German translations, matching
- * <html lang="de">. nginx serves these files via `try_files $uri/index.html`.
+ * runtime (App.jsx); the wording comes from the translations of the address's
+ * language (lib/langPath.js). nginx serves these files via
+ * `try_files $uri/index.html`.
  */
 const de = TRANSLATIONS.de;
 const en = TRANSLATIONS.en;
@@ -18,15 +20,23 @@ const DEMO_SCREENS = [
   ['dividenden', 'dividends'], ['simulation', 'simulation'],
 ];
 
-export const SEO_ROUTES = [
-  { path: '/demo', title: de.demo_meta_title, desc: de.demo_meta_desc },
+/** The demo pages of one language; each has a twin in the other (hreflang). */
+const demoRoutes = (tr, prefix, lang) => [
+  { path: `${prefix}/demo`, title: tr.demo_meta_title, desc: tr.demo_meta_desc, lang, twins: true },
   ...DEMO_SCREENS.map(([slug, screen]) => ({
-    path: `/demo/${slug}`,
-    title: `${de['nav_' + screen]} – ${de.demo_meta_title}`,
-    desc: de['seo_desc_' + screen],
+    path: `${prefix}/demo/${slug}`,
+    title: `${tr['nav_' + screen]} – ${tr.demo_meta_title}`,
+    desc: tr['seo_desc_' + screen],
+    lang,
+    twins: true,
   })),
-  // The English start page: same app, English text and metadata (lib/langPath.js).
-  { path: '/en', title: en.seo_title_overview, desc: en.seo_desc_overview, lang: 'en' },
+];
+
+export const SEO_ROUTES = [
+  ...demoRoutes(de, '', 'de'),
+  // The English pages: same app, English text and metadata (lib/langPath.js).
+  { path: '/en', title: en.seo_title_overview, desc: en.seo_desc_overview, lang: 'en', twins: true },
+  ...demoRoutes(en, '/en', 'en'),
   { path: '/impressum', title: de.seo_title_imprint, desc: de.seo_desc_imprint },
   { path: '/datenschutz', title: de.seo_title_privacy, desc: de.seo_desc_privacy },
   { path: '/terms', title: de.seo_title_terms, desc: de.seo_desc_terms },
@@ -34,11 +44,13 @@ export const SEO_ROUTES = [
 
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Only the start page has language versions; every other route drops the
-// hreflang links (and their comment) it inherits from index.html.
+// index.html carries the start page's hreflang links (and a comment). A page
+// with a twin gets its own set instead, any other route none.
 const ALTERNATES = /<!-- The start page in each language[\s\S]*?-->\n(?:<link rel="alternate" hreflang="[^"]+" href="[^"]+" \/>\n)+/;
+const alternateLinks = route => alternatesFor(stripLang(route))
+  .map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}" />\n`).join('');
 
-// The English start page also swaps the language markers and the no-JS text.
+// The English pages also swap the language markers and the no-JS text.
 const EN_SWAPS = [
   [/<html lang="de"/, '<html lang="en"'],
   [/(<meta property="og:locale" content=")de_DE(" \/>\n<meta property="og:locale:alternate" content=")en_US(")/, '$1en_US$2de_DE$3'],
@@ -49,17 +61,16 @@ const EN_SWAPS = [
   [/(<div id="app"><div id="app-fallback">\n)[\s\S]*?(\n<\/div><\/div>)/, `$1${EN_FALLBACK}$2`],
 ];
 
-export function renderRoute(html, { path: route, title, desc, lang }) {
+export function renderRoute(html, { path: route, title, desc, lang, twins }) {
   const url = ORIGIN + route;
   if (lang === 'en') {
     for (const [re, to] of EN_SWAPS) {
       if (!re.test(html)) throw new Error(`seo-prerender: ${re} not found in index.html`);
       html = html.replace(re, to);
     }
-  } else {
-    if (!ALTERNATES.test(html)) throw new Error('seo-prerender: hreflang links not found in index.html');
-    html = html.replace(ALTERNATES, '');
   }
+  if (!ALTERNATES.test(html)) throw new Error('seo-prerender: hreflang links not found in index.html');
+  html = html.replace(ALTERNATES, twins ? alternateLinks(route) : '');
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`],
     [/(<meta name="description" content=")[^"]*(")/, `$1${attr(desc)}$2`],

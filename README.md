@@ -4,7 +4,7 @@
 
 Celex is a free, open-source (MIT) portfolio tracker for stocks, ETFs and dividends. You import the CSV export from your broker, and Celex shows value, gains, allocation, dividends and history. Everything is stored locally in your browser.
 
-**[Open the demo with sample data →](https://celexstrategy.com/demo)** · no sign-up, nothing to install · [celexstrategy.com](https://celexstrategy.com/)
+**[Open the demo with sample data →](https://celexstrategy.com/en/demo)** · no sign-up, nothing to install · [celexstrategy.com](https://celexstrategy.com/en)
 
 ![Celex overview with sample data: portfolio value, gain since cost, positions ring and history chart](docs/screenshots/01-overview-en.jpg)
 
@@ -33,9 +33,9 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 - **CSV template** for every other broker or a spreadsheet you already keep.
 - **Preview before import.** You check positions, quantities and prices before anything is saved.
 
-Step-by-step guides: [Trade Republic](https://celexstrategy.com/en/help/import-trade-republic/) · [Scalable Capital](https://celexstrategy.com/en/help/import-scalable-capital/) · [comdirect](https://celexstrategy.com/en/help/import-comdirect/) · [Consorsbank](https://celexstrategy.com/en/help/import-consorsbank/) · [Smartbroker+](https://celexstrategy.com/en/help/import-smartbroker-plus/) · [Interactive Brokers](https://celexstrategy.com/en/help/import-interactive-brokers/) · [CSV template](https://celexstrategy.com/en/help/import-portfolio-csv/)
+[Step-by-step guides](https://celexstrategy.com/en/help/): [Trade Republic](https://celexstrategy.com/en/help/import-trade-republic/) · [Scalable Capital](https://celexstrategy.com/en/help/import-scalable-capital/) · [comdirect](https://celexstrategy.com/en/help/import-comdirect/) · [Consorsbank](https://celexstrategy.com/en/help/import-consorsbank/) · [Smartbroker+](https://celexstrategy.com/en/help/import-smartbroker-plus/) · [Interactive Brokers](https://celexstrategy.com/en/help/import-interactive-brokers/) · [CSV template](https://celexstrategy.com/en/help/import-portfolio-csv/)
 
-Also available in German: [Trade Republic](https://celexstrategy.com/hilfe/trade-republic-depot-importieren/) · [Scalable Capital](https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/) · [comdirect](https://celexstrategy.com/hilfe/comdirect-depot-importieren/) · [Consorsbank](https://celexstrategy.com/hilfe/consorsbank-depot-importieren/) · [Smartbroker+](https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/) · [Interactive Brokers](https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/) · [CSV template](https://celexstrategy.com/hilfe/portfolio-csv-import/)
+[Also available in German](https://celexstrategy.com/hilfe/): [Trade Republic](https://celexstrategy.com/hilfe/trade-republic-depot-importieren/) · [Scalable Capital](https://celexstrategy.com/hilfe/scalable-capital-depot-importieren/) · [comdirect](https://celexstrategy.com/hilfe/comdirect-depot-importieren/) · [Consorsbank](https://celexstrategy.com/hilfe/consorsbank-depot-importieren/) · [Smartbroker+](https://celexstrategy.com/hilfe/smartbroker-plus-depot-importieren/) · [Interactive Brokers](https://celexstrategy.com/hilfe/interactive-brokers-depot-importieren/) · [CSV template](https://celexstrategy.com/hilfe/portfolio-csv-import/)
 
 ## Features
 
