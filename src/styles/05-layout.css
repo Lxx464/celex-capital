@@ -245,6 +245,11 @@
     overflow-x: auto;
   }
   .statusbar__item { display: flex; align-items: center; gap: 8px; }
+  /* Takes the place of the dot, so the text beside it does not move. The bars
+     of the spinner reach past its box and sit a little low in it. */
+  .statusbar__spinner { display: grid; grid-template: 6px / 6px; place-items: center; flex: none; translate: 0 -1px; }
+  /* "14:05 (vor 5s)" keeps one width while the seconds count up. */
+  .statusbar__age { min-width: 19ch; }
   .statusbar__spacer { flex: 1; }
   .statusbar__btn {
     display: flex;

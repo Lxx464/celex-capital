@@ -217,7 +217,7 @@ export default function App() {
   const isMobile = breakpoint === 'mobile';
   // The language whose dictionary has loaded (a switch keeps the old one until the new chunk is in).
   const uiLang = useLoadedLang(settings.lang);
-  const t = mkT(uiLang);
+  const t = useMemo(() => mkT(uiLang), [uiLang]);
   // Number separators follow the UI language (see lib/numfmt.js); set before any child renders.
   setNumberLocale(uiLang);
   const hasData = !!(holdings && holdings.length);
@@ -340,7 +340,8 @@ export default function App() {
 
   useEffect(() => {
     const lang = uiLang;
-    document.documentElement.lang = lang;
+    // Writing `lang` restyles the whole page, even with the same value.
+    if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
 
     const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo, uiLang);
     // Without a saved portfolio every app screen shows the start page, so
