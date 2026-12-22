@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  parallelMap, isinToSymbol, fetchBulkQuotes,
+  parallelMap, symbolOf, fetchBulkQuotes,
   setLatestEurUsd, setLatestGbpUsd, convertToEur,
 } from '../lib/market';
 
@@ -60,12 +60,7 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
     const request = ++generation.current;
     setStatus('loading');
     try {
-      const symbols = await parallelMap(rawHoldings, 10, async h => {
-        let sym = h.quoteSymbol || await isinToSymbol(h.isin);
-        if (!sym && h.wkn) sym = await isinToSymbol(h.wkn);
-        if (!sym && h.name) sym = await isinToSymbol(h.name);
-        return sym;
-      });
+      const symbols = await parallelMap(rawHoldings, 10, symbolOf);
 
       const valid = [...new Set(symbols.filter(Boolean))];
       for (const fx of ['EURUSD=X', 'GBPUSD=X']) if (!valid.includes(fx)) valid.push(fx);

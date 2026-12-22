@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { fetchHistory, parallelMap, isinToSymbol, convertToEur } from '../lib/market';
+import { fetchHistory, parallelMap, symbolOf, convertToEur, ensureEurRate } from '../lib/market';
 import { safe } from '../lib/utils';
 import { DEMO_DIVIDENDS } from '../data/demoData';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -28,11 +28,8 @@ export function useDividends(holdings) {
     (async () => {
       const results = await parallelMap(holdings, 3, async h => {
         // Proactive symbol resolution
-        let sym = h.quoteSymbol || localStorage.getItem('isin_' + (h.isin || h.name));
-        if (!sym || sym === '__NONE__') {
-          sym = await isinToSymbol(h.isin || h.wkn || h.name);
-        }
-        if (!sym || sym === '__NONE__') return null;
+        const sym = await symbolOf(h);
+        if (!sym) return null;
 
         const hist = await fetchHistory(sym, '1y').catch(() => null);
         if (!hist) return null;
@@ -42,6 +39,7 @@ export function useDividends(holdings) {
         // the screen shows euros. Unknown currency: no figure rather than
         // a wrong one (counts as a failed lookup).
         const nativeDiv = safe(hist.annualDiv);
+        if (nativeDiv > 0) await ensureEurRate(hist.currency);
         const annualDiv = nativeDiv > 0 ? convertToEur(nativeDiv, hist.currency || 'EUR') : 0;
         if (annualDiv == null) return null;
         const rawYield = safe(hist.divYield);

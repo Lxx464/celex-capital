@@ -1,6 +1,7 @@
 import { Drawer } from '../ui/Overlay';
 import { useState, useContext } from 'react';
 import { LangCtx } from '../context/LangCtx';
+import { copyText } from '../lib/clipboard';
 import { X, MessageSquare, Check, Clipboard, Mail, Loader2 } from 'lucide-react';
 import { Switch } from '@heroui/react';
 import SlideMark from '../ui/SlideMark';
@@ -118,12 +119,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
     const bodyText = getEmailBody();
     
     // Copy to clipboard for user convenience
-    try {
-      await navigator.clipboard.writeText(bodyText);
-      setCopied(true);
-    } catch (clipErr) {
-      console.error('[Feedback] Clipboard copy failed:', clipErr);
-    }
+    if (await copyText(bodyText)) setCopied(true);
 
     setIsDirect(false);
     setSubmitted(true);
@@ -132,9 +128,8 @@ export default function FeedbackPanel({ open, onClose, settings }) {
     window.location.href = getMailtoUrl(bodyText);
   };
 
-  const handleCopyOnly = () => {
-    const body = getEmailBody();
-    navigator.clipboard.writeText(body);
+  const handleCopyOnly = async () => {
+    if (!await copyText(getEmailBody())) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

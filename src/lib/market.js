@@ -1,4 +1,6 @@
 import { dividendProfile } from './dividends';
+import { fxCode, fxSymbol } from './historyValue';
+
 export let latestEurUsd = 1.08;
 /** False until a real EUR/USD quote arrived: 1.08 is only a fallback. */
 export let eurUsdIsLive = false;
@@ -6,6 +8,27 @@ export let latestGbpUsd = 1.26;
 
 export function setLatestEurUsd(v) { latestEurUsd = v; eurUsdIsLive = true; }
 export function setLatestGbpUsd(v) { latestGbpUsd = v; }
+
+/** Units per euro for every currency besides USD and GBP (CHF, DKK, SEK, …), filled on demand. */
+const eurRates = new Map();
+/** Stores a rate; a missing one is dropped, so an old rate never passes for a current one. */
+export function setEurRate(code, rate) {
+  if (Number.isFinite(rate) && rate > 0) eurRates.set(code, rate); else eurRates.delete(code);
+}
+
+/** Loads the rates `convertToEur` needs for these listing currencies. */
+async function loadEurRates(currencies, ts = Date.now()) {
+  const codes = [...new Set(currencies.map(c => fxCode(c).code))].filter(c => !['EUR', 'USD', 'GBP'].includes(c));
+  await parallelMap(codes, 8, async code => {
+    const q = await fetchSingleChart(fxSymbol(code), ts).catch(() => null);
+    setEurRate(code, q?.price);
+  });
+}
+
+/** Like `loadEurRates`, for one currency and only when its rate is not known yet. */
+export async function ensureEurRate(currency) {
+  if (!eurRates.has(fxCode(currency).code)) await loadEurRates([currency]);
+}
 
 // Market watch seed data — replaced by live fetch on mount
 export const TICKER_SYMBOLS = [
@@ -69,27 +92,65 @@ export async function fetchBulkQuotes(symbols) {
     if (q.symbol === 'GBPUSD=X' && q.price > 0) setLatestGbpUsd(q.price);
   });
 
+  // Other currencies need their own rate before a quote can be shown in euros.
+  await loadEurRates(quotes.filter(q => !q.symbol.endsWith('=X')).map(q => q.currency), ts);
+
   console.log(`[Market] Bulk sync: ${quotes.length}/${uniqueSymbols.length} symbols resolved.`);
   return quotes;
 }
 
-const EUR_EXCH_RE = /\.(DE|F|MU|HM|HA|BE|DU|SG|VI|MI|AS|PA|LS|MC|SW|BR|HE|CO|ST|OL|TG|TI)$/i;
+// Listings in euros first; other European exchanges (CHF, DKK, SEK, NOK) next.
+const EUR_EXCH_RE = /\.(DE|F|MU|HM|HA|BE|DU|SG|VI|MI|AS|PA|LS|MC|BR|HE|TG|TI)$/i;
+const EUROPE_EXCH_RE = /\.(SW|CO|ST|OL)$/i;
 
 const KNOWN_ISIN_FALLBACK = {
   'IE00B4L5Y983': 'EUNL.DE', // iShares Core MSCI World
   'IE00BK5BQT80': 'VWCE.DE', // Vanguard FTSE All-World Acc
   'IE00B3RBWM25': 'VGWL.DE', // Vanguard FTSE All-World Dist
   'IE00B5BMR087': 'SXR8.DE', // iShares Core S&P 500
-  'LU1681045370': 'AMUNDI.PA', // Amundi MSCI World
-  'IE0002XZSH01': 'EXUS.DE', // Xtrackers MSCI World ex USA
-  'DE0002635307': 'EXS1.DE', // iShares Core DAX
+  'LU1681043599': 'CW8.PA', // Amundi MSCI World
+  'LU1681045370': 'AEEM.PA', // Amundi MSCI Emerging Markets
+  'IE0006WW1TQ4': 'EXUS.DE', // Xtrackers MSCI World ex USA
+  'DE0002635307': 'EXSA.DE', // iShares STOXX Europe 600
+  'DE0005933931': 'EXS1.DE', // iShares Core DAX
 };
+
+// Wrong symbols this table held until v132. They may still be cached.
+const WRONG_SYMBOL = { LU1681045370: 'AMUNDI.PA', DE0002635307: 'EXS1.DE', IE0002XZSH01: 'EXUS.DE' };
+
+function readSymbol(normalized) {
+  try {
+    const c = localStorage.getItem('isin_' + normalized);
+    return c && c !== '__NONE__' && c !== WRONG_SYMBOL[normalized] ? c : null;
+  } catch { return null; }
+}
+
+const lookupKeys = h => [h.isin, h.wkn, h.name].map(v => (v || '').trim().toUpperCase()).filter(Boolean);
+
+/** The quote symbol already known for a holding, or '' (no request). */
+export function knownSymbol(h) {
+  if (h.quoteSymbol) return h.quoteSymbol;
+  for (const key of lookupKeys(h)) { const s = readSymbol(key); if (s) return s; }
+  return '';
+}
+
+/**
+ * The quote symbol of a holding: a corrected one first, then ISIN, WKN and
+ * name. Prices, charts, dividends and sectors all ask here, so they always
+ * mean the same listing.
+ */
+export async function symbolOf(h) {
+  if (h.quoteSymbol) return h.quoteSymbol;
+  for (const key of lookupKeys(h)) { const s = await isinToSymbol(key); if (s) return s; }
+  return null;
+}
 
 export async function isinToSymbol(query) {
   if (!query) return null;
   const normalized = query.trim().toUpperCase();
   const cacheKey = 'isin_' + normalized;
-  try { const c = localStorage.getItem(cacheKey); if (c && c !== '__NONE__') return c; } catch {}
+  const cached = readSymbol(normalized);
+  if (cached) return cached;
   try {
     const ts = Date.now();
     // Primary search on /yf1/
@@ -129,9 +190,11 @@ export async function isinToSymbol(query) {
       try { localStorage.setItem(cacheKey, '__NONE__'); } catch {}
       return null;
     }
-    const eurFirst = quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes[0];
-    try { localStorage.setItem(cacheKey, eurFirst.symbol); } catch {}
-    return eurFirst.symbol;
+    // A typed ticker means exactly that listing, not a similar one in euros.
+    const best = quotes.find(q => q.symbol.toUpperCase() === normalized)
+      || quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes.find(q => EUROPE_EXCH_RE.test(q.symbol)) || quotes[0];
+    try { localStorage.setItem(cacheKey, best.symbol); } catch {}
+    return best.symbol;
   } catch {
     const fallback = KNOWN_ISIN_FALLBACK[normalized];
     return fallback || null;
@@ -187,13 +250,13 @@ export function convertToEur(price, currency) {
   if (currency === 'GBP') {
     return (latestEurUsd > 0 && latestGbpUsd > 0) ? price * (latestGbpUsd / latestEurUsd) : null;
   }
-  return null;
+  const { code, scale } = fxCode(currency);
+  const rate = eurRates.get(code);
+  return rate ? price * scale / rate : null;
 }
 
 export async function fetchLiveForHolding(h) {
-  let symbol = h.quoteSymbol || await isinToSymbol(h.isin);
-  if (!symbol && h.wkn) symbol = await isinToSymbol(h.wkn);
-  if (!symbol && h.name) symbol = await isinToSymbol(h.name);
+  const symbol = await symbolOf(h);
   if (!symbol) return null;
   const quotes = await fetchBulkQuotes([symbol]);
   const q = quotes[0];
@@ -229,11 +292,15 @@ export const REGION_MAP = {
 const toRegion = c => REGION_MAP[c] || 'r_others';
 
 export const ETF_EXPOSURE = {
+  // Before 'msci world', which its name contains.
+  'world ex us': { r_europe_dev: 0.45, r_japan: 0.20, r_uk: 0.13, r_north_america: 0.12, r_asia_dev: 0.10 },
   'msci world': { r_north_america: 0.70, r_europe_dev: 0.15, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.05 },
   's&p 500': { r_north_america: 1.0 },
   'msci emerging': { r_emerging: 1.0 },
+  'msci em imi': { r_emerging: 1.0 },
   'stoxx 600': { r_europe_dev: 0.75, r_uk: 0.25 },
-  'ftse all-world': { r_north_america: 0.62, r_europe_dev: 0.14, r_emerging: 0.10, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.04 },
+  'stoxx europe 600': { r_europe_dev: 0.75, r_uk: 0.25 },
+  'ftse all world': { r_north_america: 0.62, r_europe_dev: 0.14, r_emerging: 0.10, r_japan: 0.06, r_uk: 0.04, r_asia_dev: 0.04 },
   'ftse 100': { r_uk: 1.0 },
   'dax': { r_europe_dev: 1.0 },
   'euro stoxx': { r_europe_dev: 1.0 },
@@ -246,7 +313,7 @@ export const ETF_EXPOSURE = {
 };
 
 export function getRegionalBreakdown(name, country) {
-  const n = name.toLowerCase();
+  const n = (name || '').toLowerCase().replace(/[-\s]+/g, ' ');
   for (const [kw, breakdown] of Object.entries(ETF_EXPOSURE)) { if (n.includes(kw)) return breakdown; }
   return { [toRegion(country)]: 1.0 };
 }
@@ -259,12 +326,25 @@ export function countryFromISIN(isin) {
 
 export const ETF_DOMICILE = new Set(['IE','LU']);
 
-export const SECTOR_KW = {'Fixed Income':['bond etf','bond fund','corp bond','gov bond','aggregate bond','high yield bond','fixed income','gilt fund','treasury fund'],'Technology':['sap','software','tech','digital','data','systems','ibm','oracle','microsoft','apple','google','alphabet','amazon','meta','nvidia','intel','semiconductor','chip','cloud','asml','ericsson','nokia','infineon'],'Consumer Cyclical':['tesla','volkswagen','vw','bmw','mercedes','daimler','ford','gm','nike','adidas','puma','airbnb','booking'],'Consumer Defensive':['nestle','unilever','procter','henkel','beiersdorf','kellogg','kraft','coca-cola','pepsi','walmart','costco','loreal'],'Healthcare':['biontech','pfizer','roche','novartis','bayer','fresenius','merck','abbott','astrazeneca','johnson','eli lilly','gilead','amgen','moderna','sanofi'],'Financial Services':['allianz','munich re','deutsche bank','commerzbank','ubs','ing bank','ing group','ing groep','bnp','axa','berkshire','jpmorgan','goldman','blackrock','visa','mastercard','paypal'],'Energy':['shell','bp','total','exxon','chevron','equinor','rwe','eon','orsted','vestas'],'Industrials':['siemens','airbus','boeing','ge','3m','honeywell','caterpillar','lockheed','rheinmetall'],'Basic Materials':['basf','linde','air liquide','dow','freeport','rio tinto','bhp','vale'],'Real Estate':['vonovia','leg','real estate','realty','prologis'],'Communication':['deutsche telekom','telefonica','vodafone','comcast','at&t','disney','netflix','spotify','tencent','alibaba'],'Utilities':['e.on','rwe','engie','enel','iberdrola','dominion','duke']};
+export const SECTOR_KW = {'Fixed Income':['bond etf','bond fund','corp bond','gov bond','aggregate bond','high yield bond','fixed income','gilt fund','treasury fund'],'Technology':['sap','software*','tech*','digital*','data*','systems','information technology','ibm','oracle','microsoft','apple','google','alphabet','amazon','meta','nvidia','intel','semiconductor*','chip*','cloud*','asml','ericsson','nokia','infineon'],'Consumer Cyclical':['tesla','volkswagen','vw','bmw','bayerische motoren','mercedes','daimler','ford','gm','nike','adidas','puma','airbnb','booking'],'Consumer Defensive':['nestle','unilever','procter','henkel','beiersdorf','kellogg','kraft','coca-cola','pepsi','walmart','costco','loreal',"l'oreal"],'Healthcare':['biontech','pfizer','roche','novartis','bayer','fresenius','merck','abbott','astrazeneca','johnson','eli lilly','novo nordisk','gilead','amgen','moderna','sanofi'],'Financial Services':['allianz','munich re','muenchener rueck*','munchener ruck*','deutsche bank','commerzbank','ubs','ing bank','ing group','ing groep','bnp','axa','berkshire','jpmorgan','goldman','blackrock','visa','mastercard','paypal'],'Energy':['shell','bp','totalenergies','total se','total sa','exxon*','chevron','equinor','rwe','eon','orsted','ørsted','vestas'],'Industrials':['siemens','airbus','boeing','ge','3m','honeywell','caterpillar','lockheed','rheinmetall'],'Basic Materials':['basf','linde','air liquide','dow inc','dow chemical','freeport','rio tinto','bhp','vale'],'Real Estate':['vonovia','leg','real estate','realty','prologis'],'Communication':['deutsche telekom','telefonica','vodafone','comcast','at&t','disney','netflix','spotify','tencent','alibaba'],'Utilities':['e.on','rwe','engie','enel','iberdrola','dominion','duke']};
+
+/** Lower case without accents: "Nestlé" is found as "nestle". */
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// Whole words only, or word beginnings for entries ending in "*". Plain
+// substrings put Bayerische Motoren Werke (bayer) into healthcare, BioNTech
+// (tech) into technology and every name with "ge" in it into industrials.
+const SECTOR_RE = Object.entries(SECTOR_KW).map(([sector, kws]) => [sector, new RegExp(
+  '(?:^|[^\\p{L}\\p{N}])(?:' + kws.map(kw => {
+    const open = kw.endsWith('*');
+    const word = (open ? kw.slice(0, -1) : kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return open ? word : word + '(?![\\p{L}\\p{N}])';
+  }).join('|') + ')', 'u')]);
 
 export function sectorFromName(name) {
   if (!name) return '';
-  const n = name.toLowerCase();
-  for (const [sector, kws] of Object.entries(SECTOR_KW)) { if (kws.some(kw => n.includes(kw))) return sector; }
+  const n = fold(name);
+  for (const [sector, res] of SECTOR_RE) { if (res.test(n)) return sector; }
   return '';
 }
 

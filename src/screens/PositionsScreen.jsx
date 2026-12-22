@@ -1,4 +1,4 @@
-import { fmtNum, fmtPercent } from '../lib/numfmt';
+import { fmtQty, fmtPercent } from '../lib/numfmt';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers, Pencil, Trash2, Share2 } from 'lucide-react';
 import { flashClass } from '../lib/motion';
@@ -10,7 +10,9 @@ import { useIsMobile } from '../context/BreakpointCtx';
 import { safe } from '../lib/utils';
 import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
 import { exportPortfolioCSV } from '../lib/csv';
-import { ETF_DOMICILE } from '../lib/market';
+import { classifyAsset, TAG_KEY } from '../lib/assetClass';
+import { copyText } from '../lib/clipboard';
+import { isTyping, isControl, dialogOpen } from '../lib/keyboard';
 import HoldingCard from '../components/HoldingCard';
 import QuoteBadge from '../components/QuoteBadge';
 import Pagination from '../components/Pagination';
@@ -24,18 +26,15 @@ import { Dialog } from '../ui/Overlay';
 import EditPositionModal from '../overlays/EditPositionModal';
 import ShareCardModal from '../overlays/ShareCardModal';
 
-const isTyping = el =>
-  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-
 function CopySymbol({ text }) {
   const [copied, setCopied] = useState(false);
   if (!text || text === '—') return <span className="u-ink-3">—</span>;
   return (
     <button
       className="s-pos__copy"
-      onClick={e => {
+      onClick={async e => {
         e.stopPropagation();
-        navigator.clipboard.writeText(text);
+        if (!await copyText(text)) return;
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
@@ -48,6 +47,7 @@ function CopySymbol({ text }) {
 }
 
 function IsinCopy({ isin }) {
+  const t = useLang();
   const [copied, setCopied] = useState(false);
   if (!isin) return null;
   return (
@@ -55,13 +55,13 @@ function IsinCopy({ isin }) {
       role="button"
       tabIndex={-1}
       className="cx-table__sub s-pos__isin"
-      onClick={e => {
+      onClick={async e => {
         e.stopPropagation();
-        navigator.clipboard.writeText(isin);
+        if (!await copyText(isin)) return;
         setCopied(true);
         setTimeout(() => setCopied(false), 1400);
       }}
-      title={`${isin} (Kopieren)`}
+      title={`${isin} (${t('copy')})`}
     >
       {isin}
       {copied ? <Check size={10} strokeWidth={2.5} className="up" aria-hidden="true" /> : <Copy size={10} strokeWidth={1.8} aria-hidden="true" />}
@@ -119,7 +119,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   // Press "/" to focus search input instantly
   useEffect(() => {
     const onKey = e => {
-      if (e.key === '/' && !isTyping(document.activeElement)) {
+      if (e.key === '/' && !isTyping(document.activeElement) && !dialogOpen()) {
         e.preventDefault();
         searchRef.current?.focus();
         searchRef.current?.select();
@@ -136,7 +136,8 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       base = base.filter(h =>
         (h.name || '').toLowerCase().includes(q) ||
         (h.isin || '').toLowerCase().includes(q) ||
-        (h.wkn || '').toLowerCase().includes(q)
+        (h.wkn || '').toLowerCase().includes(q) ||
+        (h.liveSymbol || h.symbol || '').toLowerCase().includes(q)
       );
     }
 
@@ -149,9 +150,9 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
     } else if (filterChip === 'loss') {
       base = base.filter(h => safe(h.gainEur) < 0);
     } else if (filterChip === 'stock') {
-      base = base.filter(h => h.type !== 'ETF' && !(h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())));
+      base = base.filter(h => classifyAsset(h) === 'asset_stock');
     } else if (filterChip === 'etf') {
-      base = base.filter(h => h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())));
+      base = base.filter(h => classifyAsset(h) === 'asset_etf');
     }
 
     const key = sort.key === 'weight' ? 'value' : sort.key;
@@ -166,7 +167,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   useEffect(() => {
     const onKey = e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTyping(document.activeElement)) return;
+      if (isTyping(document.activeElement) || dialogOpen()) return;
       if (!rows.length) return;
       if (e.key === 'j') {
         e.preventDefault();
@@ -174,14 +175,14 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       } else if (e.key === 'k') {
         e.preventDefault();
         setCursor(c => Math.max(0, c - 1));
-      } else if (e.key === 'Enter' && cursor >= 0 && rows[cursor]) {
+      } else if (e.key === 'Enter' && cursor >= 0 && rows[cursor] && !isControl(document.activeElement)) {
         e.preventDefault();
         const sym = rows[cursor].liveSymbol || rows[cursor].symbol || rows[cursor].isin;
-        if (sym) window.open(`https://finance.yahoo.com/quote/${sym}`, '_blank', 'noopener,noreferrer');
+        if (sym) window.open(`https://finance.yahoo.com/quote/${encodeURIComponent(sym)}`, '_blank', 'noopener,noreferrer');
       } else if (e.key === 'c' && cursor >= 0 && rows[cursor]) {
         e.preventDefault();
         const isin = rows[cursor].isin;
-        if (isin) navigator.clipboard.writeText(isin);
+        if (isin) copyText(isin);
       } else if (e.key === 'Escape') {
         setCursor(-1);
       }
@@ -380,7 +381,6 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
             {rows.map((h, i) => {
               const id = h.isin || h.name;
               const flash = flashClass(updatedKeys.get(id));
-              const isEtf = h.type === 'ETF' || (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase()));
               return (
                 <motion.tr
                   layout="position"
@@ -393,13 +393,13 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
                   <td>
                     <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
                       <span className="cx-table__primary">{h.name}</span>
-                      <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{isEtf ? 'ETF' : t('tag_stock')}</span>
+                      <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{t(TAG_KEY[classifyAsset(h)])}</span>
                     </div>
                     <IsinCopy isin={h.isin} />
                     <QuoteBadge holding={h} />
                   </td>
                   <td><CopySymbol text={(h.liveSymbol || h.symbol || h.wkn || '—').toUpperCase()} /></td>
-                  <td className={`is-num num${flash}`} data-private>{fmtNum(safe(h.qty), 2)}</td>
+                  <td className={`is-num num${flash}`} data-private>{fmtQty(h.qty)}</td>
                   <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
                   <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
                   <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
@@ -439,7 +439,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
             <tr>
               <td colSpan={4}>{t('total_row')}</td>
               <td className="is-num num" data-private>{fmt(metrics.totalValue)}</td>
-              <td className="is-num num">100.0%</td>
+              <td className="is-num num">{fmtPercent(100, 1)}</td>
               <td className={`is-num num ${dirClass(metrics.totalGainEur)}`} data-private>{signed(metrics.totalGainEur, fmt)}</td>
               <td className={`is-num num ${dirClass(metrics.totalGainPct)}`}>{signedPct(metrics.totalGainPct)}</td>
               <td className={`is-num num ${dirClass(metrics.dayChangePct)}`}>{signedPct(metrics.dayChangePct)}</td>

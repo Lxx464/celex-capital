@@ -4,6 +4,7 @@ import { Accordion } from 'radix-ui';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { BROKER_GUIDES } from '../data/brokerGuides';
 import { ChevronRight, Copy, Check, UploadCloud, PencilLine, Download } from 'lucide-react';
+import { copyText } from '../lib/clipboard';
 import { downloadCSV, templateCSVLines } from '../lib/csv';
 import { csvHelpFor } from '../lib/langPath';
 import { Drawer } from '../ui/Overlay';
@@ -31,9 +32,9 @@ function BrokerIcon({ id, name }) {
 
 function CopyTemplate({ template, t }) {
   const [copied, setCopied] = useState(false);
-  const handleCopy = (e) => {
+  const handleCopy = async (e) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(template);
+    if (!await copyText(template)) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

@@ -57,7 +57,7 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
               className="cx-input"
               type="number"
               step="any"
-              min="0.0001"
+              min="0"
               required
               value={qty}
               onChange={e => setQty(e.target.value)}

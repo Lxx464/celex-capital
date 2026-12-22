@@ -80,7 +80,7 @@ test('a delayed CSV read cannot import into a newly selected portfolio', async (
   await page.addInitScript(() => {
     localStorage.setItem('celex_accounts_v1', JSON.stringify({ active: 'default', accounts: [{ id: 'default', name: 'First', data: {} }, { id: 'second', name: 'Second', data: {} }] }));
     const Original = window.FileReader;
-    window.FileReader = class extends Original { readAsText(...args) { window.finishOldRead = () => super.readAsText(...args); } };
+    window.FileReader = class extends Original { readAsArrayBuffer(...args) { window.finishOldRead = () => super.readAsArrayBuffer(...args); } };
   });
   await page.goto('/verlauf');
   await page.getByRole('button', { name: 'Guide', exact: true }).first().click();

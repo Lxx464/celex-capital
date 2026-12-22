@@ -13,6 +13,7 @@ import Pagination from './Pagination';
 import EmptyState from '../ui/EmptyState';
 import FilterSummary from './FilterSummary';
 import ImportProblems from './ImportProblems';
+import { readTextFile } from '../lib/fileText';
 
 export default function Transactions() {
   const t = useLang(), fmt = useFmt(), input = useRef(null);
@@ -27,7 +28,7 @@ export default function Transactions() {
     if (!file) return;
     try {
       if (validateImportFile(file)) throw Error();
-      const text = await file.text();
+      const text = await readTextFile(file);
       setPending(null); setMappingCSV(null); setMessage(''); setIssues([]);
       try { setPending(parseTransactions(text)); }
       catch (error) { const csv = readBrokerCSV(text); if (TX_FIELDS.every(k => csv.headers.map(h => h.toLowerCase()).includes(k))) throw error; setMappingCSV(csv); }
