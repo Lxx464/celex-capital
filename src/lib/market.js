@@ -1,5 +1,6 @@
 import { dividendProfile } from './dividends';
 import { fxCode, fxSymbol } from './historyValue';
+import { matchesByName, namesOverlap, searchName } from './nameMatch';
 
 export let latestEurUsd = 1.08;
 /** False until a real EUR/USD quote arrived: 1.08 is only a fallback. */
@@ -28,6 +29,17 @@ async function loadEurRates(currencies, ts = Date.now()) {
 /** Like `loadEurRates`, for one currency and only when its rate is not known yet. */
 export async function ensureEurRate(currency) {
   if (!eurRates.has(fxCode(currency).code)) await loadEurRates([currency]);
+}
+
+/**
+ * Euros per unit of `currency` right now, or null when no current rate could be
+ * loaded. Amounts that get stored must never use the fallback rates above.
+ */
+export async function loadRateToEur(currency) {
+  const { code, scale } = fxCode(currency);
+  if (code === 'EUR') return scale;
+  const q = await fetchSingleChart(fxSymbol(code), Date.now()).catch(() => null);
+  return q?.price > 0 ? scale / q.price : null;
 }
 
 // Market watch seed data — replaced by live fetch on mount
@@ -113,6 +125,10 @@ const KNOWN_ISIN_FALLBACK = {
   'IE0006WW1TQ4': 'EXUS.DE', // Xtrackers MSCI World ex USA
   'DE0002635307': 'EXSA.DE', // iShares STOXX Europe 600
   'DE0005933931': 'EXS1.DE', // iShares Core DAX
+  'DE000A1E0HR8': 'XAD5.DE', // Xtrackers Physical Gold
+  'US02079K3059': 'ABEA.DE', // Alphabet A
+  'US8740391003': 'TSM', // TSMC ADR
+  'CH0012032048': 'ROP.SW', // Roche, replaced by CH1499059983 in March 2026
 };
 
 // Wrong symbols this table held until v132. They may still be cached.
@@ -124,81 +140,104 @@ function readSymbol(normalized) {
     return c && c !== '__NONE__' && c !== WRONG_SYMBOL[normalized] ? c : null;
   } catch { return null; }
 }
+function saveSymbol(key, symbol) { try { localStorage.setItem('isin_' + key, symbol); } catch {} }
 
-const lookupKeys = h => [h.isin, h.wkn, h.name].map(v => (v || '').trim().toUpperCase()).filter(Boolean);
+const upper = v => (v || '').trim().toUpperCase();
+// Until v133 WKN and name were cached like an ISIN, without checking what was
+// found. The prefix keeps those entries from being used again.
+const wknKey = h => upper(h.wkn) && 'wkn_' + upper(h.wkn);
+const nameKey = h => upper(h.name) && 'name_' + upper(h.name);
 
 /** The quote symbol already known for a holding, or '' (no request). */
 export function knownSymbol(h) {
   if (h.quoteSymbol) return h.quoteSymbol;
-  for (const key of lookupKeys(h)) { const s = readSymbol(key); if (s) return s; }
+  for (const key of [upper(h.isin), wknKey(h), nameKey(h)]) { const s = key && readSymbol(key); if (s) return s; }
   return '';
 }
 
 /**
  * The quote symbol of a holding: a corrected one first, then ISIN, WKN and
  * name. Prices, charts, dividends and sectors all ask here, so they always
- * mean the same listing.
+ * mean the same listing. An ISIN is unique; whatever WKN or name find has to
+ * be the security the holding names, otherwise there is no symbol.
  */
 export async function symbolOf(h) {
   if (h.quoteSymbol) return h.quoteSymbol;
-  for (const key of lookupKeys(h)) { const s = await isinToSymbol(key); if (s) return s; }
+  return (await isinToSymbol(h.isin)) || (await wknToSymbol(h)) || (await nameToSymbol(h));
+}
+
+/** Raw search results, or null when the search could not be reached. */
+async function searchQuotes(term) {
+  const query = `q=${encodeURIComponent(term)}&quotesCount=5&newsCount=0&_=${Date.now()}`;
+  for (const host of ['yf1', 'yf2']) {
+    const r = await fetchWithTimeout(`/${host}/v1/finance/search?${query}`, {}, 5000).catch(() => null);
+    if (r?.ok) return ((await r.json().catch(() => null))?.quotes || []).filter(q => q && q.symbol);
+  }
   return null;
 }
 
-export async function isinToSymbol(query) {
-  if (!query) return null;
-  const normalized = query.trim().toUpperCase();
-  const cacheKey = 'isin_' + normalized;
-  const cached = readSymbol(normalized);
+/** Of several listings of one security: euros first, then other European exchanges. */
+const preferredListing = quotes => quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes.find(q => EUROPE_EXCH_RE.test(q.symbol)) || quotes[0];
+
+export async function isinToSymbol(isin) {
+  const key = upper(isin);
+  if (!key) return null;
+  const cached = readSymbol(key);
   if (cached) return cached;
-  try {
-    const ts = Date.now();
-    // Primary search on /yf1/
-    let r = await fetchWithTimeout(
-      `/yf1/v1/finance/search?q=${encodeURIComponent(normalized)}&quotesCount=5&newsCount=0&_=${ts}`,
-      {},
-      5000
-    ).catch(() => null);
+  const quotes = await searchQuotes(key);
+  // Some gold and crypto ETCs are only listed as "mutual fund" (EUWAX Gold II).
+  const best = quotes && (quotes.find(q => q.symbol.toUpperCase() === key)
+    || preferredListing(quotes.filter(q => q.quoteType !== 'MUTUALFUND')) || preferredListing(quotes));
+  const symbol = best?.symbol || KNOWN_ISIN_FALLBACK[key] || null;
+  if (symbol || quotes) saveSymbol(key, symbol || '__NONE__');
+  return symbol;
+}
 
-    // Secondary fallback on /yf2/
-    if (!r || !r.ok) {
-      r = await fetchWithTimeout(
-        `/yf2/v1/finance/search?q=${encodeURIComponent(normalized)}&quotesCount=5&newsCount=0&_=${ts}`,
-        {},
-        5000
-      ).catch(() => null);
-    }
+// WKNs and names nothing was found for, so the minute refresh does not search them again and again.
+const RETRY = 30 * 60 * 1000;
+const misses = new Map();
+const missed = key => Date.now() - (misses.get(key) || 0) < RETRY;
 
-    if (!r || !r.ok) {
-      // Check hardcoded popular ETF table before giving up
-      const fallback = KNOWN_ISIN_FALLBACK[normalized];
-      if (fallback) {
-        try { localStorage.setItem(cacheKey, fallback); } catch {}
-        return fallback;
-      }
-      return null;
-    }
+/** The WKN column also holds the ticker of brokers without WKN ("AAPL", "BRK B"). */
+async function wknToSymbol(h) {
+  const key = wknKey(h);
+  if (!key) return null;
+  const cached = readSymbol(key);
+  if (cached || missed(key)) return cached;
+  const ticker = upper(h.wkn).replace(/^([A-Z]+)[ ./]([A-Z])$/, '$1-$2');
+  const quotes = await searchQuotes(ticker);
+  if (!quotes) return null;
+  const named = matchesByName(h.name, quotes);
+  // A typed ticker means exactly that listing, not a similar one in euros. Only
+  // when its name has nothing in common with the holding and another result
+  // fits, the ticker is from another exchange (ENR: Energizer or Siemens Energy).
+  const exact = quotes.find(q => q.symbol.toUpperCase() === ticker);
+  const best = exact && (!named.length || namesOverlap(h.name, exact)) ? exact : preferredListing(named);
+  if (best) saveSymbol(key, best.symbol); else misses.set(key, Date.now());
+  return best?.symbol || null;
+}
 
-    const d = await r.json().catch(() => null);
-    const quotes = (d?.quotes || []).filter(q => q && q.symbol && q.quoteType !== 'MUTUALFUND');
-    if (!quotes.length) {
-      const fallback = KNOWN_ISIN_FALLBACK[normalized];
-      if (fallback) {
-        try { localStorage.setItem(cacheKey, fallback); } catch {}
-        return fallback;
-      }
-      try { localStorage.setItem(cacheKey, '__NONE__'); } catch {}
-      return null;
-    }
-    // A typed ticker means exactly that listing, not a similar one in euros.
-    const best = quotes.find(q => q.symbol.toUpperCase() === normalized)
-      || quotes.find(q => EUR_EXCH_RE.test(q.symbol)) || quotes.find(q => EUROPE_EXCH_RE.test(q.symbol)) || quotes[0];
-    try { localStorage.setItem(cacheKey, best.symbol); } catch {}
-    return best.symbol;
-  } catch {
-    const fallback = KNOWN_ISIN_FALLBACK[normalized];
-    return fallback || null;
+// Cash and metal rows. Companies use these words as name or ticker.
+const NOT_A_SECURITY = new Set(['CASH', 'BARGELD', 'GOLD', 'SILVER', 'SILBER', 'EUR', 'EURO', 'USD']);
+
+async function nameToSymbol(h) {
+  const key = nameKey(h);
+  if (!key || NOT_A_SECURITY.has(upper(h.name))) return null;
+  const cached = readSymbol(key);
+  if (cached || missed(key)) return cached;
+  const name = h.name.trim();
+  let reached = false;
+  for (const term of new Set([name.toUpperCase(), searchName(name).toUpperCase()])) {
+    const quotes = term && await searchQuotes(term);
+    if (!quotes) continue;
+    reached = true;
+    // Files without a ticker column sometimes carry the ticker as the name.
+    const typed = /^[A-Z0-9][A-Z0-9.^=-]*$/.test(name) ? quotes.filter(q => q.symbol.toUpperCase().split('.')[0] === name.split('.')[0]) : [];
+    const best = preferredListing(matchesByName(name, quotes)) || typed.find(q => q.symbol.toUpperCase() === name) || preferredListing(typed);
+    if (best) { saveSymbol(key, best.symbol); return best.symbol; }
   }
+  if (reached) misses.set(key, Date.now());
+  return null;
 }
 
 const tickerSearchCache = new Map();

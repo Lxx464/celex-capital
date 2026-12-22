@@ -37,7 +37,7 @@
         <li>Melde dich im Client Portal von Interactive Brokers an.</li>
         <li>Öffne „Performance &amp; Reports“ → „Flex Queries“.</li>
         <li>Lege unter „Activity Flex Query“ eine neue Abfrage an, zum Beispiel mit dem Namen „Celex Positionen“.</li>
-        <li>Wähle den Abschnitt „Open Positions“ und darin mindestens diese Felder: Symbol, Description, Quantity, Mark Price, Position Value, Cost Basis Price, Cost Basis Money.</li>
+        <li>Wähle den Abschnitt „Open Positions“ und darin mindestens diese Felder: Symbol, Description, Currency, Quantity, Mark Price, Position Value, Cost Basis Price, Cost Basis Money.</li>
         <li>Stelle das Format auf CSV und speichere die Abfrage.</li>
         <li>Führe sie aus („Run“) und lade die Datei herunter.</li>
       </ol>
@@ -48,10 +48,11 @@
         <tr><td>Description</td><td>Name der Position</td></tr>
         <tr><td>Symbol</td><td>Kennung für die Kurssuche</td></tr>
         <tr><td>Quantity</td><td>Stückzahl</td></tr>
+        <tr><td>Currency</td><td>Währung der Position, für die Umrechnung in Euro</td></tr>
         <tr><td>Mark Price, Position Value</td><td>Kurs und Wert</td></tr>
         <tr><td>Cost Basis Price, Cost Basis Money</td><td>Einstand je Stück und gesamt</td></tr>
       </tbody></table></div>
-      <p>Prüfe bei Positionen in USD oder anderen Währungen in der Vorschau, ob Kurse und Werte so erscheinen, wie du sie erwartest.</p>
+      <p>Positionen in USD oder anderen Währungen rechnet Celex beim Import zum aktuellen Wechselkurs in Euro um. Fehlt das Feld „Currency“, wählst du die Währung in der Vorschau aus.</p>
 
       <h2 id="import">3. Importiere und prüfe die Vorschau</h2>
       <ol>

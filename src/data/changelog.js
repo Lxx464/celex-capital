@@ -5,6 +5,33 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v135',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Behoben: Wenn ein Papier nicht über seine ISIN gefunden wird, zeigt Celex nicht mehr den Kurs eines ähnlich benannten Wertpapiers. Alphabet A bekam zum Beispiel den Kurs eines ETFs. Passt nichts sicher, bleibt der Kurs aus deiner Datei stehen.',
+        'Neu: In der Import-Vorschau siehst und wählst du die Währung der Datei. Beträge in Dollar und anderen Währungen werden zum aktuellen Wechselkurs in Euro umgerechnet. Bisher wurden Kaufpreise in Dollar als Euro gespeichert.',
+        'Hast du früher eine Datei in Dollar importiert, zum Beispiel von Fidelity, Schwab oder Interactive Brokers? Importiere sie bitte einmal neu mit „Bestand ersetzen“, damit Einstand und Gewinn stimmen.',
+        'Behoben: Transaktionslisten, zum Beispiel von Scalable Capital oder Trade Republic, werden erkannt und nicht mehr als Bestand übernommen. Vorher konnten Verkäufe und stornierte Aufträge als Positionen im Depot landen.',
+        'EUWAX Gold II, Alphabet A, TSMC und Roche bekommen jetzt über ihre ISIN einen Kurs.',
+      ],
+      en: [
+        'Fixed: when a security is not found by its ISIN, Celex no longer shows the price of one with a similar name. Alphabet A, for example, got the price of an ETF. If nothing fits for certain, the price from your file stays.',
+        'New: the import preview shows the currency of the file and lets you choose it. Amounts in dollars and other currencies are converted to euros at the current exchange rate. Until now, purchase prices in dollars were stored as euros.',
+        'Did you import a file in dollars before, for example from Fidelity, Schwab or Interactive Brokers? Please import it once more with "Replace holdings", so that cost basis and gain are right.',
+        'Fixed: transaction lists, for example from Scalable Capital or Trade Republic, are recognised and no longer imported as holdings. Before, sales and cancelled orders could end up as positions.',
+        'EUWAX Gold II, Alphabet A, TSMC and Roche now get a price by their ISIN.',
+      ],
+      zh: [
+        '修复：无法通过 ISIN 找到证券时，Celex 不再显示名称相似证券的价格。例如 Alphabet A 曾显示某只 ETF 的价格。若无法确定匹配，则保留你文件中的价格。',
+        '新增：导入预览会显示文件的币种，并可由你选择。美元及其他货币的金额按当前汇率换算为欧元。此前，美元买入价被当作欧元保存。',
+        '你之前导入过美元文件吗（例如来自 Fidelity、Schwab 或 Interactive Brokers）？请使用“替换持仓”重新导入一次，以便成本和盈亏正确。',
+        '修复：可识别交易列表（例如来自 Scalable Capital 或 Trade Republic），不再作为持仓导入。此前，卖出和已取消的订单可能被当作持仓。',
+        'EUWAX Gold II、Alphabet A、台积电和罗氏现在可通过 ISIN 获取价格。',
+      ],
+    },
+  },
+  {
     version: 'v134',
     date: '2026-12-22',
     changes: {
