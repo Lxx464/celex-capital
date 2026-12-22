@@ -5,6 +5,48 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v144',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Das Diagramm zeigt schon am ersten Tag einen Verlauf, geschätzt aus früheren Kursen. Sobald genug eigene Depotstände gespeichert sind, zeigt es diese.',
+        'Behoben: Käufe zählen im geschätzten Verlauf und im Journal nicht mehr als Gewinn. Aktiensplits werden berücksichtigt.',
+        'Verbessert: Die Simulation rechnet mit der Dividendenrendite deines Depots statt mit festen 3,5 %. Du kannst weiter einen eigenen Wert eintragen.',
+        'Verbessert: Dividenden stehen in den Monaten, in denen sie zuletzt gezahlt wurden, mit den echten Beträgen. Auch der laufende Monat zählt für die nächste Auszahlung.',
+        'Verbessert: Die Summe über mehrere Depots nutzt für alle Depots aktuelle Kurse.',
+        'Verbessert: „Heute“ enthält jetzt auch die Änderung des Wechselkurses.',
+        'Behoben: Branchen und deutsche Nachrichten zu deinen Aktien werden wieder geladen.',
+        'Behoben: Netflix, Linde, Accenture, Spotify und andere Firmen gelten als Aktie, nicht als ETF.',
+        'Behoben: „Erfasste Auszahlungen“ zählt auch Dividenden aus importierten Buchungen.',
+        'Verbessert: Kurse werden gesammelt abgerufen. Das braucht deutlich weniger Abfragen.',
+      ],
+      en: [
+        'New: the chart shows a line from the first day, estimated from past prices. Once enough of your own portfolio values are recorded, it shows those.',
+        'Fixed: purchases no longer count as gains in the estimated chart and in the journal. Share splits are taken into account.',
+        'Improved: the simulation uses the dividend yield of your portfolio instead of a fixed 3.5%. You can still enter your own value.',
+        'Improved: dividends appear in the months in which they were last paid, with the real amounts. The current month counts for the next payout, too.',
+        'Improved: the total over several portfolios uses current prices for all of them.',
+        'Improved: "Today" now includes the change in the exchange rate.',
+        'Fixed: sectors and German news about your shares load again.',
+        'Fixed: Netflix, Linde, Accenture, Spotify and other companies count as shares, not as ETFs.',
+        'Fixed: "Recorded payouts" also counts dividends from imported bookings.',
+        'Improved: prices are fetched together. This takes far fewer requests.',
+      ],
+      zh: [
+        '新增：图表从第一天起即可显示走势，根据历史价格估算。当记录到足够的组合数值后，将显示这些数值。',
+        '修复：买入在估算走势和日志中不再计为收益，并已考虑股票拆分。',
+        '改进：模拟使用你投资组合的股息率，而非固定的 3.5%。你仍可输入自己的数值。',
+        '改进：股息按最近一次实际派发的月份和金额显示。当前月份也计入下一次派息。',
+        '改进：多个组合的合计对所有组合使用当前价格。',
+        '改进：“今日”现在也包含汇率变化。',
+        '修复：行业信息和股票的德语新闻可再次加载。',
+        '修复：Netflix、Linde、Accenture、Spotify 等公司归为股票，而非 ETF。',
+        '修复：“已录发放”也计入导入交易记录中的股息。',
+        '改进：价格一并获取，所需请求大幅减少。',
+      ],
+    },
+  },
+  {
     version: 'v143',
     date: '2026-12-22',
     changes: {

@@ -26,7 +26,7 @@ function readCachedNews() {
     const list = [];
     for (let i = 0; i < sessionStorage.length; i++) {
       const k = sessionStorage.key(i);
-      if (k && k.startsWith('news_v1:')) {
+      if (k && k.startsWith('news_v2:')) {
         const parsed = JSON.parse(sessionStorage.getItem(k) || '{}');
         if (Array.isArray(parsed.portfolioNews)) list.push(...parsed.portfolioNews);
         if (Array.isArray(parsed.trendingNews)) list.push(...parsed.trendingNews);

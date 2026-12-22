@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import { safeUrl } from '../lib/utils';
-import { fetchWithTimeout, parallelMap, knownSymbol } from '../lib/market';
+import { parallelMap, symbolOf, infoOf } from '../lib/market';
+import { companyNews, marketNews } from '../lib/news';
+import { classifyAsset } from '../lib/assetClass';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { LangCtx } from '../context/LangCtx';
 import { mkT } from '../lib/i18n';
 
-const CACHE_PREFIX = 'news_v1:';
+const CACHE_PREFIX = 'news_v2:';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const READ_KEY = 'news_read_v1';
 const READ_CAP = 500;
@@ -41,8 +43,8 @@ export function useNews(holdings) {
   const lang = useContext(LangCtx);
   const t = useMemo(() => mkT(lang), [lang]);
   const key = useMemo(
-    () => (holdings || []).map(h => h.isin || h.name).sort().join('|'),
-    [holdings]
+    () => holdings?.length ? lang + ':' + holdings.map(h => h.isin || h.name).sort().join('|') : '',
+    [holdings, lang]
   );
   const [portfolioNews, setPortfolioNews] = useState([]);
   const [trendingNews, setTrendingNews] = useState([]);
@@ -73,52 +75,29 @@ export function useNews(holdings) {
     setLoading(true);
     (async () => {
       let failures = 0;
-      const symbols = (holdings || []).map(h => {
-        const sym = knownSymbol(h) || h.name;
-        return {
-          key: h.isin || h.name,
-          sym,
-          display: h.liveSymbol || h.symbol || h.name.split(' ')[0],
-        };
+      const read = (n, extra) => ({
+        ...extra,
+        title: n.title || '',
+        url: safeUrl(n.link || n.url) || '#',
+        source: n.publisher || '',
+        ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
       });
 
-      const perHolding = await parallelMap(symbols, 4, async s => {
+      const perHolding = await parallelMap(holdings || [], 3, async h => {
+        const sym = await symbolOf(h).catch(() => null);
+        // There is no news about a fund; an American one at least has its symbol in English articles.
+        const fund = classifyAsset(h) !== 'asset_stock';
+        if (fund && (!sym || sym.includes('.'))) return [];
+        const name = fund ? sym : (sym && (await infoOf(sym).catch(() => null))?.name) || h.name;
         try {
-        const r = await fetchWithTimeout(
-          `/yf1/v1/finance/search?q=${encodeURIComponent(s.sym)}&quotesCount=0&newsCount=3`
-        );
-        if (!r.ok) throw Error();
-        const d = await r.json();
-        if (!Array.isArray(d.news)) throw Error();
-        return (d.news || []).map(n => ({
-          kind: 'portfolio',
-          key: s.key,
-          title: n.title || '',
-          url: safeUrl(n.link || n.url) || '#',
-          source: n.publisher || '',
-          ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
-          tag: s.display,
-        }));
+          const news = await companyNews(name, sym || '', lang);
+          return news.map(n => read(n, { kind: 'portfolio', key: h.isin || h.name, tag: h.liveSymbol || h.symbol || h.name.split(' ')[0] }));
         } catch { failures++; return []; }
       });
       const pNews = perHolding.flat().filter(Boolean);
 
-      const tNews = [];
-      try {
-        const tr = await fetchWithTimeout(
-          `/yf1/v1/finance/search?q=Market%20News&quotesCount=0&newsCount=15`
-        );
-        if (tr.ok) {
-          const td = await tr.json();
-          (td.news || []).forEach(n => tNews.push({
-            kind: 'market',
-            title: n.title || '',
-            url: safeUrl(n.link || n.url) || '#',
-            source: n.publisher || '',
-            ts: n.providerPublishTime || (n.pubDate ? Math.floor(new Date(n.pubDate).getTime() / 1000) : 0) || 0,
-          }));
-        } else failures++;
-      } catch { failures++; }
+      let tNews = [];
+      try { tNews = (await marketNews(lang)).map(n => read(n, { kind: 'market' })); } catch { failures++; }
 
       if (!alive) return;
 

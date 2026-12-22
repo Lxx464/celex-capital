@@ -26,7 +26,7 @@ const rows = [
 ["backup_confirm","Sicherung wiederherstellen","Restore backup","恢复备份"],
 ["backup_invalid","Sicherung konnte nicht gelesen oder gespeichert werden. Prüfe Celex-Format, Daten und Dateigröße (max. 20 MB).","Backup could not be read or saved. Check the Celex format, data and file size (up to 20 MB).","无法读取或保存备份，请检查Celex格式、数据及文件大小（最多20MB）。"],
 ["accounts_title","Meine Depots","My portfolios","我的组合"],
-["accounts_hint","Einzelansichten und Geldflüsse bleiben je Depot getrennt. Die Summe nutzt angezeigte Werte im aktiven Depot und zuletzt importierte Werte der anderen Depots, plus erfasste Cashstände. Fehlende Cashkonten zählen nicht zur Summe.","Views and cash flows stay separate per portfolio. The total uses displayed values for the active portfolio and last imported values for others, plus recorded cash balances. Missing cash accounts are excluded.","各组合视图及现金流保持独立。合计采用当前组合显示值、其他组合上次导入值及已记录现金余额。未记录现金账户不计入。"],
+["accounts_hint","Einzelansichten und Geldflüsse bleiben je Depot getrennt. Die Summe rechnet alle Depots mit aktuellen Kursen, ohne Kurs mit dem zuletzt importierten Wert, plus erfasste Cashstände. Fehlende Cashkonten zählen nicht zur Summe.","Views and cash flows stay separate per portfolio. The total values every portfolio at current prices, without a price at the last imported value, plus recorded cash balances. Missing cash accounts are excluded.","各组合视图及现金流保持独立。合计按当前价格计算所有组合，无价格时采用上次导入值，并加上已记录现金余额。未记录现金账户不计入。"],
 ["account_active","Aktives Depot","Active portfolio","当前组合"],
 ["account_default","Mein Depot","My portfolio","我的组合"],
 ["accounts_manage","Depots & Gesamtübersicht","Portfolios & combined overview","组合及总览"],

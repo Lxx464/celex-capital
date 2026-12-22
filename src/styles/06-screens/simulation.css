@@ -27,10 +27,12 @@
     justify-content: space-between;
     gap: var(--s-3);
   }
-  .s-sim__field { gap: var(--s-1); }
+  .s-sim__field { flex: none; flex-wrap: nowrap; gap: var(--s-1); }
   .s-sim__field .cx-input { width: 92px; }
   /* Same width for „EUR“, „%“ and „J.“, so the fields line up. */
   .s-sim__suffix { flex: none; width: 3.5ch; font-family: var(--font-mono); font-size: var(--text-sm); }
+  .s-sim__source { margin: 0; }
+  .s-sim__reset { padding: 0; color: var(--ink-1); font: inherit; text-align: start; background: none; border: 0; text-decoration: underline; text-decoration-color: var(--line-hard); text-underline-offset: 3px; cursor: pointer; }
 
   /* Native range input. The filled part is a gradient up to --pct, which
      SimulationScreen sets from the value; the thumb is styled per engine. */

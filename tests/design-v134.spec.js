@@ -217,7 +217,7 @@ test.describe('layout', () => {
   test('an empty history keeps the range buttons clear of its message', async ({ page }) => {
     await start(page, '/', { journal: { ...JOURNAL, snapshots: [] } });
     const empty = page.locator('.chart-empty').first();
-    await expect(empty).toContainText('Mindestens zwei Depotstände');
+    await expect(empty).toContainText('keine früheren Kurse');
     const text = await box(empty.locator('p')), pills = await box(empty.locator('.chart-pills'));
     expect(pills.top - text.bottom).toBeGreaterThanOrEqual(12);
   });

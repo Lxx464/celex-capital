@@ -32,7 +32,7 @@ test('a holding without a rate is left out and counted, never valued as euros', 
     { qty: 2, ts: [D], cl: [10], cur: 'EUR' },
   ], {});
   expect(missing).toBe(1);
-  expect(points).toEqual([{ ts: D, val: 20 }]);
+  expect(points).toEqual([{ ts: D, val: 20, growth: 1 }]);
 });
 
 test('lines start where every holding has data', () => {
@@ -40,7 +40,7 @@ test('lines start where every holding has data', () => {
     { qty: 1, ts: [D, 2 * D, 3 * D], cl: [1, 2, 3], cur: 'EUR' },
     { qty: 1, ts: [2 * D, 3 * D], cl: [10, 10], cur: 'EUR' },
   ]);
-  expect(points).toEqual([{ ts: 2 * D, val: 12 }, { ts: 3 * D, val: 13 }]);
+  expect(points).toEqual([{ ts: 2 * D, val: 12, growth: 1 }, { ts: 3 * D, val: 13, growth: 13 / 12 }]);
   expect(lastAtOrBefore([1, 3, 5], 4)).toBe(1);
   expect(lastAtOrBefore([1, 3, 5], 0)).toBe(-1);
 });
