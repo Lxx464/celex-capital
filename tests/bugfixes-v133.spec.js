@@ -130,6 +130,8 @@ test('trailing slashes open the right page, and closing the imprint returns to /
   await page.goto('/en/');
   await page.getByRole('button', { name: 'Imprint' }).first().click();
   await expect(page).toHaveURL(/\/impressum$/);
+  // The address changes first, the dialog loads after it; Escape needs the open dialog.
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/en\/?$/);
 });
