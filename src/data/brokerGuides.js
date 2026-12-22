@@ -7,8 +7,19 @@ function templateSteps(name) {
   };
 }
 
+// Brokers that only export bookings: Celex works the positions out from all purchases and sales.
+function bookingSteps(way) {
+  const last = {
+    de: ['Datei hier hochladen. Celex berechnet daraus deinen Bestand', 'Stückzahlen in der Vorschau mit deinem Broker vergleichen'],
+    en: ['Upload the file here. Celex works out your holdings from it', 'Compare the quantities in the preview with your broker'],
+    zh: ['在此上传文件，Celex 会据此计算你的持仓', '在预览中与券商核对数量'],
+  };
+  return Object.fromEntries(Object.keys(last).map(lang => [lang, [...way[lang], ...last[lang]]]));
+}
+
 // status: 'verified' = export path confirmed by public sources; 'unverified' = path not confirmed;
-// 'template' = broker has no positions export Celex can read, so the guide uses the CSV template.
+// 'bookings' = no positions export, but Celex works the positions out from the booking export;
+// 'template' = broker has no export Celex can read, so the guide uses the CSV template.
 export const BROKER_GUIDES = [
   { id:'zero', name:'finanzen.net zero', cat:'de', status:'unverified',
     de:['App öffnen und einloggen','Unten auf \'Portfolio\' tippen','Oben rechts \'⋮\' → \'Export\' tippen','\'CSV exportieren\' wählen','Datei hier hochladen'],
@@ -16,20 +27,28 @@ export const BROKER_GUIDES = [
     zh:['打开应用并登录','点击底部的 \'Portfolio\'','点击右上角 \'⋮\' → \'Export\'','选择 \'CSV exportieren\'','在此上传文件'],
     fmt:'Name · ISIN · WKN · Anzahl · Kaufkurs · Kurs · Wert',
     csvTemplate: 'Name,ISIN,WKN,Anzahl,Kaufkurs,Kurs,Wert', noteDE:null, noteEN:null },
-  { id:'scalable', name:'Scalable Capital', cat:'de', status:'template',
-    ...templateSteps('Scalable Capital'),
+  { id:'scalable', name:'Scalable Capital', cat:'de', status:'bookings',
+    ...bookingSteps({
+      de: ['Im Browser bei Scalable Capital einloggen und \'Transaktionen\' öffnen', 'Ohne Filter und ab deinem ersten Kauf als CSV exportieren'],
+      en: ['Log in to Scalable Capital in your browser and open \'Transactions\'', 'Export as CSV without filters, starting with your first purchase'],
+      zh: ['在浏览器中登录 Scalable Capital，打开 \'Transaktionen\'', '不加筛选，从第一笔买入开始导出 CSV'],
+    }),
     fmt:'Name · ISIN · Anzahl · Kurs · Kaufkurs',
     csvTemplate: 'Name,ISIN,Anzahl,Kurs,Kaufkurs',
-    noteDE:'Scalable exportiert nur Transaktionen (mit Prime/Prime+), keine Positionsliste. Diese Datei kann hier noch nicht gelesen werden.',
-    noteEN:'Scalable only exports transactions (with Prime/Prime+), not a list of positions. That file cannot be read here yet.',
-    noteZH:'Scalable 仅导出交易记录（需 Prime/Prime+），不提供持仓列表。该文件目前尚无法在此读取。' },
-  { id:'tr', name:'Trade Republic', cat:'de', status:'template',
-    ...templateSteps('Trade Republic'),
+    noteDE:'Den CSV-Export gibt es laut Nutzerberichten nur mit PRIME+. Ohne ihn trägst du deine Positionen in die Vorlage oder von Hand ein.',
+    noteEN:'According to user reports, the CSV export is only available with PRIME+. Without it, enter your positions in the template or by hand.',
+    noteZH:'据用户反馈，CSV 导出仅限 PRIME+。若没有该功能，请将持仓填入模板或手动录入。' },
+  { id:'tr', name:'Trade Republic', cat:'de', status:'bookings',
+    ...bookingSteps({
+      de: ['In der App dein Profil öffnen, dann \'Kontoauszüge\' → \'Transaktionsexport\'', 'Den Zeitraum ab deinem ersten Kauf wählen und die CSV-Datei speichern'],
+      en: ['Open your profile in the app, then \'Account statements\' → \'Transaction export\'', 'Choose the period from your first purchase on and save the CSV file'],
+      zh: ['在应用中打开个人资料，然后 \'Kontoauszüge\' → \'Transaktionsexport\'', '选择从第一笔买入开始的期间并保存 CSV 文件'],
+    }),
     fmt:'Name · ISIN · Anzahl · Ø Kaufpreis · Aktueller Kurs · Kurswert',
     csvTemplate: 'Name,ISIN,Anzahl,Ø Kaufpreis,Aktueller Kurs,Kurswert',
-    noteDE:'Trade Republic exportiert keine Positionsliste. Der Transaktionsexport der App (Profil → Kontoauszüge → Transaktionsexport, seit April 2026) enthält nur Buchungen und kann hier noch nicht gelesen werden. Bis dahin: Positionen über die Vorlage eintragen.',
-    noteEN:'Trade Republic does not export a list of positions. The app\'s transaction export (Profile → Account statements → Transaction export, since April 2026) only contains bookings and cannot be read here yet. Until then, enter your positions using the template.',
-    noteZH:'Trade Republic 不提供持仓列表导出。应用内的交易导出（Profil → Kontoauszüge → Transaktionsexport，自 2026 年 4 月起）仅包含交易记录，目前尚无法在此读取。在此之前，请使用模板录入持仓。' },
+    noteDE:'Den Transaktionsexport gibt es in der App seit April 2026. Er enthält Käufe und Verkäufe, aber keine Liste deiner Positionen.',
+    noteEN:'The app has offered the transaction export since April 2026. It contains purchases and sales, but no list of your positions.',
+    noteZH:'应用自 2026 年 4 月起提供交易导出。其中包含买入与卖出，但没有持仓列表。' },
   { id:'smartbroker', name:'SMARTBROKER+', cat:'de', status:'unverified',
     de:['Web-Interface smartbrokerplus.de öffnen und einloggen','Zu \'Depot\' navigieren','Oben rechts auf \'Exportieren\' klicken','\'Als CSV exportieren\' wählen','Datei hier hochladen'],
     en:['Go to smartbrokerplus.de & log in','Navigate to \'Depot\'','Click \'Export\' in the top right','Select \'Export as CSV\'','Upload the file here'],
@@ -152,20 +171,28 @@ export const BROKER_GUIDES = [
     noteDE:null, noteEN:null },
 
   // ── International ────────────────────────────────────────────────────────
-  { id:'revolut', name:'Revolut', cat:'intl', status:'template',
-    ...templateSteps('Revolut'),
+  { id:'revolut', name:'Revolut', cat:'intl', status:'bookings',
+    ...bookingSteps({
+      de: ['In der App \'Invest\' → \'Mehr\' → \'Dokumente\' → \'Aktien\' → \'Kontoauszug\' öffnen', 'Den Zeitraum ab deinem ersten Kauf als Tabelle speichern, nicht als PDF', 'Eine Excel-Datei zuerst in einer Tabellen-App als CSV speichern'],
+      en: ['In the app, open \'Invest\' → \'More\' → \'Documents\' → \'Stocks\' → \'Account statement\'', 'Save the period from your first purchase on as a spreadsheet, not as a PDF', 'Save an Excel file as CSV in a spreadsheet app first'],
+      zh: ['在应用中打开 \'Invest\' → \'More\' → \'Documents\' → \'Stocks\' → \'Account statement\'', '将从第一笔买入开始的期间保存为表格，而非 PDF', 'Excel 文件请先在表格应用中另存为 CSV'],
+    }),
     fmt:'Symbol · Name · Quantity · Price · Average Cost',
     csvTemplate: 'Symbol,Name,Quantity,Price,Average Cost',
-    noteDE:'Revolut bietet nur einen Kontoauszug mit Buchungen (Invest → Mehr → Dokumente → Aktien → Kontoauszug), keine Positionsliste.',
-    noteEN:'Revolut only offers an account statement of bookings (Invest → More → Documents → Stocks → Account statement), not a list of positions.',
-    noteZH:'Revolut 仅提供交易流水的账户报表（Invest → More → Documents → Stocks → Account statement），不提供持仓列表。' },
-  { id:'trading212', name:'Trading 212', cat:'intl', status:'template',
-    ...templateSteps('Trading 212'),
+    noteDE:'Der Kontoauszug enthält Buchungen, keine Liste deiner Positionen. Gab es einen Aktiensplit, lässt Celex die Position weg und nennt sie dir.',
+    noteEN:'The account statement contains bookings, not a list of your positions. After a stock split, Celex leaves the position out and tells you so.',
+    noteZH:'账户报表包含交易记录，而非持仓列表。若发生过拆股，Celex 会略过该持仓并提示你。' },
+  { id:'trading212', name:'Trading 212', cat:'intl', status:'bookings',
+    ...bookingSteps({
+      de: ['In Trading 212 die \'Historie\' öffnen und den Export mit Orders wählen', 'Eine Datei umfasst höchstens ein Jahr. Bei einem älteren Depot alle Jahre in einer Tabellen-App untereinander kopieren und als CSV speichern'],
+      en: ['Open \'History\' in Trading 212 and choose the export including orders', 'One file covers at most a year. For an older account, copy all years below each other in a spreadsheet app and save as CSV'],
+      zh: ['在 Trading 212 中打开 \'History\'，选择包含订单的导出', '每个文件最多一年。若账户更久，请在表格应用中将各年数据依次粘贴并另存为 CSV'],
+    }),
     fmt:'Symbol · Name · Quantity · Price · Average Cost',
     csvTemplate: 'Symbol,Name,Quantity,Price,Average Cost',
-    noteDE:'Trading 212 exportiert nur die Historie (Orders, Dividenden, Transaktionen; höchstens 1 Jahr pro Datei), keine Positionsliste.',
-    noteEN:'Trading 212 only exports history (orders, dividends, transactions; up to 1 year per file), not a list of positions.',
-    noteZH:'Trading 212 仅导出历史记录（订单、股息、交易；每个文件最多 1 年），不提供持仓列表。' },
+    noteDE:'Trading 212 exportiert nur die Historie, keine Positionsliste. Nach Aktiensplits lässt Celex die Position weg und nennt sie dir.',
+    noteEN:'Trading 212 only exports history, not a list of positions. After a stock split, Celex leaves the position out and tells you so.',
+    noteZH:'Trading 212 仅导出历史记录，不提供持仓列表。发生拆股后，Celex 会略过该持仓并提示你。' },
   { id:'etoro', name:'eToro', cat:'intl', status:'unverified',
     de:['etoro.com öffnen und einloggen','Oben rechts auf den Avatar klicken','\'Portfolio\' aufrufen','\'Extrakt\' (Account Statement) herunterladen','Positions-Abschnitt als CSV exportieren und hochladen'],
     en:['Go to etoro.com & log in','Click your avatar (top right)','Go to \'Portfolio\'','Download \'Account Statement\'','Export the positions section as CSV and upload'],

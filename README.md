@@ -29,6 +29,8 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 ## Import from your broker
 
 - **CSV import with in-app guides for 26 brokers**, e.g. Interactive Brokers (Flex Query), Fidelity, finanzen.net zero, comdirect, Smartbroker+ and DEGIRO.
+- **Holdings from a transaction list.** Trade Republic, Scalable Capital, Revolut and Trading 212 export bookings, not positions. Celex works the positions out from all purchases and sales and names every position that does not add up.
+- **Match columns yourself** if a file uses names Celex does not know. It remembers them for the next export.
 - **PDF purchase confirmations** from Trade Republic and Scalable Capital (text PDFs, one purchase per file).
 - **CSV template** for every other broker or a spreadsheet you already keep.
 - **Preview before import.** You check positions, quantities and prices before anything is saved.

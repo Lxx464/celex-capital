@@ -16,7 +16,7 @@ import { useRoute, SCREENS, isDemoPath, pathOf, screenFromPath, legalFromPath, p
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { decodeText } from './lib/fileText';
-import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile, looksLikeTransactions } from './lib/csv';
+import { exportPortfolioCSV, validateImportFile } from './lib/csv';
 
 import Sidebar from './shell/Sidebar';
 import MobileNav from './shell/MobileNav';
@@ -30,7 +30,9 @@ import Ticker from './components/Ticker';
 import { persistPortfolioImport, readSnapshot } from './lib/importState';
 import { trackUsage } from './lib/usageAnalytics';
 import { importSource } from './lib/portfolioImport';
+import { rememberProfile } from './lib/importProfiles';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
+import { clearReminder, snoozeReminder } from './lib/backupReminder';
 import { activateAccount } from './lib/accounts';
 import { useCashState } from './hooks/useCashState';
 import { useVisitDigest } from './hooks/useVisitDigest';
@@ -47,7 +49,7 @@ import { clearWorkspaceSession } from './lib/workspace';
 import DataBasis from './components/DataBasis';
 import InputGuidance from './components/InputGuidance';
 import { clearUndo, rememberChange } from './lib/undo';
-import { writeWorkspace } from './lib/workspace';
+import { readWorkspace, writeWorkspace } from './lib/workspace';
 import FullBackup from './components/FullBackup';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -77,7 +79,9 @@ const LOADERS = {
   SimulationScreen: () => import('./screens/SimulationScreen'),
   NewsScreen: () => import('./screens/NewsScreen'),
   ManualEntry: () => import('./overlays/ManualEntry'),
+  AddPositions: () => import('./overlays/AddPositions'),
   ImportReview: () => import('./components/ImportReview'),
+  ColumnMapper: () => import('./components/import/ColumnMapper'),
 };
 /** React.lazy suspends on its first render even when the chunk is already
  *  in memory, and React then holds the fallback for its throttle window.
@@ -110,7 +114,9 @@ const DividendsScreen = preloadable(LOADERS.DividendsScreen);
 const SimulationScreen = preloadable(LOADERS.SimulationScreen);
 const NewsScreen = preloadable(LOADERS.NewsScreen);
 const ManualEntry = preloadable(LOADERS.ManualEntry);
+const AddPositions = preloadable(LOADERS.AddPositions);
 const ImportReview = preloadable(LOADERS.ImportReview);
+const ColumnMapper = preloadable(LOADERS.ColumnMapper);
 
 function preloadChunks() {
   const run = () => PRELOADED.forEach(c => c.preload());
@@ -325,7 +331,7 @@ export default function App() {
     const next = { ...accountsState, accounts: [...accountsState.accounts, { id, name: clean, data: {} }] };
     loadAccountState(activateAccount(next, id));
   };
-  const restoreBackup = data => { if (!confirmDraftLeave()) return false; restoreFullBackup(data); clearWorkspaceSession(); clearDrafts(); window.location.assign('/'); };
+  const restoreBackup = data => { if (!confirmDraftLeave()) return false; restoreFullBackup(data); snoozeReminder(); clearWorkspaceSession(); clearDrafts(); window.location.assign('/'); };
 
   // Dark-only: the theme class is gone, density is the only root switch.
   useEffect(() => {
@@ -405,6 +411,7 @@ export default function App() {
       ['port_v2', 'port_synced', 'live_prices_v1', 'live_updated_at_v1', 'live_updated_ts_v1'].forEach(k => localStorage.removeItem(k));
       ['port_snapshot_backup', 'port_snapshot_stamp', 'port_journal_backup'].forEach(k => localStorage.removeItem(k));
       localStorage.removeItem(ACCOUNTS_KEY);
+      clearReminder();
       setAccountsState(readAccounts());
       Object.keys(localStorage).filter(k => k.startsWith('celex_workspace_v1:personal:')).forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).filter(k => k.startsWith('isin_')).forEach(k => localStorage.removeItem(k));
@@ -489,10 +496,12 @@ export default function App() {
 
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
+  const [errorColumns, setErrorColumns] = useState(null);   // the unreadable table, when its columns can be named
+  const [pendingColumns, setPendingColumns] = useState(null);
   const [pendingImport, setPendingImport] = useState(null);
-  const review = useHeld(pendingImport), hint = useHeld(importError);
+  const review = useHeld(pendingImport), hint = useHeld(importError), columnsRequest = useHeld(pendingColumns);
   // Stays until closed or the next import starts: the message names the next step.
-  const showImportError = useCallback(key => setImportError(key), []);
+  const showImportError = useCallback((key, columns = null) => { setErrorColumns(columns); setImportError(key); }, []);
 
   const restoreSnapshot = useCallback(() => {
     try {
@@ -566,6 +575,20 @@ export default function App() {
     return () => observer.disconnect();
   }, [workspaceTarget, screen]);
 
+  const reviewText = useCallback((read, text, name) => {
+    setOverlay(null);
+    const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
+    setPendingImport({ ...read, id: performance.now(), text, name, source: importSource(text), previous: Array.isArray(previous) ? previous : [] });
+  }, []);
+  // What the columns mean is kept, so the next export with the same ones is read without asking.
+  const applyColumns = (profile, read) => {
+    const { text, name, table } = pendingColumns;
+    const saved = writeWorkspace('personal', 'import.columns', rememberProfile(readWorkspace('personal', 'import.columns', {}), table.signature, profile));
+    if (!saved) showImportError('journal_storage_error');
+    setPendingColumns(null);
+    reviewText(read, text, name);
+  };
+
   const handleImportFile = useCallback(file => {
     const request = ++importGeneration.current;
     setImportError(null);
@@ -592,19 +615,16 @@ export default function App() {
       };
       reader.readAsArrayBuffer(file);
     } else {
-      reader.onload = ev => {
-        if (request !== importGeneration.current) return;
+      reader.onload = async ev => {
         try {
           const text = decodeText(ev.target.result);
-          if (looksLikeTransactions(text)) { showImportError('import_err_transactions'); return; }
-          const info = {};
-          const parsed = parsePortfolioCSV(text, info);
-          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
-          setOverlay(null);
-          const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
-          // Row count of the file for the review summary (display only). IBKR-style files hold several sections, so no count.
-          const dataLines = /Open Positions,"?Header|Positions,"?Header/.test(text) ? undefined : Math.max(0, text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).length - 1);
-          setPendingImport({ rows: parsed, name: file.name, source: importSource(text), numberFormat: info.numberFormat, currency: info.currency, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
+          const { readImportFile } = await import('./lib/importFile');
+          const read = readImportFile(text, readWorkspace('personal', 'import.columns', {}));
+          if (request !== importGeneration.current) return;
+          const columns = read.table && { id: performance.now(), text, name: file.name, table: read.table, unknown: true, kind: read.error === 'import_err_transactions' ? 'bookings' : undefined };
+          if (read.kind) reviewText(read, text, file.name);
+          else if (read.ask) { setOverlay(null); setPendingColumns(columns); }
+          else showImportError(read.error, columns);
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');
@@ -612,9 +632,21 @@ export default function App() {
       };
       reader.readAsArrayBuffer(file);
     }
-  }, [showImportError]);
+  }, [showImportError, reviewText]);
 
   const openManualEntry = useCallback(() => setOverlay('manual'), []);
+  const openAddPositions = useCallback(() => setOverlay('add'), []);
+  // The help pages link to "/#import": to the import itself, not to the top of the start page.
+  useEffect(() => {
+    const arrive = () => {
+      if (window.location.hash !== '#import') return;
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      if (hasData) openAddPositions(); else setImportFocus(true);
+    };
+    arrive();
+    window.addEventListener('hashchange', arrive);
+    return () => window.removeEventListener('hashchange', arrive);
+  }, [hasData, openAddPositions]);
   const submitManualEntry = useCallback(rows => {
     if (!rows.length) return;
     setOverlay(null);
@@ -737,7 +769,7 @@ export default function App() {
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
                       <InputGuidance />
                       <ErrorBoundary>
-                        {hasData && <ScreenIntro screen={screen} onImport={openGuide} />}
+                        {hasData && <ScreenIntro screen={screen} onImport={openAddPositions} />}
                         {hasData && <ScrollMemory screen={screen} />}
                         <SmoothScroll enabled={showImport} />
                         {hasData && <SaveNotice />}
@@ -817,11 +849,12 @@ export default function App() {
                 <div key={hint} data-state={importError ? 'open' : 'closed'} className="cx-toast cx-toast--warning cx-toast--stack" role="alert">
                   <span>{t(hint)}</span>
                   <div className="cx-toast__actions">
+                    {errorColumns && <button type="button" className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { setImportError(null); setPendingColumns(errorColumns); }}>{t('ipm_open')}</button>}
                     {hint === 'import_err_transactions' && hasData && (
-                      <button type="button" className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { setImportError(null); openWorkspace('transactions', 'transactions-panel'); }}>{t('import_err_open_transactions')}</button>
+                      <button type="button" className={`cx-btn cx-btn--sm${errorColumns ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openWorkspace('transactions', 'transactions-panel'); }}>{t('import_err_open_transactions')}</button>
                     )}
                     {hint.startsWith('import_err_') && (
-                      <button type="button" className={`cx-btn cx-btn--sm${hint === 'import_err_transactions' && hasData ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openGuide(); }}>{t('import_err_open_guide')}</button>
+                      <button type="button" className={`cx-btn cx-btn--sm${errorColumns || (hint === 'import_err_transactions' && hasData) ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openGuide(); }}>{t('import_err_open_guide')}</button>
                     )}
                     {['import_err_empty', 'import_err_parse', 'import_err_pdf_empty'].includes(hint) && (
                       <button type="button" className="cx-btn cx-btn--sm" onClick={() => { setImportError(null); openManualEntry(); }}>{t('import_err_manual')}</button>
@@ -847,7 +880,12 @@ export default function App() {
                   onOpenChangelog={() => setOverlay('changelog')}
                 />
               </LazyOverlay>
-              {review && <LazyOverlay when><ImportReview key={review.name} open={!!pendingImport} pending={review} previous={review.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} /></LazyOverlay>}
+              {review && <LazyOverlay when><ImportReview key={review.id || review.name} open={!!pendingImport} pending={review} previous={review.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport}
+                onColumns={() => { setPendingImport(null); setPendingColumns({ ...pendingImport, id: performance.now() }); }}
+                onManual={() => { setPendingImport(null); openManualEntry(); }}
+                onTransactions={hasData && !isDemo ? () => { setPendingImport(null); openWorkspace('transactions', 'transactions-panel'); } : undefined} /></LazyOverlay>}
+              {columnsRequest && <LazyOverlay when><ColumnMapper key={columnsRequest.id} open={!!pendingColumns} request={columnsRequest} hideValues={settings.privacyMode} onCancel={() => setPendingColumns(null)} onApply={applyColumns}
+                onManual={() => { setPendingColumns(null); openManualEntry(); }} /></LazyOverlay>}
               <LazyOverlay when={overlay === 'guide'}>
                 <GuidePanel
                   open={overlay === 'guide'}
@@ -856,6 +894,9 @@ export default function App() {
                   onImportFile={handleImportFile}
                   onManualEntry={openManualEntry}
                 />
+              </LazyOverlay>
+              <LazyOverlay when={overlay === 'add'}>
+                <AddPositions open={overlay === 'add'} onClose={() => setOverlay(null)} onImportFile={file => { setOverlay(null); handleImportFile(file); }} onManualEntry={openManualEntry} onOpenGuide={openGuide} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'manual'}>
                 <ManualEntry open={overlay === 'manual'} onClose={() => setOverlay(null)} onSubmit={submitManualEntry} />
@@ -892,6 +933,7 @@ export default function App() {
                     else if (act === 'changelog') setOverlay('changelog');
                     else if (act === 'feedback') setOverlay('feedback');
                     else if (act === 'guide') openGuide();
+                    else if (act === 'add') openAddPositions();
                     else if (act === 'currency') updateSettings(s => ({ ...s, displayCurrency: s.displayCurrency === 'USD' ? 'EUR' : 'USD' }));
                   }}
                 />

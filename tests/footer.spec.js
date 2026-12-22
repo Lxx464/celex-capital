@@ -132,8 +132,8 @@ test.describe('footer component', () => {
     const brokerBtn = page.locator('.cx-footer__col a.cx-footer__link', { hasText: 'Trade Republic' });
     await brokerBtn.scrollIntoViewIfNeeded();
     await brokerBtn.click();
-    await expect(page.locator('#guide-broker-tr[data-state="open"] .guide-steps')).toContainText('另存为 CSV 并在此上传');
-    await expect(page.locator('#guide-broker-tr')).toContainText('Trade Republic 不提供持仓列表导出');
+    await expect(page.locator('#guide-broker-tr[data-state="open"] .guide-steps')).toContainText('选择从第一笔买入开始的期间');
+    await expect(page.locator('#guide-broker-tr')).toContainText('但没有持仓列表');
   });
 
   test('clicking product screen in footer on empty state loads demo and navigates to screen', async ({ page }) => {

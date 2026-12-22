@@ -45,7 +45,7 @@
         <a href="#faq">Import not working? Go to the FAQ</a>
       </nav>
       <h2 id="data">1. Check which data you have</h2>
-      <p>A holdings list contains, for example, the security name, the quantity and the current price. A transaction list contains individual purchases, sales, fees or payouts. The two file types are not interchangeable.</p>
+      <p>A holdings list contains, for example, the security name, the quantity and the current price. A transaction list contains individual purchases, sales, fees or payouts. Celex reads both: from a complete transaction list it works out your current holdings.</p>
       <p>For this method you need one row per current position. You can take the values from your own Excel list or from your broker's portfolio overview. An XLSX file does not become a CSV file just because you change its extension.</p>
       <p>Only want to get to know the interface? Use the demo. You don't need real portfolio data for it.</p>
       <h2 id="template">2. Fill in the CSV template</h2>
@@ -75,7 +75,7 @@ Sample position B,,5,50.00,40.00</code></pre>
       <p>If Excel warns about features that may be lost: CSV stores table values, not formatting or additional sheets. Keep your original Excel file as well.</p>
       <p>If needed, open the saved CSV in a text editor. The headers should form separate columns, and every position has its own row. It is best not to use thousands separators in numbers.</p>
       <h2 id="preview">4. Import and check the preview</h2>
-      <p>Open <a href="/en">Celex</a> and choose “Import CSV”. For help with the format, see “Guide” → “Generic CSV”.</p>
+      <p>Open <a href="/en#import">the import in Celex</a> and choose “Import file”. For help with the format, see “Guide” → “Generic CSV”.</p>
       <p>Check before you confirm:</p>
       <ul><li>Was the expected number of positions recognised?</li><li>Are names, quantities and identifiers correct?</li><li>Are price and cost not swapped?</li><li>Do value and quantity after the import match what you want?</li><li>Is the right portfolio selected?</li></ul>
       <p>The fictional test holdings give you two positions with a calculated value of 1,250 EUR and a cost of 1,000 EUR at first. This only checks the file against the test values entered. It does not test later price lookups.</p>
@@ -97,15 +97,17 @@ Sample position B,,5,50.00,40.00</code></pre>
       <h3>My XLSX file is not recognised. What do I do?</h3>
       <p>Open it in your spreadsheet app and save the right sheet as CSV. Just renaming the file is not enough.</p>
       <h3>I have a transaction file instead of a holdings list.</h3>
-      <p>Don't use it as a list of today's holdings. In Celex, look at the separate transaction import under “History” and the formats it supports. This guide does not promise compatibility with any broker's transaction export.</p>
+      <p>Upload it the same way. If it contains date, quantity and price from your first purchase on, Celex works out your holdings and shows them in the preview. Compare the quantities with your broker. If you only want to record single bookings, use “History” → “Transactions” in Celex.</p>
+      <h3>Celex does not know the columns of my file. Do I have to rebuild it?</h3>
+      <p>No. Celex then shows you the columns of the file and you match them once: for example, which column holds the quantity. Celex remembers this in your browser for the next file with the same columns.</p>
       <h3>Does this work with every broker?</h3>
       <p>A generic template that you fill in by hand does not depend on your broker's export layout. But that does not mean Celex can read every unchanged broker export directly. Check the guide for your broker and its status, for example for <a href="/en/help/import-trade-republic/">Trade Republic</a>, <a href="/en/help/import-scalable-capital/">Scalable Capital</a>, <a href="/en/help/import-comdirect/">comdirect</a>, <a href="/en/help/import-consorsbank/">Consorsbank</a>, <a href="/en/help/import-smartbroker-plus/">Smartbroker+</a> or <a href="/en/help/import-interactive-brokers/">Interactive Brokers</a>. <a href="/en/help/">All guides at a glance</a>.</p>
       <h3>Do I have to create a Celex account or share my broker login?</h3>
       <p>For this process you need no Celex account and give Celex no broker login. The file is read in your browser. Price features use external data sources through a server proxy. So processing holdings locally does not mean the app works without network communication.</p>
       <h3>Does this import reconstruct my historical return?</h3>
       <p>No. Today's holdings and cost values do not automatically include all earlier purchases, sales, fees, deposits and payouts. A holdings overview is not a complete historical statement.</p>
-      <p><strong>Look first, then import your own data.</strong> The demo lets you explore the positions list with sample data. For your own holdings, open Celex and choose “Import CSV”.</p>
-      <div class="help-actions"><a href="/en/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+      <p><strong>Look first, then import your own data.</strong> The demo lets you explore the positions list with sample data. For your own holdings, open <a href="/en#import">the import in Celex</a> and choose “Import file”.</p>
+      <div class="help-actions"><a href="/en/demo/positionen">See the positions list in the demo</a><a href="/en#import">Open Celex to import</a></div>
     </article>
   </main>
   <footer class="help-footer">

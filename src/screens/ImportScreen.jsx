@@ -38,8 +38,17 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
       const r = dock.getBoundingClientRect();
       if (r.top < 0 || r.bottom > innerHeight) dock.scrollIntoView({ block: 'center', behavior: 'instant' });
     };
+    // Whoever scrolls, taps or types first has taken over: never pull the page back then.
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    let timer = 0;
+    const stop = () => {
+      clearTimeout(timer);
+      scroller.removeEventListener('scrollend', settle);
+      inputs.forEach(type => window.removeEventListener(type, stop, true));
+    };
     if ('onscrollend' in window) scroller.addEventListener('scrollend', settle, { once: true });
-    setTimeout(settle, 1200);
+    timer = setTimeout(() => { settle(); stop(); }, 1200);
+    inputs.forEach(type => window.addEventListener(type, stop, { capture: true, passive: true }));
   };
 
   // Arriving from the demo's "import your own portfolio": go straight to the import step.

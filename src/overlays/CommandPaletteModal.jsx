@@ -3,7 +3,7 @@ import {
   Search, Compass, PieChart, Eye, RefreshCw, Rows3, Download,
   TrendingUp, ExternalLink, Settings, Keyboard, History,
   MessageSquare, HelpCircle, Coins, Newspaper, Loader2,
-  Sliders, ArrowUpRight
+  Sliders, ArrowUpRight, Plus
 } from 'lucide-react';
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
@@ -116,6 +116,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
   // Actions & Settings
   const actions = useMemo(() => {
     const list = [
+      { id: 'add', title: t('next_import'), icon: Plus, action: () => onAction('add') },
       { id: 'privacy', title: t('privacy_mode'), icon: Eye, action: () => onAction('privacy') },
       { id: 'refresh', title: t('refresh'), icon: RefreshCw, action: () => onAction('refresh') },
       { id: 'density', title: t('density'), icon: Rows3, action: () => onAction('density') },

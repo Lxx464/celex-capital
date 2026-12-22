@@ -97,8 +97,8 @@ test('guide marks each broker honestly and downloads a template the import reads
   const guide = page.getByRole('dialog', { name: 'Export Guide' });
   await expect(guide.getByText(/Direct: export path confirmed/)).toBeVisible();
   await guide.getByRole('button', { name: 'Trade Republic' }).click();
-  await expect(guide.locator('#guide-broker-tr .guide-broker__status')).toHaveText('Template');
-  await expect(guide.getByText(/No readable positions export/)).toBeVisible();
+  await expect(guide.locator('#guide-broker-tr .guide-broker__status')).toHaveText('Bookings');
+  await expect(guide.getByText(/No positions export, but Celex works out your holdings/)).toContainText('not with real account data');
   const [download] = await Promise.all([page.waitForEvent('download'), guide.getByRole('button', { name: 'Download template' }).click()]);
   expect(download.suggestedFilename()).toBe('celex-vorlage-tr.csv');
   const text = fs.readFileSync(await download.path(), 'utf8');
@@ -126,6 +126,7 @@ test('fidelity is the direct path, unverified brokers say so', async ({ page }) 
   await expect(guide.locator('#guide-broker-comdirect .guide-broker__status')).toHaveText('Unverified');
   await guide.getByRole('button', { name: 'USA' }).click();
   await expect(guide.locator('#guide-broker-fidelity .guide-broker__status')).toHaveText('Direct');
+  await expect(guide.locator('#guide-broker-robinhood .guide-broker__status')).toHaveText('Template');
 });
 
 test('phone preview shows the resulting holding and keeps confirm reachable', async ({ page }) => {

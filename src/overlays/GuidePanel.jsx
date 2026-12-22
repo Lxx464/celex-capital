@@ -61,7 +61,9 @@ function DownloadTemplate({ template, id, t }) {
   );
 }
 
-const STATUS_HINT = { verified: 'guide_status_verified', unverified: 'guide_status_unverified', template: 'guide_status_template' };
+const STATUS_HINT = { verified: 'guide_status_verified', unverified: 'guide_status_unverified', bookings: 'guide_status_bookings', template: 'guide_status_template' };
+/** These have no positions file, so the columns shown are the ones of the template. */
+const USES_TEMPLATE = new Set(['bookings', 'template']);
 
 export default function GuidePanel({ open, onClose, initialBroker, onImportFile, onManualEntry }) {
   const t = useLang();
@@ -183,12 +185,12 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
                     {note && <div className="guide-note">{note}</div>}
                     {guideLink(b.id, lang) && <p className="guide-status"><a {...guideLink(b.id, lang)}>{t('guide_full_link')}</a></p>}
                     <div className="guide-format">
-                      <span className="guide-format__label">{t('guide_format_lbl')}</span>
+                      <span className="guide-format__label">{t(USES_TEMPLATE.has(b.status) ? 'guide_template_lbl' : 'guide_format_lbl')}</span>
                       <ul className="guide-format__cols">
                         {b.fmt.split(' · ').map(col => <li key={col}>{col}</li>)}
                       </ul>
                       <div className="guide-format__actions">
-                        {b.status === 'template' && onManualEntry && (
+                        {USES_TEMPLATE.has(b.status) && onManualEntry && (
                           <button type="button" className="cx-btn" onClick={e => { e.stopPropagation(); onManualEntry(); }}>
                             <PencilLine size={13} strokeWidth={2} />
                             {t('manual_entry')}
