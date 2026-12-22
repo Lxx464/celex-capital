@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v140',
+    date: '2026-12-22',
+    changes: {
+      de: ['Behoben: Bei PDF-Belegen, die unkomprimiert gespeichert sind oder dieselbe Seite doppelt enthalten, wurde die Stückzahl verdoppelt. Jeder Kauf zählt jetzt nur einmal.'],
+      en: ['Fixed: PDF statements that are saved uncompressed or contain the same page twice had their quantity doubled. Each purchase now counts once.'],
+      zh: ['修复：未压缩保存或包含重复页面的 PDF 单据，其数量会被重复计算。现在每笔买入只计算一次。'],
+    },
+  },
+  {
     version: 'v139',
     date: '2026-12-22',
     changes: {
