@@ -243,6 +243,17 @@ test.describe('layout', () => {
     const confirm = dialog.getByRole('button', { name: 'Import bestätigen' });
     await expect(confirm).toBeInViewport({ ratio: 1 });
     expect((await box(confirm)).bottom).toBeLessThan((await box(dialog)).bottom);
+    // The sticky table head lay over the button wherever the two met, which depends on the window height.
+    const covered = [];
+    for (let height = 640; height <= 1080; height += 20) {
+      await page.setViewportSize({ width: 1280, height });
+      const free = await confirm.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return [0.1, 0.5, 0.9].every(f => el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f)));
+      });
+      if (!free) covered.push(height);
+    }
+    expect(covered).toEqual([]);
   });
 
   test('the projection has one legend, with the strokes of the chart', async ({ page }) => {
