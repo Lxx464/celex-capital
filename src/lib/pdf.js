@@ -68,6 +68,7 @@ export async function extractPdfText(arrayBuffer) {
   const streamMarker = 'stream';
   const endStreamMarker = 'endstream';
   const tokens = [];
+  let outside = '';
 
   let pos = 0;
   while (true) {
@@ -117,11 +118,13 @@ export async function extractPdfText(arrayBuffer) {
       tokens.push(...extractTokensFromContent(decompressed));
     }
 
+    outside += rawString.slice(pos, streamIdx) + '\n';
     pos = endIdx + endStreamMarker.length;
   }
 
-  // Also extract plain tokens from the raw string outside streams
-  tokens.push(...extractTokensFromContent(rawString));
+  // Also extract plain tokens outside streams. Reading the streams again would
+  // give the text of an uncompressed file twice.
+  tokens.push(...extractTokensFromContent(outside + rawString.slice(pos)));
 
   return tokens.join('\n');
 }
@@ -147,6 +150,8 @@ const PRICE = new RegExp('(?:Ausführungskurs|Kurs|Preis|Preise|zu)[:\\s]*' + NU
 const FIGURE = '([0-9]{1,3}(?:[ \\u00A0][0-9]{3})+(?:[.,][0-9]+)?|[0-9][0-9.,]*)';
 const TRADE_ROW = new RegExp(FIGURE + '\\s*(Stk|Stück|Pcs?)\\b\\.?\\s+' + FIGURE + '\\s*(?:EUR|€)\\s+' + FIGURE + '\\s*(?:EUR|€)', 'gi');
 
+const TOTAL = new RegExp('\\b(?:gesamt|total)\\s+' + FIGURE + '\\s*(?:EUR|€)', 'gi');
+
 const readFigure = (text, english) => {
   const plain = text.replace(/[ \u00A0]/g, '');
   return Number(english ? plain.replace(/,/g, '') : plain.replace(/\./g, '').replace(',', '.'));
@@ -166,10 +171,22 @@ function readTradeRow(match) {
     const qty = readFigure(text, en), price = readFigure(priceText, en), amount = readFigure(amountText, en);
     // The printed price is rounded, and small amounts are to the cent.
     const off = Math.abs(qty * price - amount);
-    return { qty, price, qtyText: text, fits: qty > 0 && price > 0 && off <= Math.max(0.011, amount * 0.005) };
+    return { qty, price, amount, qtyText: text, fits: qty > 0 && price > 0 && off <= Math.max(0.011, amount * 0.005) };
   }));
   const found = readings.find(r => r.fits) || readings[0];
   return found.qty > 0 && found.price > 0 ? { ...found, start: match.index + qtyText.length - found.qtyText.length } : null;
+}
+
+/**
+ * The rows that make up the order. One filled in parts has a row for each part,
+ * and the printed total is their sum. Without such a total the further rows
+ * may repeat the first one (a second copy of the page), so only that one counts.
+ */
+function orderRows(rows, text) {
+  if (rows.length < 2) return rows;
+  const sum = rows.reduce((total, row) => total + row.amount, 0);
+  const totals = [...text.matchAll(TOTAL)].flatMap(m => [readFigure(m[1], false), readFigure(m[1], true)]);
+  return totals.some(total => Math.abs(total - sum) < 0.005) ? rows : rows.slice(0, 1);
 }
 
 /** The security's name stands before the quantity, on the same line or the one above. */
@@ -192,9 +209,8 @@ export function parseWertpapierabrechnung(fullText) {
   if (SELL.test(fullText) || !BUY.test(fullText)) return null; // We only import buy/holdings
 
   let qty = 0, buyPrice = 0, name = '';
-  const trades = [...fullText.matchAll(TRADE_ROW)].map(readTradeRow).filter(Boolean);
+  const trades = orderRows([...fullText.matchAll(TRADE_ROW)].map(readTradeRow).filter(Boolean), fullText);
   if (trades.length) {
-    // An order filled in parts has a row for each part.
     qty = trades.reduce((sum, trade) => sum + trade.qty, 0);
     buyPrice = trades.length === 1 ? trades[0].price : trades.reduce((sum, trade) => sum + trade.qty * trade.price, 0) / qty;
     name = nameBefore(fullText, trades[0].start);
