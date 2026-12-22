@@ -48,6 +48,8 @@ test('moving the pointer through the positions table does not measure every row'
   await start(page, '/positionen');
   const rows = page.locator('.s-pos__table tbody tr');
   await expect(rows).toHaveCount(30);
+  // Wait for the prices, so nothing shifts under the pointer any more.
+  await expect(page.locator('.quote-badge--fresh')).toHaveCount(30);
   await page.locator('.s-pos__table').evaluate(el => el.scrollIntoView({ block: 'start' }));
   await rows.nth(1).hover();
   await expect(rows.nth(1)).toHaveClass(/is-cursor/);
@@ -59,10 +61,10 @@ test('moving the pointer through the positions table does not measure every row'
     Element.prototype.getBoundingClientRect = function () { if (this.tagName === 'TR') window.measured++; return measure.call(this); };
   });
   await page.mouse.move(box.x + 200, box.y + box.height / 2);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.measured)).toBe(0);
   await expect(rows.nth(3)).toHaveClass(/is-cursor/);
   await expect(rows.nth(1)).not.toHaveClass(/is-cursor/);
-  await page.waitForTimeout(100);
-  expect(await page.evaluate(() => window.measured)).toBe(0);
 });
 
 test('rows still glide to their new place when the table is sorted', async ({ page }) => {
