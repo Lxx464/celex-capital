@@ -61,7 +61,7 @@ test.describe('footer component', () => {
 
   test('clicking specific German broker in footer expands that broker in guide panel', async ({ page }) => {
     await openDemo(page);
-    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Trade Republic' });
+    const brokerBtn = page.locator('.cx-footer__col a.cx-footer__link', { hasText: 'Trade Republic' });
     await brokerBtn.scrollIntoViewIfNeeded();
     await brokerBtn.click();
     await expect(page.locator('#guide-broker-tr')).toBeVisible({ timeout: 5000 });
@@ -71,7 +71,7 @@ test.describe('footer component', () => {
 
   test('clicking US broker in footer switches tab and expands broker in guide panel', async ({ page }) => {
     await openDemo(page);
-    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Interactive Brokers' });
+    const brokerBtn = page.locator('.cx-footer__col a.cx-footer__link', { hasText: 'Interactive Brokers' });
     await brokerBtn.scrollIntoViewIfNeeded();
     await brokerBtn.click();
     await expect(page.locator('#guide-broker-ibkr')).toBeVisible({ timeout: 5000 });
@@ -82,7 +82,7 @@ test.describe('footer component', () => {
   test('broker guide steps and notes are shown in Chinese', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'zh' })));
     await openDemo(page);
-    const brokerBtn = page.locator('.cx-footer__col button.cx-footer__link', { hasText: 'Trade Republic' });
+    const brokerBtn = page.locator('.cx-footer__col a.cx-footer__link', { hasText: 'Trade Republic' });
     await brokerBtn.scrollIntoViewIfNeeded();
     await brokerBtn.click();
     await expect(page.locator('#guide-broker-tr[data-state="open"] .guide-steps')).toContainText('另存为 CSV 并在此上传');

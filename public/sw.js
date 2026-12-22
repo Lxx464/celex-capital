@@ -57,14 +57,14 @@ self.addEventListener('fetch', event => {
 
   // Standalone help pages are not the SPA shell, including their downloads.
   // Never store their HTML as '/' or show the app in place of offline help.
-  if (/^\/(hilfe|en\/help)\//.test(url.pathname)) return;
+  if (/^\/(hilfe|en\/help)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(res => {
-          // "/en" is served as its own English page and must not become the shell of the others.
-          if (res.ok && !/^\/en\/?$/.test(url.pathname)) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/', copy)); }
+          // The English pages ("/en", "/en/demo…") must not become the shell of the others.
+          if (res.ok && !/^\/en(\/|$)/.test(url.pathname)) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/', copy)); }
           return res;
         })
         .catch(() => caches.match('/'))

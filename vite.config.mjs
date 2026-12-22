@@ -16,6 +16,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         app: fileURLToPath(new URL('./index.html', import.meta.url)),
+        helpAll: fileURLToPath(new URL('./hilfe/index.html', import.meta.url)),
+        helpEnAll: fileURLToPath(new URL('./en/help/index.html', import.meta.url)),
         csvHelp: fileURLToPath(new URL('./hilfe/portfolio-csv-import/index.html', import.meta.url)),
         helpTradeRepublic: fileURLToPath(new URL('./hilfe/trade-republic-depot-importieren/index.html', import.meta.url)),
         helpScalable: fileURLToPath(new URL('./hilfe/scalable-capital-depot-importieren/index.html', import.meta.url)),

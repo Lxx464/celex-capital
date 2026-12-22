@@ -83,13 +83,13 @@
   .cx-footer--terminal .cx-footer__resources:not([open]) { padding-bottom: 0; }
   @media (max-width: 767px) {
     .contextbar { height: auto; min-height: 48px; }
-    .contextbar button { min-height: 44px; }
+    .contextbar button, .contextbar a { min-height: 44px; }
     /* The screen title repeats the h1 right below it and was being
        truncated next to the actions; the actions get the row instead. */
     .contextbar__title { display: none; }
     .contextbar__actions { margin-left: auto; }
     .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
-    .app-shell__inner button, .drawer button, .more-sheet button,
+    .app-shell__inner button, .drawer button, .more-sheet button, .s-import-hero__broker-pill,
     .app-shell__inner summary, .drawer summary { min-height: 44px; align-content: center; }
     .app-shell__inner .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
     .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),

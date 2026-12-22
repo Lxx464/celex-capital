@@ -1,55 +1,77 @@
 /**
- * Language start pages. "/" is the German start page (and the default for
- * every other language, chosen by the browser or a saved setting); "/en" is
- * the same start page, always in English, so search engines get one URL per
- * language (hreflang in index.html, sitemap.xml). Nothing redirects: a
- * visitor only lands on /en through a link, and only a language the visitor
- * picks moves the address between "/" and "/en".
- * public/boot.js and nginx (deploy/nginx.conf) know the same path.
+ * One URL per language, so search engines get one language per URL.
+ *
+ * "/" and "/demo…" are German, "/en" and "/en/demo…" are the same pages in
+ * English (hreflang in index.html, scripts/seo-prerender.mjs, sitemap.xml).
+ * The address decides, not the browser: Google renders every page with an
+ * English browser, so a "/" that followed the browser was indexed in English
+ * and the German start page did not exist for it. A language the visitor has
+ * saved still wins everywhere except on the /en addresses.
+ * Nothing redirects: a visitor changes language through a link.
+ * public/boot.js and nginx (deploy/nginx.conf) know the same paths.
  */
-export const LANG_START_PATHS = { en: '/en' };
+export const EN_PREFIX = '/en';
 
-/** Language a URL asks for, or null. Only the bare start path counts. */
-export function langFromPath(pathname = '') {
-  const p = String(pathname || '').replace(/\/+$/, '');
-  for (const [lang, path] of Object.entries(LANG_START_PATHS)) if (p === path) return lang;
-  return null;
-}
+/** "/en" or an English demo address. The guides under /en/help/ are static files, not the app. */
+const EN_APP_PATH = /^\/en(?:\/demo(?:\/.*)?)?\/?$/;
+
+/** Language an app URL asks for, or null when the address does not name one. */
+export const langFromPath = (pathname = '') => (EN_APP_PATH.test(String(pathname || '')) ? 'en' : null);
+
+/** The path without its language prefix: "/en/demo/verlauf" → "/demo/verlauf", "/en" → "/". */
+export const stripLang = pathname => (langFromPath(pathname) ? String(pathname).slice(EN_PREFIX.length) || '/' : pathname || '/');
 
 /** Start-page address for a language: "/en" for English, "/" for the others. */
-export const startPathFor = lang => LANG_START_PATHS[lang] || '/';
+export const startPathFor = lang => (lang === 'en' ? EN_PREFIX : '/');
 
-/** The static CSV import guide: German for German, English for every other language. */
-export const csvHelpFor = lang => lang === 'de'
-  ? { href: '/hilfe/portfolio-csv-import/', hrefLang: 'de' }
-  : { href: '/en/help/import-portfolio-csv/', hrefLang: 'en' };
+/** The static import guides: German for German, English for every other language. */
+export const GUIDE_PATHS = {
+  tr: { de: '/hilfe/trade-republic-depot-importieren/', en: '/en/help/import-trade-republic/' },
+  scalable: { de: '/hilfe/scalable-capital-depot-importieren/', en: '/en/help/import-scalable-capital/' },
+  comdirect: { de: '/hilfe/comdirect-depot-importieren/', en: '/en/help/import-comdirect/' },
+  consorsbank: { de: '/hilfe/consorsbank-depot-importieren/', en: '/en/help/import-consorsbank/' },
+  smartbroker: { de: '/hilfe/smartbroker-plus-depot-importieren/', en: '/en/help/import-smartbroker-plus/' },
+  ibkr: { de: '/hilfe/interactive-brokers-depot-importieren/', en: '/en/help/import-interactive-brokers/' },
+  csv: { de: '/hilfe/portfolio-csv-import/', en: '/en/help/import-portfolio-csv/' },
+  all: { de: '/hilfe/', en: '/en/help/' },
+};
+
+/** Link props (href, hrefLang) of a static guide, or null for a broker without one. */
+export function guideLink(id, lang) {
+  if (!Object.hasOwn(GUIDE_PATHS, id)) return null;
+  const hrefLang = lang === 'de' ? 'de' : 'en';
+  return { href: GUIDE_PATHS[id][hrefLang], hrefLang };
+}
+
+export const csvHelpFor = lang => guideLink('csv', lang);
 
 /** True for "/" and every language start page. */
-export const isStartPath = pathname => (pathname || '/') === '/' || !!langFromPath(pathname);
+export const isStartPath = pathname => stripLang(pathname).replace(/\/+$/, '') === '';
 
 const ORIGIN = 'https://celexstrategy.com';
 
-/** The start page's language versions, as index.html lists them (hreflang). */
-export const START_ALTERNATES = [
-  ['de', ORIGIN + '/'],
-  ['en', ORIGIN + '/en'],
-  ['x-default', ORIGIN + '/'],
-];
+/** hreflang set of a page that exists in both languages; English serves everyone else. */
+export const alternatesFor = path => {
+  const en = EN_PREFIX + (path === '/' ? '' : path);
+  return [['de', ORIGIN + path], ['en', ORIGIN + en], ['x-default', ORIGIN + en]];
+};
 
-/**
- * hreflang belongs to the start page only: keep the links while it shows,
- * drop them on every other page (a demo screen has no English twin).
- */
-export function syncStartAlternates(show, doc = document) {
-  const links = doc.querySelectorAll('link[rel="alternate"][hreflang]');
-  if (!show) { links.forEach(el => el.remove()); return; }
-  if (links.length) return;
+/** The start page's language versions, as index.html lists them (hreflang). */
+export const START_ALTERNATES = alternatesFor('/');
+
+/** Set the page's hreflang links; null for a page with a single address (legal pages, an own portfolio). */
+export function syncAlternates(list, doc = document) {
+  const links = [...doc.querySelectorAll('link[rel="alternate"][hreflang]')];
+  const wanted = list || [];
+  if (links.length === wanted.length && links.every((el, i) => el.hreflang === wanted[i][0] && el.getAttribute('href') === wanted[i][1])) return;
+  links.forEach(el => el.remove());
   const canonical = doc.querySelector('link[rel="canonical"]');
-  for (const [lang, href] of START_ALTERNATES) {
+  const before = canonical ? canonical.nextSibling : null;
+  for (const [lang, href] of wanted) {
     const el = doc.createElement('link');
     el.rel = 'alternate';
     el.hreflang = lang;
     el.href = href;
-    doc.head.insertBefore(el, canonical ? canonical.nextSibling : null);
+    doc.head.insertBefore(el, before);
   }
 }

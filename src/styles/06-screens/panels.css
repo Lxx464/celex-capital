@@ -164,6 +164,8 @@
   .legal-link:hover {
     color: var(--accent);
   }
+  .legal-lang { margin-bottom: var(--s-4); }
+  .legal-lang .legal-link { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
   .legal-section { padding-bottom: var(--s-4); }
   .legal-heading {
     display: flex;
