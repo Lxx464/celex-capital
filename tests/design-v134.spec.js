@@ -120,15 +120,17 @@ test('an import error fades out, and a second one takes its place without overla
   expect((await exits(page)).at(-1)).toMatchObject({ name: 'toast-out', role: 'alert' });
 });
 
-test('the page does not jump on a phone when the prices arrive', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const release = await start(page, '/positionen', { hold: true });
-  await expect(page.locator('.data-basis [aria-busy]')).toBeVisible();
-  const before = (await box(page.locator('.accounts-panel'))).top;
-  release();
-  await expect(page.locator('.data-basis__counts')).toBeVisible();
-  expect(Math.abs((await box(page.locator('.accounts-panel'))).top - before)).toBeLessThan(4);
-});
+for (const width of [390, 320]) {
+  test(`the page does not jump at ${width}px when the prices arrive`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const release = await start(page, '/positionen', { hold: true });
+    await expect(page.locator('.data-basis [aria-busy]')).toBeVisible();
+    const before = (await box(page.locator('.accounts-panel'))).top;
+    release();
+    await expect(page.locator('.data-basis__counts')).toBeVisible();
+    expect(Math.abs((await box(page.locator('.accounts-panel'))).top - before)).toBeLessThan(4);
+  });
+}
 
 test('the ticker has no gap on very wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 3440, height: 900 });
@@ -210,6 +212,26 @@ test.describe('layout', () => {
       const note = await box(page.locator('.chart-compare__note').first()), label = await box(page.locator('.chart-compare__lbl').first());
       expect(note.top).toBeGreaterThanOrEqual(label.bottom - 1);
     }
+  });
+
+  test('an empty history keeps the range buttons clear of its message', async ({ page }) => {
+    await start(page, '/', { journal: { ...JOURNAL, snapshots: [] } });
+    const empty = page.locator('.chart-empty').first();
+    await expect(empty).toContainText('Mindestens zwei Depotstände');
+    const text = await box(empty.locator('p')), pills = await box(empty.locator('.chart-pills'));
+    expect(pills.top - text.bottom).toBeGreaterThanOrEqual(12);
+  });
+
+  test('a failed price update starts on the same line as the rows below it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, '/positionen');
+    await page.unroute(/\/yf[12]\//);
+    await page.route(/\/yf[12]\//, route => route.fulfill({ status: 500, body: '{}' }));
+    await page.getByRole('button', { name: 'Kurse aktualisieren' }).first().click();
+    const warning = page.locator('.data-basis > .data-state');
+    await expect(warning).toBeVisible();
+    const left = l => l.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; });
+    expect(Math.abs(await left(warning) - await left(page.locator('.data-basis__counts')))).toBeLessThan(1);
   });
 
   test('the import dialog always shows its whole confirm button', async ({ page }) => {
