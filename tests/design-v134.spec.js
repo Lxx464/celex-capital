@@ -259,6 +259,7 @@ test.describe('layout', () => {
   test('the projection has one legend, with the strokes of the chart', async ({ page }) => {
     await start(page, '/simulation');
     const keys = page.locator('.chart-legend .line-key');
+    await expect(keys.first()).toBeVisible();   // the screen loads on demand; counting before it is there gives 0
     await expect(keys).toHaveCount(await page.locator('.chart-legend__item:has(.line-key)').count());
     const dashes = await page.locator('.line-key line, .line-key path').evaluateAll(els => els.map(e => e.getAttribute('stroke-dasharray') || 'solid'));
     expect(new Set(dashes).size).toBe(dashes.length);

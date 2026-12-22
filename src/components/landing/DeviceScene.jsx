@@ -73,8 +73,10 @@ export default function DeviceScene() {
                 />
               </picture>
               <div className="lp-scene__csv" aria-hidden="true">
-                <span className="lp-scene__csv-file">depot_export.csv</span>
-                {csv.map((line, i) => <code key={i}>{line}</code>)}
+                <div className="lp-scene__sheet">
+                  <span className="lp-scene__csv-file">depot_export.csv</span>
+                  {csv.map((line, i) => <code key={i}>{line}</code>)}
+                </div>
               </div>
             </div>
           </div>

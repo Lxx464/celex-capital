@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   parallelMap, symbolOf, fetchBulkQuotes,
   setLatestEurUsd, setLatestGbpUsd, convertToEur,
@@ -24,6 +24,11 @@ const read = (key, fallback) => {
 export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false) {
   const [prices, setPrices] = useState(() => read(KEY_PRICES, {}));
   const [status, setStatus] = useState('idle');
+  // How the last refresh ended. Messages follow this one: `status` turns to
+  // 'loading' every minute, and a warning that leaves for that second and
+  // comes back moves the whole page up and down.
+  const [settledStatus, setSettledStatus] = useState(status);
+  if (status !== 'loading' && status !== settledStatus) setSettledStatus(status);
   const [updatedAt, setUpdatedAt] = useState(() => {
     try { return localStorage.getItem(KEY_UPDATED) || null; } catch { return null; }
   });
@@ -170,5 +175,9 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
     setUpdatedTimestamp(null);
   }, []);
 
-  return { prices: isDemo ? EMPTY_PRICES : prices, status: isDemo ? 'idle' : status, updatedAt: isDemo ? null : updatedAt, updatedTimestamp: isDemo ? null : updatedTimestamp, updatedKeys: isDemo ? EMPTY_KEYS : updatedKeys, refresh, reset };
+  // One object until something in it changes, so readers of the context keep still.
+  return useMemo(() => (isDemo
+    ? { prices: EMPTY_PRICES, status: 'idle', settledStatus: 'idle', updatedAt: null, updatedTimestamp: null, updatedKeys: EMPTY_KEYS, refresh, reset }
+    : { prices, status, settledStatus, updatedAt, updatedTimestamp, updatedKeys, refresh, reset }
+  ), [isDemo, prices, status, settledStatus, updatedAt, updatedTimestamp, updatedKeys, refresh, reset]);
 }

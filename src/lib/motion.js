@@ -17,40 +17,18 @@ export const REDUCED_MOTION = typeof window !== 'undefined'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Tweens a number to its new value so a figure ticks instead of jumping.
- * The first value renders immediately unless `fromZero` asks for the
- * initial count-up (hero reveal). Cubic ease-out on requestAnimationFrame;
- * honors prefers-reduced-motion.
+ * Counts from one number to another, cubic ease-out, and hands each step to
+ * `onStep`; the last one is exactly `to`. Returns the function that stops it.
+ * A plain rAF loop keeps the 60 kB GSAP runtime off the first screen.
  */
-export function useTween(value, duration = 200, { fromZero = false } = {}) {
-  const target = Number.isFinite(value) ? value : 0;
-  const [shown, setShown] = useState(fromZero ? 0 : target);
-  const proxy = useRef({ v: fromZero ? 0 : target });   // last rendered value
-
-  useEffect(() => {
-    const p = proxy.current;
-    const from = fromZero ? 0 : p.v;
-    if (REDUCED_MOTION || duration <= 0 || from === target) {
-      p.v = target;
-      setShown(target);
-      return;
-    }
-    p.v = from;
-    // power2.out (cubic ease-out), as GSAP drove it before; a plain rAF loop
-    // keeps the 60 kB GSAP runtime off the first screen.
-    const start = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const k = Math.min(1, (now - start) / duration);
-      p.v = from + (target - from) * (1 - (1 - k) ** 3);
-      setShown(p.v);
-      if (k < 1) frame = requestAnimationFrame(step);
-    });
-    // Cancelling mid-flight leaves p.v where it was, so a value that
-    // changes mid-tween (or a StrictMode re-run) never snaps.
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration, fromZero]);
-
-  return shown;
+export function tweenNumber(from, to, duration, onStep) {
+  const start = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const k = Math.min(1, Math.max(0, (now - start) / duration));
+    onStep(k < 1 ? from + (to - from) * (1 - (1 - k) ** 3) : to);
+    if (k < 1) frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame);
 }
 
 /**
