@@ -76,7 +76,6 @@
     min-height: 2px;
     background: var(--ink-2);
     border-radius: var(--r-md) var(--r-md) 0 0;
-    transition: height var(--dur-slow) var(--ease);
   }
   .s-div__bar-label {
     text-align: center;
@@ -117,6 +116,7 @@
     font-size: var(--text-sm);
     line-height: 1.2;
     color: var(--ink-1);
+    white-space: nowrap;
   }
   .s-div__cell-track {
     height: 3px;
@@ -136,5 +136,9 @@
   @media (max-width: 599px) {
     .s-div__bars { height: 130px; }
     .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 359px) {
+    .s-div__cell { padding: var(--s-2); }
+    .s-div__cell-value { font-size: var(--text-label); }
   }
 }

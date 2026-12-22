@@ -18,7 +18,7 @@
   /* The card clips its children, so the focus ring sits inside the row. */
   .h-card__row:focus-visible { outline-offset: -2px; }
   .h-card__left { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-  .h-card__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .h-card__right { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; }
   .h-card__name {
     font-size: var(--text-data);
     font-weight: var(--fw-medium);
@@ -55,11 +55,13 @@
     font-size: var(--text-data);
     color: var(--ink-1);
   }
-  .h-card__gain { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--text-micro); }
+  /* Amount over percent: side by side a large gain pushed into the name. */
+  .h-card__gain { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--font-mono); font-size: var(--text-micro); }
   .h-card__gain .h-card__eur { font-size: var(--text-micro); }
   .h-card__chev { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-2); flex: none; }
   .h-card__chev svg { transition: transform var(--dur) var(--ease); }
   .h-card__more { font-family: var(--font-sans); font-size: var(--text-micro); }
+  @media (max-width: 359px) { .h-card__more { display: none; } }
   .h-card__track {
     height: 2px;
     background: var(--bg-raised);
@@ -96,6 +98,14 @@
     color: var(--ink-3);
     border-top: 1px solid var(--line-soft);
   }
+  .h-detail__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: var(--s-3);
+    border-top: 1px solid var(--line-soft);
+  }
+  .h-detail__actions > .cx-btn { flex: 1 1 auto; padding-inline: var(--s-3); }
 
   /* ── Reader surfaces (legal, changelog) ───────────── */
   .reader-style { max-width: 72ch; }
@@ -128,6 +138,14 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Phones: „Nutzungsbedingungen“ is wider than a third of the dialog in
+     spaced mono capitals, so the tabs take the width of their own label. */
+  @media (max-width: 599px) {
+    .legal-tab-btn { flex: 1 1 auto; min-height: 40px; font-family: var(--font-sans); font-size: var(--text-sm); letter-spacing: 0; text-transform: none; }
+  }
+  @media (max-width: 359px) {
+    .legal-tabs { flex-wrap: wrap; border-radius: var(--r-lg); }
   }
   .legal-tab-btn:hover {
     color: var(--ink-1);

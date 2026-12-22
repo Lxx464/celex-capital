@@ -27,17 +27,19 @@
   .chart-donut__sub { font-size: var(--text-micro); color: var(--ink-2); }
 
   /* ── Bar list ─────────────────────────────────────── */
-  .chart-bars { display: flex; flex-direction: column; }
-  .chart-bars__row { border-bottom: 1px solid var(--line-soft); }
+  /* One column set for the whole list (subgrid): every track starts and ends
+     at the same place, so the bar lengths can be compared. */
+  .chart-bars { display: grid; grid-template-columns: minmax(0, 14em) minmax(60px, 1fr) auto; column-gap: var(--s-4); }
+  .chart-bars__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; border-bottom: 1px solid var(--line-soft); }
   .chart-bars__row:last-child { border-bottom: 0; }
   .chart-bars__row.is-dim { opacity: 0.4; }
   .chart-bars__row.is-selected .chart-bars__hit { background: var(--bg-active); box-shadow: inset 2px 0 0 var(--accent); }
 
   .chart-bars__hit {
     display: grid;
-    grid-template-columns: minmax(0, 14em) minmax(60px, 1fr) auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--s-4);
     width: 100%;
     min-height: var(--row-h);
     padding: var(--s-1) var(--panel-gutter);
@@ -124,7 +126,7 @@
   .chart-stack__seg { height: 100%; }
 
   @media (max-width: 599px) {
-    .chart-bars__hit { grid-template-columns: minmax(80px, 1fr) auto; gap: var(--s-3); }
+    .chart-bars { grid-template-columns: minmax(80px, 1fr) auto; column-gap: var(--s-3); }
     .chart-bars__track { display: none; }
   }
 }

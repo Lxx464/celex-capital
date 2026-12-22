@@ -78,7 +78,7 @@
 
   .s-news__link {
     display: grid;
-    grid-template-columns: 80px 130px minmax(0, 1fr) auto auto;
+    grid-template-columns: 84px 130px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--s-3);
     min-height: var(--row-h);
@@ -115,14 +115,15 @@
   .s-news__tag--down .s-news__tag-delta { color: var(--down); }
   .s-news__tag--flat .s-news__tag-delta { color: var(--flat); }
   .cx-iconbtn.is-busy svg { animation: cx-spin 700ms linear infinite; }
-  .s-news__ext { color: var(--ink-3); flex: none; }
+  /* Always the last column, also in rows without a ticker tag. */
+  .s-news__ext { grid-column: -2; color: var(--ink-3); flex: none; }
 
   /* Narrow: the headline gets the full width; source and ticker tag
      share the second line. The row is the link, so the external-link
      glyph adds nothing on touch and goes. */
   @media (max-width: 1023px) {
     .s-news__link {
-      grid-template-columns: 74px minmax(0, 1fr) auto;
+      grid-template-columns: 84px minmax(0, 1fr) auto;
       grid-template-areas: 'age title title' 'age source tag';
       row-gap: var(--s-1);
       align-items: start;

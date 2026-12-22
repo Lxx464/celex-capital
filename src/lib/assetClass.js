@@ -12,6 +12,10 @@ const ETF_NAMES = ['etf', 'etp', 'ucits', 'ishares', 'vanguard', 'xtrackers', 'a
 /** Short label next to a holding's name. */
 export const TAG_KEY = { asset_etf: 'tag_etf', asset_stock: 'tag_stock', asset_crypto: 'tag_crypto' };
 
+/** One colour per asset class, whatever its share: a class that overtakes
+ *  another keeps its hue, and the start page shows the same colours. */
+export const CLASS_COLORS = { asset_stock: 'var(--cat-1)', asset_etf: 'var(--cat-2)', asset_crypto: 'var(--cat-3)' };
+
 export function classifyAsset(h) {
   const name = (h.name || '').toLowerCase();
   const type = (h.type || '').toLowerCase();

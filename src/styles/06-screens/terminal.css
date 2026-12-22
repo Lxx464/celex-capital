@@ -32,7 +32,11 @@
     align-items: center;
     gap: var(--s-1);
     color: inherit;
+    /* A button resets these two, so the sortable heads would read in
+       another style than the plain ones next to them. */
     font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
     cursor: pointer;
     min-height: 32px;
     background: none;
