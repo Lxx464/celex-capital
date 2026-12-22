@@ -9,7 +9,7 @@
 }
 
 /* Page footer (shell/Footer). Four steps, held apart by space instead of
-   boxes: closing statement, links, dot wordmark, legal row. Widths follow
+   boxes: closing statement, links, brand line, legal row. Widths follow
    the content column (container queries), since the sidebar takes 200px. */
 @layer layout {
   .cx-footer {
@@ -161,28 +161,28 @@
     .cx-footer__link { min-height: 40px; }
   }
 
-  /* ── Dot wordmark (ui/DotWordmark) ───────────────────────────────── */
-  .cx-footer__wordmark {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
+  /* ── Brand line (ui/BrandLine) ───────────────────────────────────── */
+  .cx-brandline {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.6cqi, 20px);
+    color: var(--ink-3);
   }
-  .cx-footer__wordmark-board { fill: var(--line-hard); }
-  .cx-footer__wordmark-word { fill: var(--ink-1); }
-  .cx-footer__wordmark-signet { fill: var(--brand-lime); }
+  .cx-brandline__letter { font: 600 15px/1 var(--font-sans); }
+  .cx-brandline__rule { flex: 1; height: 1px; background: var(--line-hard); transform-origin: left; }
+  .cx-brandline__mark { flex: none; width: 16px; height: 16px; fill: currentColor; }
 
-  /* The pointer leaves a short lime trail: on at once, off slowly. The
-     unpainted stroke closes the gaps between the hit areas. */
-  @media (hover: hover) and (pointer: fine) {
-    .cx-footer__wordmark-dot {
-      stroke-width: 12;
-      pointer-events: all;
-      transition: r 900ms var(--ease), fill 900ms var(--ease), fill-opacity 900ms var(--ease);
+  /* The line draws itself with the scroll position. It ends before the page
+     does: about 95px of footer follow below it. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @keyframes cx-brandline-draw { from { scale: 0 1; } }
+      .cx-brandline__rule {
+        animation: cx-brandline-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 0px entry 72px;
+      }
     }
-    .cx-footer__wordmark-dot:hover { fill: var(--brand-lime); fill-opacity: 1; transition-duration: 0ms; }
-    .cx-footer__wordmark-board:hover,
-    .cx-footer__wordmark-word:hover { r: 9px; }
   }
 
   /* ── Legal row ───────────────────────────────────────────────────── */
@@ -194,6 +194,7 @@
     border-top: 1px solid var(--line);
     font-size: var(--text-sm);
   }
+  .cx-brandline + .cx-footer__bottom { border-top: 0; }
 
   .cx-footer__brand-area {
     display: inline-flex;
