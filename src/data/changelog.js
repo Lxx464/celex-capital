@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v137',
+    date: '2026-12-22',
+    changes: {
+      de: ['Behoben: Am Computer verdeckt die Tabelle in der Import-Vorschau den Knopf „Import bestätigen“ nicht mehr.'],
+      en: ['Fixed: on computers, the table in the import preview no longer covers the "Confirm import" button.'],
+      zh: ['修复：在电脑上，导入预览中的表格不再遮挡“确认导入”按钮。'],
+    },
+  },
+  {
     version: 'v136',
     date: '2026-12-22',
     changes: {
