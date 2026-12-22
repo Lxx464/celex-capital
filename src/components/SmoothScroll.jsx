@@ -12,11 +12,16 @@ import Lenis from 'lenis';
  * (autoRaf): nothing else in the app runs a frame loop for scrolling;
  * programmatic jumps stay native (lib/smoothScroll) and Lenis follows. Off
  * while the user asks for reduced motion, and switched off live if that
- * setting or the input device changes.
+ * setting or the input device changes. Also off in Safari: by default it runs
+ * page scripts at 60 frames a second, and at 30 in low power mode (Lenis
+ * README, "Limitations"), so scrolling from a script stutters there, while
+ * Safari's own scrolling uses the full rate of the display.
  */
+const SAFARI = typeof window !== 'undefined' && 'GestureEvent' in window;   // WebKit only
+
 export default function SmoothScroll({ enabled }) {
   useEffect(() => {
-    if (!enabled || typeof matchMedia !== 'function') return undefined;
+    if (!enabled || SAFARI || typeof matchMedia !== 'function') return undefined;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
     const wanted = () => finePointer.matches && !reduced.matches;

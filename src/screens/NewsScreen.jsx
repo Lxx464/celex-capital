@@ -61,6 +61,7 @@ export default function NewsScreen() {
   const [tag, setTag] = useWorkspaceState('news.tag', null, v => v === null || (typeof v === 'string' && v.length <= 100));
   const [cursor, setCursor] = useState(-1);   // keyboard row, -1 = none
   const listRef = useRef(null);
+  const byKeyboard = useRef(false);   // only j / k may scroll to the row, never the pointer
 
   // Day change per holding so a headline reads with its price context.
   const pctByKey = useMemo(() => {
@@ -121,6 +122,7 @@ export default function NewsScreen() {
       if (!flat.length) return;
       if (e.key === 'j' || e.key === 'k') {
         e.preventDefault();
+        byKeyboard.current = true;
         setCursor(c => (e.key === 'j' ? Math.min(flat.length - 1, c + 1) : Math.max(0, c - 1)));
       } else if (e.key === 'Enter' && cursor >= 0 && flat[cursor] && !isControl(document.activeElement)) {
         e.preventDefault();
@@ -136,7 +138,8 @@ export default function NewsScreen() {
 
   useEffect(() => { setCursor(-1); }, [tag]);
   useEffect(() => {
-    if (cursor < 0 || !listRef.current) return;
+    if (cursor < 0 || !listRef.current || !byKeyboard.current) return;
+    byKeyboard.current = false;
     listRef.current.querySelector('.s-news__row.is-cursor')?.scrollIntoView({ block: 'nearest' });
   }, [cursor]);
 
@@ -218,7 +221,7 @@ export default function NewsScreen() {
                 <li
                   key={n.url + i}
                   className={`s-news__row${read.has(n.url) ? ' is-read' : ''}${cursor === idx ? ' is-cursor' : ''}`}
-                  onMouseEnter={() => setCursor(idx)}
+                  onMouseEnter={() => { byKeyboard.current = false; setCursor(idx); }}
                 >
                   <a
                     className="s-news__link"

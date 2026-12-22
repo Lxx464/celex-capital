@@ -1,5 +1,5 @@
 import { fmtQty, fmtPercent } from '../lib/numfmt';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { memo, useState, useMemo, useEffect, useRef } from 'react';
 import { Copy, Check, Download, TrendingUp, TrendingDown, Building2, Layers, Pencil, Trash2, Share2 } from 'lucide-react';
 import { flashClass } from '../lib/motion';
 import TweenNum from '../ui/TweenNum';
@@ -87,6 +87,75 @@ const COLUMNS = [
   { key: 'day',     labelKey: 'col_day_change', num: true },
 ];
 
+/**
+ * One table row. Memoized, because the pointer moves the cursor through the
+ * rows while the page scrolls: only the row it leaves and the one it reaches
+ * render again, not the whole table. `order` changes when rows are sorted,
+ * filtered or change rank, and only then are they measured to glide to their
+ * new place.
+ */
+const PositionRow = memo(function PositionRow({ h, index, order, isSelected, isCursor, flash, totalValue, fmt, onSelect, onCursor, onEdit, onDelete }) {
+  const t = useLang();
+  const id = h.isin || h.name;
+  return (
+    <motion.tr
+      layout="position"
+      layoutDependency={order}
+      transition={SNAP}
+      className={`${isSelected ? 'is-selected' : ''}${isCursor ? ' is-selected is-cursor' : ''}`}
+      onClick={() => onSelect(current => (current === id ? null : id))}
+      onMouseEnter={() => onCursor(index)}
+    >
+      <td>
+        <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
+          <span className="cx-table__primary">{h.name}</span>
+          <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{t(TAG_KEY[classifyAsset(h)])}</span>
+        </div>
+        <div className="s-pos__ids">
+          <IsinCopy isin={h.isin} />
+          {/* Stands in for the symbol column where that one does not fit. */}
+          {symbolText(h) && <span className="s-pos__symbol-inline"><CopySymbol text={symbolText(h)} /></span>}
+        </div>
+        <QuoteBadge holding={h} />
+      </td>
+      <td className="s-pos__symbol"><CopySymbol text={symbolText(h) || '—'} /></td>
+      <td className={`is-num num${flash}`} data-private>{fmtQty(h.qty)}</td>
+      <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
+      <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
+      <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, totalValue), 1)}</td>
+      {hasCost(h) ? <>
+        <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
+        <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
+      </> : <td className="is-num u-ink-3" colSpan={2}>{t('cost_missing')}</td>}
+      <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
+        {h.isLive ? signedPct(h.livePct) : '—'}
+      </td>
+      <td className="s-pos__actions-cell" onClick={e => e.stopPropagation()}>
+        <div className="u-row" style={{ gap: '2px', justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="cx-iconbtn"
+            title={t('edit_position')}
+            aria-label={`${t('edit_position')}: ${h.name}`}
+            onClick={() => onEdit(h)}
+          >
+            <Pencil size={12} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            className="cx-iconbtn s-pos__del-btn"
+            title={t('delete_position')}
+            aria-label={`${t('delete_position')}: ${h.name}`}
+            onClick={() => onDelete(h)}
+          >
+            <Trash2 size={12} strokeWidth={2} />
+          </button>
+        </div>
+      </td>
+    </motion.tr>
+  );
+});
+
 export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const t = useLang();
   const fmt = useFmt();
@@ -163,6 +232,17 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
   const pageFilter = JSON.stringify([search, filterChip, sort]), totalPages = Math.max(1, Math.ceil(allRows.length / 100));
   const page = pageState.filter === pageFilter ? Math.min(pageState.page, totalPages - 1) : 0;
   const rows = useMemo(() => allRows.slice(page * 100, (page + 1) * 100), [allRows, page]);
+  const order = rows.map(h => h.isin || h.name).join('|');
+  const tableRef = useRef(null);
+  // A price refresh lets every changed figure flash. Rows out of view skip it
+  // (positions.css): repainting hundreds of unseen cells made scrolling stutter.
+  useEffect(() => {
+    const table = tableRef.current;
+    if (!table || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(entries => entries.forEach(e => e.target.toggleAttribute('data-offscreen', !e.isIntersecting)));
+    table.querySelectorAll('tbody tr').forEach(row => observer.observe(row));
+    return () => observer.disconnect();
+  }, [order, isMobile]);
   const pagination = <Pagination page={page} total={totalPages} onChange={next => { setPage({ filter: pageFilter, page: next }); setCursor(-1); }} />;
 
   // j / k keyboard navigation, Enter opens Yahoo Finance, c copies ISIN
@@ -284,7 +364,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
             const id = h.isin || h.name;
             return (
               // Cards glide to their new place when sorting or filtering.
-              <motion.div key={id} layout="position" transition={SNAP}>
+              <motion.div key={id} layout="position" layoutDependency={`${order}#${expanded}`} transition={SNAP}>
                 <HoldingCard
                   h={h}
                   totalValue={metrics.totalValue}
@@ -360,7 +440,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
       {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
       {summary}
       <div className="cx-panel__body cx-panel__body--flush u-scroll-x" role="region" aria-label={t('nav_positions')} tabIndex={0}>
-        <table className="cx-table s-pos__table">
+        <table ref={tableRef} className="cx-table s-pos__table">
           <thead>
             <tr>
               {COLUMNS.map(c => (
@@ -382,63 +462,22 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
           <tbody>
             {rows.map((h, i) => {
               const id = h.isin || h.name;
-              const flash = flashClass(updatedKeys.get(id));
               return (
-                <motion.tr
-                  layout="position"
-                  transition={SNAP}
+                <PositionRow
                   key={id}
-                  className={`${selected === id ? 'is-selected' : ''}${cursor === i ? ' is-selected is-cursor' : ''}`}
-                  onClick={() => setSelected(selected === id ? null : id)}
-                  onMouseEnter={() => setCursor(i)}
-                >
-                  <td>
-                    <div className="u-row" style={{ gap: '8px', alignItems: 'center' }}>
-                      <span className="cx-table__primary">{h.name}</span>
-                      <span className="cx-tag" style={{ fontSize: '10px', opacity: 0.8 }}>{t(TAG_KEY[classifyAsset(h)])}</span>
-                    </div>
-                    <div className="s-pos__ids">
-                      <IsinCopy isin={h.isin} />
-                      {/* Stands in for the symbol column where that one does not fit. */}
-                      {symbolText(h) && <span className="s-pos__symbol-inline"><CopySymbol text={symbolText(h)} /></span>}
-                    </div>
-                    <QuoteBadge holding={h} />
-                  </td>
-                  <td className="s-pos__symbol"><CopySymbol text={symbolText(h) || '—'} /></td>
-                  <td className={`is-num num${flash}`} data-private>{fmtQty(h.qty)}</td>
-                  <td className={`is-num num${flash}`} data-private><TweenNum value={safe(h.price)} render={fmt} /></td>
-                  <td className={`is-num num cx-table__primary${flash}`} data-private><TweenNum value={safe(h.value)} render={fmt} /></td>
-                  <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
-                  {hasCost(h) ? <>
-                    <td className={`is-num num ${dirClass(h.gainEur)}${flash}`} data-private><TweenNum value={h.gainEur} render={v => signed(v, fmt)} /></td>
-                    <td className={`is-num num ${dirClass(h.gainPct)}${flash}`}>{signedPct(h.gainPct)}</td>
-                  </> : <td className="is-num u-ink-3" colSpan={2}>{t('cost_missing')}</td>}
-                  <td className={`is-num num ${h.isLive ? dirClass(h.livePct) : 'u-ink-3'}${flash}`}>
-                    {h.isLive ? signedPct(h.livePct) : '—'}
-                  </td>
-                  <td className="s-pos__actions-cell" onClick={e => e.stopPropagation()}>
-                    <div className="u-row" style={{ gap: '2px', justifyContent: 'flex-end' }}>
-                      <button
-                        type="button"
-                        className="cx-iconbtn"
-                        title={t('edit_position')}
-                        aria-label={`${t('edit_position')}: ${h.name}`}
-                        onClick={() => setEditingHolding(h)}
-                      >
-                        <Pencil size={12} strokeWidth={2} />
-                      </button>
-                      <button
-                        type="button"
-                        className="cx-iconbtn s-pos__del-btn"
-                        title={t('delete_position')}
-                        aria-label={`${t('delete_position')}: ${h.name}`}
-                        onClick={() => setDeletingHolding(h)}
-                      >
-                        <Trash2 size={12} strokeWidth={2} />
-                      </button>
-                    </div>
-                  </td>
-                </motion.tr>
+                  h={h}
+                  index={i}
+                  order={order}
+                  isSelected={selected === id}
+                  isCursor={cursor === i}
+                  flash={flashClass(updatedKeys.get(id))}
+                  totalValue={metrics.totalValue}
+                  fmt={fmt}
+                  onSelect={setSelected}
+                  onCursor={setCursor}
+                  onEdit={setEditingHolding}
+                  onDelete={setDeletingHolding}
+                />
               );
             })}
           </tbody>
