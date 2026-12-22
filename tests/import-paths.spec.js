@@ -33,10 +33,11 @@ test('broker finder keeps Trade Republic receipt PDF, bookings and positions apa
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText('Positionsliste');
   await expect(rows.nth(0)).toContainText('Nicht lesbar');
-  await expect(rows.nth(1)).toContainText('Kaufbeleg');
-  await expect(rows.nth(1)).toContainText('Eingeschränkt');
-  await expect(rows.nth(2)).toContainText('Transaktionsliste');
-  await expect(rows.nth(2)).toContainText('Nicht lesbar');
+  await expect(rows.nth(1)).toContainText('Transaktionsliste');
+  await expect(rows.nth(1)).toContainText('Wird berechnet');
+  await expect(rows.nth(1)).toContainText('nicht mit echten Kontodaten');
+  await expect(rows.nth(2)).toContainText('Kaufbeleg');
+  await expect(rows.nth(2)).toContainText('Eingeschränkt');
   await expect(detail.getByRole('button', { name: 'Vorlage herunterladen' })).toBeVisible();
 });
 
@@ -70,12 +71,13 @@ test('review says what was read, what looks wrong and what confirming does', asy
   const dialog = page.getByRole('dialog', { name: 'Import prüfen' });
   const check = dialog.getByRole('region', { name: 'Das hat Celex gelesen' });
   await expect(check).toContainText('Positionsliste');
-  await expect(check).toContainText('Alle 3 Zeilen');
-  await expect(check).toContainText('Summe');
+  await expect(check).toContainText('Erkannte Positionen2');
+  await expect(check).toContainText('1 von 3 Zeilen');   // the totals row is no position
+  await expect(check).toContainText('meist Summen');
   await expect(check).toContainText('Erster Import');
   expect(await page.evaluate(() => localStorage.getItem('port_v2'))).toBeNull(); // nothing saved before confirming
   await dialog.getByRole('button', { name: 'Import bestätigen' }).click();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(2);
 });
 
 test('second import shows the replace effect and keeps old data until confirmed', async ({ page }) => {
@@ -86,9 +88,9 @@ test('second import shows the replace effect and keeps old data until confirmed'
   await page.getByRole('button', { name: 'Anleitung', exact: true }).first().click();
   await page.locator('.drawer input[type=file]').setInputFiles({ name: 'n.csv', mimeType: 'text/csv', buffer: Buffer.from('Bezeichnung;ISIN;Bestand;Einstandskurs;Einstandswert;Kurs;Wert\nApple;US0378331005;12;100,00;1200,00;150,00;1800,00') });
   const check = page.getByRole('dialog', { name: 'Import prüfen' }).getByRole('region', { name: 'Das hat Celex gelesen' });
-  await expect(check).toContainText('Ersetzen: Dein bisheriger Bestand (3 Positionen)');
-  await expect(check).toContainText('Davon fallen 2 weg');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(3);
+  await expect(check).toContainText('Ersetzen: Dein bisheriger Bestand (2 Positionen)');
+  await expect(check).toContainText('Davon fallen 1 weg');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('port_v2')).length)).toBe(2);
 });
 
 for (const [w, h] of [[360, 740], [390, 844]]) {

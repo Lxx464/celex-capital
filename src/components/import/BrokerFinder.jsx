@@ -104,11 +104,12 @@ function BrokerDetail({ guide, lang, t, name, innerRef, onChooseFile, onManual, 
   const sup = supportFor(guide);
   const generic = /^generic/.test(guide.id);
   const note = lang === 'en' ? guide.noteEN : lang === 'zh' ? guide.noteZH : guide.noteDE;
-  const posText = sup.positions === 'no' ? t('ip_pos_no', { name })
+  const worksOut = sup.bookings === 'calc';
+  const posText = sup.positions === 'no' ? t(worksOut ? 'ip_pos_no_calc' : 'ip_pos_no', { name })
     : generic ? t('ip_pos_generic')
     : sup.positions === 'reads' ? t('ip_pos_reads') : t('ip_pos_unverified');
   const download = () => downloadTemplate(guide);
-  const needsTemplate = sup.positions === 'no';
+  const needsTemplate = sup.positions === 'no' && !worksOut;
   return (
     <div className="ifind__detail" tabIndex={-1} ref={innerRef} role="group" aria-label={name}>
       <h4 className="ifind__name">{name}</h4>
@@ -117,23 +118,24 @@ function BrokerDetail({ guide, lang, t, name, innerRef, onChooseFile, onManual, 
         <li>
           <div className="ifind__filehead"><span>{t('ip_kind_positions')}</span><StateBadge state={sup.positions} t={t} /></div>
           <p>{posText}</p>
-          {note && sup.positions !== 'no' && <p className="ifind__note">{note}</p>}
+          {note && sup.positions !== 'no' && guide.status !== 'bookings' && <p className="ifind__note">{note}</p>}
         </li>
+        {sup.bookings && (
+          <li>
+            <div className="ifind__filehead"><span>{t('ip_kind_bookings')}</span><StateBadge state={sup.bookings} t={t} /></div>
+            <p>{t('ip_bookings_' + sup.bookings)}</p>
+            {note && guide.status === 'bookings' && <p className="ifind__note">{note}</p>}
+          </li>
+        )}
         {sup.receipt && (
           <li>
             <div className="ifind__filehead"><span>{t('ip_kind_receipt')}</span><StateBadge state="limited" t={t} /></div>
             <p>{t('ip_receipt_text')}</p>
           </li>
         )}
-        {sup.bookings && (
-          <li>
-            <div className="ifind__filehead"><span>{t('ip_kind_bookings')}</span><StateBadge state="no" t={t} /></div>
-            <p>{t('ip_bookings_text')}</p>
-          </li>
-        )}
       </ul>
-      {sup.template && <p className="ifind__tpl">{needsTemplate ? t('ip_tpl_when_now') : t('ip_tpl_when_else')}</p>}
-      {guide.fmt && <p className="ifind__cols"><span className="ifind__sub">{t('ip_cols')}</span> <span className="ifind__mono">{guide.fmt}</span></p>}
+      {sup.template && <p className="ifind__tpl">{t(needsTemplate ? 'ip_tpl_when_now' : guide.status === 'bookings' ? 'ip_tpl_when_calc' : 'ip_tpl_when_else')}</p>}
+      {guide.fmt && <p className="ifind__cols"><span className="ifind__sub">{t(sup.positions === 'no' ? 'ip_cols_template' : 'ip_cols')}</span> <span className="ifind__mono">{guide.fmt}</span></p>}
       <div className="ifind__actions">
         {needsTemplate && sup.template && <button type="button" className="cx-btn cx-btn--primary" onClick={download}><Download size={14} strokeWidth={2} />{t('guide_download_template')}</button>}
         {!needsTemplate && <button type="button" className="cx-btn cx-btn--primary" onClick={onChooseFile}><UploadCloud size={14} strokeWidth={2} />{t('ip_act_file')}</button>}

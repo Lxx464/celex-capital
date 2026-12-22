@@ -44,7 +44,7 @@
   .ifind__note { color: var(--ink-3); }
   .ifind__filehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-h3); font-weight: var(--fw-medium); color: var(--ink-1); }
   .ifind__state { padding: 2px 10px; font: var(--fw-medium) var(--text-label) / 1.6 var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; border: 1px solid var(--line-hard); border-radius: var(--r-full); color: var(--ink-1); }
-  .ifind__state--reads { border-color: var(--up); }
+  .ifind__state--reads, .ifind__state--calc { border-color: var(--up); }
   .ifind__state--unverified, .ifind__state--limited { border-color: var(--warning); color: var(--warning); }
   .ifind__state--no { color: var(--ink-2); }
   .ifind__cols { display: grid; gap: 4px; margin: 0; }
@@ -62,6 +62,23 @@
   .icheck p { margin: 0; font-size: var(--text-h3); line-height: 1.55; color: var(--ink-2); }
   .icheck__warn { color: var(--warning) !important; }
   .icheck__effect { color: var(--ink-1) !important; }
+  .icheck__issues { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; font-size: var(--text-h3); line-height: 1.55; color: var(--ink-2); }
+  .icheck__issues strong { font-weight: var(--fw-medium); color: var(--ink-1); }
+  .review-other { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .review-other:empty { display: none; }
+  .review-other > p { flex: 1 1 100%; }
+
+  /* Column mapper: what each column of the file means */
+  .colmap__kinds { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .colmap__kinds legend { padding: 0 0 4px; color: var(--ink-1); }
+  .colmap__kind { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; font-size: var(--text-h3); line-height: 1.5; color: var(--ink-2); cursor: pointer; }
+  .colmap__kind input { flex: none; margin: 3px 0 0; }
+  .colmap__kind strong { font-weight: var(--fw-medium); color: var(--ink-1); }
+  @media (min-width: 600px) { .review-fields.colmap__fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* The same three ways in a dialog: one below the other */
+  .add-positions .ipaths { grid-template-columns: minmax(0, 1fr); }
+  .add-positions .s-import__note { font-size: var(--text-sm); color: var(--ink-2); }
 
   @media (max-width: 899px) {
     .ipaths { grid-template-columns: minmax(0, 1fr); }

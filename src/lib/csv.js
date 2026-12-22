@@ -1,6 +1,7 @@
 import { settleCost } from './portfolio';
 import { validQuoteSymbol } from './portfolioImport';
 import { amountsAgree, currencyColumns, fileCurrency, rowCurrency } from './importCurrency';
+import { currencyReader, findHeader, ISIN, positionColumns, readablePositions, textLines } from './importTable';
 
 /**
  * Import limits. Everything runs in the browser, so the threats are a
@@ -67,10 +68,12 @@ let fileFormat = null;
 
 // Spaces, no-break spaces and Swiss apostrophes only ever group digits.
 const GROUPING = /[\s\u00A0\u202F'’]/g;
+// "USD 234,00" and "234,00 USD".
+const withoutCode = s => String(s).trim().replace(/^[A-Z]{3}(?=\s?[-−–]?\d)/, '').replace(/(\d)\s?[A-Z]{3}$/, '$1').trim();
 
 function numberCore(s) {
   if (s == null) return '';
-  return String(s).trim().replace(/[$€£¥%+]/g, '').replace(GROUPING, '').replace(/^[-−–]/, '');
+  return withoutCode(s).replace(/[$€£¥%+]/g, '').replace(GROUPING, '').replace(/^[-−–]/, '');
 }
 
 /**
@@ -118,20 +121,22 @@ export function detectNumberFormat(rows, delimiter) {
   return ambiguous ? { format, ambiguous, example } : { format, ambiguous };
 }
 
-function parseDE(s) {
+/** A cell as a number. `inFormat` ('de' or 'en') decides about "1.234" for callers outside parseRows. */
+export function parseNumber(s, inFormat = fileFormat) {
   if (s == null || !String(s).trim() || ['-','N/A','--','n/a'].includes(String(s).trim())) return 0;
-  const raw = String(s).trim().replace(GROUPING, '');
+  const raw = withoutCode(s).replace(GROUPING, '');
   const negative = /^[-−–]/.test(raw) || /^[$€£¥]?[-−–]/.test(raw);
   let clean = numberCore(s).replace(/^[-−–]/, '');
   if (!clean) return 0;
   const kind = classifyNumber(clean);
   const format = kind === 'de' || kind === 'en' ? kind
-    : kind === 'ambiguous' ? (fileFormat || (clean.includes(',') ? 'de' : 'en'))
+    : kind === 'ambiguous' ? (inFormat || (clean.includes(',') ? 'de' : 'en'))
     : clean.includes(',') && !clean.includes('.') ? 'de' : 'en';
   clean = format === 'de' ? clean.replace(/\./g, '').replace(',', '.') : clean.replace(/,/g, '');
   const n = parseFloat(clean);
   return Number.isFinite(n) ? (negative ? -n : n) : 0;
 }
+const parseDE = s => parseNumber(s);
 
 // German-locale number parser — dot is always thousands separator, comma is decimal
 function parseGerman(s) {
@@ -174,9 +179,11 @@ function fillPrices(h) {
  * `info`, when given, receives `numberFormat: { format, ambiguous }` so the
  * import review can say when "1.234" had to be read by a guess, and
  * `currency` (see fileCurrency). Amounts are returned as the file has them;
- * the review converts them to euros.
+ * the review converts them to euros. `lines` is the number of rows below the
+ * header, unless the file holds several tables. `mapping` ({ at, delimiter, columns,
+ * numberFormat }) comes from the column mapper and replaces the recognition.
  */
-export function parsePortfolioCSV(text, info) {
+export function parsePortfolioCSV(text, info, mapping) {
   if (typeof text !== 'string') return [];
   // A file past the size cap is refused by validateImportFile; this
   // guards direct callers and pasted text.
@@ -187,7 +194,7 @@ export function parsePortfolioCSV(text, info) {
   }
   try {
     const facts = {};
-    const rows = parseRows(text, info, facts).slice(0, MAX_ROWS).map(fillPrices)
+    const rows = parseRows(text, info, facts, mapping).slice(0, MAX_ROWS).map(fillPrices)
       .map(h => ({ holding: sanitizeHolding(h), currency: h.currency }))
       .filter(r => r.holding);
     if (info) info.currency = fileCurrency(rows.map(r => r.currency), facts.brokerCurrency);
@@ -197,12 +204,12 @@ export function parsePortfolioCSV(text, info) {
   }
 }
 
-const BOOKING_DATE = /^(datum|date|time|zeit|uhrzeit|buchungstag|buchungsdatum|handelstag|handelsdatum|ausführungsdatum|valuta|wertstellung|date ?time|datum\/zeit|date\/time|(trade|run|activity|process|settle|settlement|transaction) ?date)$/;
-const BOOKING_KIND = /^(typ|type|art|buchungsart|umsatzart|vorgang|aktion|action|side|trans code|buy\/sell|kauf\/verkauf|transaktion|transaction|(transaktions|order)(art|typ)|(transaction|order) ?type)$/;
+const BOOKING_DATE = /^(datum|date|time|zeit|uhrzeit|buchungstag|buchungsdatum|buchtag|schlusstag|handelstag|handelsdatum|ausführungsdatum|(erstellt|ausführung) datum|(placed|filled) time|valuta|wertstellung|date ?time|datum\/zeit|date\/time|(trade|run|activity|process|settle|settlement|transaction) ?date)$/;
+const BOOKING_KIND = /^(typ|type|art|buchungsart|umsatzart|vorgang|aktion|action|side|richtung|direction|buchungsinformationen|transactietype|trans code|buy\/sell|kauf\/verkauf|transaktion|transaction|(transaktions|order)(art|typ)|(transaction|order) ?type)$/;
 const BOOKING_ID = /^(order|transaction|transaktions|auftrags)[ -]?(id|nr\.?|nummer|number)$/;
 // Only a list of positions knows what the holding cost on average or is worth now.
 const POSITION_COLUMN = /kaufkurs|kaufpreis|kaufwert|einstand|average|\bavg\b|cost ?(basis|price)|unit ?cost|market ?value|marktwert|mark ?price|unrealized|(buy|open) ?price/;
-const BOOKING_WORD = /kauf|buy|bought|sell|sold|sale|purchase|dividend|ausschüttung|coupon|einzahlung|auszahlung|deposit|withdraw|payment|zins|interest|sparplan|savings ?plan|steuer|\btax|gebühr|\bfee|übertrag|transfer|split|\border|storno|cancel|^[bskv]$/i;
+const BOOKING_WORD = /kauf|koop|onttrekking|storting|buy|bought|sell|sold|sale|purchase|dividend|ausschüttung|coupon|einzahlung|auszahlung|deposit|withdraw|payment|zins|interest|sparplan|savings ?plan|steuer|\btax|gebühr|\bfee|übertrag|transfer|split|\border|storno|cancel|^[bskv]$/i;
 
 /**
  * True for a list of bookings (date + buy/sell/dividend per row). It belongs in
@@ -212,8 +219,9 @@ const BOOKING_WORD = /kauf|buy|bought|sell|sold|sale|purchase|dividend|ausschüt
  * "Aktie") must not end up here.
  */
 export function looksLikeTransactions(text) {
-  if (typeof text !== 'string' || /^"?(Open )?Positions,"?Header/m.test(text)) return false;
-  const lines = text.slice(0, 200000).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  if (typeof text !== 'string') return false;
+  const lines = textLines(text.slice(0, 200000));
+  if (isIBKRStatement(lines)) return false;
   for (let at = 0; at < Math.min(lines.length, 15); at++) {
     const delimiter = [';', '\t', ','].map(d => [d, lines[at].split(d).length]).sort((x, y) => y[1] - x[1])[0][0];
     const cols = splitCSV(lines[at], delimiter).map(c => c.toLowerCase().replace(/_/g, ' ').replace(/\s*\(.*\)$/, '').trim());
@@ -228,42 +236,75 @@ export function looksLikeTransactions(text) {
   return false;
 }
 
-function parseRows(text, info, facts) {
+// The section is called differently in each language of the client portal.
+const IBKR_POSITIONS = /^"?(?:Open Positions|Positions|Offene Positionen)"?,"?(Header|Data)\b/;
+const IBKR_INSTRUMENTS = /^"?(?:Financial Instrument Information|Informationen? (?:zu|über|zum|zur)\b[^,"]*Finanzinstrument[^,"]*)"?,"?(Header|Data)\b/i;
+export const isIBKRStatement = lines => lines.some(l => IBKR_POSITIONS.exec(l)?.[1] === 'Header');
+
+/**
+ * Interactive Brokers activity statement: one file with many tables. Every
+ * line names its table and whether it is a header or data. Statements call the
+ * price "Close Price" or "Mark Price" and the value "Value" or "Mark Value".
+ */
+function readIBKRStatement(rawLines, info, facts) {
+  if (!isIBKRStatement(rawLines)) return null;
+  const column = (headers, ...names) => { for (const n of names) { const i = headers.findIndex(h => n.test(h)); if (i >= 0) return i; } return -1; };
+  // The instrument table knows name and ISIN; the positions only name the ticker.
+  const instruments = new Map();
+  let head = null;
+  for (const line of rawLines) {
+    const kind = IBKR_INSTRUMENTS.exec(line)?.[1];
+    if (!kind) continue;
+    const cells = splitCSV(line, ',').slice(2);
+    if (/header/i.test(kind)) { head = { sym: column(cells, /^symbol$/i), name: column(cells, /^(description|beschreibung)$/i), id: column(cells, /^(security id|wertpapier-?\s?id)$/i) }; continue; }
+    if (!head || head.sym < 0) continue;
+    const isin = (cells.filter((_, i) => i === head.id)[0] || '').toUpperCase();
+    // "BRK B, BRK.B": several symbols of one instrument.
+    for (const sym of (cells[head.sym] || '').split(',')) if (sym.trim()) instruments.set(sym.trim(), { name: cells[head.name] || '', isin: ISIN.test(isin) ? isin : '' });
+  }
+  // IBKR activity statements are comma-separated and always US-formatted.
+  // Every row is in the currency of its listing, so without that column the user has to say.
+  fileFormat = 'en';
+  facts.brokerCurrency = '';
+  if (info) info.numberFormat = { format: 'en', ambiguous: false };
+  let cols = null, currencyIdx = [];
+  return rawLines.map(line => {
+    const kind = IBKR_POSITIONS.exec(line)?.[1];
+    if (!kind) return null;
+    const data = splitCSV(line, ',').slice(2);
+    // Stocks, options and bonds can each bring a header of their own.
+    if (kind === 'Header') {
+      currencyIdx = currencyColumns(data);
+      cols = { type: column(data, /^DataDiscriminator$/i), sym: column(data, /^symbol$/i), name: column(data, /^(description|beschreibung)$/i),
+        qty: column(data, /^(quantity|menge|anzahl)$/i), price: column(data, /^mark price$/i, /^(close price|closing price|schlu(ss|ß)kurs)$/i),
+        value: column(data, /^(mark value|position value)$/i, /^(value|wert)$/i), buyPrice: column(data, /^(cost price|einstands?\s?(kurs|preis))$/i),
+        buyCost: column(data, /^(cost basis|kostenbasis|einstandswert)$/i) };
+      return null;
+    }
+    if (!cols || (cols.type >= 0 && !/^(summary|zusammenfassung|übersicht)$/i.test(data[cols.type]))) return null;
+    const sym = data[cols.sym] || '';
+    if (!sym || sym === 'Symbol' || sym === 'Total') return null;
+    const known = instruments.get(sym);
+    const qty = parseDE(data[cols.qty]), value = parseDE(data[cols.value]), buyCost = parseDE(data[cols.buyCost]);
+    let price = parseDE(data[cols.price]), buyPrice = parseDE(data[cols.buyPrice]);
+    // An option is quoted per share but counts for a hundred.
+    if (qty > 0 && value > 0 && !amountsAgree({ qty, price, value })) { price = value / qty; buyPrice = buyCost / qty; }
+    return { currency: rowCurrency(data, currencyIdx), name: (cols.name >= 0 && data[cols.name]) || known?.name || sym, isin: known?.isin || '', wkn: sym, type: 'Asset',
+      qty, buyPrice, buyCost, price, priceDate: '', value,
+      gainEur: value - buyCost, gainPct: buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0 };
+  }).filter(Boolean);
+}
+
+function parseRows(text, info, facts, mapping) {
   const rawLines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (rawLines.length < 2) return [];
 
-  const isIBKR = rawLines.some(l => /^"?Open Positions,"?Header|^"?Positions,"?Header/.test(l));
-  if (isIBKR) {
-    const hdrLine = rawLines.find(l => /^"?Open Positions,"?Header|^"?Positions,"?Header/.test(l));
-    if (!hdrLine) return [];
-    const parts = splitCSV(hdrLine, ',');
-    const colNames = parts.slice(2);
-    const si = n => colNames.indexOf(n);
-    const [symIdx,descIdx,qtyIdx,markPriceIdx,markValueIdx,costPriceIdx,costBasisIdx] =
-      ['Symbol','Description','Quantity','Mark Price','Mark Value','Cost Price','Cost Basis'].map(si);
-    const dataLines = rawLines.filter(l => /^"?Open Positions,"?Data,"?Summary|^"?Positions,"?Data/.test(l));
-    // IBKR activity statements are comma-separated and always US-formatted.
-    // Every row is in the currency of its listing, so without that column the user has to say.
-    fileFormat = 'en';
-    facts.brokerCurrency = '';
-    const currencyIdx = currencyColumns(colNames);
-    if (info) info.numberFormat = { format: 'en', ambiguous: false };
-    return dataLines.map(line => {
-      const cells = splitCSV(line, ',');
-      const data = cells.slice(2);
-      const sym = symIdx >= 0 ? data[symIdx] : '';
-      if (!sym || sym === 'Symbol' || sym === 'Total') return null;
-      const qty = parseDE(data[qtyIdx]), price = parseDE(data[markPriceIdx]);
-      const value = parseDE(data[markValueIdx]), buyPrice = parseDE(data[costPriceIdx]);
-      const buyCost = parseDE(data[costBasisIdx]);
-      return { currency: rowCurrency(data, currencyIdx), name: descIdx >= 0 ? data[descIdx] : sym, isin: '', wkn: sym, type: 'Asset',
-        qty, buyPrice, buyCost, price, priceDate: '', value,
-        gainEur: value - buyCost, gainPct: buyCost > 0 ? (value - buyCost) / buyCost * 100 : 0 };
-    }).filter(Boolean);
-  }
+  const statement = !mapping && readIBKRStatement(rawLines, info, facts);
+  if (statement) return statement;
 
-  let startIdx = 0;
-  if (!/isin|symbol|name|bezeichnung|beschreibung|holding|produkt|titel|wpnr|wpkurs|bez1|kwww/i.test(rawLines[0])) {
+  const table = mapping || findHeader(rawLines, h => readablePositions(positionColumns(h)));
+  let startIdx = table?.at ?? 0;
+  if (!table && !/isin|symbol|name|bezeichnung|beschreibung|holding|produkt|titel|wpnr|wpkurs|bez1|kwww/i.test(rawLines[0])) {
     const hIdx = rawLines.findIndex(l => /isin|symbol|name|bezeichnung|holding|produkt|titel|wpnr|wpkurs|bez1|kwww/i.test(l));
     if (hIdx > 0) startIdx = hIdx;
   }
@@ -271,20 +312,23 @@ function parseRows(text, info, facts) {
   const headerLine = lines[0];
   const sc = (headerLine.match(/;/g)||[]).length, cc = (headerLine.match(/,/g)||[]).length;
   const tc = (headerLine.match(/\t/g)||[]).length;
-  const delimiter = tc > sc && tc > cc ? '\t' : sc >= cc ? ';' : ',';
+  const delimiter = table ? table.delimiter : tc > sc && tc > cc ? '\t' : sc >= cc ? ';' : ',';
   const headers = splitCSV(headerLine, delimiter).map(h => h.replace(/^﻿/, ''));
-  const numberFormat = detectNumberFormat(lines.slice(1, MAX_ROWS + 1).map(l => splitCSV(l, delimiter)), delimiter);
+  const body = lines.slice(1, MAX_ROWS + 1).map(l => splitCSV(l, delimiter));
+  const numberFormat = mapping?.numberFormat ? { format: mapping.numberFormat, ambiguous: false } : detectNumberFormat(body, delimiter);
   fileFormat = numberFormat.format;
   if (numberFormat.ambiguous) numberFormat.reading = parseDE(numberFormat.example);
-  if (info) info.numberFormat = numberFormat;
+  if (info) Object.assign(info, { numberFormat, lines: body.length });
 
-  const isZero = headers.includes('Kaufkurs') && headers.includes('Erfolg [EUR]');
+  const columns = mapping?.columns || positionColumns(headers);
+  const currencyOf = currencyReader(headers, body, columns);
+
+  const isZero = !mapping && headers.includes('Kaufkurs') && headers.includes('Erfolg [EUR]');
   const isScalable = headers.includes('Bezeichnung') && headers.includes('Einstandskurs') && headers.includes('Einstandswert') && !headers.includes('Bestand');
   // New Smartbroker+ export format (comma-delimited, ALL CAPS headers)
   const isSmartbrokerNew = headers.includes('MARKTWERT') && headers.includes('GEWINN ABSOLUT');
-  const isSmartbrokerPlus = !isSmartbrokerNew && !isScalable && (headers.some(h => /wpnr|wpkurs|bez1|kwww/i.test(h)) ||
-    (headers.includes('Bezeichnung') && (headers.includes('Bestand') || headers.includes('Einstandskurs') || headers.includes('Einstandswert'))));
-  const isTR = !isZero && !isScalable && !isSmartbrokerNew && !isSmartbrokerPlus && headers.some(h => /durchschn|ø\s*kaufpreis|avg\.?\s*buy/i.test(h));
+  // Technical Baader Bank export ("XXX-BEZ1"); the readable one goes by its column names below.
+  const isSmartbrokerPlus = !isSmartbrokerNew && !isScalable && headers.some(h => /wpnr|wpkurs|bez1|kwww/i.test(h));
   const isRobinhood = headers.includes('Average Buy Price') && headers.includes('Equity') && headers.includes('Symbol');
   const isFidelity = headers.includes('Average Cost Basis') && headers.includes('Description') && (headers.includes('Current Value') || headers.includes('Last Price'));
   const isSchwab = headers.includes('Security Type') && headers.includes('Market Value') && headers.includes('Symbol');
@@ -317,9 +361,9 @@ function parseRows(text, info, facts) {
   return lines.slice(1).map(line => {
     if (!line.trim()) return null;
     const cells = splitCSV(line, delimiter);
-    const holding = readRow(cells);
+    const holding = mapping ? readColumns(cells) : readRow(cells);
     if (!holding) return null;
-    const currency = rowCurrency(cells, currencyIdx);
+    const currency = holding.currency ?? rowCurrency(cells, currencyIdx);
     const unclear = currency && currency !== 'EUR' && !isUS && !isMultiCurrency && !amountsAgree(holding);
     return { ...holding, currency: unclear ? null : currency };
   }).filter(Boolean);
@@ -398,24 +442,6 @@ function parseRows(text, info, facts) {
 
       return { name: r[nameK], isin: isinK ? r[isinK] : '', wkn: wknK ? r[wknK] : '', type: 'Asset',
         qty, buyPrice, buyCost, price, priceDate: '', value, gainEur, gainPct };
-    }
-    if (isTR) {
-      const nameK = headers.find(h => /^(name|titel|wertpapier|security)$/i.test(h));
-      const qtyK = headers.find(h => /^(anzahl|stückzahl|stk\.|menge|shares)$/i.test(h));
-      const buyPK = headers.find(h => /kaufpreis|einstandskurs|avg.*buy|cost.*share/i.test(h));
-      const priceK = headers.find(h => /^(kurs|aktueller.*kurs|preis|mark.*price|last.*price)$/i.test(h));
-      const valueK = headers.find(h => /^(kurswert|marktwert|aktueller.*wert|wert|market.*value|equity)$/i.test(h));
-      const gainEK = headers.find(h => /absolut.*gewinn|gewinn.*absolut|unrealized.*p&l$/i.test(h));
-      const gainPK = headers.find(h => /relativ.*gewinn|gewinn.*relativ|p&l%/i.test(h));
-      if (!nameK || !qtyK || !r[nameK]) return null;
-      const qty = parseDE(r[qtyK]), price = priceK ? parseDE(r[priceK]) : 0;
-      const buyPrice = buyPK ? parseDE(r[buyPK]) : 0;
-      const value = valueK ? parseDE(r[valueK]) : qty * price;
-      const buyCost = qty * buyPrice;
-      return { name:r[nameK], isin:r['ISIN']||'', wkn:r['WKN']||'', type:'Asset',
-        qty, buyPrice, buyCost, price, priceDate:'', value,
-        gainEur: gainEK ? parseDE(r[gainEK]) : value - buyCost,
-        gainPct: gainPK ? parseDE(r[gainPK]) : (buyCost > 0 ? (value-buyCost)/buyCost*100 : 0) };
     }
     if (isRobinhood) {
       if (!r['Symbol'] || r['Symbol']==='Symbol') return null;
@@ -529,26 +555,33 @@ function parseRows(text, info, facts) {
         gainEur:value-buyCost, gainPct:buyCost>0?(value-buyCost)/buyCost*100:0 };
     }
 
-    const nameKey = headers.find(h => /^(name|bezeichnung|instrument|titel|titel\s*\/\s*fonds|description|symbol|produkt|holding|wertpapier|security\s*description)$/i.test(h));
-    const isinKey = headers.find(h => /^isin$/i.test(h));
-    const qtyKey = headers.find(h => /^(anzahl|quantity|qty|st[üu]ck|stk\.?|units|shares?|bestand|position|nom\.)$/i.test(h)||/stk\.\s*\/\s*nom/i.test(h));
-    const priceKey = headers.find(h => /^(kurs|price|last\s*price|last\s*traded|current\s*price|market\s*price|quote|share\s*price)$/i.test(h));
-    const buyPriceKey = headers.find(h => /^(kaufkurs|einstandskurs|einstandspreis|buy\s*price|(average\s*)?open\s*price|avg\.?\s*(buy\s*)?price|average\s*(buy|cost)\s*(basis|price)?|cost\s*(\/|per)\s*share)$/i.test(h));
-    const buyCostKey = headers.find(h => /^(kaufwert|einstandswert|cost(\s*basis)?(\s*total)?|total\s*cost|gesamter\s*einstand)$/i.test(h));
-    const valueKey = headers.find(h => /^(wert|kurswert|value|current\s*value|market\s*value|equity|total\s*value|gesamt)$/i.test(h));
-    const gainEKey = headers.find(h => /^(erfolg\s*\[eur\]|gewinn|gain\s*\/\s*loss\s*\$?|unrealized\s*p&l|gesamtergebnis|kursgewinn)$/i.test(h));
-    const gainPKey = headers.find(h => /^(erfolg\s*\[%\]|rendite|gain\s*\/\s*loss\s*%|unrealized\s*p&l%|p&l\s*%)$/i.test(h));
-    if (nameKey && qtyKey && r[nameKey]) {
-      const qty=parseDE(r[qtyKey]), price=priceKey?parseDE(r[priceKey]):0;
-      const buyPrice=buyPriceKey?parseDE(r[buyPriceKey]):0;
-      const buyCost=buyCostKey?parseDE(r[buyCostKey]):qty*buyPrice;
-      const value=valueKey?parseDE(r[valueKey]):qty*price;
-      return { name:r[nameKey], isin:isinKey?r[isinKey]:'', wkn:r['WKN']||r['Symbol']||'', type:'Asset',
-        qty, buyPrice, buyCost, price, priceDate:'', value,
-        gainEur:gainEKey?parseDE(r[gainEKey]):value-buyCost,
-        gainPct:gainPKey?parseDE(r[gainPKey]):(buyCost>0?(value-buyCost)/buyCost*100:0) };
-    }
-    return null;
+    return readColumns(cells);
+  }
+
+  /** Any other file: whatever the column names (or the column mapper) say. */
+  function readColumns(cells) {
+    const text = k => (columns[k] === undefined ? '' : cells[columns[k]] ?? '').trim();
+    // Some banks put ISIN and WKN or ticker into one cell.
+    const identifiers = text('isin').split(/[\s/|]+/).filter(Boolean);
+    const isin = identifiers.find(v => ISIN.test(v.toUpperCase())) || (columns.wkn === undefined && identifiers.length > 1 ? '' : identifiers[0]) || '';
+    const wkn = text('wkn') || identifiers.find(v => v !== isin) || '';
+    const name = text('name') || wkn || isin;
+    const count = text('qty'), qty = parseDE(count);
+    // Totals and cash have no quantity. One that is not a number stays visible, so it can be corrected.
+    if (!name || !count || count === headers[columns.qty] || (!qty && /^[\d.,\s-]+$/.test(count))) return null;
+    const amount = {}, code = {};
+    for (const k of ['value', 'price', 'buyCost', 'buyPrice']) { amount[k] = parseDE(text(k)); code[k] = amount[k] ? currencyOf(k, cells) : ''; }
+    // The value says what the position is in; amounts in another currency are left out and follow from the rest.
+    const agrees = amountsAgree({ qty, price: amount.price, value: amount.value });
+    const named = [code.value, code.buyCost, code.price, code.buyPrice].find(Boolean) || '';
+    const currency = code.value || !named ? code.value : agrees ? named : '';
+    for (const k of ['price', 'buyCost', 'buyPrice']) if (amount.value && code[k] !== currency && (code[k] || (k === 'price' && !agrees))) amount[k] = 0;
+    const { price } = amount;
+    const buyCost = amount.buyCost || qty * amount.buyPrice, buyPrice = amount.buyPrice || buyCost / qty;
+    const value = amount.value || qty * price;
+    const gainEur = buyCost ? value - buyCost : parseDE(text('gain'));
+    return { name, isin, wkn, type: 'Asset', qty, buyPrice, buyCost, price, priceDate: '', value, gainEur,
+      gainPct: buyCost > 0 ? gainEur / buyCost * 100 : parseDE(text('gainPct')), currency };
   }
 }
 
