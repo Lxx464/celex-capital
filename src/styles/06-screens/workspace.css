@@ -71,6 +71,8 @@
   /* Loading takes the place of the source counts, so the page below does
      not move each time prices are fetched. */
   .data-basis .workspace-toolbar .data-state { padding: 0; }
+  /* A failed fetch lines up with the rows below it. */
+  .data-basis > .data-state { padding-inline: 0; }
   .data-basis .workspace-toolbar :is(.data-state, .data-basis__counts) { flex: 1 1 110px; min-width: 0; }
   .advanced-tools > .u-stack { margin-top: var(--s-3); }
   input[type="number"], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -91,6 +93,10 @@
     .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
     .app-shell__inner button, .drawer button, .more-sheet button,
     .app-shell__inner summary, .drawer summary { min-height: 44px; align-content: center; }
+    /* A closed 44px row already brings 12px of air, so the spacing below it
+       gives that much back. */
+    .screen-intro > details:last-child:not([open]) { margin-bottom: calc(-1 * var(--s-2)); }
+    .cx-panel__body > details:last-child:not([open]) { margin-bottom: calc(-1 * var(--s-3)); }
     .app-shell__inner .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
     .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),
     .app-shell__inner select, .drawer input:not([type="checkbox"]):not([type="file"]):not([type="range"]), .drawer select { min-height: 44px; }
