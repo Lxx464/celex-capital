@@ -5,6 +5,42 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v139',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Behoben: „Wiederherstellen“ konnte nach dem ersten Import das ganze Depot löschen. Der Knopf erscheint nur noch, wenn es einen früheren Stand gibt, und fragt vorher nach.',
+        'Behoben: Am Handy lag der Statistik-Hinweis über dem Knopf „Import bestätigen“. Bei offenen Fenstern ist er jetzt ausgeblendet.',
+        'Behoben: „1.200“ wurde in Zahlenfeldern als 1,2 gelesen. Zahlenfelder verstehen jetzt Punkt und Komma so, wie es in deiner Sprache üblich ist.',
+        'Behoben: Aus PDF-Belegen von Trade Republic und Scalable Capital wurde der Kurs als Stückzahl gelesen. Auch englische Belege, Sparpläne, Saveback und Round-up werden jetzt erkannt.',
+        'Behoben: Fehlt bei einer Position der Kaufkurs, zählte ihr ganzer Wert als Gewinn. Jetzt steht dort „Kaufkurs fehlt“, und sie bleibt beim Gewinn außen vor.',
+        'Behoben: Der Vergleich mit MSCI World und S&P 500 nutzte Dollar-Kurse. Er rechnet jetzt mit ETFs in Euro.',
+        'Behoben: Das Kursband zeigte bis zum ersten Abruf alte Beispielkurse. Jetzt steht dort „—“.',
+        'Behoben: In der Positionstabelle sind Bearbeiten und Löschen auf dem Laptop immer sichtbar.',
+      ],
+      en: [
+        'Fixed: "Restore" could delete the whole portfolio after a first import. The button now only appears when there is an earlier state, and it asks first.',
+        'Fixed: on phones the statistics notice covered the "Confirm import" button. It is now hidden while a window is open.',
+        'Fixed: number fields read "1.200" as 1.2 in German. They now understand points and commas the way your language uses them.',
+        'Fixed: in PDF statements from Trade Republic and Scalable Capital the price was read as the quantity. English statements, savings plans, Saveback and Round up are now recognised too.',
+        'Fixed: a position without a buy price counted its whole value as a gain. It now says "No buy price" and is left out of the gain.',
+        'Fixed: the comparison with MSCI World and S&P 500 used dollar prices. It now uses ETFs priced in euros.',
+        'Fixed: the ticker showed old sample prices until the first update. It now shows "—".',
+        'Fixed: Edit and Delete in the positions table are always visible on laptops.',
+      ],
+      zh: [
+        '修复：首次导入后点击“恢复”可能会删除整个投资组合。现在只有存在较早的数据时才显示该按钮，并会先询问确认。',
+        '修复：在手机上，统计提示会遮挡“确认导入”按钮。现在打开窗口时会隐藏该提示。',
+        '修复：德语界面的数字输入框把“1.200”读成 1.2。现在会按照所选语言的习惯识别小数点和逗号。',
+        '修复：读取 Trade Republic 和 Scalable Capital 的 PDF 单据时，价格被当成了数量。现在也能识别英文单据、储蓄计划、Saveback 和 Round up。',
+        '修复：缺少买入价的持仓会把全部市值算作收益。现在会显示“缺少买入价”，并且不计入收益。',
+        '修复：与 MSCI World 和 S&P 500 的对比使用了美元价格。现在改用以欧元计价的 ETF。',
+        '修复：行情滚动条在首次更新前显示旧的示例价格。现在显示“—”。',
+        '修复：在笔记本电脑上，持仓表中的编辑和删除按钮现在始终可见。',
+      ],
+    },
+  },
+  {
     version: 'v138',
     date: '2026-12-22',
     changes: {

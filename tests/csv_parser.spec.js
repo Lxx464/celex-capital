@@ -28,14 +28,15 @@ Apple Inc.;US0378331005;865985;10;175,50;1755,00;150,00;1500,00`;
 Microsoft Corp.;US5949181045;870747;5;420,00;2100,00;2026-06-18;Kauf`;
     const result = parsePortfolioCSV(csvText);
     expect(result).toHaveLength(1);
+    // The format names no buy price, so none is made up.
     expect(result[0]).toEqual({
       name: 'Microsoft Corp.',
       isin: 'US5949181045',
       wkn: '870747',
       type: 'Asset',
       qty: 5,
-      buyPrice: 420.00,
-      buyCost: 2100.00,
+      buyPrice: 0.00,
+      buyCost: 0.00,
       price: 420.00,
       priceDate: '',
       value: 2100.00,

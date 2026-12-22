@@ -8,21 +8,39 @@ import { isFresh } from './displayData';
  * which is why no other screen could show the same numbers.
  */
 
+/** Is it known what the position cost? Without a buy price there is no gain to state. */
+export const hasCost = h => safe(h?.buyCost) > 0;
+
+/**
+ * A position without a buy price has no gain. Taking its cost as 0 would count
+ * the whole value as profit. A file that names the gain but not the price
+ * still tells the cost: value minus gain.
+ */
+export function settleCost(h) {
+  if (!h || hasCost(h)) return h;
+  const value = safe(h.value), gainEur = safe(h.gainEur), buyCost = value - gainEur;
+  if (gainEur && value > 0 && buyCost > value * 1e-6) {
+    return { ...h, buyCost, buyPrice: safe(h.qty) > 0 ? buyCost / h.qty : 0, gainPct: (gainEur / buyCost) * 100 };
+  }
+  return { ...h, buyCost: 0, gainEur: 0, gainPct: 0 };
+}
+
 /** Merge live quotes into raw holdings, recomputing value and gain. */
 export function applyLivePrices(rawHoldings, livePrices) {
   if (!rawHoldings) return rawHoldings;
-  return rawHoldings.map(h => {
+  return rawHoldings.map(raw => {
+    const h = settleCost(raw);
     const live = livePrices[h.isin || h.name];
     if (!live || !live.price) return h;
     const price = live.price;
     const value = safe(h.qty) * price;
-    const gainEur = value - safe(h.buyCost);
+    const gainEur = hasCost(h) ? value - h.buyCost : 0;
     return {
       ...h,
       price,
       value,
       gainEur,
-      gainPct: h.buyCost > 0 ? (gainEur / h.buyCost) * 100 : h.gainPct,
+      gainPct: hasCost(h) ? (gainEur / h.buyCost) * 100 : 0,
       liveSymbol: live.symbol,
       liveCurrency: live.currency,
       nativePrice: live.nativePrice,
@@ -40,13 +58,13 @@ export function applyLivePrices(rawHoldings, livePrices) {
 export function portfolioMetrics(holdings) {
   const empty = {
     totalValue: 0, totalCost: 0, totalGainEur: 0,
-    totalGainPct: 0, dayChangeEur: 0, dayChangePct: 0, count: 0,
+    totalGainPct: 0, dayChangeEur: 0, dayChangePct: 0, count: 0, missingCost: 0,
   };
   if (!holdings || !holdings.length) return empty;
 
   const totalValue = holdings.reduce((s, h) => s + safe(h.value), 0);
   const totalCost = holdings.reduce((s, h) => s + safe(h.buyCost), 0);
-  const totalGainEur = holdings.reduce((s, h) => s + safe(h.gainEur), 0);
+  const totalGainEur = holdings.reduce((s, h) => s + (hasCost(h) ? safe(h.gainEur) : 0), 0);
   // livePct is measured against yesterday's close, so today's value is
   // prev · (1 + p/100) and the change is value · p / (100 + p), not
   // value · p / 100 (that overstates a +10 % day by a tenth).
@@ -64,6 +82,7 @@ export function portfolioMetrics(holdings) {
     dayChangeEur,
     dayChangePct: previousValue > 0 ? (dayChangeEur / previousValue) * 100 : 0,
     count: holdings.length,
+    missingCost: holdings.filter(h => !hasCost(h)).length,
   };
 }
 

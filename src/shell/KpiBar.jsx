@@ -20,7 +20,7 @@ export function DeltaTag({ value, digits = 2 }) {
 /** `raw` is the number; `render` formats it. The cell tweens the number
  *  so the figure ticks to its new value and flashes in the direction
  *  it moved. */
-function Cell({ label, raw, render, tone, priv = true, delta }) {
+function Cell({ label, raw, render, tone, priv = true, delta, unknown }) {
   const shown = useTween(raw);
   const dir = useChangeFlash(raw);
   return (
@@ -31,9 +31,9 @@ function Cell({ label, raw, render, tone, priv = true, delta }) {
           className={`kpibar__value${tone ? ' ' + tone : ''}${flashClass(dir)}`}
           {...(priv ? { 'data-private': '' } : {})}
         >
-          {render(shown)}
+          {unknown ? '—' : render(shown)}
         </span>
-        {delta !== undefined && <DeltaTag value={delta} />}
+        {delta !== undefined && !unknown && <DeltaTag value={delta} />}
       </span>
     </div>
   );
@@ -59,6 +59,7 @@ export default function KpiBar() {
         render={v => signed(v, fmt)}
         tone={dirClass(metrics.totalGainEur)}
         delta={metrics.totalGainPct}
+        unknown={metrics.missingCost > 0 && !metrics.totalCost}
       />
       <Cell
         label={t('day_change')}

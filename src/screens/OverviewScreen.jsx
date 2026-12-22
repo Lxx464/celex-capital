@@ -6,7 +6,7 @@ import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { classifyAsset, CLASS_COLORS } from '../lib/assetClass';
 import { toSegments } from '../hooks/useInsights';
-import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
+import { sortHoldings, dirClass, hasCost, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
 import PerformanceChart from '../components/PerformanceChart';
 import LocalNotices from '../components/LocalNotices';
@@ -88,11 +88,14 @@ export default function OverviewScreen({ onNavigate }) {
               <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
             </span>
             <span className="s-overview__delta">
-              <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>
-              <DeltaTag value={metrics.totalGainPct} />
+              {metrics.missingCost && !metrics.totalCost ? <span className="num">—</span> : <>
+                <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>
+                <DeltaTag value={metrics.totalGainPct} />
+              </>}
               <span className="s-overview__delta-lbl">{t('since_cost')}</span>
             </span>
           </div>
+          {metrics.missingCost > 0 && <p className="s-overview__note">{t('cost_missing_note', { count: metrics.missingCost })}</p>}
           <p className="s-overview__date">
             <span>{greeting} · {today}</span>
             {syncedAt && !isDemo && <span className="s-overview__sync">{t('last_sync')} {syncedAt}</span>}
@@ -150,7 +153,7 @@ export default function OverviewScreen({ onNavigate }) {
                     <td className="cx-table__primary s-overview__name" title={h.name}>{h.name}</td>
                     <td className="is-num num" data-private>{fmt(safe(h.value))}</td>
                     <td className="is-num num u-ink-3 s-overview__weight">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
-                    <td className={`is-num num ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</td>
+                    {hasCost(h) ? <td className={`is-num num ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</td> : <td className="is-num num u-ink-3" title={t('cost_missing')}>—</td>}
                   </tr>
                 ))}
               </tbody>

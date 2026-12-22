@@ -27,7 +27,7 @@ import MoreSheet from './shell/MoreSheet';
 import Footer from './shell/Footer';
 
 import Ticker from './components/Ticker';
-import { persistPortfolioImport } from './lib/importState';
+import { persistPortfolioImport, readSnapshot } from './lib/importState';
 import { trackUsage } from './lib/usageAnalytics';
 import { importSource } from './lib/portfolioImport';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
@@ -495,11 +495,10 @@ export default function App() {
 
   const restoreSnapshot = useCallback(() => {
     try {
-      const backup = localStorage.getItem('port_snapshot_backup');
-      const stamp = localStorage.getItem('port_snapshot_stamp') || null;
-      if (!backup) return;
-      const parsed = JSON.parse(backup);
-      localStorage.setItem('port_v2', backup);
+      const snapshot = readSnapshot();
+      if (!snapshot) return;
+      const parsed = JSON.parse(snapshot.json), stamp = snapshot.stamp || null;
+      localStorage.setItem('port_v2', snapshot.json);
       if (stamp) localStorage.setItem('port_synced', stamp); else localStorage.removeItem('port_synced');
       const journalBackup = localStorage.getItem('port_journal_backup');
       if (journalBackup) journalState.restorePersonalJournal(JSON.parse(journalBackup));

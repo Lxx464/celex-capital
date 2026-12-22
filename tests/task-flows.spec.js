@@ -83,11 +83,11 @@ for (const [lang, message] of [['de', 'Der Wert muss mindestens 0,01 sein.'], ['
     await page.locator('.workspace-tabs').getByRole('tab').nth(3).click();
     const details = page.locator('.s-goals details');
     await details.locator('summary').click();
-    const amount = details.locator('input[type=number]').first();
+    const amount = details.locator('input[data-number]').first();
     await amount.fill('0');
     await amount.evaluate(el => el.checkValidity());
     expect(await amount.evaluate(el => el.validationMessage)).toBe(message);
-    await amount.fill('10.25');
+    await amount.fill(lang === 'de' ? '10,25' : '10.25');
     expect(await amount.evaluate(el => el.checkValidity())).toBe(true);
     await expect(amount).toHaveAttribute('aria-describedby', 'input-help');
   });
