@@ -17,6 +17,11 @@
   /* 320 px phones: a row of buttons wraps instead of overflowing the screen. */
   @media (max-width: 359px) { .u-row { flex-wrap: wrap; } }
   .u-spacer { flex: 1; }
+  /* Texts that take turns in one place. The hidden one still counts for the
+     size, so nothing around them moves when they change over. */
+  .u-swap { display: inline-grid; align-items: center; }
+  .u-swap > * { grid-area: 1 / 1; min-width: 0; }
+  .u-swap > .is-off { visibility: hidden; }
   .u-scroll-x { overflow-x: auto; }
   /* A table that is wider than its panel scrolls sideways; cells must
      not wrap or the columns squeeze instead of scrolling. Below the

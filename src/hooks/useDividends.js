@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { fetchHistory, parallelMap, symbolOf, convertToEur, ensureEurRate } from '../lib/market';
 import { safe } from '../lib/utils';
 import { DEMO_DIVIDENDS } from '../data/demoData';
@@ -14,17 +14,22 @@ export function useDividends(holdings) {
   const [divData, setDivData] = useState(() => (isDemo ? DEMO_DIVIDENDS : []));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const loaded = useRef(null);   // the holdings the figures on screen belong to
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
     if (isDemo) {
+      loaded.current = null;
       setDivData(DEMO_DIVIDENDS);
       setLoading(false);
       setFailed(false);
       return;
     }
     let alive = true;
-    setLoading(true);
+    // Every price update calls this again. The figures stay up meanwhile;
+    // only another set of positions shows that it is loading.
+    const key = holdings.map(h => `${h.isin || h.name}:${h.qty}`).join('|');
+    if (loaded.current !== key) setLoading(true);
     (async () => {
       const results = await parallelMap(holdings, 3, async h => {
         // Proactive symbol resolution
@@ -58,6 +63,7 @@ export function useDividends(holdings) {
       setFailed(results.some(result => result === null));
       setDivData(filtered.sort((a,b) => b.annualTotal - a.annualTotal));
       setLoading(false);
+      loaded.current = key;
     })();
     return () => { alive = false; };
   }, [holdings, isDemo]);
