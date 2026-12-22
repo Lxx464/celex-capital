@@ -10,7 +10,7 @@ import { scrollToTarget } from '../lib/smoothScroll';
 import { csvHelpFor, guideLink } from '../lib/langPath';
 import LangLink from './LangLink';
 import GuideLink from './GuideLink';
-import DotWordmark from '../ui/DotWordmark';
+import BrandLine from '../ui/BrandLine';
 import { REPO_URL } from '../components/landing/githubMark';
 
 export default function Footer({
@@ -279,48 +279,49 @@ export default function Footer({
           </div>
         </details>
 
-        {!hasData && <DotWordmark className="cx-footer__wordmark" />}
-
-        <div className="cx-footer__bottom">
-          <button
-            type="button"
-            className="cx-footer__brand-area"
-            onClick={() => { onNavigate?.('overview'); scrollToTop(); }}
-          >
-            <CelexMark size={18} />
-            <span>© {currentYear} Celex Strategy</span>
-          </button>
-
-          <div className="cx-footer__bottom-nav">
-            <LangLink lang={lang} className="cx-footer__meta-btn" onSwitchLang={onSwitchLang && (to => { onSwitchLang(to); scrollToTop(); })} />
-            <a
-              href="/datenschutz"
-              className="cx-footer__meta-btn"
-              onClick={e => { e.preventDefault(); onOpenLegal?.('privacy'); }}
+        <div>
+          {!hasData && <BrandLine />}
+          <div className="cx-footer__bottom">
+            <button
+              type="button"
+              className="cx-footer__brand-area"
+              onClick={() => { onNavigate?.('overview'); scrollToTop(); }}
             >
-              {t('privacy_policy')}
-            </a>
-            <a
-              href="/terms"
-              className="cx-footer__meta-btn"
-              onClick={e => { e.preventDefault(); onOpenLegal?.('terms'); }}
-            >
-              {t('terms_of_service')}
-            </a>
-            <a
-              href="/impressum"
-              className="cx-footer__meta-btn"
-              onClick={e => { e.preventDefault(); onOpenLegal?.('imprint'); }}
-            >
-              {t('imprint')}
-            </a>
-            <button type="button" className="cx-footer__meta-btn cx-footer__version-tag num" onClick={() => onOpenChangelog?.()}>
-              v{APP_VERSION}
+              <CelexMark size={18} />
+              <span>© {currentYear} Celex Strategy</span>
             </button>
-            <button type="button" className="cx-footer__meta-btn cx-footer__back-to-top" onClick={scrollToTop}>
-              <span>{t('footer_back_to_top')}</span>
-              <ArrowUp size={14} strokeWidth={2} />
-            </button>
+
+            <div className="cx-footer__bottom-nav">
+              <LangLink lang={lang} className="cx-footer__meta-btn" onSwitchLang={onSwitchLang && (to => { onSwitchLang(to); scrollToTop(); })} />
+              <a
+                href="/datenschutz"
+                className="cx-footer__meta-btn"
+                onClick={e => { e.preventDefault(); onOpenLegal?.('privacy'); }}
+              >
+                {t('privacy_policy')}
+              </a>
+              <a
+                href="/terms"
+                className="cx-footer__meta-btn"
+                onClick={e => { e.preventDefault(); onOpenLegal?.('terms'); }}
+              >
+                {t('terms_of_service')}
+              </a>
+              <a
+                href="/impressum"
+                className="cx-footer__meta-btn"
+                onClick={e => { e.preventDefault(); onOpenLegal?.('imprint'); }}
+              >
+                {t('imprint')}
+              </a>
+              <button type="button" className="cx-footer__meta-btn cx-footer__version-tag num" onClick={() => onOpenChangelog?.()}>
+                v{APP_VERSION}
+              </button>
+              <button type="button" className="cx-footer__meta-btn cx-footer__back-to-top" onClick={scrollToTop}>
+                <span>{t('footer_back_to_top')}</span>
+                <ArrowUp size={14} strokeWidth={2} />
+              </button>
+            </div>
           </div>
         </div>
 
