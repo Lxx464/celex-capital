@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 /* Regression for the crash after "Exit Demo" (live test 16.12.2026): the
    footer mounted a WebGL canvas without an error boundary, so one refused
    context took the whole start page down. Since v131 the start page has no
-   WebGL at all (the hero sculpture is gone, the footer lines are SVG).
+   WebGL at all (the hero sculpture is gone, the footer wordmark is SVG).
    These tests keep it that way: no context is ever requested, and demo,
    exit and import work by mouse and by keyboard. */
 
@@ -34,7 +34,7 @@ async function demoRound(page) {
   await page.getByRole('tab', { name: /^Dividends/ }).click();
   await page.getByRole('button', { name: /Exit Demo/ }).first().click();
   await expect(page.locator('#hero-title')).toBeAttached();
-  // Bring the footer (and its ridge lines) into view, as a visitor would.
+  // Bring the footer (and its wordmark) into view, as a visitor would.
   await page.locator('footer').last().scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
 }
@@ -54,7 +54,7 @@ test('exit demo three times in a row: no crash, no WebGL', async ({ page }) => {
   await page.goto('/');
   for (let round = 0; round < 3; round++) await demoRound(page);
   await expectUsable(page);
-  await expect(page.locator('.cx-footer__watermark')).toBeAttached();
+  await expect(page.locator('.cx-footer__wordmark')).toBeAttached();
   expect(await page.evaluate(() => window.__webglAsked)).toBe(0);
   expect(errors).toEqual([]);
 });

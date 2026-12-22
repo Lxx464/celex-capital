@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v138',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu gestaltet: Die Fußzeile ist ruhiger und kürzer. Statt der Wellenlinien steht dort jetzt „CELEX“ aus Punkten, das X ist das Celex-Zeichen.',
+        'Auf dem Handy stehen die Links in zwei Spalten, die Fußzeile der Startseite ist dadurch deutlich kürzer.',
+        'In der Fußzeile findest du jetzt auch den Quellcode auf GitHub.',
+      ],
+      en: [
+        'Redesigned: the footer is calmer and shorter. Instead of the wavy lines it now shows "CELEX" in dots, and the X is the Celex mark.',
+        'On phones the links sit in two columns, which makes the start page footer much shorter.',
+        'The footer now also links to the source code on GitHub.',
+      ],
+      zh: [
+        '重新设计：页脚更简洁、更短。原来的波浪线换成了由圆点组成的“CELEX”，其中的 X 就是 Celex 标志。',
+        '在手机上，链接分两列显示，首页页脚因此明显变短。',
+        '页脚现在也提供 GitHub 源代码链接。',
+      ],
+    },
+  },
+  {
     version: 'v137',
     date: '2026-12-22',
     changes: {
