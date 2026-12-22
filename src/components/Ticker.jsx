@@ -101,7 +101,7 @@ export default function Ticker() {
         <span>{t('market_watch')}</span>
         <span className="ticker__status">{statusLabel}</span>
       </div>
-      <Marquee className="ticker__track" repeat={2} pauseOnHover>{row}</Marquee>
+      <Marquee className="ticker__track" repeat={3} pauseOnHover>{row}</Marquee>
     </div>
   );
 }

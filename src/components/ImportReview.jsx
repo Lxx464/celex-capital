@@ -11,7 +11,7 @@ import { useFormDraft } from '../hooks/useFormDraft';
 import { useIsMobile } from '../context/BreakpointCtx';
 import ImportCheck from './import/ImportCheck';
 
-export default function ImportReview({ pending, previous, onCancel, onConfirm }) {
+export default function ImportReview({ open = true, pending, previous, onCancel, onConfirm }) {
   const t = useLang(), fmt = useFmt(), mobile = useIsMobile();
   const source = pending.source || 'manual';
   const [profiles] = useState(() => readWorkspace('personal', 'import.corrections', {}));
@@ -47,7 +47,7 @@ export default function ImportReview({ pending, previous, onCancel, onConfirm })
     next.gainPct = next.buyCost > 0 ? next.gainEur / next.buyCost * 100 : 0;
     return next;
   }));
-  return <Dialog open onClose={cancel} title={t('review_title')}><div className="u-stack">
+  return <Dialog open={open} onClose={cancel} title={t('review_title')}><div className="u-stack">
     <p>{t('care_review_hint')}</p><span className="u-ink-3">{pending.name}</span>
     <ImportCheck pending={pending} previous={previous} mode={mode} resultCount={result.length} removedCount={diff.filter(h => h.change === 'removed').length} />
     <label className="u-stack">{t('care_mode')}<select className="cx-input" value={mode} onChange={e => setMode(e.target.value)}><option value="replace">{t('care_replace')}</option><option value="add">{t('care_add')}</option></select></label>

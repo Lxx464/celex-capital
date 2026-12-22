@@ -9,16 +9,10 @@
     cursor: crosshair;
   }
 
-  .s-sim__legend { margin-top: var(--s-3); }
-  /* Two series: the projection in ink, contributions dashed in ink-3 (DS §7). */
+  /* The chosen projection in ink; everything else in ink-3, told apart by
+     its dash (DS §7). The legend draws the same strokes (LineKey). */
+  .s-sim__legend { margin: var(--s-3) 0; }
   .s-sim__swatch--wealth { background: var(--ink-1); }
-  .s-sim__swatch--contrib {
-    width: 14px;
-    height: 0;
-    border-radius: 0;
-    background: none;
-    border-top: 2px dashed var(--ink-3);
-  }
 
   .s-sim__control {
     display: flex;
@@ -35,7 +29,8 @@
   }
   .s-sim__field { gap: var(--s-1); }
   .s-sim__field .cx-input { width: 92px; }
-  .s-sim__suffix { font-family: var(--font-mono); font-size: var(--text-sm); }
+  /* Same width for „EUR“, „%“ and „J.“, so the fields line up. */
+  .s-sim__suffix { flex: none; width: 3.5ch; font-family: var(--font-mono); font-size: var(--text-sm); }
 
   /* Native range input. The filled part is a gradient up to --pct, which
      SimulationScreen sets from the value; the thumb is styled per engine. */

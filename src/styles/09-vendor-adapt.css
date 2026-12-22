@@ -40,13 +40,15 @@
     border: 1px solid color-mix(in srgb, var(--down) 30%, transparent);
   }
 
-  /* Switch: track --line-hard → --up when on, cream thumb (never #FFF). */
+  /* Switch: track --line-hard → --up when on. The thumb is cream on the dark
+     track and ink on the mint one, so its position reads in both states. */
   .switch {
     --switch-control-bg: var(--line-hard);
     --switch-control-bg-checked: var(--up);
     --switch-control-bg-checked-hover: var(--up);
   }
-  .switch__thumb { background-color: var(--accent); color: var(--ink-on-accent); }
+  .switch__thumb { background-color: var(--ink-1); color: var(--ink-on-accent); }
+  .switch[data-selected='true'] .switch__thumb { background-color: var(--ink-on-accent); }
 
   .card { border-radius: var(--r-lg); border: 1px solid var(--line); box-shadow: none; }
 

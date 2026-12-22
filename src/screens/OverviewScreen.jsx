@@ -4,7 +4,7 @@ import { ArrowRight, Share2 } from 'lucide-react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
-import { classifyAsset } from '../lib/assetClass';
+import { classifyAsset, CLASS_COLORS } from '../lib/assetClass';
 import { toSegments } from '../hooks/useInsights';
 import { sortHoldings, dirClass, signed, signedPct, weightOf } from '../lib/portfolio';
 import { safe } from '../lib/utils';
@@ -52,7 +52,7 @@ export default function OverviewScreen({ onNavigate }) {
       const cls = classifyAsset(h);
       map[cls] = (map[cls] || 0) + safe(h.value);
     });
-    return toSegments(map, k => t(k));
+    return toSegments(map, k => t(k), { colors: CLASS_COLORS });
   }, [holdings, t]);
 
   const donutSegments = classSegments.length <= 4 ? classSegments : null;
@@ -140,16 +140,16 @@ export default function OverviewScreen({ onNavigate }) {
                 <tr>
                   <th>{t('col_pos_short')}</th>
                   <th className="is-num">{t('col_value')}</th>
-                  <th className="is-num">{t('weight')}</th>
+                  <th className="is-num s-overview__weight">{t('weight')}</th>
                   <th className="is-num">{t('total_return')}</th>
                 </tr>
               </thead>
               <tbody>
                 {top.map(h => (
                   <tr key={h.isin || h.name}>
-                    <td className="cx-table__primary">{h.name}</td>
+                    <td className="cx-table__primary s-overview__name" title={h.name}>{h.name}</td>
                     <td className="is-num num" data-private>{fmt(safe(h.value))}</td>
-                    <td className="is-num num u-ink-3">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
+                    <td className="is-num num u-ink-3 s-overview__weight">{fmtPercent(weightOf(h, metrics.totalValue), 1)}</td>
                     <td className={`is-num num ${dirClass(h.gainPct)}`}>{signedPct(h.gainPct)}</td>
                   </tr>
                 ))}

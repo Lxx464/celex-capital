@@ -53,6 +53,21 @@ export function useTween(value, duration = 200, { fromZero = false } = {}) {
   return shown;
 }
 
+/**
+ * The last value for `ms` after it turned empty: a dialog that is mounted
+ * only while it has something to show can still fade out with its content.
+ */
+export function useHeld(value, ms = 200) {
+  const [held, setHeld] = useState(value);
+  if (value && value !== held) setHeld(value);
+  useEffect(() => {
+    if (value || !held) return;
+    const id = setTimeout(() => setHeld(null), ms);
+    return () => clearTimeout(id);
+  }, [value, held, ms]);
+  return value || held;
+}
+
 /** "just now" / "12 s ago" / "3 min ago", re-evaluated every 5 s. */
 export function useRelativeTime(timestamp) {
   const t = useLang();
