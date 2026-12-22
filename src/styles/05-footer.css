@@ -9,7 +9,7 @@
 }
 
 /* Page footer (shell/Footer). Four steps, held apart by space instead of
-   boxes: closing statement, links, dot wordmark, legal row. Widths follow
+   boxes: closing statement, links, brand line, legal row. Widths follow
    the content column (container queries), since the sidebar takes 200px. */
 @layer layout {
   .cx-footer {
@@ -161,17 +161,29 @@
     .cx-footer__link { min-height: 40px; }
   }
 
-  /* ── Dot wordmark (ui/DotWordmark) ───────────────────────────────── */
-  .cx-footer__wordmark {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    pointer-events: none;
+  /* ── Brand line (ui/BrandLine) ───────────────────────────────────── */
+  .cx-brandline {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.6cqi, 20px);
+    color: var(--ink-3);
   }
-  .cx-footer__wordmark-board { fill: var(--line-soft); }
-  .cx-footer__wordmark-word { fill: color-mix(in oklab, var(--ink-3) 60%, var(--bg-panel)); }
-  .cx-footer__wordmark-signet { fill: var(--brand-lime); }
+  .cx-brandline__letter { font: 600 15px/1 var(--font-sans); }
+  .cx-brandline__rule { flex: 1; height: 1px; background: var(--line-hard); transform-origin: left; }
+  .cx-brandline__mark { flex: none; width: 16px; height: 16px; fill: currentColor; }
+
+  /* The line draws itself with the scroll position. It ends before the page
+     does: about 95px of footer follow below it. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @keyframes cx-brandline-draw { from { scale: 0 1; } }
+      .cx-brandline__rule {
+        animation: cx-brandline-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 0px entry 72px;
+      }
+    }
+  }
 
   /* ── Legal row ───────────────────────────────────────────────────── */
   .cx-footer__bottom {
@@ -182,6 +194,7 @@
     border-top: 1px solid var(--line);
     font-size: var(--text-sm);
   }
+  .cx-brandline + .cx-footer__bottom { border-top: 0; }
 
   .cx-footer__brand-area {
     display: inline-flex;
