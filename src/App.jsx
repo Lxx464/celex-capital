@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { FileUp } from 'lucide-react';
 import { LangCtx } from './context/LangCtx';
 import { CurrencyCtx } from './context/CurrencyCtx';
@@ -57,6 +58,8 @@ import OverviewScreen from './screens/OverviewScreen';
 import PositionsScreen from './screens/PositionsScreen';
 import SkeletonPanel from './ui/Skeleton';
 import { setNumberLocale } from './lib/numfmt';
+import { VEIL } from './lib/fm';
+import { useHeld } from './lib/motion';
 // Screens and overlays are split out of the first bundle, then fetched while
 // the browser is idle right after start, so the first switch to any of
 // them is instant instead of showing a skeleton while the chunk loads.
@@ -477,6 +480,7 @@ export default function App() {
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
   const [pendingImport, setPendingImport] = useState(null);
+  const review = useHeld(pendingImport), hint = useHeld(importError);
   // Stays until closed or the next import starts: the message names the next step.
   const showImportError = useCallback(key => setImportError(key), []);
 
@@ -785,27 +789,29 @@ export default function App() {
                 )}
               </div>
 
-              {isGlobalDragging && (
-                <div className="global-drop-overlay">
-                  <FileUp size={48} strokeWidth={1.5} className="global-drop-overlay__icon" />
-                  <span className="global-drop-overlay__title">{t('global_drop_title')}</span>
-                  <span className="global-drop-overlay__sub">{t('global_drop_sub')}</span>
-                </div>
-              )}
+              <AnimatePresence>
+                {isGlobalDragging && (
+                  <motion.div key="drop" {...VEIL} className="global-drop-overlay">
+                    <FileUp size={48} strokeWidth={1.5} className="global-drop-overlay__icon" />
+                    <span className="global-drop-overlay__title">{t('global_drop_title')}</span>
+                    <span className="global-drop-overlay__sub">{t('global_drop_sub')}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <StatsConsent />
 
-              {importError && (
-                <div className="cx-toast cx-toast--warning cx-toast--stack" role="alert">
-                  <span>{t(importError)}</span>
+              {hint && (
+                <div key={hint} data-state={importError ? 'open' : 'closed'} className="cx-toast cx-toast--warning cx-toast--stack" role="alert">
+                  <span>{t(hint)}</span>
                   <div className="cx-toast__actions">
-                    {importError === 'import_err_transactions' && hasData && (
+                    {hint === 'import_err_transactions' && hasData && (
                       <button type="button" className="cx-btn cx-btn--sm cx-btn--primary" onClick={() => { setImportError(null); openWorkspace('transactions', 'transactions-panel'); }}>{t('import_err_open_transactions')}</button>
                     )}
-                    {importError.startsWith('import_err_') && (
-                      <button type="button" className={`cx-btn cx-btn--sm${importError === 'import_err_transactions' && hasData ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openGuide(); }}>{t('import_err_open_guide')}</button>
+                    {hint.startsWith('import_err_') && (
+                      <button type="button" className={`cx-btn cx-btn--sm${hint === 'import_err_transactions' && hasData ? '' : ' cx-btn--primary'}`} onClick={() => { setImportError(null); openGuide(); }}>{t('import_err_open_guide')}</button>
                     )}
-                    {['import_err_empty', 'import_err_parse', 'import_err_pdf_empty'].includes(importError) && (
+                    {['import_err_empty', 'import_err_parse', 'import_err_pdf_empty'].includes(hint) && (
                       <button type="button" className="cx-btn cx-btn--sm" onClick={() => { setImportError(null); openManualEntry(); }}>{t('import_err_manual')}</button>
                     )}
                     <button type="button" className="cx-btn cx-btn--sm cx-btn--ghost" onClick={() => setImportError(null)}>{t('import_err_dismiss')}</button>
@@ -829,7 +835,7 @@ export default function App() {
                   onOpenChangelog={() => setOverlay('changelog')}
                 />
               </LazyOverlay>
-              {pendingImport && <LazyOverlay when><ImportReview key={pendingImport.name} pending={pendingImport} previous={pendingImport.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} /></LazyOverlay>}
+              {review && <LazyOverlay when><ImportReview key={review.name} open={!!pendingImport} pending={review} previous={review.previous} onCancel={() => setPendingImport(null)} onConfirm={confirmImport} /></LazyOverlay>}
               <LazyOverlay when={overlay === 'guide'}>
                 <GuidePanel
                   open={overlay === 'guide'}

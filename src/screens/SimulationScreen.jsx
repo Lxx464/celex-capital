@@ -63,6 +63,17 @@ function Control({ label, value, onChange, min, max, step, suffix }) {
   );
 }
 
+/** Dash per line: the chart and its legend read the same pattern. */
+const DASH = { conservative: '10 3 2 3', base: '4 4', optimistic: '10 5', contributions: '1.5 3.5' };
+
+function LineKey({ dash }) {
+  return (
+    <svg className="line-key" viewBox="0 0 24 4" aria-hidden="true">
+      <line x1="0" y1="2" x2="24" y2="2" stroke={dash ? 'var(--ink-3)' : 'var(--ink-1)'} strokeWidth={dash ? 1.5 : 2} strokeDasharray={dash} />
+    </svg>
+  );
+}
+
 export default function SimulationScreen() {
   const t = useLang();
   const fmt = useFmt();
@@ -172,8 +183,8 @@ export default function SimulationScreen() {
                 }}
                 onTouchEnd={() => setHoverYear(null)}
               >
-                <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray="1 4" vectorEffect="non-scaling-stroke" />
-                {scenarios.filter(s => s.id !== selectedScenario).map(s => <polyline key={s.id} points={wealthLine(s.points)} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={s.id === 'conservative' ? '2 4' : '6 4'} vectorEffect="non-scaling-stroke" />)}
+                <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={DASH.contributions} vectorEffect="non-scaling-stroke" />
+                {scenarios.filter(s => s.id !== selectedScenario).map(s => <polyline key={s.id} points={wealthLine(s.points)} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={DASH[s.id]} vectorEffect="non-scaling-stroke" />)}
                 <polyline points={wealthLine(points)} fill="none" stroke="var(--ink-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               </svg>
               {hoverYear !== null && points[hoverYear] && (() => {
@@ -205,15 +216,17 @@ export default function SimulationScreen() {
             <div className="chart-dates"><span>0 {t('years_short')}</span><span>{years} {t('years_short')}</span></div>
             <ul className="chart-legend s-sim__legend">
               <li className="chart-legend__item">
-                <span className="chart-legend__swatch s-sim__swatch--wealth" />
+                <LineKey />
                 {t('scenario_' + selectedScenario)} · {t(realTerms ? 'scenario_real_wealth' : 'scenario_nominal')}
               </li>
+              {scenarios.filter(s => s.id !== selectedScenario).map(s => (
+                <li key={s.id} className="chart-legend__item"><LineKey dash={DASH[s.id]} />{t('scenario_' + s.id)}</li>
+              ))}
               <li className="chart-legend__item">
-                <span className="chart-legend__swatch s-sim__swatch--contrib" />
+                <LineKey dash={DASH.contributions} />
                 {t('sim_contributions')}
               </li>
             </ul>
-            <ul className="chart-legend s-sim__legend">{scenarios.filter(s => s.id !== selectedScenario).map(s => <li key={s.id} className="chart-legend__item"><span className={`scenario-line-key scenario-line-key--${s.id}`} />{t('scenario_' + s.id)}</li>)}</ul>
             <p className="workspace-note">{t('scenario_dividends_note')}</p>
           </div>
         </section>

@@ -265,7 +265,8 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
     }
   };
 
-  if (!open) return null;
+  // Closed: no list to build, but the dialog stays to play its exit.
+  if (!open) return <Dialog open={false} onClose={onClose} title={t('global_search')} />;
 
   return (
     <Dialog open={open} onClose={onClose} title={t('global_search')}>

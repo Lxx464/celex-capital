@@ -70,6 +70,8 @@
   }
   @media (max-width: 540px) {
     .ifind { padding: 16px; }
+    /* The label alone fits one line; with its icon it broke in two. */
+    .ipath > button svg { display: none; }
     .ifind__actions .cx-btn { width: 100%; justify-content: center; }
     .ifind__chip { min-height: 44px; }
   }

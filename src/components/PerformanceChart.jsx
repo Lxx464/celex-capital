@@ -228,17 +228,20 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const fmtDate = ts => {
     const d = new Date(ts * 1000);
     const locale = lang === 'de' ? 'de-DE' : lang === 'zh' ? 'zh-CN' : 'en-US';
-    
+    // A recorded day is stored as its end in UTC; read in local time it
+    // would already be the next day east of Greenwich.
+    const timeZone = recorded ? 'UTC' : undefined;
+
     if (range === '5d') {
-      return d.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' });
+      return d.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone });
     }
     if (range === '1y') {
-      return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
+      return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit', timeZone });
     }
     if (range === 'max') {
-      return d.toLocaleDateString(locale, { month: '2-digit', year: 'numeric' });
+      return d.toLocaleDateString(locale, { month: '2-digit', year: 'numeric', timeZone });
     }
-    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone });
   };
 
   const benchPts = benchPoints.map(pt => `${x(pt.index).toFixed(1)},${y(pt.plotVal).toFixed(1)}`).join(' ');
