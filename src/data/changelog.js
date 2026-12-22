@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v142',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Behoben: Bei jeder Kursaktualisierung wurde die ganze Seite mehrmals neu berechnet. Das konnte beim Scrollen kurz ruckeln.',
+        'Behoben: Die Positionstabelle scrollt flüssiger, auch mit der Maus über der Tabelle und mit vielen Positionen.',
+        'Behoben: Die News-Liste sprang, wenn die Maus auf einer Meldung am Rand lag.',
+        'Verbessert: Auf der Startseite scrollt Safari jetzt selbst, und die Bildlaufleiste springt beim Scrollen nicht mehr.',
+      ],
+      en: [
+        'Fixed: every price refresh recalculated the whole page several times, which could make scrolling stutter.',
+        'Fixed: the positions table scrolls more smoothly, also with the pointer over the table and with many positions.',
+        'Fixed: the news list jumped when the pointer was on a headline at the edge.',
+        'Improved: on the start page Safari now does its own scrolling, and the scrollbar no longer jumps.',
+      ],
+      zh: [
+        '修复：每次更新行情时整个页面会被重复计算多次，滚动时可能出现卡顿。',
+        '修复：持仓表格滚动更流畅，即使鼠标停在表格上或持仓较多时也一样。',
+        '修复：当鼠标位于边缘的新闻标题上时，新闻列表会跳动。',
+        '改进：首页在 Safari 中改用浏览器自身的滚动，滚动条也不再跳动。',
+      ],
+    },
+  },
+  {
     version: 'v141',
     date: '2026-12-22',
     changes: {
