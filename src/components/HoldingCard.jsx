@@ -54,7 +54,7 @@ export default function HoldingCard({ h, totalValue, isExpanded, onToggle, onEdi
           {h.liveSymbol && <div className="h-detail__src">{t('via_live')} {h.liveSymbol} ({h.liveCurrency})</div>}
           <div className="h-detail__src"><QuoteBadge holding={h} /></div>
           {(onEdit || onDelete) && (
-            <div className="h-detail__actions u-row" style={{ gridColumn: '1 / -1', justifyContent: 'flex-end', gap: 'var(--s-2)', marginTop: 'var(--s-2)', paddingTop: 'var(--s-2)', borderTop: '1px solid var(--line-soft)' }}>
+            <div className="h-detail__actions">
               {onEdit && (
                 <button
                   type="button"

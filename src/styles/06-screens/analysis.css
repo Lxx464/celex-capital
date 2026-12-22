@@ -10,9 +10,11 @@
   }
   .s-goals input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .benchmark-editor > summary { cursor: pointer; font-family: var(--font-mono); font-size: var(--text-label); text-transform: uppercase; }
-  .review-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--s-3); padding: var(--s-3) 0; border: 0; }
+  .review-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; gap: var(--s-3); padding: var(--s-3) 0; border: 0; }
   .review-fields label { display: grid; gap: var(--s-2); min-width: 0; }
   .review-fields legend { color: var(--ink-1); }
+  .cx-panel__body details[open] > summary:not(.cx-panel__head) { margin-bottom: var(--s-3); }
+  .cx-input[type="file"] { height: auto; min-height: var(--control-h); padding: var(--s-1) var(--s-3); line-height: 20px; }
   /* Phone import preview: one card per position, the resulting holding first. */
   .review-cards { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
   .review-card { padding: var(--s-3); background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--r-lg); }
@@ -22,17 +24,21 @@
   .review-card__facts dt { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--text-micro); text-transform: uppercase; letter-spacing: 0.06em; }
   .review-card__facts dd { margin: var(--s-1) 0 0; color: var(--ink-2); font-family: var(--font-mono); font-size: var(--text-sm); }
   .review-card__after dd { color: var(--ink-1); font-size: var(--text-body); }
+  /* Confirm stays reachable while the list scrolls, instead of being cut
+     in half by the edge of the dialog. */
+  .review-actions { position: sticky; bottom: calc(-1 * var(--s-4)); z-index: 1; margin: 0 calc(-1 * var(--s-4)) calc(-1 * var(--s-4)); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--bg-panel); border-top: 1px solid var(--line); }
   @media (max-width: 599px) {
-    /* Confirm stays reachable while the list scrolls. */
-    .review-actions { position: sticky; bottom: calc(-1 * var(--s-4)); z-index: 1; margin: 0 calc(-1 * var(--s-4)) calc(-1 * var(--s-4)); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--bg-panel); border-top: 1px solid var(--line); }
     .review-actions > * { flex: 1 1 100%; min-height: 44px; }
   }
-  .analysis-code { display: block; overflow-wrap: anywhere; font-size: var(--text-sm); padding: var(--s-3); background: var(--bg-sunken); }
-  .analysis-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin: 0; border: 1px solid var(--line); }
-  .analysis-stats > div { padding: var(--s-4); border-bottom: 1px solid var(--line); }
+  .analysis-code { display: block; overflow-wrap: anywhere; font-size: var(--text-sm); padding: var(--s-3); background: var(--bg-sunken); border-radius: var(--r-md); }
+  .analysis-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); overflow: hidden; margin: 0; border: 1px solid var(--line); border-radius: var(--r-md); }
+  /* As in .journal-metrics: the cell rules tuck under the frame. */
+  .analysis-stats > div { margin: 0 -1px -1px 0; padding: var(--s-4); border: solid var(--line-soft); border-width: 0 1px 1px 0; }
   .analysis-stats dt { color: var(--ink-2); font-size: var(--text-sm); }
   .analysis-stats dd { margin: var(--s-2) 0 0; font-family: var(--font-mono); }
   .analysis-notices { margin: 0; padding-left: var(--s-4); display: grid; gap: var(--s-2); }
+  /* Rows with an action carry no bullet, so they need no indent either. */
+  .analysis-notices > .workspace-toolbar { margin-left: calc(-1 * var(--s-4)); }
   .portfolio-report h1 { font-family: var(--font-display); font-weight: 400; }
   .portfolio-report h2 { margin-top: var(--s-6); }
   .portfolio-report { overflow-x: auto; }

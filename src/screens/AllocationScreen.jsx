@@ -5,7 +5,7 @@ import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useInsights, toSegments } from '../hooks/useInsights';
-import { classifyAsset } from '../lib/assetClass';
+import { classifyAsset, CLASS_COLORS } from '../lib/assetClass';
 import { safe, fmtLabel } from '../lib/utils';
 import Donut from '../ui/Donut';
 import EmptyState from '../ui/EmptyState';
@@ -33,7 +33,7 @@ export default function AllocationScreen() {
       const cls = classifyAsset(h);
       map[cls] = (map[cls] || 0) + safe(h.value);
     });
-    return toSegments(map, k => t(k));
+    return toSegments(map, k => t(k), { colors: CLASS_COLORS });
   }, [holdings, t]);
 
   const sectorSegments = useMemo(() => toSegments(sectors, label), [sectors, t]);
@@ -166,7 +166,7 @@ export default function AllocationScreen() {
                   <tr key={h.isin || h.name}>
                     <td>
                       <span className="cx-table__primary">{h.name}</span>
-                      <span className="cx-table__sub s-pos__isin">{h.isin || ''}</span>
+                      <span className="cx-table__sub">{h.isin || ''}</span>
                     </td>
                     <td className="is-num num" data-private>{fmt(value)}</td>
                     <td className="is-num num cx-table__primary">{fmtPercent((value / drilldown.total) * 100, 1)}</td>
