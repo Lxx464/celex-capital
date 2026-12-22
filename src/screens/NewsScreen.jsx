@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef, useContext } from 'react';
 import { Newspaper, ExternalLink, RefreshCw } from 'lucide-react';
+import { isTyping, isControl, dialogOpen } from '../lib/keyboard';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useNews } from '../hooks/useNews';
@@ -15,9 +16,6 @@ import '../styles/06-screens/news.css';
 
 const ARROW = { up: '↗', down: '↘', flat: '→' };
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
-
-const isTyping = el =>
-  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 
 /** Normalize timestamp to seconds (handles ms timestamps and numeric strings). */
 function toSec(ts) {
@@ -119,12 +117,12 @@ export default function NewsScreen() {
   useEffect(() => {
     const onKey = e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTyping(document.activeElement)) return;
+      if (isTyping(document.activeElement) || dialogOpen()) return;
       if (!flat.length) return;
       if (e.key === 'j' || e.key === 'k') {
         e.preventDefault();
         setCursor(c => (e.key === 'j' ? Math.min(flat.length - 1, c + 1) : Math.max(0, c - 1)));
-      } else if (e.key === 'Enter' && cursor >= 0 && flat[cursor]) {
+      } else if (e.key === 'Enter' && cursor >= 0 && flat[cursor] && !isControl(document.activeElement)) {
         e.preventDefault();
         openRow(flat[cursor]);
       } else if (e.key === 'Escape' && cursor >= 0) {

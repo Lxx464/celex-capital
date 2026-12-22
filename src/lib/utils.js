@@ -18,6 +18,13 @@ export const formatCurrency = (value, currency = 'EUR', eurUsdRate = 1, rateIsLi
   return fmtEur(v);
 };
 
+/** A quote in the currency of its listing: euros and dollars with their sign, anything else with its code (`450,00 GBp`). */
+export const formatQuote = (price, currency) => {
+  if (currency === 'EUR') return fmtEur(price);
+  if (currency === 'USD') return fmtUsd(price);
+  return `${fmtNum(price, Math.abs(price) < 1 ? 4 : 2, { grouping: true })} ${currency || ''}`.trim();
+};
+
 /** Only http(s) links from third-party feeds may be opened or rendered. */
 export const safeUrl = u => {
   try { return /^https?:$/.test(new URL(u).protocol) ? u : null; } catch { return null; }
@@ -36,7 +43,7 @@ export function fmtTkr(v, kind) {
 
 export function fmtPct(p, always = true) {
   if (p == null || isNaN(p)) return '—';
-  const sign = p >= 0 ? '+' : '−';
+  const sign = p > 0 ? '+' : p < 0 ? '−' : '';
   return `${sign}${fmtPercent(Math.abs(p), 2)}`;
 }
 

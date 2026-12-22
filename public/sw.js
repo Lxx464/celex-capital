@@ -63,7 +63,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/', copy)); }
+          // "/en" is served as its own English page and must not become the shell of the others.
+          if (res.ok && !/^\/en\/?$/.test(url.pathname)) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/', copy)); }
           return res;
         })
         .catch(() => caches.match('/'))

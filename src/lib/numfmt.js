@@ -32,6 +32,12 @@ export function fmtNum(n, digits = 2, { grouping = false } = {}) {
   return formatter(digits, grouping).format(Number.isFinite(Number(n)) ? Number(n) : 0);
 }
 
+/** A quantity: two decimals, more only when it has them (0,0042 BTC must not read 0,00). */
+export function fmtQty(n) {
+  const v = Number.isFinite(Number(n)) ? Number(n) : 0;
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 8, useGrouping: false }).format(v);
+}
+
 /** A percentage with its sign as given (no `+`), e.g. `32,42 %` or `32.42%`. */
 export function fmtPercent(n, digits = 2) {
   return fmtNum(n, digits) + (isGermanNumbers() ? NARROW_SPACE + '%' : '%');

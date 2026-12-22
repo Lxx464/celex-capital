@@ -1,3 +1,5 @@
+import { validQuoteSymbol } from './portfolioImport';
+
 /**
  * Import limits. Everything runs in the browser, so the threats are a
  * frozen tab (huge file, millions of rows), poisoned strings reaching
@@ -156,6 +158,17 @@ export function splitCSV(line, delimiter) {
 }
 
 /**
+ * Files without a price column still say what a share costs: value ÷ quantity.
+ * A price of 0 would set the position to 0 € with the next edit.
+ */
+function fillPrices(h) {
+  if (!h || !(h.qty > 0)) return h;
+  const price = h.price || (h.value > 0 ? h.value / h.qty : 0);
+  const buyPrice = h.buyPrice || (h.buyCost > 0 ? h.buyCost / h.qty : 0);
+  return { ...h, price, buyPrice };
+}
+
+/**
  * `info`, when given, receives `numberFormat: { format, ambiguous }` so the
  * import review can say when "1.234" had to be read by a guess.
  */
@@ -169,7 +182,7 @@ export function parsePortfolioCSV(text, info) {
     if (text.includes(example)) text = text.split(/\r?\n/).filter(l => !l.includes(example)).join('\n');
   }
   try {
-    return parseRows(text, info).slice(0, MAX_ROWS).map(sanitizeHolding).filter(Boolean);
+    return parseRows(text, info).slice(0, MAX_ROWS).map(fillPrices).map(sanitizeHolding).filter(Boolean);
   } finally {
     fileFormat = null;
   }
@@ -333,7 +346,7 @@ function parseRows(text, info) {
       const qty = parseDE(r[qtyK]);
       const price = priceK ? parseDE(r[priceK]) : 0;
       const value = valueK ? parseDE(r[valueK]) : qty * price;
-      const buyPrice = buyPK ? parseDE(r[buyPK]) : price;
+      const buyPrice = buyPK ? parseDE(r[buyPK]) : buyCostK ? 0 : price;
       const buyCost = buyCostK ? parseDE(r[buyCostK]) : (qty * buyPrice);
 
       const gainEur = gainEK ? parseDE(r[gainEK]) : (value - buyCost);
@@ -483,7 +496,7 @@ function parseRows(text, info) {
     const gainPKey = headers.find(h => /^(erfolg\s*\[%\]|rendite|gain\s*\/\s*loss\s*%|unrealized\s*p&l%|p&l\s*%)$/i.test(h));
     if (nameKey && qtyKey && r[nameKey]) {
       const qty=parseDE(r[qtyKey]), price=priceKey?parseDE(r[priceKey]):0;
-      const buyPrice=buyPriceKey?parseDE(r[buyPriceKey]):price;
+      const buyPrice=buyPriceKey?parseDE(r[buyPriceKey]):buyCostKey?0:price;
       const buyCost=buyCostKey?parseDE(r[buyCostKey]):qty*buyPrice;
       const value=valueKey?parseDE(r[valueKey]):qty*price;
       return { name:r[nameKey], isin:isinKey?r[isinKey]:'', wkn:r['WKN']||r['Symbol']||'', type:'Asset',
@@ -506,18 +519,29 @@ function csvCell(v) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-/** Holdings from the manual entry form: { name, symbol, isin, qty, buyPrice, price } with prices in EUR. */
+/**
+ * Holdings from the manual entry form: { name, symbol, isin, qty, buyPrice, price } with prices in EUR.
+ * The picked symbol stays the holding's quote symbol, so live prices come from the same listing.
+ */
 export function manualHoldings(rows) {
   return (rows || []).slice(0, MAX_ROWS).map(r => {
     const qty = Number(r.qty) || 0, price = Number(r.price) || 0, buyPrice = Number(r.buyPrice) || 0;
     const value = qty * price, buyCost = qty * buyPrice;
-    return sanitizeHolding({ name: r.name, isin: r.isin, wkn: r.symbol, type: 'Asset', qty, buyPrice, buyCost, price,
+    const holding = sanitizeHolding({ name: r.name, isin: r.isin, wkn: r.symbol, type: 'Asset', qty, buyPrice, buyCost, price,
       priceDate: '', value, gainEur: buyCost ? value - buyCost : 0, gainPct: buyCost ? (value - buyCost) / buyCost * 100 : 0 });
+    const quoteSymbol = String(r.symbol || '').trim().toUpperCase();
+    return holding && quoteSymbol && validQuoteSymbol(quoteSymbol) ? { ...holding, quoteSymbol } : holding;
   }).filter(Boolean);
 }
 
-export function exportPortfolioCSV(holdings) {
-  if (!holdings || !holdings.length) return;
+/** At least `min` decimals, more (up to 8) only for small amounts that need them, such as 0.00042 BTC. */
+const plain = (n, min) => {
+  const v = Number(n) || 0, short = v.toFixed(min);
+  return Math.abs(v - Number(short)) < 1e-9 ? short : v.toFixed(8).replace(/0+$/, '');
+};
+
+/** The portfolio as CSV lines, header first. */
+export function portfolioCSVLines(holdings) {
   const headers = ['Name', 'ISIN', 'WKN', 'Anzahl', 'Kaufkurs', 'Kaufwert', 'Kurs', 'Kurswert', 'Gewinn/Verlust (EUR)', 'Gewinn/Verlust (%)'];
   const lines = [headers.join(',')];
 
@@ -526,10 +550,10 @@ export function exportPortfolioCSV(holdings) {
       csvCell(h.name),
       csvCell(h.isin),
       csvCell(h.wkn || h.symbol),
-      (h.qty || 0).toFixed(4),
-      (h.buyPrice || 0).toFixed(2),
+      plain(h.qty, 4),
+      Math.abs(h.buyPrice || 0) < 1 ? plain(h.buyPrice, 2) : (h.buyPrice || 0).toFixed(2),
       (h.buyCost || 0).toFixed(2),
-      (h.price || 0).toFixed(2),
+      Math.abs(h.price || 0) < 1 ? plain(h.price, 2) : (h.price || 0).toFixed(2),
       (h.value || 0).toFixed(2),
       (h.gainEur || 0).toFixed(2),
       (h.gainPct || 0).toFixed(2),
@@ -537,7 +561,12 @@ export function exportPortfolioCSV(holdings) {
     lines.push(row.join(','));
   });
 
-  downloadCSV(`Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`, lines);
+  return lines;
+}
+
+export function exportPortfolioCSV(holdings) {
+  if (!holdings || !holdings.length) return;
+  downloadCSV(`Celex-Portfolio-${new Date().toISOString().slice(0, 10)}.csv`, portfolioCSVLines(holdings));
 }
 
 /**
@@ -569,10 +598,10 @@ export function templateCSVLines(header) {
   return [cols.map(cell).join(';'), example.map(cell).join(';')];
 }
 
-/** Download rows (arrays of cells) or prebuilt lines as a UTF-8 CSV file. */
+/** Download rows (arrays of cells) or prebuilt lines as a UTF-8 CSV file. The byte order mark makes Excel read the umlauts right. */
 export function downloadCSV(filename, lines) {
   const content = lines.map(l => Array.isArray(l) ? l.map(c => typeof c === 'number' ? c.toFixed(2) : csvCell(c)).join(',') : l).join('\n');
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([content.startsWith('\uFEFF') ? content : '\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -580,5 +609,5 @@ export function downloadCSV(filename, lines) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
