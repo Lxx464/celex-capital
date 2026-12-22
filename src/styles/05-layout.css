@@ -205,7 +205,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    height: var(--contextbar-h);
+    min-height: max(48px, var(--contextbar-h));
     flex: none;
     padding: 0 var(--s-5);
     background: var(--bg-void);
@@ -225,7 +225,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .contextbar__actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
+  .contextbar__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  @media (max-width: 379px) {
+    .contextbar__actions { gap: var(--s-1); }
+    .contextbar__actions .cx-btn {
+      padding-inline: var(--s-2);
+      font-size: 13px;
+      min-height: 44px;
+    }
+  }
 
   /* ── Status bar ───────────────────────────────────── */
   .statusbar {
