@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 // quantity and buy price, and the rows go through the normal import review.
 test('positions can be entered by hand and imported after review', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en' })));
+  await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
   await page.route('**/yf1/v1/finance/search**', route => route.fulfill({ json: {
     quotes: [{ symbol: 'EUNL.DE', shortname: 'iShares Core MSCI World', quoteType: 'ETF', typeDisp: 'ETF', exchDisp: 'XETRA' }],
   } }));

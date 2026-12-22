@@ -79,35 +79,41 @@ export function getDemoHistoryData(range = '3mo', totalValue = 28193) {
   return pts;
 }
 
+/** A year's payments in equal parts, the latest first. */
+const payments = (latest, annual, count) => Array.from({ length: count }, (_, i) => {
+  const d = new Date(latest * 1000);
+  return { date: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i * 12 / count, d.getUTCDate(), 12) / 1000, amount: annual / count };
+});
+
 export const DEMO_DIVIDENDS = [
   {
     name: 'Allianz SE', sym: 'ALV.DE', isin: 'DE0008404005', qty: 18, val: 4827.60,
     annualDiv: 13.80, divYield: 0.0514, freq: 'freq_annual', annualTotal: 248.40,
-    lastDivs: [{ date: 1715126400, amount: 13.80 }],
+    lastDivs: [{ date: 1715126400, amount: 13.80 }], yearly: payments(1715126400, 13.80, 1),
   },
   {
     name: 'Apple Inc.', sym: 'AAPL', isin: 'US0378331005', qty: 15, val: 2937.00,
     annualDiv: 1.00, divYield: 0.0051, freq: 'freq_quarterly', annualTotal: 15.00,
-    lastDivs: [{ date: 1715817600, amount: 0.25 }],
+    lastDivs: [{ date: 1715817600, amount: 0.25 }], yearly: payments(1715817600, 1.00, 4),
   },
   {
     name: 'Microsoft Corporation', sym: 'MSFT', isin: 'US5949181045', qty: 8, val: 3321.60,
     annualDiv: 3.00, divYield: 0.0072, freq: 'freq_quarterly', annualTotal: 24.00,
-    lastDivs: [{ date: 1718236800, amount: 0.75 }],
+    lastDivs: [{ date: 1718236800, amount: 0.75 }], yearly: payments(1718236800, 3.00, 4),
   },
   {
     name: 'SAP SE', sym: 'SAP.DE', isin: 'DE0007164600', qty: 12, val: 2380.80,
     annualDiv: 2.20, divYield: 0.0111, freq: 'freq_annual', annualTotal: 26.40,
-    lastDivs: [{ date: 1715817600, amount: 2.20 }],
+    lastDivs: [{ date: 1715817600, amount: 2.20 }], yearly: payments(1715817600, 2.20, 1),
   },
   {
     name: 'Vanguard FTSE All-World ETF', sym: 'VWRD.L', isin: 'IE00B3RBWM25', qty: 20, val: 2443.00,
     annualDiv: 1.85, divYield: 0.0151, freq: 'freq_quarterly', annualTotal: 37.00,
-    lastDivs: [{ date: 1719360000, amount: 0.46 }],
+    lastDivs: [{ date: 1719360000, amount: 0.46 }], yearly: payments(1719360000, 1.85, 4),
   },
   {
     name: 'iShares Core € Corp Bond ETF', sym: 'IEAC.L', isin: 'IE00B3F81R35', qty: 50, val: 5610.00,
     annualDiv: 3.12, divYield: 0.0278, freq: 'freq_semi', annualTotal: 156.00,
-    lastDivs: [{ date: 1718236800, amount: 1.56 }],
+    lastDivs: [{ date: 1718236800, amount: 1.56 }], yearly: payments(1718236800, 3.12, 2),
   },
 ];

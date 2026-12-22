@@ -9,12 +9,15 @@ import { signed, signedPct, dirClass } from '../lib/portfolio';
 import { cashBalance } from '../lib/accounts';
 import MetricLabel from './MetricLabel';
 import { useFormDraft } from '../hooks/useFormDraft';
+import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import { validTransactions } from '../lib/analysis';
 import { NumberField } from '../ui/NumberInput';
 
 export default function PortfolioJournal() {
   const t = useLang(), fmt = useFmt();
   const { journal, updateJournal, journalStorageError, journalLimitReached, metrics, isDemo, cashState, openWorkspace } = usePortfolio();
-  const result = useMemo(() => reconcileJournal(journal), [journal]);
+  const [transactions] = useWorkspaceState('transactions', [], validTransactions);
+  const result = useMemo(() => reconcileJournal(journal, transactions), [journal, transactions]);
   const [snapshotDate, setSnapshotDate] = useState(todayISO);
   const [snapshotValue, setSnapshotValue] = useState('');
   const [snapshotIncludesCash, setSnapshotIncludesCash] = useState(false);
@@ -77,9 +80,10 @@ export default function PortfolioJournal() {
       {result ? <>
         <p className="workspace-note">{result.first.date} → {result.last.date}{!journal.flowsConfirmed && <> · <span className="cx-tag">{t('journal_provisional')}</span></>}</p>
         <div className="journal-metrics">
-          {[['journal_net_flows', result.netFlows], ['journal_market_gain', result.marketGain], ['journal_dividends', result.dividends], ['journal_total_gain', result.totalGain]].map(([label, value]) => <div className="journal-metrics__item" key={label}><span className="kpibar__label">{t(label)}</span><span className={`num ${dirClass(value)}`} data-private>{signed(value, fmt)}</span></div>)}
+          {[[result.byPositions ? 'journal_net_trades' : 'journal_net_flows', result.netFlows], ['journal_market_gain', result.marketGain], ['journal_dividends', result.dividends], ['journal_total_gain', result.totalGain]].map(([label, value]) => <div className="journal-metrics__item" key={label}><span className="kpibar__label">{t(label)}</span><span className={`num ${dirClass(value)}`} data-private>{signed(value, fmt)}</span></div>)}
           <div className="journal-metrics__item"><MetricLabel label="journal_return" explanation="return_explain" /><span className="num" data-private>{result.returnPct == null ? '—' : signedPct(result.returnPct)}</span></div>
         </div>
+        {result.byPositions && <p className="workspace-note">{t('journal_positions_note')}</p>}
         <p className="workspace-note">{t('journal_method')}</p>
         {!result.matchingBasis && <p role="alert">{t('cash_basis_mismatch')}</p>}
       </> : <><p className="workspace-note">{t('journal_need_two')}</p><Button variant="secondary" onPress={() => openWorkspace('journal', 'journal-entry-tools')}>{t('action_add_data')}</Button></>}

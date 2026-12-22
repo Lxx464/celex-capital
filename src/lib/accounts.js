@@ -10,13 +10,17 @@ export function activateAccount(state, id, storage = localStorage) {
   try {
     storage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
     replacePersonal(data, storage);
-    ['live_prices_v1', 'live_updated_at_v1', 'live_updated_ts_v1'].forEach(k => storage.removeItem(k));
+    ['live_updated_at_v1', 'live_updated_ts_v1'].forEach(k => storage.removeItem(k));
   } catch (error) {
     replacePersonal(previous, storage);
     if (accountsRaw === null) storage.removeItem(ACCOUNTS_KEY); else storage.setItem(ACCOUNTS_KEY, accountsRaw);
     throw error;
   }
   return next;
+}
+/** The positions stored in an account that is not open. */
+export function accountHoldings(account) {
+  try { const rows = JSON.parse(account.data.port_v2 || 'null'); return Array.isArray(rows) ? rows : []; } catch { return []; }
 }
 export function validCash(value) { return value === null || (value && validDate(value.date) && Number.isFinite(value.amount) && value.amount >= 0 && value.amount <= 1e12); }
 export function cashBalance(opening, rows, date = new Date().toISOString().slice(0, 10)) {

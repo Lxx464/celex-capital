@@ -44,7 +44,7 @@ test('recorded history separates deposits and actual dividends; confirmation gat
 test('known snapshots replace one date and survive reload without invented earlier states', async ({ page }) => {
   await seed(page, null);
   await page.goto('/verlauf');
-  await expect(page.locator('.chart-empty')).toContainText('At least two');
+  await expect(page.locator('.chart-empty')).toContainText('No past prices');
   await page.getByText('Add portfolio values and cash flows manually', { exact: true }).click();
   const form = page.locator('.journal-form').first();
   await form.getByLabel('Date (UTC)').fill(date(30));
