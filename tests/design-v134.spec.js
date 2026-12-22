@@ -212,6 +212,26 @@ test.describe('layout', () => {
     }
   });
 
+  test('an empty history keeps the range buttons clear of its message', async ({ page }) => {
+    await start(page, '/', { journal: { ...JOURNAL, snapshots: [] } });
+    const empty = page.locator('.chart-empty').first();
+    await expect(empty).toContainText('Mindestens zwei Depotstände');
+    const text = await box(empty.locator('p')), pills = await box(empty.locator('.chart-pills'));
+    expect(pills.top - text.bottom).toBeGreaterThanOrEqual(12);
+  });
+
+  test('a failed price update starts on the same line as the rows below it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, '/positionen');
+    await page.unroute(/\/yf[12]\//);
+    await page.route(/\/yf[12]\//, route => route.fulfill({ status: 500, body: '{}' }));
+    await page.getByRole('button', { name: 'Kurse aktualisieren' }).first().click();
+    const warning = page.locator('.data-basis > .data-state');
+    await expect(warning).toBeVisible();
+    const left = l => l.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; });
+    expect(Math.abs(await left(warning) - await left(page.locator('.data-basis__counts')))).toBeLessThan(1);
+  });
+
   test('the import dialog always shows its whole confirm button', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await start(page, '/', { holdings: null });
