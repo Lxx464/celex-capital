@@ -14,7 +14,7 @@ export const CHANGELOG = [
         'Behoben: Für den iShares STOXX Europe 600 und einen Amundi-ETF konnte ein falscher Kurs geladen werden.',
         'Behoben: Enter und Kurztasten lösen in offenen Fenstern und auf Schaltflächen nichts anderes mehr aus. Zahlenfelder lassen sich leeren, in der Rebalancing-Vorschau gehen auch Verkäufe.',
         'Kleine Mengen wie 0,0042 Bitcoin werden nicht mehr als 0,00 angezeigt, auch nicht im CSV-Export. Bitcoin heißt jetzt Krypto statt Aktie, und Branchen sind übersetzt und genauer zugeordnet.',
-        'Behoben: Nachrichten in der Suche öffnen sich wieder, die Börsenzeiten stimmen auch im Winter, und Adressen mit Schrägstrich am Ende zeigen die richtige Seite.',
+        'Behoben: Nachrichten in der Suche öffnen sich wieder, die Börsenzeiten stimmen auch im Winter und an Feiertagen, und Adressen mit Schrägstrich am Ende zeigen die richtige Seite.',
       ],
       en: [
         'Fixed: shares quoted in Swiss francs, Danish or Swedish kroner and other currencies (Nestlé or Novo Nordisk, for example) now get current prices in euros.',
@@ -22,7 +22,7 @@ export const CHANGELOG = [
         'Fixed: the iShares STOXX Europe 600 and one Amundi ETF could load a wrong price.',
         'Fixed: Enter and shortcut keys no longer trigger something else in open dialogs or on buttons. Number fields can be emptied, and the rebalancing preview accepts sales.',
         'Small quantities such as 0.0042 Bitcoin no longer show as 0.00, in the CSV export either. Bitcoin is now tagged Crypto instead of Stock, and sectors are translated and assigned more precisely.',
-        'Fixed: news in the search opens again, market hours are right in winter too, and addresses ending in a slash show the right page.',
+        'Fixed: news in the search opens again, market hours are right in winter and on holidays too, and addresses ending in a slash show the right page.',
       ],
       zh: [
         '修复：以瑞士法郎、丹麦或瑞典克朗等货币报价的股票（例如雀巢、诺和诺德）现在可显示欧元实时价格。',
@@ -30,7 +30,7 @@ export const CHANGELOG = [
         '修复：iShares STOXX Europe 600 和一只 Amundi ETF 可能加载错误的价格。',
         '修复：在打开的窗口中或按钮上按 Enter 和快捷键不再触发其他操作。数字输入框可以清空，再平衡预览也支持卖出。',
         '0.0042 比特币等小数量不再显示为 0.00，CSV 导出也是如此。比特币现在标记为加密货币而非股票，行业名称已翻译且分类更准确。',
-        '修复：搜索中的新闻可再次打开，冬季的交易时间显示正确，以斜杠结尾的网址会显示正确页面。',
+        '修复：搜索中的新闻可再次打开，冬季和节假日的交易时间显示正确，以斜杠结尾的网址会显示正确页面。',
       ],
     },
   },

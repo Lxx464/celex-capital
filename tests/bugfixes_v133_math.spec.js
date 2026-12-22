@@ -100,6 +100,31 @@ test('market hours follow local time in winter, in summer and in the weeks betwe
   expect(at('2026-12-19T12:00:00Z')).toMatchObject({ weekend: true, xetra: false });
 });
 
+test('exchanges are closed on their holidays and NYSE closes early before some', () => {
+  const noon = iso => marketHours(new Date(iso + 'T15:00:00Z'));   // 16:00 or 17:00 in Frankfurt, 10:00 or 11:00 in New York
+  const closed = (key, days) => days.forEach(d => expect([d, noon(d)[key]]).toEqual([d, false]));
+  const open = (key, days) => days.forEach(d => expect([d, noon(d)[key]]).toEqual([d, true]));
+  // Published calendars of Deutsche Börse (2026, 2027) and NYSE (2026 to 2028).
+  closed('xetra', ['2026-01-01', '2026-04-03', '2026-04-06', '2026-05-01', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-03-26', '2027-03-29', '2027-12-24']);
+  open('xetra', ['2026-04-02', '2026-04-07', '2026-05-25', '2026-10-05', '2026-12-23', '2026-12-28', '2026-12-30']);
+  closed('nyse', [
+    '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+    '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+    '2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25',
+  ]);
+  open('nyse', ['2026-04-06', '2026-12-24', '2026-12-31', '2027-07-02', '2027-12-31', '2028-07-03']);
+  expect(noon('2026-12-25').holiday).toBe(true);
+  expect(noon('2026-12-24').holiday).toBe(false);
+
+  const nyse = iso => marketHours(new Date(iso)).nyse;
+  for (const d of ['2026-11-27', '2026-12-24', '2027-11-26', '2028-11-24']) {
+    expect(nyse(d + 'T17:59:00Z')).toBe(true);    // 12:59
+    expect(nyse(d + 'T18:00:00Z')).toBe(false);   // 13:00
+  }
+  expect(nyse('2028-07-03T17:00:00Z')).toBe(false);
+  expect(nyse('2027-07-02T19:00:00Z')).toBe(true);
+});
+
 test('Windows-1252 and UTF-16 files are read with their umlauts', () => {
   const text = 'Name;ISIN;Stück;Kurs\nMünchener Rück;DE0008430026;5;500,00';
   const latin = Uint8Array.from([...text].map(c => c.charCodeAt(0)));

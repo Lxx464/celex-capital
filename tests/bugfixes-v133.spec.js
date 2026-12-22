@@ -141,3 +141,9 @@ test('a refused clipboard does not bring up the crash notice', async ({ page }) 
   await page.waitForTimeout(200);
   await expect(page.locator('#js-error')).toBeHidden();
 });
+
+test('the status bar says so when the exchanges are closed for a holiday', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-25T15:00:00Z'));
+  await start(page, '/positionen');
+  await expect(page.locator('.statusbar')).toContainText('Feiertag');
+});

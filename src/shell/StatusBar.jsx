@@ -19,8 +19,9 @@ function stampLabel(ts, lang) {
 }
 
 function getMarketStatus(lang) {
-  const { weekend, xetra, nyse, usPre } = marketHours();
+  const { weekend, holiday, xetra, nyse, usPre } = marketHours();
   if (weekend) return { isOpen: false, text: lang === 'de' ? 'Wochenende' : lang === 'zh' ? '周末休市' : 'Weekend' };
+  if (holiday) return { isOpen: false, text: lang === 'de' ? 'Feiertag' : lang === 'zh' ? '假日休市' : 'Holiday' };
   if (xetra && nyse) return { isOpen: true, text: 'XETRA & US' };
   if (xetra) return { isOpen: true, text: 'XETRA' };
   if (nyse) return { isOpen: true, text: 'NYSE' };
