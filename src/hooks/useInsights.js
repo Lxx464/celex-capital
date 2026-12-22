@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   fetchWithTimeout, countryFromISIN, getRegionalBreakdown,
   ETF_DOMICILE, sectorFromName, symbolOf, knownSymbol, parallelMap,
@@ -25,10 +25,12 @@ export function useInsights(holdings) {
   const [countries, setCountries] = useState({});
   const [loading, setLoading] = useState(false);
   const [reload, setReload] = useState(0);
+  const loaded = useRef(null);   // the positions the sectors on screen belong to
 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
     if (isDemo) {
+      loaded.current = null;
       const demoSectors = {}, demoCountries = {};
       holdings.forEach(h => {
         const sector = sectorOf(h);
@@ -42,7 +44,9 @@ export function useInsights(holdings) {
       return;
     }
     let alive = true;
-    setLoading(true);
+    // Prices change every minute; the spinner is for other positions only.
+    const key = holdings.map(h => h.isin || h.name).join('|');
+    if (loaded.current !== key) setLoading(true);
 
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -73,6 +77,7 @@ export function useInsights(holdings) {
           fallback[key] = (fallback[key] || 0) + safe(h.value);
         });
         if (alive) {
+          loaded.current = key;
           setSectors(fallback);
           setLoading(false);
         }
@@ -106,6 +111,7 @@ export function useInsights(holdings) {
         else if (isEtf(h)) cnt.r_etf = (cnt.r_etf || 0) + v;
       });
 
+      loaded.current = key;
       setSectors(sec);
       setCountries(cnt);
       setLoading(false);
@@ -140,6 +146,7 @@ export function useInsights(holdings) {
   }, [holdings]);
 
   const refresh = useCallback(() => {
+    loaded.current = null;
     try { localStorage.removeItem(CACHE_KEY); } catch {}
     setSectors({});
     setCountries({});

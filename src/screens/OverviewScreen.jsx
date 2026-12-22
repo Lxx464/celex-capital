@@ -15,7 +15,7 @@ import VisitDigest from '../components/VisitDigest';
 import Donut from '../ui/Donut';
 import TweenNum from '../ui/TweenNum';
 import { DeltaTag } from '../shell/KpiBar';
-import { useTween, useChangeFlash, flashClass } from '../lib/motion';
+import { useChangeFlash, flashClass } from '../lib/motion';
 import ShareCardModal from '../overlays/ShareCardModal';
 
 const LOCALE = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
@@ -29,16 +29,24 @@ function greetingKey(hour) {
   return 'greet_night';
 }
 
+/**
+ * The hero figure. It shows the real value at once (no count-up from zero):
+ * that is what the user came for, so it must not arrive late. On its own, so
+ * a price change ticks and flashes here without rendering the whole screen,
+ * chart included, again and again.
+ */
+function NetWorth({ value }) {
+  const fmt = useFmt();
+  const dir = useChangeFlash(value);
+  return <span className={`s-overview__numeral num${flashClass(dir)}`} data-private><TweenNum value={value} render={fmt} duration={240} /></span>;
+}
+
 export default function OverviewScreen({ onNavigate }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
-  const { holdings, metrics, status, syncedAt, isDemo } = usePortfolio();
+  const { holdings, metrics, settledStatus, syncedAt, isDemo } = usePortfolio();
   const [shareOpen, setShareOpen] = useState(false);
-  // The hero shows the real figure at once (no count-up from zero): the
-  // value is what the user came for, so it must not arrive late.
-  const netWorth = useTween(metrics.totalValue, 240);
-  const netDir = useChangeFlash(metrics.totalValue);
 
   const today = useMemo(() => new Date().toLocaleDateString(LOCALE[lang] || 'de-DE', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -65,7 +73,7 @@ export default function OverviewScreen({ onNavigate }) {
           <div className="s-overview__top">
             <span className="s-overview__eyebrow">
               {t('ux_value')}
-              {status === 'ok' && (
+              {settledStatus === 'ok' && (
                 <span className="s-overview__live">
                   <span className="s-overview__live-dot" />{t('live_lbl')}
                 </span>
@@ -81,7 +89,7 @@ export default function OverviewScreen({ onNavigate }) {
               {t('share_card')}
             </button>
           </div>
-          <span className={`s-overview__numeral num${flashClass(netDir)}`} data-private>{fmt(netWorth)}</span>
+          <NetWorth value={metrics.totalValue} />
           <div className="s-overview__deltas">
             <span className="s-overview__delta">
               <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>

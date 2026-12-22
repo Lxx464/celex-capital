@@ -32,7 +32,7 @@ function getMarketStatus(lang) {
 export default function StatusBar({ density, onToggleDensity, currency, onCycleCurrency, syncedAt, onOpenLegal, onOpenChangelog, onOpenShortcuts }) {
   const t = useLang();
   const { isPrivacyMode, setPrivacyMode } = usePrivacy();
-  const { status, updatedAt, updatedTimestamp, metrics, refresh, hasData, isDemo } = usePortfolio();
+  const { status, settledStatus, updatedAt, updatedTimestamp, metrics, refresh, hasData, isDemo } = usePortfolio();
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
 
   useEffect(() => {
@@ -49,17 +49,19 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
   const relTime = useRelativeTime(updatedTimestamp);
   const market = getMarketStatus(t('lang') || 'de');
 
+  // The text stays while prices refresh (the sign turns into a spinner):
+  // swapping it every minute pushed everything to its right back and forth.
   // Old prices stay on screen during an outage; say how old they are.
   const asOf = !isDemo && updatedTimestamp ? ` · ${t('prices_as_of', { time: stampLabel(updatedTimestamp, t('lang') || 'de') })}` : '';
   const label = !isOnline
     ? t('offline_mode') + asOf
     : isDemo
       ? t('sample_data')
-      : status === 'stale'
+      : settledStatus === 'stale'
         ? t('prices_stale') + asOf
-        : status === 'loading'
+        : settledStatus === 'idle' && status === 'loading'
           ? t('syncing_data')
-          : status === 'error'
+          : settledStatus === 'error'
             ? t('offline')
             : relTime
               ? `${updatedAt || ''} (${relTime})`
@@ -68,8 +70,8 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
   return (
     <div className="statusbar" role="region" aria-label={t('statusbar_lbl')}>
       <span className="statusbar__item" style={{ gap: '8px' }}>
-        {status === 'loading' ? <AppleSpinner size={12} /> : <span className={`dot ${!isOnline ? 'dot--stale' : (DOT[status] || '')}`} />}
-        {label}
+        {status === 'loading' ? <span className="statusbar__spinner"><AppleSpinner size={8} /></span> : <span className={`dot ${!isOnline ? 'dot--stale' : (DOT[status] || '')}`} />}
+        <span className={relTime && settledStatus === 'ok' ? 'statusbar__age' : undefined}>{label}</span>
       </span>
 
       <span

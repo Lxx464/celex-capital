@@ -23,6 +23,8 @@
   .s-pos__table tbody td:last-child { z-index: 1; background: var(--bg-panel); }
   .s-pos__table tbody tr:hover td:last-child { background: var(--bg-hover); }
   .s-pos__table tbody tr.is-selected td:last-child { background: var(--bg-active); }
+  /* Set by PositionsScreen while a row is scrolled out of view. */
+  .s-pos__table tr[data-offscreen] .cx-flash { animation: none; }
   .s-pos__isin { display: flex; width: fit-content; align-items: center; gap: var(--s-1); cursor: pointer; }
   .s-pos__isin:hover { color: var(--ink-2); }
 
