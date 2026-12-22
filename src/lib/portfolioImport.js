@@ -6,8 +6,9 @@ export function combineHoldings(previous, incoming, mode) {
   incoming.forEach(h => {
     const before = rows.get(holdingKey(h));
     if (!before) { rows.set(holdingKey(h), h); return; }
-    const qty = before.qty + h.qty, buyCost = before.buyCost + h.buyCost;
-    const value = qty * h.price, gainEur = value - buyCost;
+    // One part without a buy price leaves the cost of the whole position unknown.
+    const qty = before.qty + h.qty, buyCost = (before.buyCost > 0 || !before.qty) && h.buyCost > 0 ? before.buyCost + h.buyCost : 0;
+    const value = qty * h.price, gainEur = buyCost ? value - buyCost : 0;
     rows.set(holdingKey(h), { ...before, ...h, qty, buyCost, buyPrice: qty ? buyCost / qty : 0, value, gainEur, gainPct: buyCost ? gainEur / buyCost * 100 : 0 });
   });
   return [...rows.values()];

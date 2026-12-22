@@ -4,6 +4,7 @@ import { Drawer } from '../ui/Overlay';
 import { useIsMobile } from '../context/BreakpointCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { exportPortfolioCSV } from '../lib/csv';
+import { readSnapshot } from '../lib/importState';
 import { Download, RotateCcw } from 'lucide-react';
 import { Button, Switch } from '@heroui/react';
 import SlideMark from '../ui/SlideMark';
@@ -77,10 +78,10 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
   const isMobile = useIsMobile();
   const { holdings } = usePortfolio();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  useEffect(() => { if (!open) setConfirmDelete(false); }, [open]);
+  const [confirmRestore, setConfirmRestore] = useState(false);
+  useEffect(() => { if (!open) { setConfirmDelete(false); setConfirmRestore(false); } }, [open]);
   const set = (key, val) => onChange(s => ({ ...s, [key]: val }));
-  const hasSnapshot = typeof window !== 'undefined' && !!localStorage.getItem('port_snapshot_backup');
-  const snapshotStamp = typeof window !== 'undefined' ? (localStorage.getItem('port_snapshot_stamp') || '') : '';
+  const snapshot = typeof window !== 'undefined' ? readSnapshot() : null;
 
   // Deep link: a caller may open the panel on one group (footer →
   // "data"). Scroll it into view once the drawer is mounted.
@@ -150,14 +151,19 @@ export default function SettingsPanel({ open, onClose, settings, onChange, onCle
       </Group>
 
       <Group title={t('settings_data')} groupRef={dataRef} focus={open && section === 'data'}>
-        {hasSnapshot && onRestoreSnapshot && (
-          <Row label={t('restore_snapshot')} hint={t('restore_snapshot_hint', { stamp: snapshotStamp })}>
-            <Button variant="secondary" onPress={() => { onRestoreSnapshot(); onClose(); }}>
+        {snapshot && onRestoreSnapshot && (
+          <Row label={t('restore_snapshot')} hint={t('restore_snapshot_hint', { stamp: snapshot.stamp || '—' })}>
+            <Button variant="secondary" onPress={() => setConfirmRestore(true)}>
               <RotateCcw size={13} strokeWidth={2} />
               {t('restore_btn')}
             </Button>
           </Row>
         )}
+        {snapshot && confirmRestore && <section className="s-set__delete u-stack" aria-labelledby="restore-confirm-title">
+          <h3 id="restore-confirm-title">{t('restore_confirm_title')}</h3>
+          <p role="alert">{t('restore_confirm_text', { count: snapshot.count, stamp: snapshot.stamp || '—' })}</p>
+          <div className="workspace-toolbar"><Button variant="secondary" onPress={() => setConfirmRestore(false)}>{t('cancel')}</Button><Button variant="danger" onPress={() => { onRestoreSnapshot(); setConfirmRestore(false); onClose(); }}>{t('restore_confirm_btn')}</Button></div>
+        </section>}
         <Row label={t('ux_csv_export')} hint={t('ux_csv_hint')}>
           <Button variant="secondary" onPress={() => exportPortfolioCSV(holdings)}>
             <Download size={13} strokeWidth={2} />

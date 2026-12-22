@@ -2,8 +2,8 @@
 // UI language (App.jsx calls setNumberLocale on every render):
 //   de       28.193,00 €   +32,42 %   (DS-v2 §3: decimal comma, narrow space before %)
 //   en / zh  €28,193.00    +32.42%
-// Form fields (type=number), CSV export and SVG coordinates must keep a dot and
-// therefore do not use this module.
+// Number fields read and show the same separators (parseInput, fmtInput). CSV
+// export and SVG coordinates must keep a dot and do not use this module.
 
 let locale = 'en-US';
 
@@ -53,4 +53,31 @@ export function fmtEur(value) {
 /** An amount in USD with the language's separators: `30.448,44 $` or `$30,448.44`. */
 export function fmtUsd(value) {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
+const GROUPED = { de: /^\d{1,3}(\.\d{3})+(,\d*)?$/, en: /^\d{1,3}(,\d{3})+(\.\d*)?$/ };
+const PLAIN = /^(\d+([.,]\d*)?|[.,]\d+)$/;
+
+/**
+ * A number as typed into a field; NaN when it is not one. "1.200" is twelve
+ * hundred in German and 1.2 in English, "1,200" the other way round. A
+ * separator that cannot group thousands ("1.5", "0.125", "1234.5") is a
+ * decimal separator in every language.
+ */
+export function parseInput(text) {
+  const raw = String(text ?? '').replace(/[\s\u00A0\u202F'’€$£¥%]/g, '');
+  const body = raw.replace(/^[+\-−–]/, '');
+  const sign = /^[-−–]/.test(raw) ? -1 : 1;
+  const [own, other] = isGermanNumbers() ? ['de', 'en'] : ['en', 'de'];
+  const plain = PLAIN.test(body);
+  const format = GROUPED[own].test(body) && !body.startsWith('0') ? own
+    : !plain && GROUPED[other].test(body) ? other : null;
+  if (format) return sign * Number(format === 'de' ? body.replace(/\./g, '').replace(',', '.') : body.replace(/,/g, ''));
+  return plain ? sign * Number(body.replace(',', '.')) : NaN;
+}
+
+/** The value of a number field: the language's decimal separator, no grouping, every digit. */
+export function fmtInput(value) {
+  if (value === '' || value === null || value === undefined || !Number.isFinite(Number(value))) return '';
+  return new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 }).format(Number(value));
 }

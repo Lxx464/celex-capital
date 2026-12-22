@@ -1,4 +1,8 @@
 export const BENCHMARK_ASSETS = [{ symbol: 'EUNL.DE', label: 'MSCI World · EUNL.DE' }, { symbol: 'CSPX.AS', label: 'S&P 500 · CSPX.AS' }, { symbol: 'EUNK.DE', label: 'MSCI Europe · EUNK.DE' }];
+// The comparison buttons keep their stored ids; the line behind them is an
+// accumulating ETF quoted in EUR. The portfolio is valued in EUR, and an index
+// in USD would compare the dollar as well.
+export const EUR_BENCHMARK = { '^GSPC': 'CSPX.AS', URTH: 'EUNL.DE' };
 export const validBenchmark = weights => weights && BENCHMARK_ASSETS.every(a => Number.isFinite(weights[a.symbol]) && weights[a.symbol] >= 0 && weights[a.symbol] <= 100) && Math.abs(BENCHMARK_ASSETS.reduce((s, a) => s + weights[a.symbol], 0) - 100) < 0.005;
 const day = ts => new Date(ts * 1000).toISOString().slice(0, 10);
 export function combineBenchmark(weights, histories, fx = null) {

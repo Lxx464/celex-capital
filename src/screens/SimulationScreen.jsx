@@ -6,6 +6,7 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { safe } from '../lib/utils';
 import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
+import NumberInput from '../ui/NumberInput';
 import { buildScenarios } from '../lib/projection';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import '../styles/06-screens/dividends.css';
@@ -15,35 +16,20 @@ const W = 600, H = 220;
 
 /** Slider plus an exact numeric field — a terminal never hides the number. */
 function Control({ label, value, onChange, min, max, step, suffix }) {
-  const [str, setStr] = useState(() => String(value));
-
-  useEffect(() => {
-    setStr(String(value));
-  }, [value]);
-
   return (
     <div className="s-sim__control">
       <div className="s-sim__control-head">
         <span className="row__label">{label}</span>
         <span className="u-row s-sim__field">
-          <input
+          <NumberInput
             className="cx-input cx-input--num"
-            type="number"
             data-private={suffix === 'EUR' || undefined}
             aria-label={label}
-            value={str}
+            value={value}
             min={min}
             max={max}
             step={step}
-            onChange={e => {
-              const raw = e.target.value;
-              setStr(raw);
-              const v = Number(raw);
-              if (raw !== '' && !Number.isNaN(v)) {
-                onChange(Math.min(max, Math.max(min, v)));
-              }
-            }}
-            onBlur={() => setStr(String(value))}
+            onValue={v => onChange(Math.min(max, Math.max(min, v)))}
           />
           <span className="u-ink-3 s-sim__suffix">{suffix}</span>
         </span>

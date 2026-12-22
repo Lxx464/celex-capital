@@ -16,7 +16,7 @@ const rows = [
   ['input_max', 'Der Wert darf höchstens {value} sein.', 'The value must be at most {value}.', '数值最多为 {value}。'],
   ['input_step', 'Bitte verwende die erlaubten Schritte: {value}.', 'Use the allowed increment: {value}.', '请使用允许的步长：{value}。'],
   ['input_invalid', 'Bitte prüfe dieses Feld.', 'Please check this field.', '请检查此字段。'],
-  ['input_help', 'Datum über den Kalender wählen. Geldbeträge werden in EUR erfasst; eine andere Anzeigewährung ändert die gespeicherten Beträge nicht. Dezimalbeträge ohne Tausendertrennzeichen eingeben.', 'Choose dates with the calendar. Money inputs use EUR; changing the display currency does not change saved amounts. Enter decimals without thousands separators.', '请用日历选择日期。金额以EUR录入，显示货币不改变已存金额。输入小数时不要使用千位分隔符。'],
+  ['input_help', 'Datum über den Kalender wählen. Geldbeträge werden in EUR erfasst; eine andere Anzeigewährung ändert die gespeicherten Beträge nicht. Beträge wie 1.200,50 eingeben.', 'Choose dates with the calendar. Money inputs use EUR; changing the display currency does not change saved amounts. Enter amounts like 1,200.50.', '请用日历选择日期。金额以EUR录入，显示货币不改变已存金额。金额可按 1,200.50 的格式输入。'],
   ['data_basis_title', 'Woher kommen die angezeigten Werte?', 'Where do the displayed values come from?', '显示的数据来自哪里？'],
   ['data_sample', 'Beispieldaten · getrennt von deinen persönlichen Depots.', 'Sample data · separate from your personal portfolios.', '示例数据，与个人组合分离。'],
   ['data_mixed', 'Gemischter Datenstand', 'Mixed data sources', '混合数据来源'],

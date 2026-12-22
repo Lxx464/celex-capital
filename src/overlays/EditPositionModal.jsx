@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
+import { NumberField } from '../ui/NumberInput';
 
 export default function EditPositionModal({ open, holding, onClose, onSave }) {
   const t = useLang();
@@ -49,31 +50,29 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
         <div className="u-row" style={{ gap: 'var(--s-3)' }}>
           <div style={{ flex: 1 }}>
             <label className="manual__label" htmlFor="edit-pos-qty">{t('col_qty')}</label>
-            <input
+            <NumberField
               id="edit-pos-qty"
               data-private
               className="cx-input"
-              type="number"
               step="any"
               min="0"
               required
               value={qty}
-              onChange={e => setQty(e.target.value)}
+              onValue={setQty}
             />
           </div>
 
           <div style={{ flex: 1 }}>
             <label className="manual__label" htmlFor="edit-pos-buy">{t('buy_price')} (€)</label>
-            <input
+            <NumberField
               id="edit-pos-buy"
               data-private
               className="cx-input"
-              type="number"
               step="any"
               min="0"
               required
               value={buyPrice}
-              onChange={e => setBuyPrice(e.target.value)}
+              onValue={setBuyPrice}
             />
           </div>
         </div>

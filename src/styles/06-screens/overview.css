@@ -45,6 +45,7 @@
     font-size: var(--text-sm);
     color: var(--ink-2);
   }
+  .s-overview__note { margin: var(--s-2) 0 0; max-width: 60ch; font-size: var(--text-sm); color: var(--ink-2); }
   /* Greeting and date: a quiet line under the figures, not a headline. */
   .s-overview__date {
     display: flex;

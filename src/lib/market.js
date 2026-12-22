@@ -42,14 +42,15 @@ export async function loadRateToEur(currency) {
   return q?.price > 0 ? scale / q.price : null;
 }
 
-// Market watch seed data — replaced by live fetch on mount
+// Market watch: symbol, label, number format. No built-in prices: an old one
+// would look like a quote until the first fetch, and for good while offline.
 export const TICKER_SYMBOLS = [
-  ['^GSPC','S&P 500','num',5704.32,+0.31],['^IXIC','NASDAQ','num',17910.40,+0.52],
-  ['^FTSE','FTSE 100','num',8214.61,-0.18],['^N225','NIKKEI','num',39118.04,+0.42],
-  ['^STOXX50E','STOXX 50','num',4980.20,+0.08],['BTC-USD','BTC','num',62418.00,+1.84],
-  ['GC=F','GOLD','num',2418.20,+0.84],['BZ=F','BRENT','num',82.41,-0.62],
-  ['EURUSD=X','EUR/USD','fx',1.0834,+0.06],['GBPUSD=X','GBP/USD','fx',1.2641,-0.04],
-  ['^TNX','10Y UST','yield',4.218,+0.04],
+  ['^GSPC','S&P 500','num'],['^IXIC','NASDAQ','num'],
+  ['^FTSE','FTSE 100','num'],['^N225','NIKKEI','num'],
+  ['^STOXX50E','STOXX 50','num'],['BTC-USD','BTC','num'],
+  ['GC=F','GOLD','num'],['BZ=F','BRENT','num'],
+  ['EURUSD=X','EUR/USD','fx'],['GBPUSD=X','GBP/USD','fx'],
+  ['^TNX','10Y UST','yield'],
 ];
 
 export function fetchWithTimeout(url, opts = {}, ms = 10000) {

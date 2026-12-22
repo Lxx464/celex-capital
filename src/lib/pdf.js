@@ -21,29 +21,15 @@ function unescapePdfString(s) {
 export function extractTokensFromContent(streamContent) {
   if (!streamContent) return [];
   const tokens = [];
-
-  // 1) Match (string) Tj or ' or "
-  const tjRegex = /\(([^)]*(?:\\.[^)]*)*)\)\s*(?:Tj|'|")/g;
+  // (string) Tj, ' or "  and  [(string) num (string)] TJ, in the order of the page:
+  // a table row only makes sense with its cells next to each other.
+  const showText = /\[((?:[^\]()\\]|\\.|\((?:[^)\\]|\\.)*\))+)\]\s*TJ|\(([^)]*(?:\\.[^)]*)*)\)\s*(?:Tj|'|")/g;
   let m;
-  while ((m = tjRegex.exec(streamContent)) !== null) {
-    const unesc = unescapePdfString(m[1]).trim();
-    if (unesc) tokens.push(unesc);
+  while ((m = showText.exec(streamContent)) !== null) {
+    const parts = m[1] === undefined ? [m[2]] : [...m[1].matchAll(/\(([^)]*(?:\\.[^)]*)*)\)/g)].map(part => part[1]);
+    const text = parts.map(unescapePdfString).join('').trim();
+    if (text) tokens.push(text);
   }
-
-  // 2) Match [(string) num (string)] TJ
-  const arrayTjRegex = /\[([^\]]+)\]\s*TJ/g;
-  while ((m = arrayTjRegex.exec(streamContent)) !== null) {
-    const inner = m[1];
-    const innerStrRegex = /\(([^)]*(?:\\.[^)]*)*)\)/g;
-    let s;
-    const parts = [];
-    while ((s = innerStrRegex.exec(inner)) !== null) {
-      parts.push(unescapePdfString(s[1]));
-    }
-    const combined = parts.join('').trim();
-    if (combined) tokens.push(combined);
-  }
-
   return tokens;
 }
 
@@ -151,11 +137,50 @@ export function parseGermanNumber(str) {
 
 // "1.234,56", "1234,56" or "12.5"
 const NUM = '((?:[0-9]{1,3}(?:\\.[0-9]{3})+(?![0-9])(?:,[0-9]+)?)|(?:[0-9]+(?:[.,][0-9]+)?))';
-const QTY_AFTER_LABEL = new RegExp('(?:Anzahl|Stück|Stk\\.?|Nominale|Ausgeführt|Menge)[:\\s]*' + NUM, 'i');
+const QTY_AFTER_LABEL = new RegExp('(?:(?:Anzahl|Nominale|Ausgeführt|Menge)[:\\s]*|(?:Stück|Stk\\.?):\\s*)' + NUM, 'i');
 const QTY_BEFORE_UNIT = new RegExp(NUM + '\\s*(?:Stk\\.?|Stück|STK|Anteile)', 'i');
 const PRICE = new RegExp('(?:Ausführungskurs|Kurs|Preis|Preise|zu)[:\\s]*' + NUM + '\\s*(?:EUR|€)?', 'i');
 
+// The table row of a statement: "<name> 0,4534 Stk. 55,13 EUR 25,00 EUR", in
+// English "<name> 4.827186 Pcs. 51.79 EUR 250.00 EUR". Trade Republic groups
+// thousands with a space ("2 000,00"), so a figure may hold one.
+const FIGURE = '([0-9]{1,3}(?:[ \\u00A0][0-9]{3})+(?:[.,][0-9]+)?|[0-9][0-9.,]*)';
+const TRADE_ROW = new RegExp(FIGURE + '\\s*(Stk|Stück|Pcs?)\\b\\.?\\s+' + FIGURE + '\\s*(?:EUR|€)\\s+' + FIGURE + '\\s*(?:EUR|€)', 'gi');
+
+const readFigure = (text, english) => {
+  const plain = text.replace(/[ \u00A0]/g, '');
+  return Number(english ? plain.replace(/,/g, '') : plain.replace(/\./g, '').replace(',', '.'));
+};
+
+/**
+ * Quantity and price of one table row. "4.827186" and "1.234" read differently
+ * in German and English, and some German statements carry English figures, so
+ * the row itself decides: quantity times price has to give the amount. In
+ * "S&P 500 100 Stk." the 500 belongs to the name; the same check tells.
+ */
+function readTradeRow(match) {
+  const [, qtyText, unit, priceText, amountText] = match;
+  const lastGroup = qtyText.split(/[ \u00A0]/).pop();
+  const english = /^p/i.test(unit);
+  const readings = [english, !english].flatMap(en => [...new Set([qtyText, lastGroup])].map(text => {
+    const qty = readFigure(text, en), price = readFigure(priceText, en), amount = readFigure(amountText, en);
+    // The printed price is rounded, and small amounts are to the cent.
+    const off = Math.abs(qty * price - amount);
+    return { qty, price, qtyText: text, fits: qty > 0 && price > 0 && off <= Math.max(0.011, amount * 0.005) };
+  }));
+  const found = readings.find(r => r.fits) || readings[0];
+  return found.qty > 0 && found.price > 0 ? { ...found, start: match.index + qtyText.length - found.qtyText.length } : null;
+}
+
+/** The security's name stands before the quantity, on the same line or the one above. */
+function nameBefore(text, end) {
+  const line = text.slice(0, end).split(/[\r\n]+/).map(l => l.trim()).filter(Boolean).pop() || '';
+  return line.replace(/^(?:kauf|buy|sparplan|savings plan)\s+/i, '');
+}
+
 const ISIN_REGEX = /\b([A-Z]{2}[A-Z0-9]{9}[0-9])\b/;
+const SELL = /\bverkauf|\bsell\b/i;
+const BUY = /\b(?:kauf|kaufabrechnung|sparplan|sparplanausführung|reinvest(?:ierung)?|buy|savings plan|saveback|round[ -]up)\b/i;
 
 export function parseWertpapierabrechnung(fullText) {
   if (!fullText) return null;
@@ -164,31 +189,26 @@ export function parseWertpapierabrechnung(fullText) {
   if (!isinMatch) return null;
   const isin = isinMatch[1];
 
-  const isSell = /\bverkauf\b|verkaufsabrechnung/i.test(fullText);
-  const isBuy = /\b(kauf|kaufabrechnung|sparplan|reinvest(?:ierung)?)\b/i.test(fullText) && !isSell;
-  if (isSell || !isBuy) return null; // We only import buy/holdings
+  if (SELL.test(fullText) || !BUY.test(fullText)) return null; // We only import buy/holdings
 
-  // Quantity / Shares
-  let qty = 0;
-  const sharesMatch =
-    fullText.match(QTY_AFTER_LABEL) || fullText.match(QTY_BEFORE_UNIT);
-  if (sharesMatch) {
-    qty = parseGermanNumber(sharesMatch[1]);
+  let qty = 0, buyPrice = 0, name = '';
+  const trades = [...fullText.matchAll(TRADE_ROW)].map(readTradeRow).filter(Boolean);
+  if (trades.length) {
+    // An order filled in parts has a row for each part.
+    qty = trades.reduce((sum, trade) => sum + trade.qty, 0);
+    buyPrice = trades.length === 1 ? trades[0].price : trades.reduce((sum, trade) => sum + trade.qty * trade.price, 0) / qty;
+    name = nameBefore(fullText, trades[0].start);
+  } else {
+    const sharesMatch = fullText.match(QTY_AFTER_LABEL) || fullText.match(QTY_BEFORE_UNIT);
+    if (sharesMatch) qty = parseGermanNumber(sharesMatch[1]);
+    const priceMatch = fullText.match(PRICE);
+    if (priceMatch) buyPrice = parseGermanNumber(priceMatch[1]);
   }
 
-  // Price / Kaufkurs
-  let buyPrice = 0;
-  const priceMatch = fullText.match(PRICE);
-  if (priceMatch) {
-    buyPrice = parseGermanNumber(priceMatch[1]);
-  }
-
-  // Name
-  let name = '';
-  const nameMatch = fullText.match(/(?:Gattungsbezeichnung|Wertpapierbezeichnung|Bezeichnung|Name)[:\s]+([^\n\r]+)/i);
+  const nameMatch = fullText.match(/\b(?:Gattungsbezeichnung|Wertpapierbezeichnung|Bezeichnung|Name):\s*([^\n\r]+)/i);
   if (nameMatch) {
     name = nameMatch[1].trim();
-  } else {
+  } else if (name.length <= 3) {
     // Look for lines near the ISIN
     const lines = fullText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const isinLineIdx = lines.findIndex(l => l.includes(isin));

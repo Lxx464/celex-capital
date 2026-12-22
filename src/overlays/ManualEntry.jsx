@@ -4,6 +4,7 @@ import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { searchTickers, fetchBulkQuotes, convertToEur } from '../lib/market';
 import { manualHoldings } from '../lib/csv';
+import { NumberField } from '../ui/NumberInput';
 
 const ISIN_RE = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 
@@ -82,9 +83,9 @@ export default function ManualEntry({ open, onClose, onSubmit }) {
                     onClick={() => setRows(old => old.filter(x => x.key !== r.key))}><X size={14} /></button>
                 </div>
                 <div className="manual__fields">
-                  <label>{t('manual_qty')}<input className="cx-input" data-private type="number" min="0" step="any" inputMode="decimal" value={r.qty} onChange={e => edit(r.key, 'qty', e.target.value)} /></label>
-                  <label>{t('manual_buy')}<input className="cx-input" data-private type="number" min="0" step="any" inputMode="decimal" value={r.buyPrice} onChange={e => edit(r.key, 'buyPrice', e.target.value)} /></label>
-                  <label>{t('manual_price')}<input className="cx-input" data-private type="number" min="0" step="any" inputMode="decimal" value={r.price} disabled={r.loading} onChange={e => edit(r.key, 'price', e.target.value)} /></label>
+                  <label>{t('manual_qty')}<NumberField className="cx-input" data-private min="0" step="any" value={r.qty} onValue={value => edit(r.key, 'qty', value)} /></label>
+                  <label>{t('manual_buy')}<NumberField className="cx-input" data-private min="0" step="any" value={r.buyPrice} onValue={value => edit(r.key, 'buyPrice', value)} /></label>
+                  <label>{t('manual_price')}<NumberField className="cx-input" data-private min="0" step="any" value={r.price} disabled={r.loading} onValue={value => edit(r.key, 'price', value)} /></label>
                 </div>
                 {!r.loading && !Number(r.price) && <p className="manual__warn">{t('manual_price_missing')}</p>}
               </li>
