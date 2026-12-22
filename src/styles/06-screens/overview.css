@@ -58,7 +58,17 @@
   }
   .s-overview__sync::before { content: '·'; margin-right: var(--s-3); }
 
+  /* The name gives way first; the figures stay in view. */
+  .s-overview__name { width: 100%; min-width: 132px; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (max-width: 599px) {
+    .s-overview__name { min-width: 112px; }
+    .s-overview__weight { display: none; }   /* in the allocation panel below */
+  }
+
   @media (max-width: 767px) {
+    .s-overview__date { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+    .s-overview__sync::before { content: none; }
     .s-overview__hero { flex-direction: column; align-items: flex-start; }
     .s-overview__hero-side { align-self: center; }
     .s-overview__numeral { font-size: var(--text-h1); }

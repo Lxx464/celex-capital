@@ -12,16 +12,6 @@
 
   /* ── 1. Hero Section (Above the fold) ──────────────── */
 
-
-
-  @keyframes livePulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-  }
-
-
-
-
   .s-import-hero__brokers {
     display: flex;
     flex-wrap: wrap;
@@ -112,7 +102,7 @@
   .s-import-pillar-card {
     background: var(--bg-panel);
     border: 1px solid var(--line);
-    border-radius: var(--r-xl);
+    border-radius: var(--r-lg);
     padding: var(--s-8) 28px;
     display: flex;
     flex-direction: column;
@@ -268,7 +258,7 @@
 
   .s-import-dock__desc {
     font-family: var(--font-sans);
-    font-size: var(--text-base);
+    font-size: var(--text-body);
     line-height: 1.5;
     color: var(--ink-2);
     margin: 0;
@@ -532,8 +522,8 @@
     line-height: var(--lh-normal);
   }
   /* Returning users on a new device: restore sits below the page, out of a new visitor's way. */
-  .landing-restore { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 var(--s-8) var(--s-8); }
-  @media (max-width: 599px) { .landing-restore { padding-inline: var(--s-4); } }
+  /* Same column as the sections above it (.s-import in landing.css). */
+  .landing-restore { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 3vw, 48px) var(--s-8); }
   .landing-restore > summary { cursor: pointer; color: var(--ink-2); font-size: var(--text-sm); padding: var(--s-2) 0; }
   .landing-restore > summary:hover { color: var(--ink-1); }
   .landing-restore[open] > summary { margin-bottom: var(--s-3); }

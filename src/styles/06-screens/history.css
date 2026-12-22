@@ -18,6 +18,7 @@
     flex-direction: column;
     align-items: flex-end;
     gap: var(--s-2);
+    margin-left: auto;
   }
 
   .chart-val {
@@ -52,7 +53,8 @@
     font-size: var(--text-sm);
     font-weight: var(--fw-medium);
     color: var(--ink-3);
-    border-radius: var(--r-sm);
+    /* Concentric with the frame: its 8px minus border and padding. */
+    border-radius: calc(var(--r-md) - 3px);
     white-space: nowrap;
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
@@ -60,8 +62,10 @@
   .chart-pill--on { background: var(--bg-raised); color: var(--ink-1); }
   .chart-pill--sm { padding: 0 var(--s-3); font-size: var(--text-micro); }
 
-  .chart-compare { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; }
-  .chart-compare__note { flex-basis: 100%; margin: 0; max-width: 46ch; margin-left: auto; text-align: right; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+  .chart-compare { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; max-width: 440px; }
+  /* The width limit sits on the row above: on the note itself it let the note
+     slide up beside the buttons and pushed the whole block out of line. */
+  .chart-compare__note { flex-basis: 100%; margin: 0; text-align: right; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
   .chart-compare__lbl {
     font-size: var(--text-sm);
     color: var(--ink-2);
@@ -175,7 +179,7 @@
 
   @media (max-width: 599px) {
     .chart-svg { height: 200px; }
-    .chart-header__right { align-items: flex-start; }
+    .chart-header__right { align-items: flex-start; margin-left: 0; }
     .chart-pills { flex-wrap: wrap; }
   }
 }
@@ -230,7 +234,7 @@
   @media (max-width: 599px) {
     .chart-compare { flex-wrap: wrap; row-gap: var(--s-1); }
     .chart-compare__lbl { flex-basis: 100%; }
-    .chart-compare { justify-content: flex-start; }
-    .chart-compare__note { text-align: left; margin-left: 0; max-width: none; }
+    .chart-compare { justify-content: flex-start; max-width: none; }
+    .chart-compare__note { text-align: left; }
   }
 }

@@ -16,7 +16,7 @@
   .s-import-hero__brokers { justify-content: flex-start; padding: 24px 0; margin: 0; border-block: 1px solid var(--line); gap: 8px 16px; }
   .s-import-hero__brokers-lbl { width: 100%; }
   .s-import-hero__broker-pill { background: none; border: 0; border-radius: 0; padding: 4px 0; font-family: var(--font-sans); font-size: 12px; }
-  .s-import-hero__broker-pill--more { color: var(--ink-1); border-bottom: 1px solid var(--line-hard); }
+  .s-import-hero__broker-pill--more { color: var(--ink-1); text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 4px; }
   .s-import-hero__broker-pill--more:hover { background: none; }
 
 

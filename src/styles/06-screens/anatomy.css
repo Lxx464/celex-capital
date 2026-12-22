@@ -51,7 +51,8 @@
   }
   .anatomy__dots { display: inline-flex; gap: 6px; }
   .anatomy__dots i { width: 7px; height: 7px; border-radius: var(--r-full); background: var(--line-hard); }
-  .anatomy__crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Room above the capitals: it clips, and „Übersicht“ lost its dots. */
+  .anatomy__crumb { flex: 1; min-width: 0; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .anatomy__sample { color: var(--signal); }
 
   .anatomy__grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
@@ -95,11 +96,8 @@
   .anatomy__kpis .kpibar__value.is-down { color: var(--down); }
 
   .anatomy__part--positions { padding: var(--s-2) 0 var(--s-8); }
-  .anatomy__table { table-layout: fixed; }
-  .anatomy__table th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .anatomy__table th:first-child, .anatomy__table td:first-child { width: 38%; padding-left: var(--s-4); }
-  .anatomy__table th:nth-child(2) { width: 24%; }
-  .anatomy__table th:nth-child(3) { width: 14%; }
+  /* The figures take what they need, the name gets the rest. */
+  .anatomy__table th:first-child, .anatomy__table td:first-child { width: 100%; max-width: 0; padding-left: var(--s-4); }
   .anatomy__table th:last-child, .anatomy__table td:last-child { padding-right: var(--s-4); }
   .anatomy__pos { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .anatomy__part--positions .anatomy__marker { top: auto; bottom: var(--s-2); }
@@ -175,14 +173,11 @@
     .anatomy__kpis .kpibar__cell { flex: 1 1 45%; border-bottom: 1px solid var(--line-soft); padding: var(--s-3); }
     .anatomy__kpi-count { display: none; }
     .anatomy__table th:nth-child(3), .anatomy__table td:nth-child(3) { display: none; }
-    .anatomy__table th:first-child, .anatomy__table td:first-child { width: 44%; }
-    .anatomy__table th:nth-child(2) { width: 30%; }
   }
   @media (max-width: 399px) {
     /* Smallest phones: name and result; the value stays in the KPI row. */
     .anatomy__kpis .kpibar__cell { flex-basis: 100%; }
     .anatomy__table th:nth-child(2), .anatomy__table td:nth-child(2) { display: none; }
-    .anatomy__table th:first-child, .anatomy__table td:first-child { width: 58%; }
   }
   /* Only the newly chosen example settles in; no artificial delays, layout
      animation or initial reveal that hides content without motion support. */

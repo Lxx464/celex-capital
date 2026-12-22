@@ -21,7 +21,8 @@
   .table-scroll-hint { display: none; }
   .transaction-scroll:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .screen-intro > details > summary { cursor: pointer; color: var(--ink-2); }
-  .screen-intro__terms { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-panel); }
+  .screen-intro__terms + .workspace-note { margin-top: var(--s-2); }
+  .screen-intro__terms { display: grid; gap: var(--s-3); margin: var(--s-2) 0 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-panel); }
   .screen-intro__terms dt { font-weight: var(--fw-semibold); }
   .screen-intro__terms dd { margin: var(--s-1) 0 0; color: var(--ink-2); }
   .s-set__delete { padding: var(--s-3); border: 1px solid var(--down); border-radius: var(--r-lg); }
@@ -35,9 +36,10 @@
   .workspace-details > summary:focus-visible,
   .cx-footer__resources > summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .s-journal .cx-panel__head { flex-wrap: wrap; gap: var(--s-2); }
-  .journal-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); }
-  .journal-metrics__item { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); border-right: 1px solid var(--line-soft); }
-  .journal-metrics__item .num { font-family: var(--font-mono); font-size: var(--text-h3); }
+  .journal-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); }
+  /* Cell rules overlap the frame by a pixel, so no edge is drawn twice. */
+  .journal-metrics__item { display: flex; flex-direction: column; gap: var(--s-3); margin: 0 -1px -1px 0; padding: var(--s-4); border: solid var(--line-soft); border-width: 0 1px 1px 0; }
+  .journal-metrics__item .num { font-family: var(--font-mono); font-size: var(--text-h3); white-space: nowrap; }
   .journal-form { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); }
   .journal-form h3 { margin: 0 0 var(--s-2); font-size: var(--text-h3); font-weight: var(--fw-medium); }
   .journal-form label { display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); }
@@ -48,7 +50,7 @@
   .journal-holdings summary { cursor: pointer; }
   .journal-holdings ul { padding-left: var(--s-4); line-height: 1.8; }
   .targets-form { display: flex; flex-direction: column; gap: var(--s-4); }
-  .targets-form__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+  .targets-form__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s-4); }
   .targets-form__fields label { display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); }
   .targets-form__input { display: flex; align-items: center; gap: var(--s-2); }
   .targets-form__input input { width: 100%; min-width: 0; }
@@ -66,14 +68,17 @@
   .data-basis { padding: var(--s-2) var(--panel-gutter); border: 1px solid var(--line-soft); border-radius: var(--r-md); min-width: 0; }
   .data-basis summary { cursor: pointer; color: var(--ink-2); }
   .data-basis .workspace-note { overflow-wrap: anywhere; }
+  /* Loading takes the place of the source counts, so the page below does
+     not move each time prices are fetched. */
+  .data-basis .workspace-toolbar .data-state { padding: 0; }
+  .data-basis .workspace-toolbar :is(.data-state, .data-basis__counts) { flex: 1 1 110px; min-width: 0; }
   .advanced-tools > .u-stack { margin-top: var(--s-3); }
   input[type="number"], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .s-scenarios .workspace-note { max-width: 80ch; }
   .scenario-cards { display: none; }
   .s-targets .cx-panel__head .cx-tag { flex: none; white-space: nowrap; }
   .s-targets .cx-panel__title { min-width: 0; }
-  .scenario-line-key { width: 18px; border-top: 2px dashed var(--ink-3); }
-  .scenario-line-key--conservative { border-top-style: dotted; }
+  .line-key { flex: none; width: 24px; height: 4px; }
   .cx-footer--terminal .cx-footer__resources { border-top: 1px solid var(--line-soft); }
   .cx-footer--terminal .cx-footer__resources:not([open]) { padding-bottom: 0; }
   @media (max-width: 767px) {
@@ -85,7 +90,7 @@
     .contextbar__actions { margin-left: auto; }
     .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
     .app-shell__inner button, .drawer button, .more-sheet button,
-    .app-shell__inner summary, .drawer summary { min-height: 44px; }
+    .app-shell__inner summary, .drawer summary { min-height: 44px; align-content: center; }
     .app-shell__inner .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
     .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),
     .app-shell__inner select, .drawer input:not([type="checkbox"]):not([type="file"]):not([type="range"]), .drawer select { min-height: 44px; }
@@ -95,21 +100,27 @@
     .drawer .cx-seg__btn { min-height: 44px; flex: 1; }
     .workspace-tabs { gap: var(--s-2); }
     .workspace-tabs > button { flex: 1 1 140px; min-height: 44px; white-space: normal; }
-    .transaction-scroll { border: 1px solid var(--line); }
+    .transaction-scroll { border: 1px solid var(--line); border-radius: var(--r-md); }
     .table-scroll-hint { display: block; }
     .scenario-table { display: none; }
     .scenario-cards { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--panel-gutter) var(--s-4); }
     .scenario-card { border: 1px solid var(--line); border-left: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
     .scenario-card.is-selected { border-left-color: var(--accent); background: var(--bg-active); }
     .scenario-card header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
-    .scenario-card__values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-2); }
-    .scenario-card__values > div { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-2); }
-    .scenario-card__values .num { font: var(--text-micro) var(--font-mono); white-space: nowrap; }
+    /* One figure per line: three seven-digit amounts do not fit side by side. */
+    .scenario-card__values { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+    .scenario-card__values > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+    .scenario-card__values .kpibar__label { white-space: normal; }
+    .scenario-card__values .num { font: var(--text-sm) var(--font-mono); white-space: nowrap; }
     .journal-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .journal-metrics__item { padding: var(--s-3); }
+    .journal-metrics__item:is(:nth-child(4), :nth-child(5)) .num { font-size: var(--text-h2); }
     .targets-form__fields { gap: var(--s-2); }
     .targets-form__fields input { padding-inline: var(--s-3); }
     .s-journal .cx-panel__head > .u-row { flex-wrap: wrap; }
+    /* Text buttons at the start of a line: the label lines up with the text
+       around it, not the invisible edge of the button. */
+    :is(.s-journal .cx-panel__head > .u-row, .analysis-notices > .workspace-toolbar > .button, .scenario-card header > .button) { margin-left: -16px; }
     .workspace-toolbar .cx-seg { flex-wrap: wrap; }
   }
 }
@@ -134,11 +145,17 @@
   .journal-metrics__item .num.is-down { color: var(--down); }
   .journal-metrics__item .num.is-flat { color: var(--flat); }
   .journal-metrics__item:nth-child(4) .num,
-  .journal-metrics__item:nth-child(5) .num { font-size: var(--text-h1); font-weight: var(--fw-medium); }
+  .journal-metrics__item:nth-child(5) .num { font-weight: var(--fw-medium); }
+  @media (min-width: 768px) {
+    .journal-metrics__item:nth-child(4) .num,
+    .journal-metrics__item:nth-child(5) .num { font-size: var(--text-h1); }
+  }
+  /* Small phones: half the width cannot hold a six-digit amount. */
+  @media (max-width: 379px) { .journal-metrics { grid-template-columns: minmax(0, 1fr); } }
 
   .payout-summary dd { font-family: var(--font-mono); font-size: var(--text-h2); font-variant-numeric: tabular-nums; }
 
   /* Dividends: annual total leads, yield and next payout support it. */
-  .s-div__kpi:first-child .kpibar__value { font-size: var(--text-display); }
+  .s-div__kpi:first-child .kpibar__value { font-size: clamp(22px, 7vw, var(--text-display)); }
   .s-div__kpi:not(:first-child) .kpibar__value { font-size: var(--text-h2); color: var(--ink-2); }
 }

@@ -18,13 +18,11 @@ export default function EditPositionModal({ open, holding, onClose, onSave }) {
     }
   }, [holding]);
 
-  if (!holding) return null;
-
   const valid = Number(qty) > 0 && Number(buyPrice) >= 0;
 
   const handleSubmit = e => {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid || !holding) return;
     const saved = onSave({
       name: name.trim() || holding.name,
       qty: Number(qty),

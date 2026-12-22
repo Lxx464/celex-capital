@@ -5,6 +5,7 @@ import { DEMO_HOLDINGS, DEMO_DIVIDENDS } from '../../data/demoData';
 import { portfolioMetrics, signed, direction } from '../../lib/portfolio';
 import { fmtEur, fmtPercent } from '../../lib/numfmt';
 import { dividendMonths, allocationByClass } from '../../lib/landingData';
+import { CLASS_COLORS } from '../../lib/assetClass';
 import { DeltaTag } from '../../shell/KpiBar';
 
 /**
@@ -14,7 +15,6 @@ import { DeltaTag } from '../../shell/KpiBar';
  * Sample data only — it never reads the visitor's own holdings.
  */
 const LOCALE = { de: 'de-DE', en: 'en-US', zh: 'zh-CN' };
-const CLASS_COLOR = { asset_etf: 'var(--cat-1)', asset_stock: 'var(--cat-2)', asset_crypto: 'var(--cat-3)' };
 const FEATURES = [
   { key: 'overview', screen: 'overview' },
   { key: 'positions', screen: 'positions' },
@@ -146,7 +146,7 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
                     <th scope="col">{t('col_pos')}</th>
                     <th scope="col" className="is-num">{t('col_value')}</th>
                     <th scope="col" className="is-num">{t('weight')}</th>
-                    <th scope="col" className="is-num">{t('gain_loss')}</th>
+                    <th scope="col" className="is-num">{t('sort_return')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,12 +167,12 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
                 {marker(3)}
                 <p className="anatomy__label">{t('asset_alloc')}</p>
                 <div className="anatomy__stack" aria-hidden="true">
-                  {classes.map(c => <i key={c.key} style={{ flexGrow: c.pct, background: CLASS_COLOR[c.key] }} />)}
+                  {classes.map(c => <i key={c.key} style={{ flexGrow: c.pct, background: CLASS_COLORS[c.key] }} />)}
                 </div>
                 <ul className="anatomy__legend">
                   {classes.map(c => (
                     <li key={c.key}>
-                      <i style={{ background: CLASS_COLOR[c.key] }} aria-hidden="true" />
+                      <i style={{ background: CLASS_COLORS[c.key] }} aria-hidden="true" />
                       <span>{t(c.key)}</span>
                       <span className="num">{fmtPercent(c.pct, 1)}</span>
                     </li>
