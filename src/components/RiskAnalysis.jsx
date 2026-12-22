@@ -8,6 +8,7 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { concentration } from '../lib/analysis';
 import { splitCSV, validateImportFile } from '../lib/csv';
 import { validDate } from '../lib/journal';
+import { readTextFile } from '../lib/fileText';
 
 export default function RiskAnalysis() {
   const t = useLang(), fmt = useFmt();
@@ -19,7 +20,7 @@ export default function RiskAnalysis() {
     if (!file) return;
     try {
       if (validateImportFile(file)) throw Error();
-      const lines = (await file.text()).trim().split(/\r?\n/);
+      const lines = (await readTextFile(file)).trim().split(/\r?\n/);
       if (lines.shift().replace(/^\uFEFF/, '') !== 'fund,isin,weight,date' || lines.length > 5000 || !lines.length) throw Error();
       const candidate = lines.map(line => { const [fund, isin, weight, date] = splitCSV(line, ','); return { fund, isin, weight: Number(weight), date }; });
       const totals = new Map(), identities = new Set();

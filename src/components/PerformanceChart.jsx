@@ -2,7 +2,7 @@ import { fmtPercent } from '../lib/numfmt';
 import { useState, useEffect, useMemo, useContext, useId } from 'react';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
-import { fetchHistory, parallelMap, isinToSymbol } from '../lib/market';
+import { fetchHistory, parallelMap, symbolOf } from '../lib/market';
 import { fxCode, fxSymbol, portfolioSeries, tradesByIsin } from '../lib/historyValue';
 import { validTransactions } from '../lib/analysis';
 import { eur, safe } from '../lib/utils';
@@ -27,11 +27,8 @@ async function fetchPortfolioHistory(holdings, range, transactions) {
   const soldOut = [...trades.keys()].filter(isin => !held.has(isin)).map(isin => ({ isin, name: isin, qty: 0 }));
   const active = [...holdings.filter(h => h.qty > 0 && (h.isin || h.name)), ...soldOut];
   const results = await parallelMap(active, 3, async h => {
-    let sym = localStorage.getItem('isin_' + (h.isin || h.name));
-    if (!sym || sym === '__NONE__') {
-      sym = await isinToSymbol(h.isin || h.wkn || h.name);
-    }
-    if (!sym || sym === '__NONE__') return null;
+    const sym = await symbolOf(h);
+    if (!sym) return null;
     const hist = await fetchHistory(sym, range).catch(() => null);
     if (!hist) return null;
     return { qty: safe(h.qty), ts: hist.timestamps, cl: hist.closes, cur: hist.currency, trades: (h.isin && trades.get(h.isin)) || null };
@@ -41,7 +38,10 @@ async function fetchPortfolioHistory(holdings, range, transactions) {
   const codes = [...new Set(results.filter(Boolean).map(r => fxCode(r.cur).code))].filter(c => c !== 'EUR');
   const rates = await Promise.all(codes.map(c => fetchHistory(fxSymbol(c), range).catch(() => null)));
   const fxBy = Object.fromEntries(codes.map((c, i) => [c, rates[i] ? { ts: rates[i].timestamps, cl: rates[i].closes } : null]).filter(([, v]) => v?.ts?.length));
-  return portfolioSeries(results, fxBy);
+  // Current holdings that are part of the line: prices found and, for a
+  // foreign currency, a rate as well.
+  const covered = results.filter((r, i) => r?.ts?.length && active[i].qty > 0 && (fxCode(r.cur).code === 'EUR' || fxBy[fxCode(r.cur).code])).length;
+  return { ...portfolioSeries(results, fxBy), covered };
 }
 
 export default function PerformanceChart({ holdings, embedded = false, source = null }) {
@@ -98,15 +98,10 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     }
     let alive = true;
     setLoading(true);
-    fetchPortfolioHistory(holdings, range, transactions).then(({ points, missing }) => {
+    fetchPortfolioHistory(holdings, range, transactions).then(({ points, covered }) => {
       if (!alive) return;
       setData(points);
-      // Holdings without a rate for their currency are left out of the line.
-      const syms = Math.max(0, holdings.filter(h => {
-        const s = localStorage.getItem('isin_' + (h.isin || h.name));
-        return s && s !== '__NONE__';
-      }).length - missing);
-      setCoverage(holdings.length ? Math.round(100 * syms / holdings.length) : 0);
+      setCoverage(holdings.length ? Math.round(100 * covered / holdings.length) : 0);
       setLoading(false);
     });
     return () => { alive = false; };

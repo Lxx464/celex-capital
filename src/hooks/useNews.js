@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import { safeUrl } from '../lib/utils';
-import { fetchWithTimeout, parallelMap } from '../lib/market';
+import { fetchWithTimeout, parallelMap, knownSymbol } from '../lib/market';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { LangCtx } from '../context/LangCtx';
 import { mkT } from '../lib/i18n';
@@ -74,8 +74,7 @@ export function useNews(holdings) {
     (async () => {
       let failures = 0;
       const symbols = (holdings || []).map(h => {
-        const cached = localStorage.getItem('isin_' + (h.isin || h.name));
-        const sym = (cached && cached !== '__NONE__') ? cached : h.name;
+        const sym = knownSymbol(h) || h.name;
         return {
           key: h.isin || h.name,
           sym,

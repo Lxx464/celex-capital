@@ -47,25 +47,27 @@ export function extractTokensFromContent(streamContent) {
   return tokens;
 }
 
+/**
+ * Unpacks bytes. A damaged stream rejects the writes as well as the read; the
+ * read reports it, so the write results are ignored (left unhandled they
+ * would bring up the crash notice).
+ */
+async function inflate(format, bytes) {
+  const ds = new DecompressionStream(format);
+  const writer = ds.writable.getWriter();
+  writer.write(bytes).catch(() => {});
+  writer.close().catch(() => {});
+  return new TextDecoder('latin1').decode(await new Response(ds.readable).arrayBuffer());
+}
+
 export async function decompressStreamBytes(uint8Array) {
   // Try standard zlib deflate first
   try {
-    const ds = new DecompressionStream('deflate');
-    const writer = ds.writable.getWriter();
-    writer.write(uint8Array);
-    writer.close();
-    const buffer = await new Response(ds.readable).arrayBuffer();
-    return new TextDecoder('latin1').decode(buffer);
+    return await inflate('deflate', uint8Array);
   } catch {
     // Fallback: raw deflate (strip 2 bytes zlib header and 4 bytes adler checksum)
     try {
-      const dsRaw = new DecompressionStream('deflate-raw');
-      const writerRaw = dsRaw.writable.getWriter();
-      const sliced = uint8Array.length > 6 ? uint8Array.subarray(2, uint8Array.length - 4) : uint8Array;
-      writerRaw.write(sliced);
-      writerRaw.close();
-      const buffer = await new Response(dsRaw.readable).arrayBuffer();
-      return new TextDecoder('latin1').decode(buffer);
+      return await inflate('deflate-raw', uint8Array.length > 6 ? uint8Array.subarray(2, uint8Array.length - 4) : uint8Array);
     } catch {
       return '';
     }
@@ -97,7 +99,12 @@ export async function extractPdfText(arrayBuffer) {
     const endIdx = rawString.indexOf(endStreamMarker, contentStart);
     if (endIdx === -1) break;
 
-    // Trim trailing whitespace/\r/\n before endstream
+    // One line break before endstream belongs to the syntax. More of them can
+    // be padding or the last bytes of compressed data, so both are tried.
+    let lineEnd = endIdx;
+    if (bytes[lineEnd - 1] === 0x0A) lineEnd--;
+    if (bytes[lineEnd - 1] === 0x0D) lineEnd--;
+    lineEnd = Math.max(contentStart, lineEnd);
     let streamEnd = endIdx;
     while (streamEnd > contentStart && (bytes[streamEnd - 1] === 0x0A || bytes[streamEnd - 1] === 0x0D || bytes[streamEnd - 1] === 0x20)) {
       streamEnd--;
@@ -112,7 +119,10 @@ export async function extractPdfText(arrayBuffer) {
 
     let decompressed = '';
     if (isFlate) {
-      decompressed = await decompressStreamBytes(streamBytes);
+      for (const end of new Set([lineEnd, streamEnd, endIdx])) {
+        decompressed = await decompressStreamBytes(bytes.subarray(contentStart, end));
+        if (decompressed) break;
+      }
     } else {
       decompressed = textDecoder.decode(streamBytes);
     }
@@ -132,10 +142,18 @@ export async function extractPdfText(arrayBuffer) {
 
 export function parseGermanNumber(str) {
   if (!str) return 0;
-  const cleaned = str.replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+  // A dot groups thousands, except when it can only be a decimal point ("185.50").
+  const dots = /,/.test(str) || /^\D*[1-9]\d{0,2}(\.\d{3})+\D*$/.test(str);
+  const cleaned = (dots ? str.replace(/\./g, '').replace(',', '.') : str).replace(/[^\d.-]/g, '');
   const val = parseFloat(cleaned);
   return Number.isFinite(val) ? val : 0;
 }
+
+// "1.234,56", "1234,56" or "12.5"
+const NUM = '((?:[0-9]{1,3}(?:\\.[0-9]{3})+(?![0-9])(?:,[0-9]+)?)|(?:[0-9]+(?:[.,][0-9]+)?))';
+const QTY_AFTER_LABEL = new RegExp('(?:Anzahl|Stück|Stk\\.?|Nominale|Ausgeführt|Menge)[:\\s]*' + NUM, 'i');
+const QTY_BEFORE_UNIT = new RegExp(NUM + '\\s*(?:Stk\\.?|Stück|STK|Anteile)', 'i');
+const PRICE = new RegExp('(?:Ausführungskurs|Kurs|Preis|Preise|zu)[:\\s]*' + NUM + '\\s*(?:EUR|€)?', 'i');
 
 const ISIN_REGEX = /\b([A-Z]{2}[A-Z0-9]{9}[0-9])\b/;
 
@@ -153,15 +171,14 @@ export function parseWertpapierabrechnung(fullText) {
   // Quantity / Shares
   let qty = 0;
   const sharesMatch =
-    fullText.match(/(?:Anzahl|Stück|Stk\.?|Nominale|Ausgeführt|Menge)[:\s]*([0-9]+(?:[.,][0-9]+)?)/i) ||
-    fullText.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:Stk\.?|Stück|STK|Anteile)/i);
+    fullText.match(QTY_AFTER_LABEL) || fullText.match(QTY_BEFORE_UNIT);
   if (sharesMatch) {
     qty = parseGermanNumber(sharesMatch[1]);
   }
 
   // Price / Kaufkurs
   let buyPrice = 0;
-  const priceMatch = fullText.match(/(?:Ausführungskurs|Kurs|Preis|Preise|zu)[:\s]*([0-9]+(?:[.,][0-9]+)?)\s*(?:EUR|€)?/i);
+  const priceMatch = fullText.match(PRICE);
   if (priceMatch) {
     buyPrice = parseGermanNumber(priceMatch[1]);
   }

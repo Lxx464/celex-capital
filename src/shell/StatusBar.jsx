@@ -4,6 +4,7 @@ import { useLang } from '../context/LangCtx';
 import { usePrivacy } from '../context/PrivacyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { APP_VERSION } from '../data/version';
+import { marketHours } from '../lib/marketHours';
 
 import AppleSpinner from '../ui/AppleSpinner';
 import { useRelativeTime } from '../lib/motion';
@@ -18,21 +19,12 @@ function stampLabel(ts, lang) {
 }
 
 function getMarketStatus(lang) {
-  const now = new Date();
-  const day = now.getUTCDay(); // 0 = Sun, 6 = Sat
-  if (day === 0 || day === 6) {
-    return { isOpen: false, text: lang === 'de' ? 'Wochenende' : lang === 'zh' ? '周末休市' : 'Weekend' };
-  }
-  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
-  // XETRA: 07:00 - 15:30 UTC (09:00 - 17:30 CET)
-  const xetra = m >= 420 && m < 930;
-  // NYSE: 13:30 - 20:00 UTC (15:30 - 22:00 CET)
-  const nyse = m >= 810 && m < 1200;
-
+  const { weekend, xetra, nyse, usPre } = marketHours();
+  if (weekend) return { isOpen: false, text: lang === 'de' ? 'Wochenende' : lang === 'zh' ? '周末休市' : 'Weekend' };
   if (xetra && nyse) return { isOpen: true, text: 'XETRA & US' };
   if (xetra) return { isOpen: true, text: 'XETRA' };
   if (nyse) return { isOpen: true, text: 'NYSE' };
-  if (m >= 720 && m < 810) return { isOpen: false, isPre: true, text: 'US Pre' };
+  if (usPre) return { isOpen: false, isPre: true, text: 'US Pre' };
   return { isOpen: false, text: lang === 'de' ? 'Börsen zu' : lang === 'zh' ? '休市' : 'Closed' };
 }
 

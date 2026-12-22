@@ -9,6 +9,9 @@ const CRYPTO_NAMES = ['bitcoin', 'ethereum', 'crypto', 'solana', 'cardano', 'rip
 const CRYPTO_SYMS = ['btc-usd', 'eth-usd', 'sol-usd', 'ada-usd', 'xrp-usd', 'doge-usd', 'ltc-usd'];
 const ETF_NAMES = ['etf', 'etp', 'ucits', 'ishares', 'vanguard', 'xtrackers', 'amundi', 'lyxor', 'invesco', 'wisdomtree', 'spdr', 'msci', 'stoxx'];
 
+/** Short label next to a holding's name. */
+export const TAG_KEY = { asset_etf: 'tag_etf', asset_stock: 'tag_stock', asset_crypto: 'tag_crypto' };
+
 export function classifyAsset(h) {
   const name = (h.name || '').toLowerCase();
   const type = (h.type || '').toLowerCase();
