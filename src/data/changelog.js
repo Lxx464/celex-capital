@@ -5,6 +5,69 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v145',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Vier kostenlose Rechner ohne Anmeldung: Durchschnittskurs, Dividenden mit deutscher Steuer, Rebalancing und ETF-Sparplan.',
+        'Neu: Drei weitere Beispieldepots in der Demo: ETF, Dividenden und Tech. Du wechselst direkt in der Demo oder öffnest sie über einen eigenen Link.',
+        'Neu: Rechner und Beispieldepots haben eigene Übersichtsseiten auf Deutsch und Englisch.',
+      ],
+      en: [
+        'New: four free calculators without sign-up: average share price, dividend income, portfolio rebalancing and savings plan.',
+        'New: three more sample portfolios in the demo: ETF, dividends and tech. Switch inside the demo or open each one with its own link.',
+        'New: calculators and sample portfolios have their own overview pages in German and English.',
+      ],
+      zh: [
+        '新增：四个免费计算器，无需注册：平均成本价、股息收入、投资组合再平衡和定投计划（英文和德文）。',
+        '新增：演示中增加三个示例组合：ETF、股息和科技。可在演示中直接切换，也可通过各自的链接打开。',
+        '新增：计算器和示例组合有各自的概览页面（英文和德文）。',
+      ],
+    },
+  },
+  {
+    version: 'v144',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Das Diagramm zeigt schon am ersten Tag einen Verlauf, geschätzt aus früheren Kursen. Sobald genug eigene Depotstände gespeichert sind, zeigt es diese.',
+        'Behoben: Käufe zählen im geschätzten Verlauf und im Journal nicht mehr als Gewinn. Aktiensplits werden berücksichtigt.',
+        'Verbessert: Die Simulation rechnet mit der Dividendenrendite deines Depots statt mit festen 3,5 %. Du kannst weiter einen eigenen Wert eintragen.',
+        'Verbessert: Dividenden stehen in den Monaten, in denen sie zuletzt gezahlt wurden, mit den echten Beträgen. Auch der laufende Monat zählt für die nächste Auszahlung.',
+        'Verbessert: Die Summe über mehrere Depots nutzt für alle Depots aktuelle Kurse.',
+        'Verbessert: „Heute“ enthält jetzt auch die Änderung des Wechselkurses.',
+        'Behoben: Branchen und deutsche Nachrichten zu deinen Aktien werden wieder geladen.',
+        'Behoben: Netflix, Linde, Accenture, Spotify und andere Firmen gelten als Aktie, nicht als ETF.',
+        'Behoben: „Erfasste Auszahlungen“ zählt auch Dividenden aus importierten Buchungen.',
+        'Verbessert: Kurse werden gesammelt abgerufen. Das braucht deutlich weniger Abfragen.',
+      ],
+      en: [
+        'New: the chart shows a line from the first day, estimated from past prices. Once enough of your own portfolio values are recorded, it shows those.',
+        'Fixed: purchases no longer count as gains in the estimated chart and in the journal. Share splits are taken into account.',
+        'Improved: the simulation uses the dividend yield of your portfolio instead of a fixed 3.5%. You can still enter your own value.',
+        'Improved: dividends appear in the months in which they were last paid, with the real amounts. The current month counts for the next payout, too.',
+        'Improved: the total over several portfolios uses current prices for all of them.',
+        'Improved: "Today" now includes the change in the exchange rate.',
+        'Fixed: sectors and German news about your shares load again.',
+        'Fixed: Netflix, Linde, Accenture, Spotify and other companies count as shares, not as ETFs.',
+        'Fixed: "Recorded payouts" also counts dividends from imported bookings.',
+        'Improved: prices are fetched together. This takes far fewer requests.',
+      ],
+      zh: [
+        '新增：图表从第一天起即可显示走势，根据历史价格估算。当记录到足够的组合数值后，将显示这些数值。',
+        '修复：买入在估算走势和日志中不再计为收益，并已考虑股票拆分。',
+        '改进：模拟使用你投资组合的股息率，而非固定的 3.5%。你仍可输入自己的数值。',
+        '改进：股息按最近一次实际派发的月份和金额显示。当前月份也计入下一次派息。',
+        '改进：多个组合的合计对所有组合使用当前价格。',
+        '改进：“今日”现在也包含汇率变化。',
+        '修复：行业信息和股票的德语新闻可再次加载。',
+        '修复：Netflix、Linde、Accenture、Spotify 等公司归为股票，而非 ETF。',
+        '修复：“已录发放”也计入导入交易记录中的股息。',
+        '改进：价格一并获取，所需请求大幅减少。',
+      ],
+    },
+  },
+  {
     version: 'v143',
     date: '2026-12-22',
     changes: {

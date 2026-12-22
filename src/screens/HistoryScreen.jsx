@@ -14,6 +14,7 @@ import CustomBenchmarkEditor from '../components/CustomBenchmarkEditor';
 import SavingsGoals from '../components/SavingsGoals';
 import { useEffect, useState } from 'react';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
+import { dateEnd } from '../lib/journal';
 import { Tabs as WorkspaceTabs } from 'radix-ui';
 import SlideMark from '../ui/SlideMark';
 
@@ -23,8 +24,11 @@ import SlideMark from '../ui/SlideMark';
  */
 export default function HistoryScreen() {
   const t = useLang();
-  const { holdings, isDemo } = usePortfolio();
-  const [source, setSource] = useWorkspaceState('history.source', isDemo ? 'estimated' : 'recorded', value => ['recorded', 'estimated'].includes(value));
+  const { holdings, isDemo, journal } = usePortfolio();
+  const [chosen, setSource] = useWorkspaceState('history.source', null, value => value === null || ['recorded', 'estimated'].includes(value));
+  // Recorded states need time to become a line. For the first four weeks past prices show more.
+  const states = journal.snapshots;
+  const source = chosen || (!isDemo && states.length > 1 && dateEnd(states.at(-1).date) - dateEnd(states[0].date) >= 28 * 86400000 ? 'recorded' : 'estimated');
   const [view, setView] = useWorkspaceState('history.view', 'journal', value => ['journal', 'transactions', 'analysis', 'planning', 'backup'].includes(value));
   const [visited, setVisited] = useState(() => new Set([view]));
   useEffect(() => { setVisited(old => old.has(view) ? old : new Set([...old, view])); }, [view]);
@@ -43,7 +47,6 @@ export default function HistoryScreen() {
     <section className="cx-panel s-history">
       <header className="cx-panel__head">
         <h2 className="cx-panel__title">{t('perf_title')}</h2>
-        <span className="u-ink-3 s-history__note">{t(source === 'recorded' ? 'history_recorded_note' : 'history_estimated_note')}</span>
       </header>
       <div className="cx-panel__body">
         <PerformanceChart holdings={holdings} source={source} />
