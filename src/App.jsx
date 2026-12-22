@@ -587,14 +587,15 @@ export default function App() {
         if (request !== importGeneration.current) return;
         try {
           const text = decodeText(ev.target.result);
+          if (looksLikeTransactions(text)) { showImportError('import_err_transactions'); return; }
           const info = {};
           const parsed = parsePortfolioCSV(text, info);
-          if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(text) ? 'import_err_transactions' : 'import_err_empty'); return; }
+          if (!parsed || !parsed.length) { showImportError('import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
           // Row count of the file for the review summary (display only). IBKR-style files hold several sections, so no count.
           const dataLines = /Open Positions,"?Header|Positions,"?Header/.test(text) ? undefined : Math.max(0, text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).length - 1);
-          setPendingImport({ rows: parsed, name: file.name, source: importSource(text), numberFormat: info.numberFormat, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
+          setPendingImport({ rows: parsed, name: file.name, source: importSource(text), numberFormat: info.numberFormat, currency: info.currency, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');
