@@ -155,15 +155,16 @@ export function useInsights(holdings) {
  * folds into a single "Other" bucket rather than repeating a hue.
  * Five hues: a sixth distinct, non-purple, non-red/green colour does not
  * exist at the required separation, so slice 6+ is "Other".
+ * `colors` ({key: colour}) pins known keys to a colour of their own.
  */
 export const CAT_COLORS = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--cat-4)', 'var(--cat-5)'];
 
-export function toSegments(map, labelFn, limit = CAT_COLORS.length) {
+export function toSegments(map, labelFn, { limit = CAT_COLORS.length, colors = {} } = {}) {
   const entries = Object.entries(map || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
 
   const head = entries.slice(0, limit).map(([key, val], i) => ({
-    key, label: labelFn(key), val, pct: (val / total) * 100, color: CAT_COLORS[i],
+    key, label: labelFn(key), val, pct: (val / total) * 100, color: colors[key] || CAT_COLORS[i],
   }));
 
   const rest = entries.slice(limit);

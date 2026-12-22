@@ -2,12 +2,14 @@
   .s-pos__search { width: 300px; height: var(--control-h); }
 
   .s-pos__table { min-width: 900px; }
+  /* Ten columns: slightly tighter, so the day change stays in view at 1440. */
+  .s-pos__table :is(th, td):not(:first-child, :last-child) { padding-inline: min(var(--cell-pad-x), var(--s-2)); }
   .s-pos__table td:first-child { min-width: 220px; white-space: normal; }
   @media (max-width: 1279px) {
     .s-pos__table { min-width: 760px; }
     .s-pos__table td:first-child { min-width: 160px; }
   }
-  .s-pos__isin { display: inline-flex; align-items: center; gap: var(--s-1); cursor: pointer; }
+  .s-pos__isin { display: flex; width: fit-content; align-items: center; gap: var(--s-1); cursor: pointer; }
   .s-pos__isin:hover { color: var(--ink-2); }
 
   .s-pos__copy {

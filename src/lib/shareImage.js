@@ -107,6 +107,17 @@ function fit(ctx, text, maxW) {
   return `${s.trimEnd()}…`;
 }
 
+/** Largest font size (down to `min`) at which the text fits; sets the font. */
+function fitSize(ctx, text, maxW, size, min, weight = 700) {
+  let px = size;
+  ctx.font = `${weight} ${px}px ${SANS}`;
+  while (px > min && ctx.measureText(text).width > maxW) {
+    px -= 2;
+    ctx.font = `${weight} ${px}px ${SANS}`;
+  }
+  return px;
+}
+
 /** Celex v1.0 signet: nine circles in an X, in its untiled variant. */
 function drawMark(ctx, x, y, size, color) {
   const u = size / 100;
@@ -167,7 +178,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
   // Title
   y = 330;
   ctx.fillStyle = C.ink;
-  ctx.font = `700 96px ${SANS}`;
+  fitSize(ctx, labels.title || '', inner, 96, 56);
   ctx.fillText(fit(ctx, labels.title || '', inner), P, y);
   ctx.fillStyle = C.stone;
   ctx.font = `400 26px ${SANS}`;
@@ -218,6 +229,10 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
     const rows = data.positions.map(p => ({ ...p, rest: false }));
     if (data.restPct > 0) rows.push({ name: labels.rest || '', pct: data.restPct, rest: true });
     const nameW = inner - 190;
+    // Three asset classes push the list down: tighten the rows so that the
+    // last bar still ends clear of the footer rule.
+    const lastBar = H - 130 - 28 - 20;
+    const step = Math.min(64, rows.length > 1 ? (lastBar - y) / (rows.length - 1) : 64);
     for (const r of rows) {
       ctx.fillStyle = r.rest ? C.stone : C.ink;
       ctx.font = `400 28px ${SANS}`;
@@ -231,7 +246,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
       ctx.fillRect(P, y + 14, inner, 6);
       ctx.fillStyle = r.rest ? C.dim : C.stone;
       ctx.fillRect(P, y + 14, Math.max(4, (r.pct / maxPct) * inner), 6);
-      y += 64;
+      y += step;
     }
   }
 

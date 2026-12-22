@@ -85,6 +85,16 @@
   }
   .cx-panel__body { padding: var(--panel-gutter); }
   .cx-panel__body--flush { padding: 0; }
+  /* What touches the bottom edge follows the panel's round corners: a total
+     row or a highlighted last row used to stick out as square tips. */
+  .cx-panel > .cx-panel__body--flush:last-child,
+  .cx-panel > .u-scroll-x:last-child {
+    overflow-y: clip;
+    border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px);
+  }
+  .cx-panel > .u-scroll-x:last-child > .cx-table > tbody:last-child > tr:last-child > td { border-bottom: 0; }
+  /* A closed <details> panel is only its head: no rule under it. */
+  details.cx-panel:not([open]) > .cx-panel__head { border-bottom: 0; }
 
   /* ── Input ────────────────────────────────────────── */
   .cx-input {
@@ -133,6 +143,10 @@
   }
   .cx-seg__btn:hover { color: var(--ink-1); }
   @media (max-width: 599px) { .cx-seg__btn { height: 30px; } }
+  /* Where the options may wrap onto several lines (phones), a full pill
+     turns into an ellipse that cuts the first and last label. This radius
+     still reads as a pill on one line of 44px targets. */
+  @media (max-width: 767px) { .s-news__filters .cx-seg, .workspace-toolbar .cx-seg, .drawer .cx-seg { border-radius: 24px; } }
   .cx-seg__btn--on { background: var(--bg-active); color: var(--ink-1); }
 
   /* ── Slide mark (ui/SlideMark, Framer Motion layoutId) ─────────

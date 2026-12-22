@@ -219,7 +219,7 @@ export default function DividendsScreen({ onOpenGuide }) {
                 <tr key={d.isin || d.name}>
                   <td>
                     <span className="cx-table__primary">{d.name}</span>
-                    <span className="cx-table__sub s-pos__isin">{d.isin || d.sym || ''}</span>
+                    <span className="cx-table__sub">{d.isin || d.sym || ''}</span>
                   </td>
                   <td className="is-num">{t(d.freq)}</td>
                   <td className="is-num num">{fmtPercent(safe(d.divYield) * 100, 2)}</td>

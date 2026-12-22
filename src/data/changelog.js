@@ -5,6 +5,36 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v134',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Behoben: Auf dem Handy werden Beträge nicht mehr abgeschnitten oder umgebrochen, zum Beispiel im Journal, in der Simulation und bei den Positionen.',
+        'Behoben: Die Seite springt nicht mehr, wenn neue Kurse geladen werden.',
+        'Behoben: Fenster, Menüs und Hinweise blenden beim Schließen sauber aus, statt sofort zu verschwinden oder kurz leer zu sein.',
+        'Aktien, ETFs und Krypto haben jetzt überall dieselbe Farbe, auch wenn sich ihr Anteil ändert.',
+        'Behoben: Der Verlauf zeigt bei gespeicherten Depotständen den richtigen Tag. Das Kursband läuft auch auf sehr breiten Bildschirmen ohne Lücke.',
+        'Breite Tabellen sind auf dem Handy bis zur letzten Spalte lesbar. Beim Import bleibt „Import bestätigen“ immer sichtbar.',
+      ],
+      en: [
+        'Fixed: on phones, amounts are no longer cut off or broken across lines, for example in the journal, the simulation and the positions.',
+        'Fixed: the page no longer jumps when new prices are loaded.',
+        'Fixed: dialogs, menus and messages fade out cleanly when closed instead of vanishing at once or going blank for a moment.',
+        'Stocks, ETFs and crypto now have the same colour everywhere, even when their share changes.',
+        'Fixed: the history shows the right day for saved portfolio values. The ticker runs without a gap on very wide screens.',
+        'Wide tables can be read up to the last column on phones. "Confirm import" always stays visible while importing.',
+      ],
+      zh: [
+        '修复：在手机上，金额不再被截断或换行，例如在日志、模拟和持仓中。',
+        '修复：加载新行情时页面不再跳动。',
+        '修复：关闭窗口、菜单和提示时会平滑淡出，不再突然消失或短暂变空。',
+        '股票、ETF 和加密货币现在在所有页面使用相同的颜色，占比变化时也不变。',
+        '修复：历史图表对已保存的组合价值显示正确的日期。行情带在超宽屏幕上不再出现空隙。',
+        '手机上的宽表格可以完整看到最后一列。导入时“确认导入”按钮始终可见。',
+      ],
+    },
+  },
+  {
     version: 'v133',
     date: '2026-12-22',
     changes: {

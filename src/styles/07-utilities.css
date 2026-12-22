@@ -1,4 +1,5 @@
 @layer utilities {
+  @keyframes u-edge-fade { 0%, 80% { mask-size: 100% 100%; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; }
   }
@@ -22,11 +23,18 @@
      phone breakpoint a fade on the right edge is the scroll hint. */
   .u-scroll-x > .cx-table th, .u-scroll-x > .cx-table td { white-space: nowrap; }
   @media (max-width: 599px) {
+    /* Without a scroll timeline the 24px fade sits just outside the box. */
     .u-scroll-x {
-      mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+      mask: linear-gradient(to right, #000 calc(100% - 24px), transparent) no-repeat;
+      mask-size: calc(100% + 24px) 100%;
     }
-    .transaction-scroll { mask-image: none; -webkit-mask-image: none; }
+    .transaction-scroll { mask-image: none; }
+    /* The fade follows the scroll position: full while more is hidden, gone
+       at the end. A table that fits has no scroll timeline and no fade, so
+       the last digits are never washed out. */
+    @supports (animation-timeline: scroll(self inline)) {
+      .u-scroll-x { animation: u-edge-fade linear both; animation-timeline: scroll(self inline); }
+    }
   }
   .u-ink-2 { color: var(--ink-2); }
   .u-ink-3 { color: var(--ink-3); }
