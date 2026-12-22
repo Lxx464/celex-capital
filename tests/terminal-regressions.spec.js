@@ -104,7 +104,7 @@ test('saved return sort is applied and sortable headings work with keyboard', as
 });
 
 test('dividend calendar uses visible monthly totals and supports keyboard selection', async ({ page }) => {
-  await page.goto('/demo/dividenden');
+  await page.goto('/en/demo/dividenden');
   const month = page.locator('.s-div__cell').first();
   await month.focus();
   await page.keyboard.press('Enter');
@@ -116,10 +116,10 @@ test('dividend calendar uses visible monthly totals and supports keyboard select
 test('demo news and allocation load without market requests', async ({ page }) => {
   const requests = [];
   page.on('request', r => { if (/\/yf[12]\//.test(r.url())) requests.push(r.url()); });
-  await page.goto('/demo/news');
+  await page.goto('/en/demo/news');
   await expect(page.locator('.s-news__row')).toHaveCount(3);
   await expect(page.locator('.s-news')).toContainText('Sample data');
-  await page.goto('/demo/allokation');
+  await page.goto('/en/demo/allokation');
   await expect(page.locator('.s-alloc__classes')).toBeVisible();
   expect(requests).toEqual([]);
 });

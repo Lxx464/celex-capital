@@ -178,7 +178,7 @@ test('foreign quotes with valid conversion data create the correct EUR state', a
 });
 
 test('scenarios compare outcomes and save fees, inflation and monthly assumptions', async ({ page }) => {
-  await page.goto('/demo/simulation');
+  await page.goto('/en/demo/simulation');
   const middle = page.locator('.s-scenarios tbody tr').filter({ has: page.getByRole('button', { name: 'Middle', exact: true }) });
   const nominalBefore = parseAmount(await middle.locator('td').nth(2).textContent());
   await page.locator('.workspace-toggle').filter({ hasText: 'Include annual fees' }).locator('.switch__content').click();
@@ -197,7 +197,7 @@ test('scenarios compare outcomes and save fees, inflation and monthly assumption
 });
 
 test('target allocation rejects invalid totals and remembers a valid plan', async ({ page }) => {
-  await page.goto('/demo/allokation');
+  await page.goto('/en/demo/allokation');
   const inputs = page.locator('.targets-form input');
   await inputs.nth(0).fill('90');
   await expect(page.getByRole('button', { name: 'Save target', exact: true })).toBeDisabled();
@@ -212,9 +212,9 @@ test('target allocation rejects invalid totals and remembers a valid plan', asyn
 });
 
 test('periods, position searches and footer expansion are remembered', async ({ page }) => {
-  await page.goto('/demo/positionen');
+  await page.goto('/en/demo/positionen');
   await page.locator('.s-pos input[type="search"]').fill('Apple');
-  await page.goto('/demo/verlauf');
+  await page.goto('/en/demo/verlauf');
   await page.getByRole('button', { name: '1Y', exact: true }).click();
   await page.locator('.cx-footer__resources > summary').click();
   // <details> fires `toggle` asynchronously; wait until Footer has persisted it before reloading.
@@ -222,7 +222,7 @@ test('periods, position searches and footer expansion are remembered', async ({ 
   await page.reload();
   await expect(page.getByRole('button', { name: '1Y', exact: true })).toHaveClass(/chart-pill--on/);
   await expect(page.locator('.cx-footer__resources')).toHaveAttribute('open', '');
-  await page.goto('/demo/positionen');
+  await page.goto('/en/demo/positionen');
   await expect(page.locator('.s-pos input[type="search"]')).toHaveValue('Apple');
 });
 

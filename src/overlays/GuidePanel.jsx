@@ -6,7 +6,7 @@ import { BROKER_GUIDES } from '../data/brokerGuides';
 import { ChevronRight, Copy, Check, UploadCloud, PencilLine, Download } from 'lucide-react';
 import { copyText } from '../lib/clipboard';
 import { downloadCSV, templateCSVLines } from '../lib/csv';
-import { csvHelpFor } from '../lib/langPath';
+import { csvHelpFor, guideLink } from '../lib/langPath';
 import { Drawer } from '../ui/Overlay';
 import SlideMark from '../ui/SlideMark';
 
@@ -143,7 +143,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
           </div>
         </div>
 
-        <p className="guide-legend"><a {...csvHelpFor(lang)}>{t('csv_help_link')}</a></p>
+        <p className="guide-legend"><a {...csvHelpFor(lang)}>{t('csv_help_link')}</a> · <a {...guideLink('all', lang)}>{t('guides_all_link')}</a></p>
 
         <p className="guide-legend">{t('guide_legend')}</p>
 
@@ -181,6 +181,7 @@ export default function GuidePanel({ open, onClose, initialBroker, onImportFile,
                     </ol>
                     {STATUS_HINT[b.status] && <p className="guide-status">{t(STATUS_HINT[b.status])}</p>}
                     {note && <div className="guide-note">{note}</div>}
+                    {guideLink(b.id, lang) && <p className="guide-status"><a {...guideLink(b.id, lang)}>{t('guide_full_link')}</a></p>}
                     <div className="guide-format">
                       <span className="guide-format__label">{t('guide_format_lbl')}</span>
                       <ul className="guide-format__cols">

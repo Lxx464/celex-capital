@@ -12,7 +12,9 @@ import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/version';
 import { useInView } from '../hooks/useInView';
 import { scrollToTarget } from '../lib/smoothScroll';
-import { csvHelpFor } from '../lib/langPath';
+import { csvHelpFor, guideLink } from '../lib/langPath';
+import LangLink from './LangLink';
+import GuideLink from './GuideLink';
 import FooterRidge from '../ui/FooterRidge';
 
 const WATERMARK = 'CELEX STRATEGY';
@@ -116,6 +118,7 @@ export default function Footer({
     { id: 'smartbroker', name: 'SMARTBROKER+' },
     { id: 'ing', name: 'ING DiBa' },
     { id: 'comdirect', name: 'Comdirect' },
+    { id: 'consorsbank', name: 'Consorsbank' },
     { id: 'flatex', name: 'Flatex' },
     { id: 'ibkr', name: 'Interactive Brokers' },
     { id: 'robinhood', name: 'Robinhood & Schwab' },
@@ -223,15 +226,12 @@ export default function Footer({
             <ul className="cx-footer__list">
               {brokerList.map(b => (
                 <li key={b.id}>
-                  <button
-                    type="button"
-                    className="cx-footer__link"
-                    onClick={() => onOpenGuide?.(b.id)}
-                  >
-                    {b.name}
-                  </button>
+                  <GuideLink id={b.id} lang={lang} onOpenGuide={onOpenGuide} className="cx-footer__link">{b.name}</GuideLink>
                 </li>
               ))}
+              <li>
+                <a className="cx-footer__link" {...guideLink('all', lang)}>{t('guides_all_link')}</a>
+              </li>
             </ul>
           </div>
 
@@ -374,22 +374,7 @@ export default function Footer({
           </button>
 
           <div className="cx-footer__bottom-nav">
-            {/* The other language's start page as a real link (crawlable,
-                hreflang); a click switches in place instead of reloading. */}
-            {(() => {
-              const to = lang === 'en' ? { lang: 'de', href: '/', label: 'Deutsch' } : { lang: 'en', href: '/en', label: 'English' };
-              return (
-                <a
-                  href={to.href}
-                  hrefLang={to.lang}
-                  lang={to.lang}
-                  className="cx-footer__meta-btn"
-                  onClick={e => { if (!onSwitchLang) return; e.preventDefault(); onSwitchLang(to.lang); scrollToTop(); }}
-                >
-                  {to.label}
-                </a>
-              );
-            })()}
+            <LangLink lang={lang} className="cx-footer__meta-btn" onSwitchLang={onSwitchLang && (to => { onSwitchLang(to); scrollToTop(); })} />
             <a
               href="/datenschutz"
               className="cx-footer__meta-btn"

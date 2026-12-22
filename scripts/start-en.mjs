@@ -1,8 +1,8 @@
 /**
- * The English start page (/en) before the JavaScript: what crawlers without
+ * The English pages (/en, /en/demo…) before the JavaScript: what crawlers without
  * a renderer and visitors without JavaScript see. Same facts as the German
  * fallback in index.html, in English; the app replaces it on first render.
- * scripts/seo-prerender.mjs swaps it in for dist/en/index.html.
+ * scripts/seo-prerender.mjs swaps it in for the files under dist/en/.
  */
 export const EN_NOSCRIPT = 'Note: live prices and the automatic CSV import need JavaScript. Portfolio data is stored in your browser.';
 
@@ -10,12 +10,19 @@ export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for St
 <p>Your free, private portfolio tracker for stocks, ETFs, crypto and dividends. Manage your portfolio with prices updated every minute via Yahoo Finance, CSV import with broker guides and a template, detailed dividend analysis and asset allocation – no sign-up, your holdings stay in your browser.</p>
 <nav aria-label="Sections">
   <a href="/en">Portfolio Tracker</a>
-  <a href="/demo">Interactive demo</a>
-  <a href="/demo/positionen">Positions</a>
-  <a href="/demo/dividenden">Dividend tracker</a>
-  <a href="/demo/allokation">Asset allocation</a>
-  <a href="/demo/verlauf">Portfolio history</a>
-  <a href="/demo/simulation">Savings plan calculator</a>
+  <a href="/en/demo">Interactive demo</a>
+  <a href="/en/demo/positionen">Positions</a>
+  <a href="/en/demo/dividenden">Dividend tracker</a>
+  <a href="/en/demo/allokation">Asset allocation</a>
+  <a href="/en/demo/verlauf">Portfolio history</a>
+  <a href="/en/demo/simulation">Savings plan calculator</a>
+  <a href="/en/help/">All import guides</a>
+  <a href="/en/help/import-trade-republic/">Import a Trade Republic portfolio</a>
+  <a href="/en/help/import-scalable-capital/">Import a Scalable Capital portfolio</a>
+  <a href="/en/help/import-comdirect/">Import a comdirect portfolio</a>
+  <a href="/en/help/import-consorsbank/">Import a Consorsbank portfolio</a>
+  <a href="/en/help/import-smartbroker-plus/">Import a Smartbroker+ portfolio</a>
+  <a href="/en/help/import-interactive-brokers/">Import an Interactive Brokers portfolio</a>
   <a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel</a>
   <a href="/" hreflang="de" lang="de">Deutsch</a>
 </nav>

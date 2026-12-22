@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const EN = () => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'en', showTicker: false }));
 test('import jump moves keyboard focus and the CSV import still works', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/en');
   await page.getByRole('button', { name: 'Set up your portfolio' }).click();
   await expect(page.locator('.s-import-dock')).toBeFocused();
   await page.locator('.s-import input[type=file]').setInputFiles({

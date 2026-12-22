@@ -25,7 +25,7 @@ function sanitize(raw) {
 
 const SUPPORTED_LANGS = ['de', 'en', 'zh'];
 
-/** First supported browser language (de, en, zh); English otherwise. Only used before anything is saved. */
+/** First supported browser language (de, en, zh); English otherwise. */
 export function browserLang(languages = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : []) {
   for (const tag of languages || []) {
     const base = String(tag || '').toLowerCase().split('-')[0];
@@ -34,10 +34,27 @@ export function browserLang(languages = typeof navigator !== 'undefined' ? (navi
   return DEFAULT_SETTINGS.lang;
 }
 
+/** True once this browser holds an own portfolio. */
+export function hasSavedPortfolio() {
+  try { return !!JSON.parse(localStorage.getItem('port_v2') || 'null')?.length; } catch { return false; }
+}
+
 /**
- * Saved settings; on a language start page (/en) that page's language is
- * shown instead, without saving it: the URL decides what this page shows,
- * the saved choice still applies everywhere else.
+ * Language before anything is saved. A visitor gets the language of the
+ * address, German outside /en (lib/langPath.js says why); only Chinese, which
+ * has no address of its own, still follows the browser. Whoever already keeps
+ * a portfolio here never saw that rule and keeps the browser's language.
+ * public/boot.js decides the same way before the app loads.
+ */
+export function unsavedLang() {
+  const browser = browserLang();
+  return hasSavedPortfolio() || browser === 'zh' ? browser : 'de';
+}
+
+/**
+ * Saved settings; on an English address (/en, /en/demo) English is shown
+ * instead, without saving it: the URL decides what this page shows, the
+ * saved choice still applies everywhere else.
  */
 export function loadSettings(pathname = typeof window !== 'undefined' ? window.location.pathname : '/') {
   const s = readSettings();
@@ -59,8 +76,12 @@ function readSettings() {
       return migrated;
     }
   } catch {}
-  // First visit: nothing saved yet, so follow the browser. A saved choice always wins.
-  return { ...DEFAULT_SETTINGS, lang: browserLang() };
+  return { ...DEFAULT_SETTINGS, lang: unsavedLang() };
+}
+
+/** Save what is shown unless the visitor has saved settings already. */
+export function keepSettings(s) {
+  try { if (!localStorage.getItem(KEY)) saveSettings(s); } catch {}
 }
 
 export function saveSettings(s) {

@@ -4,7 +4,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
   test(`hidden file inputs do not create empty space below the footer (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
-    await page.goto('/');
+    await page.goto('/en');
     // The static boot copy (public/boot.js) carries its own .app-shell__scroll
     // until the app has mounted and faded it out.
     await expect(page.locator('#cx-boot')).toHaveCount(0);

@@ -7,12 +7,12 @@ import { PrivacyCtx } from './context/PrivacyCtx';
 import { PortfolioCtx } from './context/PortfolioCtx';
 import { BreakpointCtx, BREAKPOINTS } from './context/BreakpointCtx';
 import { mkT, useLoadedLang } from './lib/i18n';
-import { loadSettings, saveSettings } from './lib/settings';
-import { langFromPath, startPathFor, isStartPath, syncStartAlternates } from './lib/langPath';
+import { loadSettings, saveSettings, keepSettings } from './lib/settings';
+import { langFromPath, startPathFor, isStartPath, alternatesFor, syncAlternates, START_ALTERNATES } from './lib/langPath';
 import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
-import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
+import { useRoute, SCREENS, isDemoPath, pathOf, screenFromPath, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
 import { decodeText } from './lib/fileText';
@@ -163,7 +163,7 @@ export default function App() {
     try { return localStorage.getItem('port_synced') || null; } catch { return null; }
   });
   const [settings, setSettings] = useState(loadSettings);
-  const [screen, navigate] = useRoute(isDemo);
+  const [screen, navigate] = useRoute(isDemo, settings.lang);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [settingsSection, setSettingsSection] = useState(null);   // group to scroll to when settings open
   const [guideBroker, setGuideBroker] = useState(null);
@@ -177,8 +177,8 @@ export default function App() {
     if (!type) {
       setLegalModal(null);
       if (legalFromPath(window.location.pathname)) {
-        // "/en" is a start page of its own; every other address follows the screen.
-        const back = langFromPath(legalReturn.current) ? legalReturn.current : pathOf(screen, isDemo);
+        // The /en addresses are pages of their own; every other address follows the screen.
+        const back = langFromPath(legalReturn.current) ? legalReturn.current : pathOf(screen, isDemo, settings.lang);
         window.history.replaceState(null, '', back);
       }
       return;
@@ -189,7 +189,7 @@ export default function App() {
       window.history.pushState(null, '', path);
     }
     setLegalModal(type);
-  }, [screen, isDemo]);
+  }, [screen, isDemo, settings.lang]);
 
   useEffect(() => {
     const onPop = () => {
@@ -231,16 +231,24 @@ export default function App() {
     });
   }, []);
 
-  // A language the visitor picks moves the start page between "/" and
-  // "/en" (replaceState, no reload). Arriving never redirects: the first
-  // render keeps whatever address the visitor came in on.
+  const switchLang = useCallback(lang => updateSettings(s => ({ ...s, lang })), [updateSettings]);
+
+  // The address picks the language only until there is a portfolio: from then
+  // on every screen has one address, so keep the language it was set up in.
+  const ownsPortfolio = hasData && !isDemo;
+  useEffect(() => { if (ownsPortfolio) keepSettings(settings); }, [ownsPortfolio, settings]);
+
+  // A language the visitor picks moves the start page between "/" and "/en"
+  // and the demo between "/demo" and "/en/demo" (replaceState, no reload).
+  // Arriving never redirects: the first render keeps whatever address the
+  // visitor came in on.
   const shownLang = useRef(settings.lang);
   useEffect(() => {
     if (shownLang.current === settings.lang) return;
     shownLang.current = settings.lang;
     const here = window.location.pathname;
-    if (!isStartPath(here) || legalModal) return;
-    const next = startPathFor(settings.lang);
+    if (legalModal || !(isStartPath(here) || isDemoPath(here))) return;
+    const next = isDemoPath(here) ? pathOf(screenFromPath(here), true, settings.lang) : startPathFor(settings.lang);
     if (here !== next) window.history.replaceState(window.history.state, '', next + window.location.search + window.location.hash);
   }, [settings.lang, legalModal]);
 
@@ -328,12 +336,12 @@ export default function App() {
     const lang = uiLang;
     document.documentElement.lang = lang;
 
-    const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo);
+    const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo, uiLang);
     // Without a saved portfolio every app screen shows the start page, so
     // crawlers see one page: point those duplicates at "/".
     const showsStart = !hasData && !isDemo && !legalModal;
     // The English start page (/en) is its own URL; "/" covers the rest.
-    const startPath = langFromPath(window.location.pathname) ? window.location.pathname.replace(/\/+$/, '') : '/';
+    const startPath = startPathFor(langFromPath(window.location.pathname));
     const canonicalPath = showsStart ? startPath : currentPath;
     const fullUrl = `https://celexstrategy.com${canonicalPath === '/' ? '/' : canonicalPath}`;
     const legalKey = { imprint: 'imprint', privacy: 'privacy', terms: 'terms' }[legalModal];
@@ -377,7 +385,8 @@ export default function App() {
     setAttr('meta[name="robots"]', 'content', robots);
     setAttr('meta[name="googlebot"]', 'content', robots);
     setAttr('meta[name="bingbot"]', 'content', robots);
-    syncStartAlternates(showsStart);
+    // Pages with an English twin name each other (hreflang).
+    syncAlternates(showsStart ? START_ALTERNATES : isDemo && !legalModal ? alternatesFor(pathOf(screen, true)) : null);
   }, [screen, isDemo, hasData, legalModal, uiLang, t]);
 
   const clearAll = useCallback(() => {
@@ -717,6 +726,8 @@ export default function App() {
                   <ContextBar
                     screen={showImport ? 'import' : screen}
                     isDemo={isDemo}
+                    lang={uiLang}
+                    onSwitchLang={showImport || isDemo ? switchLang : undefined}
                     onExitDemo={exitDemo}
                     onOpenGuide={openGuide}
                     onOpenCommand={() => setOverlay('command')}
@@ -735,7 +746,7 @@ export default function App() {
                         <UndoBar key={accountsState.active} />
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
-                          ? <ImportScreen onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} focusImport={importFocus} onFocusImportDone={() => setImportFocus(false)} />
+                          ? <ImportScreen lang={uiLang} onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} focusImport={importFocus} onFocusImportDone={() => setImportFocus(false)} />
                           : <Screen
                               onNavigate={go}
                               onOpenGuide={openGuide}
@@ -761,7 +772,7 @@ export default function App() {
                       onOpenCommand={() => setOverlay('command')}
                       onLoadDemo={loadDemo}
                       lang={uiLang}
-                      onSwitchLang={lang => updateSettings(s => ({ ...s, lang }))}
+                      onSwitchLang={switchLang}
                     />
                   </div>
                 </div>
@@ -885,7 +896,7 @@ export default function App() {
                 />
               </LazyOverlay>
               <LazyOverlay when={!!legalModal}>
-                <LegalModal type={legalModal} onSelectType={openLegal} onClose={() => openLegal(null)} />
+                <LegalModal type={legalModal} lang={uiLang} onSwitchLang={switchLang} onSelectType={openLegal} onClose={() => openLegal(null)} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'changelog'}>
                 <ChangelogModal open={overlay === 'changelog'} onClose={() => setOverlay(null)} />

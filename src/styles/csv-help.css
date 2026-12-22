@@ -33,6 +33,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { background: var(--bg-panel); }
 th:first-child, td:first-child { width: 24%; }
+/* Broker names never break inside a word. */
+.help-table--brokers td:first-child { overflow-wrap: normal; }
 pre { margin: var(--s-6) 0; padding: var(--s-4); overflow-x: auto; background: var(--bg-sunken); border: 1px solid var(--line); border-radius: var(--r-lg); font-family: var(--font-mono); font-size: var(--text-sm); }
 .help-footer { border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--text-sm); flex-wrap: wrap; }
 .help-footer nav { display: flex; flex-wrap: wrap; gap: var(--s-4); }
