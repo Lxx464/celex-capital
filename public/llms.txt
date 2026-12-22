@@ -12,6 +12,7 @@ Celex Tracker (developed by Celex Strategy) is a free web application for managi
 - **Asset allocation**: Interactive breakdown by asset class (Stocks, ETFs, Crypto), sector, and world regions.
 - **Performance & history**: Total return, unrealized P&L, day change, and historical chart visualization.
 - **Savings plan simulation**: Compound interest and recurring savings plan projection tool.
+- **Free calculators**: Average share price, dividend income after tax, portfolio rebalancing and ETF savings plans, as public pages that run in the browser.
 - **News**: Live market news curated for the user's holdings.
 - **Privacy**: No backend storage of portfolio data, no account, Privacy Mode to blur numbers in public.
 
@@ -41,6 +42,14 @@ The app screens show the start page until a portfolio is imported; the demo URLs
 - Asset allocation (demo): https://celexstrategy.com/en/demo/allokation
 - History & performance (demo): https://celexstrategy.com/en/demo/verlauf
 - Savings plan simulation (demo): https://celexstrategy.com/en/demo/simulation
+- Sample portfolios (mixed, ETF, dividend, tech): https://celexstrategy.com/en/sample-portfolios/
+- Sample portfolios (German): https://celexstrategy.com/beispieldepots/
+- All calculators: https://celexstrategy.com/en/calculators/
+- All calculators (German): https://celexstrategy.com/rechner/
+- Average share price calculator: https://celexstrategy.com/en/calculators/average-share-price/
+- Dividend income calculator: https://celexstrategy.com/en/calculators/dividend-income/
+- Portfolio rebalancing calculator: https://celexstrategy.com/en/calculators/portfolio-rebalancing/
+- ETF savings plan calculator: https://celexstrategy.com/en/calculators/savings-plan/
 - All import guides: https://celexstrategy.com/en/help/
 - All import guides (German): https://celexstrategy.com/hilfe/
 - CSV import guide: https://celexstrategy.com/en/help/import-portfolio-csv/

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { fetchHistory, parallelMap, symbolOf, convertToEur, ensureEurRate } from '../lib/market';
 import { safe } from '../lib/utils';
-import { DEMO_DIVIDENDS } from '../data/demoData';
+import { demoDividends } from '../data/demoDepotDividends';
 import { usePortfolio } from '../context/PortfolioCtx';
 
 /**
@@ -9,9 +9,9 @@ import { usePortfolio } from '../context/PortfolioCtx';
  * Lifted out of DividendenTab so the screen only renders.
  */
 export function useDividends(holdings) {
-  const { isDemo } = usePortfolio();
+  const { isDemo, depotId } = usePortfolio();
 
-  const [divData, setDivData] = useState(() => (isDemo ? DEMO_DIVIDENDS : []));
+  const [divData, setDivData] = useState(() => (isDemo ? demoDividends(depotId) : []));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const loaded = useRef(null);   // the holdings the figures on screen belong to
@@ -20,7 +20,7 @@ export function useDividends(holdings) {
     if (!holdings || !holdings.length) return;
     if (isDemo) {
       loaded.current = null;
-      setDivData(DEMO_DIVIDENDS);
+      setDivData(demoDividends(depotId));
       setLoading(false);
       setFailed(false);
       return;
@@ -66,7 +66,7 @@ export function useDividends(holdings) {
       loaded.current = key;
     })();
     return () => { alive = false; };
-  }, [holdings, isDemo]);
+  }, [holdings, isDemo, depotId]);
 
   const { totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout, monthCounts } = useMemo(() => {
     const totalValue = (holdings || []).reduce((s, h) => s + safe(h.value), 0);

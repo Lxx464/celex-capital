@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Average Share Price Calculator (Average Down) | Celex</title>
+  <meta name="description" content="Work out the average price of your shares or ETFs across several buys, including fees. Plus: how many shares it takes to reach the average you want.">
+  <link rel="canonical" href="https://celexstrategy.com/en/calculators/average-share-price/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/average-share-price/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/durchschnittskurs-rechner/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/average-share-price/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Average Share Price Calculator (Average Down) | Celex">
+  <meta property="og:description" content="Work out the average price of your shares or ETFs across several buys, including fees. Plus: how many shares it takes to reach the average you want.">
+  <meta property="og:url" content="https://celexstrategy.com/en/calculators/average-share-price/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+  <link rel="stylesheet" href="/src/styles/calculators.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://celexstrategy.com/en/calculators/"},{"@type":"ListItem","position":2,"name":"Average share price calculator"}]}</script>
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/rechner/durchschnittskurs-rechner/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article calc-page">
+      <p class="help-eyebrow"><a href="/en/calculators/">Calculators</a></p>
+      <h1>Average share price calculator</h1>
+      <p class="calc-lead">Enter your buys to see your average price per share. The calculator also shows how many more shares you would have to buy to reach the average you want.</p>
+      <form class="calc" data-calc="average" novalidate>
+        <section class="calc__inputs" aria-label="Your numbers">
+          <label class="calc-field"><span class="calc-field__label">Currency</span><span class="calc-field__box"><select data-in="currency"><option value="EUR">Euro (€)</option><option value="USD">US dollar ($)</option><option value="GBP">Pound sterling (£)</option></select></span></label>
+          <div class="calc-rows" data-rows>
+            <div class="calc-row" data-row role="group" aria-label="Buy 1">
+              <div class="calc-row__head"><span data-row-title>Buy 1</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove buy 1">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field"><span class="calc-field__label">Shares</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="qty" data-min="0" data-max="1000000000" value="10"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Price</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="price" data-min="0" data-max="1000000000" value="120"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Fee</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="fee" data-min="0" data-max="1000000" data-optional value="1"><span class="calc-field__unit" data-unit>€</span></span></label>
+              </div>
+            </div>
+            <div class="calc-row" data-row role="group" aria-label="Buy 2">
+              <div class="calc-row__head"><span data-row-title>Buy 2</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove buy 2">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field"><span class="calc-field__label">Shares</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="qty" data-min="0" data-max="1000000000" value="15"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Price</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="price" data-min="0" data-max="1000000000" value="98.5"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Fee</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="fee" data-min="0" data-max="1000000" data-optional value="1"><span class="calc-field__unit" data-unit>€</span></span></label>
+              </div>
+            </div>
+          </div>
+          <template>
+            <div class="calc-row" data-row role="group" aria-label="Buy 3">
+              <div class="calc-row__head"><span data-row-title>Buy 3</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove buy 3">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field"><span class="calc-field__label">Shares</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="qty" data-min="0" data-max="1000000000" value=""></span></label>
+                <label class="calc-field"><span class="calc-field__label">Price</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="price" data-min="0" data-max="1000000000" value=""><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Fee</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="fee" data-min="0" data-max="1000000" data-optional value=""><span class="calc-field__unit" data-unit>€</span></span></label>
+              </div>
+            </div>
+          </template>
+          <button type="button" class="calc-add" data-add>Add a buy</button>
+          <fieldset class="calc-group"><legend>Plan another buy (optional)</legend>
+            <label class="calc-field"><span class="calc-field__label">Current price</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="now" data-min="0" data-max="1000000000" data-optional value="92"><span class="calc-field__unit" data-unit>€</span></span></label>
+            <label class="calc-field"><span class="calc-field__label">Average you want</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="target" data-min="0" data-max="1000000000" data-optional value="100"><span class="calc-field__unit" data-unit>€</span></span></label>
+          </fieldset>
+        </section>
+        <section class="calc__results" aria-label="Result">
+          <p class="calc-message" data-message role="status"></p>
+          <p class="calc-main"><span class="calc-main__label">Your average price including fees</span><output class="calc-main__value" data-out="average">€107.18</output></p>
+          <dl class="calc-list">
+            <div><dt>Without fees</dt><dd data-out="averageNet">€107.10</dd></div>
+            <div><dt>Total shares</dt><dd data-out="qty">25</dd></div>
+            <div><dt>Invested</dt><dd data-out="invested">€2,679.50</dd></div>
+            <div><dt>Value today</dt><dd data-out="value">€2,300.00</dd></div>
+            <div><dt>Gain or loss</dt><dd data-out="gain" data-tone="down">-€379.50 (-14.16%)</dd></div>
+          </dl>
+          <p class="calc-answer" data-out="extra">For an average of €100.00 you would have to buy 22.4375 more shares at €92.00. That costs €2,064.25, without fees.</p>
+          <noscript><p class="calc-note">This is the result for the example values. To calculate with your own numbers, the page needs JavaScript.</p></noscript>
+        </section>
+      </form>
+
+      <h2 id="formula">How the average price is calculated</h2>
+      <p class="calc-formula">(shares × price of every buy + fees) ÷ total shares</p>
+      <p>An example: you buy 10 shares at €120 and later 15 shares at €98.50, each with a €1 fee. That is €1,200 + €1,477.50 + €2 = €2,679.50. Divided by 25 shares, this gives <strong>€107.18</strong>.</p>
+      <p>The most common mistake is to average only the two prices. (€120 + €98.50) ÷ 2 is €109.25, which is too high here because you bought more shares at the lower price.</p>
+
+      <h2 id="average-down">How many shares do I need to average down?</h2>
+      <p class="calc-formula">shares × (average − target) ÷ (target − current price)</p>
+      <p>Another buy only ever pulls the average towards the new price. With the share at €92 you can get to €100, but never below €92. The closer your target is to the current price, the more money it takes.</p>
+      <p>Averaging down does not make a loss smaller. It spreads the loss over more shares. The price then has to rise less before you break even, but you have more money in a single holding.</p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <h3>Should fees be part of the average price?</h3>
+      <p>In many countries, including Germany, buying fees count towards the cost of the shares for tax. Many brokers still show the price without fees, so you see both values here.</p>
+      <h3>What happens after I sell some shares?</h3>
+      <p>That depends on your country. Germany treats the shares you bought first as sold first (FIFO), other countries use the average cost. Enter only the buys that are still in your portfolio under the rule that applies to you.</p>
+      <h3>Why does my broker show a different number?</h3>
+      <p>Common reasons are fees, partial sales, stock splits or a buy in another currency. Convert each buy with the exchange rate of the day you bought.</p>
+      <h3>Does it work for savings plans and crypto?</h3>
+      <p>Yes. Enter every purchase as its own buy, including fractions such as 0.8423. With many purchases you can enter the total of one year with that year’s average price as a single buy.</p>
+
+      <h2 id="portfolio">Use your real portfolio</h2>
+      <p>With many buys, typing them in gets tedious. Celex reads transaction lists, for example from Trade Republic, Revolut or Trading 212, and works out shares and average price itself. No account needed, your portfolio stays in your browser.</p>
+      <div class="help-actions"><a href="/en/demo/positionen">See the positions in the demo</a><a href="/en#import">Import your own file</a></div>
+
+      <h2 id="more">More calculators</h2>
+      <ul>
+        <li><a href="/en/calculators/dividend-income/">Dividend income calculator</a>: Income per month after tax, or the capital you need</li>
+        <li><a href="/en/calculators/portfolio-rebalancing/">Portfolio rebalancing calculator</a>: Split new money so your portfolio moves back to its target</li>
+        <li><a href="/en/calculators/savings-plan/">ETF savings plan calculator</a>: Final wealth with fees and inflation, year by year</li>
+        <li><a href="/en/sample-portfolios/">Sample portfolios</a>: four example portfolios to look at, without an account</li>
+      </ul>
+      <p class="calc-note">The calculator runs in your browser and your numbers are not sent anywhere. The results are worked examples, not investment or tax advice.</p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script type="module" src="/src/calculators/main.js"></script>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

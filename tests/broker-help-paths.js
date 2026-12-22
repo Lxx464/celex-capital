@@ -13,6 +13,19 @@ export const HELP_PAIRS = [
 /** The pages that list all guides. */
 export const HELP_HUB = { en: '/en/help/', de: '/hilfe/' };
 
+// The calculators and the overview of the sample portfolios: rechner/,
+// beispieldepots/ and their English twins, built the same way.
+export const CALCULATORS = [
+  { id: 'average', en: '/en/calculators/average-share-price/', de: '/rechner/durchschnittskurs-rechner/' },
+  { id: 'dividends', en: '/en/calculators/dividend-income/', de: '/rechner/dividendenrechner/' },
+  { id: 'rebalancing', en: '/en/calculators/portfolio-rebalancing/', de: '/rechner/rebalancing-rechner/' },
+  { id: 'savings', en: '/en/calculators/savings-plan/', de: '/rechner/etf-sparplanrechner/' },
+];
+export const CALCULATOR_HUB = { en: '/en/calculators/', de: '/rechner/' };
+export const DEPOT_HUB = { en: '/en/sample-portfolios/', de: '/beispieldepots/' };
+/** Every static page with a twin in the other language. */
+export const STATIC_PAIRS = [HELP_HUB, ...HELP_PAIRS, CALCULATOR_HUB, ...CALCULATORS, DEPOT_HUB];
+
 /** hreflang set of a pair; English is the default language of the guides. */
 export const helpAlternates = ({ en, de }) => [['en', en], ['de', de], ['x-default', en]]
   .map(([lang, path]) => [lang, 'https://celexstrategy.com' + path]);

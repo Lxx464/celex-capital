@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Portfolio Rebalancing Calculator Without Selling | Celex</title>
+  <meta name="description" content="Split new money so your portfolio moves back to its target allocation, with or without selling. For any number of ETFs and stocks, without an account.">
+  <link rel="canonical" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/rebalancing-rechner/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Portfolio Rebalancing Calculator Without Selling | Celex">
+  <meta property="og:description" content="Split new money so your portfolio moves back to its target allocation, with or without selling. For any number of ETFs and stocks, without an account.">
+  <meta property="og:url" content="https://celexstrategy.com/en/calculators/portfolio-rebalancing/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+  <link rel="stylesheet" href="/src/styles/calculators.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://celexstrategy.com/en/calculators/"},{"@type":"ListItem","position":2,"name":"Portfolio rebalancing calculator"}]}</script>
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/rechner/rebalancing-rechner/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article calc-page">
+      <p class="help-eyebrow"><a href="/en/calculators/">Calculators</a></p>
+      <h1>Portfolio rebalancing calculator</h1>
+      <p class="calc-lead">Enter what your positions are worth today and the share each one should have. The calculator shows where your new money belongs, without selling if you like.</p>
+      <form class="calc" data-calc="rebalancing" novalidate>
+        <section class="calc__inputs" aria-label="Your numbers">
+          <label class="calc-field"><span class="calc-field__label">Currency</span><span class="calc-field__box"><select data-in="currency"><option value="EUR">Euro (€)</option><option value="USD">US dollar ($)</option><option value="GBP">Pound sterling (£)</option></select></span></label>
+          <div class="calc-rows" data-rows>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 1">
+              <div class="calc-row__head"><span data-row-title>Position 1</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove position 1">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="Developed markets ETF"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Value today</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="14200"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Target</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="60"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 2">
+              <div class="calc-row__head"><span data-row-title>Position 2</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove position 2">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="Emerging markets ETF"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Value today</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="4100"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Target</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="20"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 3">
+              <div class="calc-row__head"><span data-row-title>Position 3</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove position 3">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value="Bond ETF"></span></label>
+                <label class="calc-field"><span class="calc-field__label">Value today</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value="6900"><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Target</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value="20"><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+          </div>
+          <template>
+            <div class="calc-row calc-row--named" data-row role="group" aria-label="Position 4">
+              <div class="calc-row__head"><span data-row-title>Position 4</span><button type="button" class="calc-row__remove" data-remove aria-label="Remove position 4">×</button></div>
+              <div class="calc-row__fields">
+                <label class="calc-field calc-field--name"><span class="calc-field__label">Name</span><span class="calc-field__box"><input type="text" autocomplete="off" maxlength="40" data-in="name" value=""></span></label>
+                <label class="calc-field"><span class="calc-field__label">Value today</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="value" data-min="0" data-max="10000000000" data-optional value=""><span class="calc-field__unit" data-unit>€</span></span></label>
+                <label class="calc-field"><span class="calc-field__label">Target</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="share" data-min="0" data-max="100" data-optional value=""><span class="calc-field__unit">%</span></span></label>
+              </div>
+            </div>
+          </template>
+          <div class="calc-rows__foot"><button type="button" class="calc-add" data-add>Add a position</button><p>Targets add up to <strong data-out="sum">100%</strong></p></div>
+          <label class="calc-field"><span class="calc-field__label">New money</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="money" data-min="0" data-max="10000000000" data-optional value="2000"><span class="calc-field__unit" data-unit>€</span></span></label>
+          <fieldset class="calc-mode"><legend>How do you want to rebalance?</legend><label><input type="radio" name="mode" value="buy" checked><span>Only buy</span></label><label><input type="radio" name="mode" value="sell"><span>Buy and sell</span></label></fieldset>
+        </section>
+        <section class="calc__results" aria-label="Result">
+          <p class="calc-message" data-message role="status"></p>
+          <div class="calc-plan" data-result>
+            <h2 class="calc-plan__title" data-out="title">How to split €2,000.00</h2>
+            <ul data-table="plan">
+              <li><div class="calc-plan__head"><span class="calc-plan__name">Developed markets ETF</span><strong>Buy €1,025.00</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="55.97%" height="100%"></rect><line x1="60%" x2="60%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Today 56.3% · After 56.0% · Target 60.0%</span></li>
+              <li><div class="calc-plan__head"><span class="calc-plan__name">Emerging markets ETF</span><strong>Buy €975.00</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="18.66%" height="100%"></rect><line x1="20%" x2="20%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Today 16.3% · After 18.7% · Target 20.0%</span></li>
+              <li><div class="calc-plan__head"><span class="calc-plan__name">Bond ETF</span><strong>leave as is</strong></div><svg class="calc-plan__bar" aria-hidden="true"><rect width="25.37%" height="100%"></rect><line x1="20%" x2="20%" y1="0" y2="100%"></line></svg><span class="calc-plan__shares">Today 27.4% · After 25.4% · Target 20.0%</span></li>
+            </ul>
+            <p class="calc-plan__key">Bar: share afterwards. Line: your target.</p>
+            <p class="calc-answer" data-out="without">Without selling anything, you reach the target with €9,300.00 of new money.</p>
+          </div>
+          <noscript><p class="calc-note">This is the result for the example values. To calculate with your own numbers, the page needs JavaScript.</p></noscript>
+        </section>
+      </form>
+
+      <h2 id="formula">How the calculator works</h2>
+      <p><strong>Buy and sell:</strong> every position is brought exactly to its target share. Amount to buy = target share × (portfolio value + new money) − value today. If the result is negative, you sell.</p>
+      <p><strong>Only buy:</strong> the new money goes first to the positions furthest below their target, until they lag behind equally. Positions above their target get nothing.</p>
+      <p>In the example the bond ETF is at 27%, above its target of 20%. It gets nothing, and the €2,000 goes to the two equity ETFs. The target is not reached yet, but your portfolio is closer to it.</p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <h3>How often should I rebalance?</h3>
+      <p>There is no rule that fits everyone. Many investors pick a fixed date once a year, or a limit such as 5 percentage points away from the target. More often is not automatically better, because every trade can cost fees.</p>
+      <h3>Why use new money first?</h3>
+      <p>Selling at a gain can trigger tax, depending on your country. If you direct new money or adjust your savings plan, you avoid that.</p>
+      <h3>Which target allocation is right?</h3>
+      <p>That depends on how long you invest and how much ups and downs you can live with. The calculator does not suggest anything, and the example values are not a recommendation.</p>
+      <h3>What if I can only buy whole shares?</h3>
+      <p>The calculator gives you amounts of money. Divide the amount by the price and round to whole shares if your broker does not offer fractions.</p>
+
+      <h2 id="portfolio">Use your real portfolio</h2>
+      <p>Celex works out the weights of your real positions and shows them by asset class and sector. You can save target weights for stocks, ETFs and crypto there and compare them with where you stand.</p>
+      <div class="help-actions"><a href="/en#import">Import your own portfolio</a><a href="/en/demo/allokation">See the allocation in the demo</a></div>
+
+      <h2 id="more">More calculators</h2>
+      <ul>
+        <li><a href="/en/calculators/average-share-price/">Average share price calculator</a>: Your average price across several buys, with fees</li>
+        <li><a href="/en/calculators/dividend-income/">Dividend income calculator</a>: Income per month after tax, or the capital you need</li>
+        <li><a href="/en/calculators/savings-plan/">ETF savings plan calculator</a>: Final wealth with fees and inflation, year by year</li>
+        <li><a href="/en/sample-portfolios/">Sample portfolios</a>: four example portfolios to look at, without an account</li>
+      </ul>
+      <p class="calc-note">The calculator runs in your browser and your numbers are not sent anywhere. The results are worked examples, not investment or tax advice.</p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script type="module" src="/src/calculators/main.js"></script>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

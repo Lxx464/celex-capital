@@ -7,7 +7,7 @@ import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { CelexMark } from './Sidebar';
 import { APP_VERSION } from '../data/version';
 import { scrollToTarget } from '../lib/smoothScroll';
-import { csvHelpFor, guideLink } from '../lib/langPath';
+import { csvHelpFor, guideLink, pageLink } from '../lib/langPath';
 import LangLink from './LangLink';
 import GuideLink from './GuideLink';
 import BrandLine from '../ui/BrandLine';
@@ -189,6 +189,12 @@ export default function Footer({
                 )}
                 <li>
                   <a className="cx-footer__link" {...csvHelpFor(lang)}>{t('csv_help_link')}</a>
+                </li>
+                <li>
+                  <a className="cx-footer__link" {...pageLink('calculators', lang)}>{t('footer_calculators')}</a>
+                </li>
+                <li>
+                  <a className="cx-footer__link" {...pageLink('depots', lang)}>{t('footer_sample_depots')}</a>
                 </li>
                 <li>
                   <button type="button" className="cx-footer__link" onClick={() => onOpenSettings?.()}>

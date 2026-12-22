@@ -55,9 +55,10 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (/^\/(yf1|yf2|api)\//.test(url.pathname)) return;
 
-  // Standalone help pages are not the SPA shell, including their downloads.
-  // Never store their HTML as '/' or show the app in place of offline help.
-  if (/^\/(hilfe|en\/help)(\/|$)/.test(url.pathname)) return;
+  // Standalone pages (guides, calculators, sample portfolios) are not the SPA
+  // shell, including their downloads. Never store their HTML as '/' or show
+  // the app in their place while offline.
+  if (/^\/(hilfe|en\/help|rechner|en\/calculators|beispieldepots|en\/sample-portfolios)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -4,7 +4,7 @@
 
 Celex is a free, open-source (MIT) portfolio tracker for stocks, ETFs and dividends. You import the CSV export from your broker, and Celex shows value, gains, allocation, dividends and history. Everything is stored locally in your browser.
 
-**[Open the demo with sample data →](https://celexstrategy.com/en/demo)** · no sign-up, nothing to install · [celexstrategy.com](https://celexstrategy.com/en)
+**[Open the demo with sample data →](https://celexstrategy.com/en/demo)** · no sign-up, nothing to install · [four sample portfolios](https://celexstrategy.com/en/sample-portfolios/) · [celexstrategy.com](https://celexstrategy.com/en)
 
 ![Celex overview with sample data: portfolio value, gain since cost, positions ring and history chart](docs/screenshots/01-overview-en.jpg)
 
@@ -56,6 +56,12 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 
 Screenshots show the demo with sample data.
 
+## Free calculators
+
+Public pages that need no portfolio and no account. The numbers you type stay in the browser.
+
+[Average share price](https://celexstrategy.com/en/calculators/average-share-price/) · [Dividend income](https://celexstrategy.com/en/calculators/dividend-income/) · [Portfolio rebalancing](https://celexstrategy.com/en/calculators/portfolio-rebalancing/) · [ETF savings plan](https://celexstrategy.com/en/calculators/savings-plan/) · [in German](https://celexstrategy.com/rechner/)
+
 ## Tech stack
 
 React 19 · Vite 8 · plain JavaScript · Express (feedback API) · Nginx · Docker · Playwright
@@ -99,13 +105,15 @@ The image serves the build with Nginx and runs the feedback server alongside it.
 ## Project structure
 
 ```
-src/        React app (screens, components, hooks, lib, styles, data)
-en/help/    Static broker import guides (English)
-hilfe/      The same guides in German
-server/     Express feedback API
-deploy/     Nginx config and container start script
-scripts/    Build plugins and checks
-tests/      Playwright specs
+src/                    React app (screens, components, hooks, lib, styles, data)
+src/calculators/        Arithmetic and behaviour of the public calculators
+en/help/                Static broker import guides (German: hilfe/)
+en/calculators/         Static calculator pages (German: rechner/)
+en/sample-portfolios/   Static overview of the demo portfolios (German: beispieldepots/)
+server/                 Express feedback API
+deploy/                 Nginx config and container start script
+scripts/                Build plugins and checks
+tests/                  Playwright specs
 ```
 
 ## Contributing

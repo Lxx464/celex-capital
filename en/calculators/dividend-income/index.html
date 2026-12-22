@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Dividend Income Calculator: Capital You Need | Celex</title>
+  <meta name="description" content="See what your portfolio pays in dividends per month after tax, or how much capital you need for 100, 500 or 1,000 a month. Free, without an account.">
+  <link rel="canonical" href="https://celexstrategy.com/en/calculators/dividend-income/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/dividend-income/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/dividendenrechner/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/dividend-income/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Dividend Income Calculator: Capital You Need | Celex">
+  <meta property="og:description" content="See what your portfolio pays in dividends per month after tax, or how much capital you need for 100, 500 or 1,000 a month. Free, without an account.">
+  <meta property="og:url" content="https://celexstrategy.com/en/calculators/dividend-income/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+  <link rel="stylesheet" href="/src/styles/calculators.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://celexstrategy.com/en/calculators/"},{"@type":"ListItem","position":2,"name":"Dividend income calculator"}]}</script>
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/rechner/dividendenrechner/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article calc-page">
+      <p class="help-eyebrow"><a href="/en/calculators/">Calculators</a></p>
+      <h1>Dividend income calculator</h1>
+      <p class="calc-lead">See what your portfolio pays per month after tax. Or turn the question around: how much capital do you need for the dividend income you want?</p>
+      <form class="calc" data-calc="dividends" novalidate>
+        <section class="calc__inputs" aria-label="Your numbers">
+          <fieldset class="calc-mode"><legend>What do you want to know?</legend><label><input type="radio" name="mode" value="have" checked><span>What does my portfolio pay?</span></label><label><input type="radio" name="mode" value="need"><span>How much capital do I need?</span></label></fieldset>
+          <label class="calc-field"><span class="calc-field__label">Currency</span><span class="calc-field__box"><select data-in="currency"><option value="EUR">Euro (€)</option><option value="USD">US dollar ($)</option><option value="GBP">Pound sterling (£)</option></select></span></label>
+          <div class="calc-duo">
+            <div data-mode="have"><label class="calc-field"><span class="calc-field__label">Portfolio value</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="capital" data-min="0" data-max="10000000000" value="50000"><span class="calc-field__unit" data-unit>€</span></span></label></div>
+            <div data-mode="need" hidden><label class="calc-field"><span class="calc-field__label">After tax per month</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="net" data-min="0" data-max="10000000" value="500"><span class="calc-field__unit" data-unit>€</span></span></label></div>
+            <label class="calc-field"><span class="calc-field__label">Dividend yield</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="yield" data-min="0" data-max="30" value="3.5"><span class="calc-field__unit">%</span></span></label>
+          </div>
+          <label class="calc-field"><span class="calc-field__label">Tax rate on dividends</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="tax" data-min="0" data-max="60" data-optional value="25"><span class="calc-field__unit">%</span></span><span class="calc-field__hint">25% is only an example. Enter the rate that applies to you.</span></label>
+          <label class="calc-field"><span class="calc-field__label">Tax-free amount per year</span><span class="calc-field__box"><input type="text" inputmode="decimal" autocomplete="off" data-in="allowance" data-min="0" data-max="1000000" data-optional value="0"><span class="calc-field__unit" data-unit>€</span></span><span class="calc-field__hint">Some countries leave a yearly amount untaxed, for example €1,000 per person in Germany.</span></label>
+        </section>
+        <section class="calc__results" aria-label="Result">
+          <p class="calc-message" data-message role="status"></p>
+          <div data-mode="have"><p class="calc-main"><span class="calc-main__label">After tax per month, on average</span><output class="calc-main__value" data-out="month">€109.38</output></p></div>
+          <div data-mode="need" hidden><p class="calc-main"><span class="calc-main__label">Capital you need</span><output class="calc-main__value" data-out="need">€50,000</output></p></div>
+          <dl class="calc-list">
+            <div><dt>Before tax per year</dt><dd data-out="gross">€1,750.00</dd></div>
+            <div><dt>Tax</dt><dd data-out="taxes">€437.50</dd></div>
+            <div><dt>After tax per year</dt><dd data-out="year">€1,312.50</dd></div>
+            <div><dt>Before tax per month</dt><dd data-out="grossMonth">€145.83</dd></div>
+          </dl>
+          <noscript><p class="calc-note">This is the result for the example values. To calculate with your own numbers, the page needs JavaScript.</p></noscript>
+        </section>
+      </form>
+
+      <h2 id="capital">How much capital do I need for monthly dividends?</h2>
+      <p>The table uses the tax rate and tax-free amount you entered above. The preset values are 25% tax and no tax-free amount.</p>
+      <div class="help-table calc-table"><table><thead><tr><th scope="col">After tax per month</th><th scope="col">At a 3% yield</th><th scope="col">At a 4% yield</th><th scope="col">At a 5% yield</th></tr></thead><tbody data-table="capital">
+        <tr><th scope="row">€100</th><td>€53,333</td><td>€40,000</td><td>€32,000</td></tr>
+        <tr><th scope="row">€250</th><td>€133,333</td><td>€100,000</td><td>€80,000</td></tr>
+        <tr><th scope="row">€500</th><td>€266,667</td><td>€200,000</td><td>€160,000</td></tr>
+        <tr><th scope="row">€1,000</th><td>€533,333</td><td>€400,000</td><td>€320,000</td></tr>
+      </tbody></table></div>
+
+      <h2 id="formula">How the calculator works</h2>
+      <p class="calc-formula">after tax = before tax − (before tax − tax-free amount) × tax rate</p>
+      <p>An example: €50,000 with a 3.5% yield pays €1,750 per year. With 25% tax and no tax-free amount, €437.50 goes to tax. That leaves €1,312.50 per year, or about €109 per month.</p>
+      <p>The money does not arrive in equal parts. Many US companies pay four times a year, many European companies only once.</p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <h3>Which tax rate should I enter?</h3>
+      <p>The rate you pay on dividends in your country. In Germany it is 26.375% with a tax-free amount of €1,000 per person (as of December 2026). The rules differ a lot between countries, so check yours.</p>
+      <h3>What about foreign withholding tax?</h3>
+      <p>Many countries keep part of a dividend before it reaches you. Depending on the tax treaty, you can offset or reclaim some of it. The calculator leaves this out.</p>
+      <h3>Is a high dividend yield better?</h3>
+      <p>Not necessarily. The yield also goes up when the share price falls, and companies can cut or cancel dividends. A cautious yield gives you a more realistic plan.</p>
+      <h3>Does the calculator include dividend growth?</h3>
+      <p>No. It shows one year with the yield you enter. For several years with reinvested returns, use the <a href="/en/calculators/savings-plan/">savings plan calculator</a>.</p>
+
+      <h2 id="portfolio">Use your real portfolio</h2>
+      <p>Celex shows the expected payouts of your holdings as a calendar, month by month. The demo has a dividend portfolio with eight holdings ready to explore.</p>
+      <div class="help-actions"><a href="/en#import">Import your own portfolio</a><a href="/en/demo/dividendendepot/dividenden">Open the dividend portfolio</a></div>
+
+      <h2 id="more">More calculators</h2>
+      <ul>
+        <li><a href="/en/calculators/average-share-price/">Average share price calculator</a>: Your average price across several buys, with fees</li>
+        <li><a href="/en/calculators/portfolio-rebalancing/">Portfolio rebalancing calculator</a>: Split new money so your portfolio moves back to its target</li>
+        <li><a href="/en/calculators/savings-plan/">ETF savings plan calculator</a>: Final wealth with fees and inflation, year by year</li>
+        <li><a href="/en/sample-portfolios/">Sample portfolios</a>: four example portfolios to look at, without an account</li>
+      </ul>
+      <p class="calc-note">The calculator runs in your browser and your numbers are not sent anywhere. The results are worked examples, not investment or tax advice.</p>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script type="module" src="/src/calculators/main.js"></script>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

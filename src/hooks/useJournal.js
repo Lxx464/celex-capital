@@ -2,14 +2,19 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { JOURNAL_KEY, EMPTY_JOURNAL, MAX_RECORDS, sanitizeJournal, makeDemoJournal, todayISO, importDate } from '../lib/journal';
 import { cashBalance } from '../lib/accounts';
 import { rememberChange } from '../lib/undo';
+import { demoDepot } from '../data/demoDepots';
 
 function read() {
   try { return sanitizeJournal(JSON.parse(localStorage.getItem(JOURNAL_KEY))); } catch { return EMPTY_JOURNAL; }
 }
 
-export function useJournal(rawHoldings, holdings, isDemo, updatedTimestamp, status, syncedAt, cashState) {
+const demoJournal = id => makeDemoJournal(demoDepot(id).holdings.reduce((sum, h) => sum + h.value, 0));
+
+export function useJournal(rawHoldings, holdings, isDemo, updatedTimestamp, status, syncedAt, cashState, depotId) {
   const [personal, setPersonal] = useState(read);
-  const [demo, setDemo] = useState(makeDemoJournal);
+  const [demo, setDemo] = useState(() => demoJournal(depotId));
+  const demoOf = useRef(depotId);
+  useEffect(() => { if (demoOf.current !== depotId) { demoOf.current = depotId; setDemo(demoJournal(depotId)); } }, [depotId]);
   const [storageError, setStorageError] = useState(false);
   const [limitError, setLimitError] = useState(false);
   const lastRaw = useRef(null);
@@ -63,7 +68,7 @@ export function useJournal(rawHoldings, holdings, isDemo, updatedTimestamp, stat
       return { ...previous, snapshots: [...previous.snapshots.filter(s => s.date !== snapshot.date), snapshot], flowsConfirmed: previous.flowsConfirmed && !!samePositions };
     }, false);
   }, [rawHoldings, holdings, isDemo, updatedTimestamp, status, syncedAt, update, cashState]);
-  const reset = useCallback(() => { setPersonal(EMPTY_JOURNAL); setDemo(makeDemoJournal()); setStorageError(false); setLimitError(false); try { localStorage.removeItem(JOURNAL_KEY); } catch {} }, []);
+  const reset = useCallback(() => { setPersonal(EMPTY_JOURNAL); setDemo(demoJournal(depotId)); setStorageError(false); setLimitError(false); try { localStorage.removeItem(JOURNAL_KEY); } catch {} }, [depotId]);
   const restorePersonalJournal = useCallback(value => {
     const result = sanitizeJournal(value);
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(result));

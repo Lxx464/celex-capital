@@ -3,6 +3,7 @@ import { confirmDraftLeave } from './useFormDraft';
 import { readWorkspace, writeWorkspace } from '../lib/workspace';
 import { EN_PREFIX, langFromPath, startPathFor, stripLang } from '../lib/langPath';
 import { hasSavedPortfolio } from '../lib/settings';
+import { DEFAULT_DEPOT, DEMO_DEPOTS } from '../data/demoDepots';
 
 /**
  * Screen ↔ URL sync on the History API. No router dependency.
@@ -10,7 +11,8 @@ import { hasSavedPortfolio } from '../lib/settings';
  * `/demo` is an entry flag, not a screen. In demo mode every screen keeps
  * the prefix (`/demo/positionen`) so the URL stays honest about which mode
  * the app is in and a reload still lands in the demo portfolio. The English
- * demo has its own addresses (`/en/demo/positionen`, lib/langPath.js).
+ * demo has its own addresses (`/en/demo/positionen`, lib/langPath.js), and
+ * so has every further sample portfolio (`/demo/etf-depot/positionen`).
  */
 export const SCREENS = [
   'overview', 'positions', 'history', 'allocation',
@@ -60,10 +62,18 @@ export function isDemoPath(pathname) {
   return p === DEMO_PREFIX || p.startsWith(DEMO_PREFIX + '/');
 }
 
-/** A path as PATHS lists it, without the language and demo prefixes. */
+/** Sample portfolio a demo address names; the default one everywhere else. */
+export function depotFromPath(pathname) {
+  const slug = isDemoPath(pathname) ? stripLang(pathname).split('/')[2] : '';
+  return DEMO_DEPOTS.some(d => d.id === slug && slug !== DEFAULT_DEPOT) ? slug : DEFAULT_DEPOT;
+}
+
+const demoRoot = depot => DEMO_PREFIX + (depot === DEFAULT_DEPOT ? '' : '/' + depot);
+
+/** A path as PATHS lists it, without the language, demo and sample portfolio prefixes. */
 const barePath = pathname => {
   const p = trimSlash(stripLang(pathname));
-  return isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
+  return isDemoPath(p) ? p.slice(demoRoot(depotFromPath(p)).length) || '/' : p;
 };
 
 export function screenFromPath(pathname) {
@@ -75,16 +85,16 @@ export function isKnownPath(pathname) {
   return !!legalFromPath(pathname) || Object.hasOwn(BY_PATH, barePath(pathname));
 }
 
-export function pathOf(screen, demo = false, lang = 'de') {
+export function pathOf(screen, demo = false, lang = 'de', depot = DEFAULT_DEPOT) {
   const bare = PATHS[screen] || '/';
   if (!demo) return bare;
-  return (lang === 'en' ? EN_PREFIX : '') + DEMO_PREFIX + (bare === '/' ? '' : bare);
+  return (lang === 'en' ? EN_PREFIX : '') + demoRoot(depot) + (bare === '/' ? '' : bare);
 }
 
 /** Address to open a screen at: without a portfolio the overview is the start page, which has one per language. */
-const addressOf = (screen, demo, lang) => !demo && pathOf(screen) === '/' && !hasSavedPortfolio() ? startPathFor(lang) : pathOf(screen, demo, lang);
+const addressOf = (screen, demo, lang, depot) => !demo && pathOf(screen) === '/' && !hasSavedPortfolio() ? startPathFor(lang) : pathOf(screen, demo, lang, depot);
 
-export function useRoute(demo = false, lang = 'de') {
+export function useRoute(demo = false, lang = 'de', depot = DEFAULT_DEPOT) {
   const acceptedPath = useRef(window.location.pathname);
   const [screen, setScreen] = useState(() => {
     const path = window.location.pathname;
@@ -114,15 +124,15 @@ export function useRoute(demo = false, lang = 'de') {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((next, demoOverride, skipDraftGuard = false) => {
+  const navigate = useCallback((next, demoOverride, skipDraftGuard = false, depotOverride = depot) => {
     const d = demoOverride !== undefined ? demoOverride : demo;
-    const path = addressOf(next, d, lang);
+    const path = addressOf(next, d, lang, depotOverride);
     if (!skipDraftGuard && window.location.pathname !== path && !confirmDraftLeave()) return false;
     setScreen(next);
     acceptedPath.current = path;
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     return true;
-  }, [demo, lang]);
+  }, [demo, lang, depot]);
 
   return [screen, navigate];
 }
