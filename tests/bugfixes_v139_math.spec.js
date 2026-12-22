@@ -83,7 +83,7 @@ for (const [title, text, expected] of [
   ['English figures on a German statement', german('Muster AG 3.226355 Stk. 123.9789 EUR 400.00 EUR'), { qty: 3.226355, buyPrice: 123.9789 }],
   ['a name that ends in a number', german('Muster S&P 500 100 Stk. 10,00 EUR 1.000,00 EUR'), { qty: 100, buyPrice: 10, name: 'Muster S&P 500' }],
   ['cells on their own lines', german('Muster AG\n4\nStk.\n121,20 EUR\n484,80 EUR'), { qty: 4, buyPrice: 121.2, name: 'Muster AG' }],
-  ['an order filled in two parts', german('Muster AG 4 Stk. 10,00 EUR 40,00 EUR\nMuster AG 6 Stk. 20,00 EUR 120,00 EUR'), { qty: 10, buyPrice: 16 }],
+  ['an order filled in two parts', german('Muster AG 4 Stk. 10,00 EUR 40,00 EUR\nMuster AG 6 Stk. 20,00 EUR 120,00 EUR').replace('GESAMT 100,00', 'GESAMT 160,00'), { qty: 10, buyPrice: 16 }],
   ['a round-up', german('Muster AG 0,1 Stk. 25,00 EUR 2,50 EUR').replace('Market-Order Kauf', 'Ausführung von Round up'), { qty: 0.1, buyPrice: 25 }],
   ['an English savings plan', `SECURITIES SETTLEMENT SAVINGS PLAN
 Savings plan execution on 02.02.2026 on the Lang & Schwarz Exchange.
