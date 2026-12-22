@@ -176,6 +176,8 @@
     color: var(--ink-3);
     font-size: var(--text-sm);
   }
+  /* The range buttons sit under the message, not against its last word. */
+  .chart-empty { flex-direction: column; gap: var(--s-4); padding-inline: var(--s-4); text-align: center; }
 
   @media (max-width: 599px) {
     .chart-svg { height: 200px; }

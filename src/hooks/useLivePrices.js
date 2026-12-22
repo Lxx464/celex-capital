@@ -75,9 +75,11 @@ export function useLivePrices(rawHoldings, refreshInterval = 60, isDemo = false)
 
       const next = {};
       let received = 0;
-      rawHoldings.forEach(h => {
-        const key = h.isin || h.name;
-        if (lastRef.current[key]) next[key] = { ...lastRef.current[key], stale: true };
+      rawHoldings.forEach((h, i) => {
+        const key = h.isin || h.name, last = lastRef.current[key];
+        // A price from another symbol than today's belonged to another
+        // security. Without it the holding falls back to its imported price.
+        if (last && symbols[i] && (!last.symbol || last.symbol === symbols[i])) next[key] = { ...last, stale: true };
       });
       const changed = new Map();
       rawHoldings.forEach((h, i) => {

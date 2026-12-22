@@ -79,15 +79,15 @@ const rows = [
   ],
   [
     "review_price",
-    "Kurs (EUR)",
-    "Price (EUR)",
-    "价格（欧元）"
+    "Kurs ({currency})",
+    "Price ({currency})",
+    "价格（{currency}）"
   ],
   [
     "review_buyCost",
-    "Einstandswert (EUR)",
-    "Cost basis (EUR)",
-    "成本（欧元）"
+    "Einstandswert ({currency})",
+    "Cost basis ({currency})",
+    "成本（{currency}）"
   ],
   [
     "review_invalid",
