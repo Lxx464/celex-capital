@@ -1,3 +1,4 @@
+import { settleCost } from './portfolio';
 import { validQuoteSymbol } from './portfolioImport';
 import { amountsAgree, currencyColumns, fileCurrency, rowCurrency } from './importCurrency';
 
@@ -41,7 +42,7 @@ export function sanitizeHolding(h) {
   if (!h) return null;
   const name = cleanText(h.name);
   if (!name) return null;
-  return {
+  return settleCost({
     name,
     isin: cleanText(h.isin, 20).toUpperCase().replace(/[^A-Z0-9]/g, ''),
     wkn: cleanText(h.wkn, 24),
@@ -54,7 +55,7 @@ export function sanitizeHolding(h) {
     value: finite(h.value),
     gainEur: finite(h.gainEur),
     gainPct: finite(h.gainPct),
-  };
+  });
 }
 
 /**
@@ -389,7 +390,7 @@ function parseRows(text, info, facts) {
       const qty = parseDE(r[qtyK]);
       const price = priceK ? parseDE(r[priceK]) : 0;
       const value = valueK ? parseDE(r[valueK]) : qty * price;
-      const buyPrice = buyPK ? parseDE(r[buyPK]) : buyCostK ? 0 : price;
+      const buyPrice = buyPK ? parseDE(r[buyPK]) : 0;
       const buyCost = buyCostK ? parseDE(r[buyCostK]) : (qty * buyPrice);
 
       const gainEur = gainEK ? parseDE(r[gainEK]) : (value - buyCost);
@@ -539,7 +540,7 @@ function parseRows(text, info, facts) {
     const gainPKey = headers.find(h => /^(erfolg\s*\[%\]|rendite|gain\s*\/\s*loss\s*%|unrealized\s*p&l%|p&l\s*%)$/i.test(h));
     if (nameKey && qtyKey && r[nameKey]) {
       const qty=parseDE(r[qtyKey]), price=priceKey?parseDE(r[priceKey]):0;
-      const buyPrice=buyPriceKey?parseDE(r[buyPriceKey]):buyCostKey?0:price;
+      const buyPrice=buyPriceKey?parseDE(r[buyPriceKey]):0;
       const buyCost=buyCostKey?parseDE(r[buyCostKey]):qty*buyPrice;
       const value=valueKey?parseDE(r[valueKey]):qty*price;
       return { name:r[nameKey], isin:isinKey?r[isinKey]:'', wkn:r['WKN']||r['Symbol']||'', type:'Asset',

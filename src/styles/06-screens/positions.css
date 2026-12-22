@@ -4,11 +4,25 @@
   .s-pos__table { min-width: 900px; }
   /* Ten columns: slightly tighter, so the day change stays in view at 1440. */
   .s-pos__table :is(th, td):not(:first-child, :last-child) { padding-inline: min(var(--cell-pad-x), var(--s-2)); }
-  .s-pos__table td:first-child { min-width: 220px; white-space: normal; }
+  .s-pos__table td:first-child { min-width: 220px; }
+  /* A long name wraps instead of pushing the last columns out of the frame. */
+  .s-pos__table td:first-child .cx-table__primary { white-space: normal; }
   @media (max-width: 1279px) {
     .s-pos__table { min-width: 760px; }
     .s-pos__table td:first-child { min-width: 160px; }
   }
+  .s-pos__ids { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); }
+  .s-pos__symbol-inline { display: none; }
+  @media (max-width: 1365px) {
+    .s-pos__table .s-pos__symbol { display: none; }
+    .s-pos__symbol-inline { display: inline-flex; }
+  }
+  /* Edit and delete stay in reach when the table is still wider than its frame. */
+  .s-pos__table :is(thead th, td):last-child { position: sticky; right: 0; }
+  .s-pos__table thead th:last-child { z-index: 3; }
+  .s-pos__table tbody td:last-child { z-index: 1; background: var(--bg-panel); }
+  .s-pos__table tbody tr:hover td:last-child { background: var(--bg-hover); }
+  .s-pos__table tbody tr.is-selected td:last-child { background: var(--bg-active); }
   .s-pos__isin { display: flex; width: fit-content; align-items: center; gap: var(--s-1); cursor: pointer; }
   .s-pos__isin:hover { color: var(--ink-2); }
 

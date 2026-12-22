@@ -81,7 +81,7 @@ test('number fields can be emptied and rebalancing accepts a sale', async ({ pag
 
   await field.blur();
   await page.keyboard.press('1');
-  const age = page.locator('input[type="number"][max="720"]');
+  const age = page.locator('input[data-number][aria-valuemax="720"]');
   await age.evaluate(openDetails);
   await age.click();
   await page.keyboard.press('ControlOrMeta+a');

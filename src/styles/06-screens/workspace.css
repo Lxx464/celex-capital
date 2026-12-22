@@ -81,7 +81,7 @@
     .data-basis .workspace-toolbar > .button--ghost { margin-left: calc(-1 * var(--s-3)); }
   }
   .advanced-tools > .u-stack { margin-top: var(--s-3); }
-  input[type="number"], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  input[data-number], input[type="date"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .s-scenarios .workspace-note { max-width: 80ch; }
   .scenario-cards { display: none; }
   .s-targets .cx-panel__head .cx-tag { flex: none; white-space: nowrap; }

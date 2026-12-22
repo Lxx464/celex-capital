@@ -366,6 +366,10 @@
     font-size: var(--text-sm);
     line-height: 1.5;
   }
+  /* An open dialog or drawer locks the page, so the question could not be
+     answered but covered its buttons (a tap on "Decline" went through to
+     "Confirm import"). It waits until the overlay is closed. */
+  body:has([role='dialog'][data-state='open'], [role='alertdialog'][data-state='open']) .stats-consent { visibility: hidden; }
   .stats-consent__title {
     margin: 0;
     font-family: var(--font-mono);

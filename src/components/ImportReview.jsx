@@ -13,6 +13,7 @@ import ImportCheck from './import/ImportCheck';
 import ImportCurrency from './import/ImportCurrency';
 import { convertHolding } from '../lib/importCurrency';
 import { loadRateToEur } from '../lib/market';
+import { NumberField } from '../ui/NumberInput';
 
 export default function ImportReview({ open = true, pending, previous, onCancel, onConfirm }) {
   const t = useLang(), fmt = useFmt(), mobile = useIsMobile();
@@ -61,7 +62,7 @@ export default function ImportReview({ open = true, pending, previous, onCancel,
     if (i !== index) return h;
     const next = { ...h, [key]: ['isin', 'quoteSymbol'].includes(key) ? value.trim().toUpperCase() : Number(value) };
     next.value = next.qty * next.price;
-    next.gainEur = next.value - next.buyCost;
+    next.gainEur = next.buyCost > 0 ? next.value - next.buyCost : 0;
     next.buyPrice = next.qty > 0 ? next.buyCost / next.qty : 0;
     next.gainPct = next.buyCost > 0 ? next.gainEur / next.buyCost * 100 : 0;
     return next;
@@ -83,7 +84,7 @@ export default function ImportReview({ open = true, pending, previous, onCancel,
         <div><dt>{t('care_before_value')}</dt><dd className="num" data-private>{fmt(h.beforeValue)}</dd></div>
       </dl>
     </li>)}</ul> : <div className="u-scroll-x"><table className="cx-table"><thead><tr><th scope="col">{t('col_pos')}</th><th scope="col">{t('review_change')}</th><th scope="col">{t('care_before_qty')}</th><th scope="col">{t('care_after_qty')}</th><th scope="col">{t('care_delta_qty')}</th><th scope="col">{t('care_before_value')}</th><th scope="col">{t('care_after_value')}</th></tr></thead><tbody>{diff.map(h => <tr key={holdingKey(h)}><td>{h.name}</td><td>{t('review_' + h.change)}</td><td className="num" data-private>{h.beforeQty}</td><td className="num" data-private>{h.afterQty}</td><td className="num" data-private>{h.deltaQty > 0 ? '+' : ''}{h.deltaQty}</td><td data-private>{fmt(h.beforeValue)}</td><td data-private>{fmt(h.afterValue)}</td></tr>)}</tbody></table></div>}</>}
-    <details><summary>{t('review_edit')}</summary><div className="u-stack">{rows.map((h, i) => <fieldset key={h._importIndex} className="review-fields"><legend>{h.name}</legend>{['qty', 'price', 'buyCost'].map(key => <label key={key}>{t('review_' + key, { currency: currencyOf(h) || '?' })}<input aria-describedby={currencyOf(h) === 'EUR' ? 'input-help' : undefined} className="cx-input" data-private type="number" min="0" step="any" value={h[key]} onChange={e => change(i, key, e.target.value)} /></label>)}{['isin', 'quoteSymbol'].map(key => <label key={key}>{t('care_' + key)}<input className="cx-input" maxLength={key === 'isin' ? 12 : 24} value={h[key] || ''} onChange={e => change(i, key, e.target.value)} /></label>)}<Button variant="ghost" onPress={() => setRows(old => old.filter((_, index) => index !== i))}>{t('delete')}</Button></fieldset>)}</div><label><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> {t('care_remember')}</label></details>
+    <details><summary>{t('review_edit')}</summary><div className="u-stack">{rows.map((h, i) => <fieldset key={h._importIndex} className="review-fields"><legend>{h.name}</legend>{['qty', 'price', 'buyCost'].map(key => <label key={key}>{t('review_' + key, { currency: currencyOf(h) || '?' })}<NumberField aria-describedby={currencyOf(h) === 'EUR' ? 'input-help' : undefined} className="cx-input" data-private min="0" step="any" value={h[key]} onValue={value => change(i, key, value)} /></label>)}{['isin', 'quoteSymbol'].map(key => <label key={key}>{t('care_' + key)}<input className="cx-input" maxLength={key === 'isin' ? 12 : 24} value={h[key] || ''} onChange={e => change(i, key, e.target.value)} /></label>)}<Button variant="ghost" onPress={() => setRows(old => old.filter((_, index) => index !== i))}>{t('delete')}</Button></fieldset>)}</div><label><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> {t('care_remember')}</label></details>
     {ready && !valid && <p role="alert">{t('review_invalid')}</p>}
     <div className="workspace-toolbar review-actions"><Button variant="primary" isDisabled={!valid} onPress={confirm}>{t('review_confirm')}</Button><Button variant="secondary" onPress={cancel}>{t('cancel')}</Button></div>
   </div></Dialog>;

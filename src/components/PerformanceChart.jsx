@@ -11,7 +11,7 @@ import { getDemoHistoryData } from '../data/demoData';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { dateEnd } from '../lib/journal';
-import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark } from '../lib/customBenchmark';
+import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark, EUR_BENCHMARK } from '../lib/customBenchmark';
 import { SkeletonChart } from '../ui/Skeleton';
 import SlideMark from '../ui/SlideMark';
 
@@ -75,8 +75,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
 
   const BENCHMARKS = useMemo(() => [
     { id: 'none', label: t('comp_none') || 'None' },
-    { id: '^GSPC', label: 'S&P 500' },
-    { id: 'URTH', label: 'MSCI World' },
+    { id: '^GSPC', label: 'S&P 500', title: 'S&P 500 · CSPX.AS (EUR)' },
+    { id: 'URTH', label: 'MSCI World', title: 'MSCI World · EUNL.DE (EUR)' },
     { id: 'custom', label: t('benchmark_custom') }
   ], [t]);
 
@@ -117,7 +117,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     setLoadingBenchmark(true);
     setBenchmarkData([]); setBenchmarkError(false);
     const load = async () => {
-      if (selectedBenchmark !== 'custom') return fetchHistory(selectedBenchmark, range);
+      if (selectedBenchmark !== 'custom') return fetchHistory(EUR_BENCHMARK[selectedBenchmark], range);
       if (!validBenchmark(customWeights)) throw Error();
       const assets = BENCHMARK_ASSETS.filter(a => customWeights[a.symbol] > 0);
       const entries = await Promise.all(assets.map(async a => [a.symbol, await fetchHistory(a.symbol, range)]));
@@ -284,7 +284,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                   key={b.id}
                   aria-describedby={(isDemo || recorded) && b.id !== 'none' ? benchNoteId : undefined}
                   disabled={((isDemo || recorded) && b.id !== 'none') || (b.id === 'custom' && !validBenchmark(customWeights))}
-                  title={isDemo ? t('sample_data') : b.label}
+                  title={isDemo ? t('sample_data') : b.title || b.label}
                   aria-pressed={((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id}
                   className={`chart-pill chart-pill--sm${((isDemo || recorded) ? 'none' : selectedBenchmark) === b.id ? ' chart-pill--on' : ''}`}
                   onClick={() => setSelectedBenchmark(b.id)}
