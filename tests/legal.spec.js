@@ -57,7 +57,7 @@ test.describe('legal pages and modal', () => {
     await expect(page).toHaveURL(/^http:\/\/[^/]+\/?$/);
   });
 
-  test('footer contains direct legal links in column 4 and bottom bar', async ({ page }) => {
+  test('footer contains direct legal links in the bottom bar', async ({ page }) => {
     await page.goto('/');
     const imprintLink = page.locator('.cx-footer a[href="/impressum"]').first();
     await expect(imprintLink).toBeVisible();
