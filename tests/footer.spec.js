@@ -8,7 +8,7 @@ async function openDemo(page) {
 }
 
 test.describe('footer component', () => {
-  test('start page footer: statement, links, dot wordmark, legal row', async ({ page }) => {
+  test('start page footer: statement, links, brand line, legal row', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.cx-footer')).toBeVisible();
 
@@ -20,11 +20,12 @@ test.describe('footer component', () => {
 
     await expect(page.locator('.cx-footer__col')).toHaveCount(4);
 
-    // The sign-off is a static drawing: brand name in dots, no animation.
-    const wordmark = page.locator('svg.cx-footer__wordmark');
-    await expect(wordmark).toBeVisible();
-    await expect(wordmark).toHaveAttribute('aria-hidden', 'true');
-    expect(await wordmark.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    // The line above the legal row spells the brand name; decoration only.
+    const line = page.locator('.cx-brandline');
+    await expect(line).toBeVisible();
+    await expect(line).toHaveAttribute('aria-hidden', 'true');
+    await expect(line).toHaveText('CELE');
+    await expect(line.locator('circle')).toHaveCount(9);
 
     await expect(page.locator('.cx-footer__bottom')).toBeVisible();
     await expect(page.locator('.cx-footer__version-tag')).toHaveText(/v\d+/);
@@ -34,19 +35,39 @@ test.describe('footer component', () => {
     }
   });
 
-  test('with a portfolio the footer stays short: no statement, no wordmark', async ({ page }) => {
+  test('with a portfolio the footer stays short: no statement, no brand line', async ({ page }) => {
     await openDemo(page);
-    await expect(page.locator('.cx-footer__wordmark')).toHaveCount(0);
+    await expect(page.locator('.cx-brandline')).toHaveCount(0);
     await expect(page.locator('.cx-footer__hero-title')).toBeHidden();
     await expect(page.locator('.cx-footer__guide-btn')).toBeVisible();
     await expect(page.locator('.cx-footer__col').first()).toBeVisible();
+  });
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    test(`the brand line is fully drawn at the end of the page (${viewport.width}px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const scroller = page.locator('.app-shell__scroll');
+      const drawn = () => page.locator('.cx-brandline__rule').evaluateAll(els => els.map(el => getComputedStyle(el).scale));
+      await expect(page.locator('#cx-boot')).toHaveCount(0);
+      await expect.poll(async () => {
+        await scroller.evaluate(el => { el.scrollTop = el.scrollHeight; });
+        return drawn();
+      }).toEqual(['1', '1', '1', '1']);
+    });
+  }
+
+  test('with reduced motion the brand line stands still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    expect(await page.locator('.cx-brandline__rule').first().evaluate(el => { const c = getComputedStyle(el); return [c.scale, c.animationName]; })).toEqual(['none', 'none']);
   });
 
   for (const width of [320, 390, 600, 768, 1440]) {
     test(`no footer element leaves its column at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      await expect(page.locator('.cx-footer__wordmark')).toBeAttached();
+      await expect(page.locator('.cx-brandline')).toBeAttached();
       const outside = await page.locator('.cx-footer').evaluate(footer => {
         const box = footer.getBoundingClientRect();
         return [...footer.querySelectorAll('a, button, h2, h3, p, svg')]
