@@ -4,11 +4,12 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { readWorkspace } from '../lib/workspace';
-import { cashBalance } from '../lib/accounts';
+import { accountHoldings, cashBalance } from '../lib/accounts';
+import { applyLivePrices } from '../lib/portfolio';
 
 export default function AccountsPanel() {
   const t = useLang(), fmt = useFmt();
-  const { accountsState, switchAccount, createAccount, isDemo, metrics, cashState } = usePortfolio();
+  const { accountsState, switchAccount, createAccount, isDemo, metrics, cashState, prices } = usePortfolio();
   const [name, setName] = useState(''), [error, setError] = useState(false);
   const totals = accountsState.accounts.map(a => {
     if (a.id === accountsState.active) {
@@ -18,10 +19,12 @@ export default function AccountsPanel() {
       const transactions = isDemo ? readWorkspace('personal', 'transactions', []) : cashState.rows;
       return { ...a, securities, cash: cashBalance(opening, transactions), stamp: isDemo ? localStorage.getItem('port_synced') : t('account_displayed') };
     }
-    const holdings = JSON.parse(a.data.port_v2 || 'null');
+    // Same prices as the open account; without one the imported value stays.
+    const holdings = applyLivePrices(accountHoldings(a), prices);
+    const current = holdings.length > 0 && holdings.every(h => h.isLive && h.quoteQuality !== 'stale');
     const opening = JSON.parse(a.data['celex_workspace_v1:personal:cash.opening'] || 'null');
     const rows = JSON.parse(a.data['celex_workspace_v1:personal:transactions'] || '[]');
-    return { ...a, securities: holdings?.reduce((s, h) => s + h.value, 0) || 0, cash: cashBalance(opening, rows), stamp: a.data.port_synced || '—' };
+    return { ...a, securities: holdings.reduce((s, h) => s + h.value, 0), cash: cashBalance(opening, rows), stamp: current ? t('account_current') : a.data.port_synced || '—' };
   });
   const total = totals.reduce((s, a) => s + a.securities + (a.cash || 0), 0);
   const run = action => { try { action(); setError(false); } catch { setError(true); } };

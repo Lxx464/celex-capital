@@ -43,6 +43,7 @@ export function applyLivePrices(rawHoldings, livePrices) {
       gainPct: hasCost(h) ? (gainEur / h.buyCost) * 100 : 0,
       liveSymbol: live.symbol,
       liveCurrency: live.currency,
+      quoteKind: live.kind || '',
       nativePrice: live.nativePrice,
       fxRate: live.fxRate,
       livePct: live.pct,
@@ -65,7 +66,7 @@ export function portfolioMetrics(holdings) {
   const totalValue = holdings.reduce((s, h) => s + safe(h.value), 0);
   const totalCost = holdings.reduce((s, h) => s + safe(h.buyCost), 0);
   const totalGainEur = holdings.reduce((s, h) => s + (hasCost(h) ? safe(h.gainEur) : 0), 0);
-  // livePct is measured against yesterday's close, so today's value is
+  // livePct is the change in euros since yesterday's close, so today's value is
   // prev · (1 + p/100) and the change is value · p / (100 + p), not
   // value · p / 100 (that overstates a +10 % day by a tenth).
   const dayChangeEur = holdings.reduce((s, h) => {

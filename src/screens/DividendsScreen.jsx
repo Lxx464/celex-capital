@@ -12,7 +12,8 @@ import EmptyState from '../ui/EmptyState';
 import DataState from '../components/DataState';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import SkeletonPanel from '../ui/Skeleton';
-import DividendTaxSummary from '../components/DividendTaxSummary';
+import DividendTaxSummary, { dividendRecords } from '../components/DividendTaxSummary';
+import { validTransactions } from '../lib/analysis';
 import '../styles/06-screens/dividends.css';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -33,7 +34,10 @@ export default function DividendsScreen({ onOpenGuide }) {
   const { divData, loading, failed, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
   const since = new Date(); since.setUTCFullYear(since.getUTCFullYear() - 1);
   const today = new Date().toISOString().slice(0, 10);
-  const recorded = journal.events.filter(e => ['dividend', 'dividend_retained'].includes(e.type) && e.date >= since.toISOString().slice(0, 10) && e.date <= today).reduce((sum, e) => sum + e.amount, 0);
+  // The same records as the yearly table below, so both name the same money.
+  const [transactions] = useWorkspaceState('transactions', [], validTransactions);
+  const recorded = dividendRecords(transactions, journal.events.filter(e => e.type !== 'dividend_reinvested'))
+    .filter(r => r.date >= since.toISOString().slice(0, 10) && r.date <= today).reduce((sum, r) => sum + r.net, 0);
   const payouts = <aside className="payout-summary"><dl className="analysis-stats"><div><dt>{t('expected_payouts')}</dt><dd data-private>{divData.length ? fmt(totalAnnual) : '—'}</dd></div><div><dt>{t('recorded_payouts')} · {t('last_12_months')}</dt><dd data-private>{fmt(recorded)}</dd></div></dl><p className="workspace-note">{t('payout_basis')}</p></aside>;
 
   const [activeMonth, setActiveMonth] = useWorkspaceState('dividends.month', null, v => v === null || (Number.isInteger(v) && v >= 0 && v < 12));
