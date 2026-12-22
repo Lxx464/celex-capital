@@ -34,12 +34,15 @@ The app screens show the start page until a portfolio is imported; the demo URLs
 
 - Home (German): https://celexstrategy.com/
 - Home (English): https://celexstrategy.com/en
-- Interactive demo: https://celexstrategy.com/demo
-- Positions (demo): https://celexstrategy.com/demo/positionen
-- Dividends (demo): https://celexstrategy.com/demo/dividenden
-- Asset allocation (demo): https://celexstrategy.com/demo/allokation
-- History & performance (demo): https://celexstrategy.com/demo/verlauf
-- Savings plan simulation (demo): https://celexstrategy.com/demo/simulation
+- Interactive demo: https://celexstrategy.com/en/demo
+- Interactive demo (German): https://celexstrategy.com/demo
+- Positions (demo): https://celexstrategy.com/en/demo/positionen
+- Dividends (demo): https://celexstrategy.com/en/demo/dividenden
+- Asset allocation (demo): https://celexstrategy.com/en/demo/allokation
+- History & performance (demo): https://celexstrategy.com/en/demo/verlauf
+- Savings plan simulation (demo): https://celexstrategy.com/en/demo/simulation
+- All import guides: https://celexstrategy.com/en/help/
+- All import guides (German): https://celexstrategy.com/hilfe/
 - CSV import guide: https://celexstrategy.com/en/help/import-portfolio-csv/
 - Trade Republic import guide: https://celexstrategy.com/en/help/import-trade-republic/
 - Scalable Capital import guide: https://celexstrategy.com/en/help/import-scalable-capital/

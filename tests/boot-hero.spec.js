@@ -47,6 +47,26 @@ for (const lang of ['de', 'en', 'zh']) {
   }
 }
 
+test('boot.js picks the same language as the app on a first visit', async ({ browser }) => {
+  const portfolio = () => localStorage.setItem('port_v2', JSON.stringify([{ isin: 'US0378331005', name: 'Apple', qty: 1, price: 100, value: 100 }]));
+  for (const [locale, path, init, lang] of [
+    ['en-US', '/', null, 'de'], ['en-US', '/en', null, 'en'], ['zh-CN', '/', null, 'zh'],
+    ['en-US', '/demo', null, 'de'], ['de-DE', '/en/demo/verlauf', null, 'en'], ['en-US', '/', portfolio, 'en'], ['de-DE', '/', portfolio, 'de'],
+  ]) {
+    const ctx = await browser.newContext({ locale });
+    if (init) await ctx.addInitScript(init);
+    const page = await ctx.newPage();
+    const chunks = [];
+    page.on('request', r => { const m = r.url().match(/\/assets\/(de|en|zh)-[^/]+\.js$/); if (m) chunks.push(m[1]); });
+    await page.goto(path);
+    await expect(page.locator('#app-fallback')).toHaveCount(0);
+    await expect(page.locator('html'), `${locale} ${path}`).toHaveAttribute('lang', lang);
+    // One language downloaded: boot.js preloaded the one the app then asked for.
+    expect([...new Set(chunks)], `${locale} ${path}`).toEqual([lang]);
+    await ctx.close();
+  }
+});
+
 test('the static hero stays away from returning users and other paths', async ({ browser }) => {
   const cases = [
     { path: '/', init: () => localStorage.setItem('port_v2', JSON.stringify([{ isin: 'US0378331005', name: 'Apple', qty: 1, buyPrice: 100 }])) },

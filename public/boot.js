@@ -4,17 +4,21 @@
       downloads alongside the app instead of after it.
    2. On the start page of a visitor without a saved portfolio, shows the
       static hero copy (scripts/boot-hero.mjs) in place of the logo splash.
-   The language follows the same rules as lib/settings.js (and
-   lib/langPath.js: /en is always English); tests/boot-hero.spec.js checks they still agree.
+   The language follows the same rules as lib/settings.js and
+   lib/langPath.js (the address decides, /en and /en/demo are English);
+   tests/boot-hero.spec.js checks they still agree.
    Reads localStorage only; writes nothing. */
 (function () {
   var LANGS = ['de', 'en', 'zh'];
   var store = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
-  // The English start page (lib/langPath.js) shows English whatever is saved.
+  var hasData = false;
+  try { var h = JSON.parse(store('port_v2') || 'null'); hasData = !!(h && h.length); } catch (e) {}
+
+  // The English addresses (lib/langPath.js) show English whatever is saved.
   var path = location.pathname.replace(/\/+$/, '') || '/';
   function lang() {
-    if (path === '/en') return 'en';
+    if (/^\/en(\/demo(\/.*)?)?$/.test(path)) return 'en';
     var raw = store('app_settings_v2') || store('app_settings_v1');
     if (raw) {
       try {
@@ -23,12 +27,15 @@
         return LANGS.indexOf(saved) >= 0 ? saved : 'de';
       } catch (e) {}
     }
+    // Nothing saved: German, except for Chinese browsers and for visitors
+    // who already keep a portfolio here (lib/settings.js, unsavedLang).
     var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+    var browser = 'en';
     for (var i = 0; i < tags.length; i++) {
       var base = String(tags[i] || '').toLowerCase().split('-')[0];
-      if (LANGS.indexOf(base) >= 0) return base;
+      if (LANGS.indexOf(base) >= 0) { browser = base; break; }
     }
-    return 'en';
+    return hasData || browser === 'zh' ? browser : 'de';
   }
 
   var l = lang();
@@ -47,8 +54,6 @@
 
   var boot = document.getElementById('cx-boot');
   if (!boot) return;
-  var hasData = false;
-  try { var h = JSON.parse(store('port_v2') || 'null'); hasData = !!(h && h.length); } catch (e) {}
   var tpl = boot.querySelector('template[data-boot-lang="' + l + '"]');
   if ((path !== '/' && path !== '/en') || hasData || !tpl) { boot.remove(); return; }
 

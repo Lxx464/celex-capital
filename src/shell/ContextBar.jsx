@@ -1,6 +1,7 @@
-import { ArrowRight, Play, Search } from 'lucide-react';
+import { ArrowRight, Languages, Play, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
+import LangLink from './LangLink';
 
 const TITLE_KEY = {
   import: 'import_csv',
@@ -16,11 +17,15 @@ const TITLE_KEY = {
 /**
  * Screen title plus global, screen-independent actions. Screen-specific
  * controls (sort, range, filter) live inside each screen's own panel head,
- * so this row never changes height.
+ * so this row never changes height. `onSwitchLang` is only passed on pages
+ * whose address picks the language (start page, demo): a visitor with another
+ * language finds the switch at the top.
  */
-export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, onOpenCommand }) {
+export default function ContextBar({ screen, isDemo, lang, onSwitchLang, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
   const isMobile = useIsMobile();
+  // On a phone the demo's own two items need the row: icon and "EN" instead of words.
+  const tight = isMobile && isDemo;
 
   return (
     <header className="contextbar">
@@ -28,8 +33,13 @@ export default function ContextBar({ screen, isDemo, onExitDemo, onOpenGuide, on
       <div className="contextbar__actions">
         {onOpenCommand && (
           <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K" aria-label={t('global_search')}>
-            <Search size={12} strokeWidth={2} aria-hidden="true" /> {t('ux_search')}
+            <Search size={12} strokeWidth={2} aria-hidden="true" />{!tight && <> {t('ux_search')}</>}
           </button>
+        )}
+        {onSwitchLang && (
+          <LangLink lang={lang} onSwitchLang={onSwitchLang} short={tight} className="cx-btn cx-btn--ghost">
+            {!tight && <Languages size={12} strokeWidth={2} aria-hidden="true" />}
+          </LangLink>
         )}
         {isDemo && (
           <>

@@ -49,7 +49,7 @@ function renderLegalParagraphs(text) {
   });
 }
 
-export default function LegalModal({ type, onSelectType, onClose }) {
+export default function LegalModal({ type, lang, onSwitchLang, onSelectType, onClose }) {
   const t = useLang();
   const [activeType, setActiveType] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -141,6 +141,12 @@ export default function LegalModal({ type, onSelectType, onClose }) {
             </button>
           ))}
         </nav>
+        {/* A legal page has one address, so its language is a switch, not a link. */}
+        <p className="legal-text legal-lang">
+          <button type="button" className="legal-link" lang={lang === 'en' ? 'de' : 'en'} onClick={() => onSwitchLang?.(lang === 'en' ? 'de' : 'en')}>
+            {lang === 'en' ? 'Auf Deutsch lesen' : 'Read in English'}
+          </button>
+        </p>
         {active.sections.map((s, i) => (
           <section key={i} className="legal-section">
             <h2 className="legal-heading">{s.h}</h2>

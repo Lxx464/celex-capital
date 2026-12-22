@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Import your portfolio: guides for 6 brokers | Celex</title>
+  <meta name="description" content="How to get your portfolio into the tracker: guides for Trade Republic, Scalable Capital, comdirect, Consorsbank, Smartbroker+, Interactive Brokers and Excel.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Import your portfolio: guides for 6 brokers | Celex">
+  <meta property="og:description" content="How to get your portfolio into the tracker: guides for Trade Republic, Scalable Capital, comdirect, Consorsbank, Smartbroker+, Interactive Brokers and Excel.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guides · As of December 2026</p>
+      <h1>Import your portfolio: guides for your broker</h1>
+      <p><strong>In short:</strong> Some brokers give you your holdings as a file, others don't. With a file, Celex reads your portfolio directly. Without one, you fill in the CSV template once. Either way you need no account and share no broker login.</p>
+
+      <h2 id="brokers">Choose your broker</h2>
+      <div class="help-table help-table--brokers"><table><thead><tr><th scope="col">Broker</th><th scope="col">Export of positions</th><th scope="col">Way into Celex</th></tr></thead><tbody>
+        <tr><td><a href="/en/help/import-trade-republic/">Trade Republic</a></td><td>Does not exist, only bookings</td><td>CSV template</td></tr>
+        <tr><td><a href="/en/help/import-scalable-capital/">Scalable Capital</a></td><td>Does not exist, only bookings on the PRIME+ plan</td><td>CSV template</td></tr>
+        <tr><td><a href="/en/help/import-comdirect/">comdirect</a></td><td>In Excel format, according to the community</td><td>Read the file, not tested with a real file yet</td></tr>
+        <tr><td><a href="/en/help/import-consorsbank/">Consorsbank</a></td><td>As CSV or XLSX, according to users</td><td>Read the file, not tested with a real file yet</td></tr>
+        <tr><td><a href="/en/help/import-smartbroker-plus/">Smartbroker+</a></td><td>CSV, described in the official FAQ</td><td>Read the file, not tested with a current file yet</td></tr>
+        <tr><td><a href="/en/help/import-interactive-brokers/">Interactive Brokers</a></td><td>CSV through a Flex Query</td><td>Read the file</td></tr>
+      </tbody></table></div>
+
+      <h2 id="template">Your broker is not listed?</h2>
+      <p>The <a href="/en/help/import-portfolio-csv/">CSV template for Excel</a> works with any broker. Enter the name, ISIN, quantity, price and buy price of your positions and import the file. Short export paths for more brokers are in the app under “Guide”, each with a note on whether the path is verified.</p>
+
+      <h2 id="steps">How the import works</h2>
+      <ol>
+        <li>Download the file from your broker or fill in the template.</li>
+        <li>Open <a href="/en">Celex</a> and choose “Import CSV”. The file is read in your browser.</li>
+        <li>Check quantities, prices and buy prices in the preview. Nothing is saved until you confirm.</li>
+      </ol>
+      <p>All guides move your <strong>current holdings</strong>. A list of buys and sells is not a list of holdings and leads to wrong quantities.</p>
+      <div class="help-actions"><a href="/en/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Imprint</a><a href="/datenschutz">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

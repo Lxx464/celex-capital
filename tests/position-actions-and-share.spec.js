@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Position actions & share card', () => {
   test('allows editing and deleting a position, and opening share card', async ({ page }) => {
     // 1) Go to Demo Positions
-    await page.goto('/demo/positionen');
+    await page.goto('/en/demo/positionen');
     await expect(page.locator('.s-pos__table')).toBeVisible();
 
     // 2) Open Share Card modal

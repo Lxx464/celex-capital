@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { SEO_ROUTES, renderRoute } from '../scripts/seo-prerender.mjs';
 import { APP_VERSION } from '../src/data/changelog.js';
-import { HELP_PAIRS, helpAlternates } from './broker-help-paths.js';
-import { START_ALTERNATES } from '../src/lib/langPath.js';
+import { HELP_HUB, HELP_PAIRS, helpAlternates } from './broker-help-paths.js';
+import { START_ALTERNATES, alternatesFor, stripLang } from '../src/lib/langPath.js';
 
 const ORIGIN = 'https://celexstrategy.com';
 const head = page => page.evaluate(() => ({
@@ -22,13 +22,13 @@ async function visit(page, path, lang = 'de') {
 
 test('start page has one heading and indexable metadata', async ({ page }) => {
   await visit(page, '/');
-  await expect.poll(() => head(page)).toMatchObject({ canonical: ORIGIN + '/', h1: 1, title: 'Portfolio Tracker für Aktien, ETFs & Dividenden | Celex' });
+  await expect.poll(() => head(page)).toMatchObject({ canonical: ORIGIN + '/', h1: 1, title: 'Kostenloser Portfolio-Tracker ohne Anmeldung | Celex' });
   expect((await head(page)).robots).toMatch(/^index/);
 });
 
 test('app screens without a portfolio point their canonical at the start page', async ({ page }) => {
   await visit(page, '/dividenden');
-  await expect.poll(() => head(page)).toMatchObject({ canonical: ORIGIN + '/', title: 'Portfolio Tracker für Aktien, ETFs & Dividenden | Celex' });
+  await expect.poll(() => head(page)).toMatchObject({ canonical: ORIGIN + '/', title: 'Kostenloser Portfolio-Tracker ohne Anmeldung | Celex' });
 });
 
 test('demo screens and legal pages carry their own title, description and canonical', async ({ page }) => {
@@ -49,16 +49,16 @@ test('unknown URLs are kept out of the index', async ({ page }) => {
 test('sitemap lists exactly the start page, the prerendered routes and the help pages', () => {
   const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort();
-  const expected = ['/', ...HELP_PAIRS.flatMap(p => [p.en, p.de]), ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
+  const expected = ['/', ...[HELP_HUB, ...HELP_PAIRS].flatMap(p => [p.en, p.de]), ...SEO_ROUTES.map(r => r.path)].map(p => ORIGIN + p).sort();
   expect(locs).toEqual(expected);
-  // Only the start pages and the import guides (broker-help.spec.js) carry language alternates.
+  // Every page with a twin in the other language names it; the legal pages have none.
   const alternates = loc => {
     const block = sitemap.match(new RegExp(`<loc>${ORIGIN}${loc}</loc>[\\s\\S]*?</url>`))[0];
     return [...block.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1], m[2]]);
   };
   expect(alternates('/')).toEqual(START_ALTERNATES);
-  expect(alternates('/en')).toEqual(START_ALTERNATES);
-  expect(sitemap.match(/hreflang=/g).length).toBe(2 * START_ALTERNATES.length + HELP_PAIRS.reduce((n, p) => n + 2 * helpAlternates(p).length, 0));
+  for (const r of SEO_ROUTES) expect(alternates(r.path), r.path).toEqual(r.twins ? alternatesFor(stripLang(r.path)) : []);
+  for (const pair of [HELP_HUB, ...HELP_PAIRS]) for (const path of [pair.en, pair.de]) expect(alternates(path), path).toEqual(helpAlternates(pair));
 });
 
 test('prerendered HTML matches what the app sets at runtime', () => {
@@ -70,11 +70,18 @@ test('prerendered HTML matches what the app sets at runtime', () => {
     expect(out.match(/<title>([^<]*)<\/title>/)[1].length, route.path).toBeLessThanOrEqual(60);
     expect(out.match(/<meta name="description" content="([^"]*)"/)[1].length, route.path).toBeLessThanOrEqual(160);
   }
-  // index.html (the start page) lists the language versions; other routes drop them.
+  // Pages with a twin list both versions; the legal pages drop the start page's links.
   const listed = html => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map(m => [m[1], m[2]]);
   expect(listed(html)).toEqual(START_ALTERNATES);
   for (const route of SEO_ROUTES) {
-    expect(listed(renderRoute(html, route)), route.path).toEqual(route.lang ? START_ALTERNATES : []);
+    expect(listed(renderRoute(html, route)), route.path).toEqual(route.twins ? alternatesFor(stripLang(route.path)) : []);
+  }
+  // One language per page: the English ones carry no German text, and the other way round.
+  for (const route of SEO_ROUTES) {
+    const out = renderRoute(html, route);
+    expect(out, route.path).toContain(`<html lang="${route.lang || 'de'}"`);
+    const fallback = out.slice(out.indexOf('<div id="app-fallback">'), out.indexOf('</div></div>'));
+    expect(fallback, route.path).not.toMatch(route.lang === 'en' ? /Kostenlos|Häufig|Depotdaten/ : /Free, privacy|Frequently/);
   }
   const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   expect(jsonLd['@graph'].find(g => g['@type'] === 'WebApplication').softwareVersion).toBe(APP_VERSION);
@@ -97,7 +104,7 @@ test('nginx serves prerendered routes before the app shell, without caching HTML
 // others with 404, so the two lists cannot drift apart unnoticed.
 test('nginx route list matches the routes the app knows', () => {
   const conf = fs.readFileSync('deploy/nginx.conf', 'utf8');
-  const spaRoutes = [...conf.matchAll(/location (~\*?) (\^[^ ]+) \{[^}]*try_files \$uri \$uri\/index\.html \/index\.html;/g)]
+  const spaRoutes = [...conf.matchAll(/location (~\*?) (\^[^ ]+) \{[^}]*try_files \$uri \$uri\/index\.html (?:\/en)?\/index\.html;/g)]
     .map(([, op, source]) => new RegExp(source, op === '~*' ? 'i' : ''));
   expect(spaRoutes.length).toBeGreaterThan(0);
   const served = path => spaRoutes.some(re => re.test(path));
@@ -113,17 +120,23 @@ test('nginx route list matches the routes the app knows', () => {
     expect(served(path + '/'), path + '/').toBe(true);
     expect(served('/demo' + path), '/demo' + path).toBe(true);
     expect(served('/demo' + path + '/'), '/demo' + path + '/').toBe(true);
+    expect(served('/en/demo' + path) && served('/en/demo' + path + '/'), '/en/demo' + path).toBe(true);
+    expect(served('/en' + path), '/en' + path).toBe(false);
   }
   expect(served('/demo') && served('/demo/')).toBe(true);
   expect(served('/en') && served('/en/'), '/en').toBe(true);
+  expect(served('/en/demo') && served('/en/demo/'), '/en/demo').toBe(true);
   expect(served('/EN') || served('/en/x') || served('/english'), 'other /en paths').toBe(false);
   // The guides are static files: a wrong /en/help/ URL must be a real 404, not the app.
   expect(conf).toContain('try_files /en/help/$1/index.html =404;');
+  // One address for the start page and for each list of guides.
+  expect(conf).toMatch(/if \(\$request_uri ~ \^\/index\\\.html\) \{\s*return 301 \/\$is_args\$args;/);
+  expect(conf).toContain('location ~ ^/(hilfe|en/help)/$ {');
   for (const path of legal) {
     expect(served(path), path).toBe(true);
     expect(served(path.toUpperCase()), path.toUpperCase()).toBe(true);
   }
-  for (const path of ['/does-not-exist', '/Positionen', '/demo/unknown', '/positionen/x', '/foo/bar/', '/demo/demo', '/impressum/x', '/admin']) {
+  for (const path of ['/does-not-exist', '/Positionen', '/demo/unknown', '/en/demo/unknown', '/positionen/x', '/foo/bar/', '/demo/demo', '/impressum/x', '/admin']) {
     expect(served(path), path).toBe(false);
   }
 });

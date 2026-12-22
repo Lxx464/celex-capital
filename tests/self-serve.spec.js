@@ -23,26 +23,47 @@ const upload = (page, name, text, mimeType = 'text/csv') =>
   page.locator('.s-import input[type=file]').setInputFiles({ name, mimeType, buffer: Buffer.from(text) });
 const toast = page => page.locator('.cx-toast[role=alert]');
 
-test.describe('first visit language', () => {
-  test.use({ locale: 'de-DE' });
-  test('follows a supported browser language and keeps a saved choice', async ({ page }) => {
-    await fresh(page, null);
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    expect(await page.evaluate(() => localStorage.getItem('app_settings_v2'))).toBeNull();
-    await page.evaluate(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'zh' })));
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+// The address decides the language of a first visit (src/lib/langPath.js); only
+// Chinese, which has no address, follows the browser. Google renders with en-US.
+for (const [locale, start] of [['de-DE', 'de'], ['en-US', 'de'], ['fr-FR', 'de'], ['zh-CN', 'zh']]) {
+  test.describe(`first visit language (${locale})`, () => {
+    test.use({ locale });
+    test('follows the address and keeps a saved choice', async ({ page }) => {
+      await fresh(page, null);
+      for (const [path, lang] of [['/', start], ['/demo', start], ['/impressum', start], ['/en', 'en'], ['/en/demo/dividenden', 'en']]) {
+        await page.goto(path);
+        await expect(page.locator('#app-fallback')).toHaveCount(0);
+        await expect(page.locator('html'), path).toHaveAttribute('lang', lang);
+        expect(await page.evaluate(() => localStorage.getItem('app_settings_v2')), path).toBeNull();
+      }
+      await page.evaluate(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'zh' })));
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+    });
   });
+}
+
+// Before the address decided, a portfolio could be set up without ever saving
+// a setting. Those visitors keep the language they know.
+test('an own portfolio keeps its language without a saved setting', async ({ page }) => {
+  await fresh(page, null);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.evaluate(() => localStorage.setItem('port_v2', JSON.stringify([{ isin: 'US0378331005', name: 'Apple', qty: 1, price: 100, value: 100 }])));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('app_settings_v2')).lang)).toBe('en');
 });
 
-test.describe('unsupported browser language', () => {
-  test.use({ locale: 'fr-FR' });
-  test('falls back to English', async ({ page }) => {
-    await fresh(page, null);
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  });
+test('a portfolio set up on /en stays English on every screen', async ({ page }) => {
+  await fresh(page, null);
+  await page.goto('/en');
+  await upload(page, 'depot.csv', start);
+  await page.getByRole('button', { name: 'Confirm import', exact: true }).click();
+  await expect(page.locator('.s-overview__hero')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('app_settings_v2') || '{}').lang)).toBe('en');
+  await page.goto('/positionen');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
 test('import errors stay with a next step and recognise booking lists', async ({ page }) => {
