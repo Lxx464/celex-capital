@@ -2,11 +2,15 @@
   /* Everything below the sticky hero starts far below the fold: the browser
      skips its layout and paint until it nears the viewport, which takes
      work off the first render on slow phones. The size is a placeholder
-     that `auto` replaces with the measured one once it has rendered. */
-  .s-import .anatomy, .s-import-dock, .s-import .faq-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 900px;
-  }
+     that `auto` replaces with the measured one once it has rendered; it is
+     close to the real height, so the page and its scrollbar do not jump
+     when a section appears. */
+  .s-import .anatomy, .s-import-dock, .s-import .faq-section { content-visibility: auto; }
+  .s-import .anatomy { contain-intrinsic-size: auto 680px; }
+  .s-import-dock { contain-intrinsic-size: auto 450px; }
+  .s-import .faq-section { contain-intrinsic-size: auto 245px; }
+  @media (max-width: 899px) { .s-import-dock { contain-intrinsic-size: auto 740px; } }
+  @media (max-width: 540px) { .s-import-dock { contain-intrinsic-size: auto 920px; } }
   .s-import {
     max-width: 1280px;
     gap: 0;
