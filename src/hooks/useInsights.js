@@ -1,12 +1,18 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   fetchWithTimeout, countryFromISIN, getRegionalBreakdown,
-  ETF_DOMICILE, sectorFromName, isinToSymbol, parallelMap,
+  ETF_DOMICILE, sectorFromName, symbolOf, knownSymbol, parallelMap,
 } from '../lib/market';
 import { safe } from '../lib/utils';
 import { usePortfolio } from '../context/PortfolioCtx';
 
-const CACHE_KEY = 'sector_data_v3';
+const CACHE_KEY = 'sector_data_v4';
+
+const isEtf = h => h.type === 'ETF' || ETF_DOMICILE.has((h.isin || '').slice(0, 2).toUpperCase());
+
+/** One answer for the bars and the list behind them; nothing is left out silently. */
+const sectorOf = (h, fromQuote = '') =>
+  (fromQuote && fromQuote !== 'N/A' ? fromQuote : '') || sectorFromName(h.name) || (isEtf(h) ? 'ETF' : 'Other');
 
 /**
  * Sector and region resolution, lifted out of AnalyseTab so the
@@ -25,7 +31,7 @@ export function useInsights(holdings) {
     if (isDemo) {
       const demoSectors = {}, demoCountries = {};
       holdings.forEach(h => {
-        const sector = sectorFromName(h.name) || (h.type === 'ETF' ? 'ETF' : 'Unknown');
+        const sector = sectorOf(h);
         const country = countryFromISIN(h.isin) || 'r_others';
         demoSectors[sector] = (demoSectors[sector] || 0) + safe(h.value);
         demoCountries[country] = (demoCountries[country] || 0) + safe(h.value);
@@ -52,33 +58,28 @@ export function useInsights(holdings) {
 
     (async () => {
       const symList = [];
-      const symValue = {};
+      const symByHolding = new Map();
 
       await parallelMap(holdings, 5, async h => {
-        let sym = h.quoteSymbol || localStorage.getItem('isin_' + (h.isin || h.name));
-        if (!sym || sym === '__NONE__') sym = await isinToSymbol(h.isin || h.wkn || h.name);
-        if (sym && sym !== '__NONE__') {
-          symList.push({ sym, isin: h.isin || '' });
-          symValue[sym] = (symValue[sym] || 0) + safe(h.value);
-        }
+        const sym = await symbolOf(h);
+        if (sym) { symList.push(sym); symByHolding.set(h, sym); }
       });
 
       // No symbols resolved — classify by name so sectors is never blank.
       if (!symList.length) {
         const fallback = {};
         holdings.forEach(h => {
-          const isEtf = h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase());
-          const key = sectorFromName(h.name) || (h.type === 'ETF' || isEtf ? 'ETF' : '');
-          if (key) fallback[key] = (fallback[key] || 0) + safe(h.value);
+          const key = sectorOf(h);
+          fallback[key] = (fallback[key] || 0) + safe(h.value);
         });
         if (alive) {
-          if (Object.keys(fallback).length) setSectors(fallback);
+          setSectors(fallback);
           setLoading(false);
         }
         return;
       }
 
-      const symsStr = symList.map(x => encodeURIComponent(x.sym)).join(',');
+      const symsStr = symList.map(encodeURIComponent).join(',');
       const batch = {};
       try {
         const r = await fetchWithTimeout(
@@ -88,7 +89,7 @@ export function useInsights(holdings) {
           const j = await r.json();
           (j?.quoteResponse?.result || []).forEach(q => {
             const sector = q.sectorDisp || q.sector || '';
-            batch[q.symbol] = { sector, industry: q.industryDisp || q.industry || '', quoteType: q.quoteType || '' };
+            batch[q.symbol] = { sector };
             try { localStorage.setItem('sec_cache_' + q.symbol, sector); } catch {}
           });
         }
@@ -97,18 +98,12 @@ export function useInsights(holdings) {
 
       const sec = {}, cnt = {};
       holdings.forEach(h => {
-        const isin = h.isin || '';
-        const sym = localStorage.getItem('isin_' + (isin || h.name)) || '';
         const v = safe(h.value);
-        const d = sym ? (batch[sym] || {}) : {};
-        const nameSector = sectorFromName(h.name);
-        const isEtf = (isin.length >= 2 && ETF_DOMICILE.has(isin.slice(0, 2).toUpperCase())) || h.type === 'ETF';
-        const key = (d.sector && d.sector !== 'N/A' ? d.sector : '') || nameSector
-          || (d.quoteType === 'ETF' || isEtf ? 'ETF' : '');
-        if (key) sec[key] = (sec[key] || 0) + v;
-        const country = countryFromISIN(isin);
-        if (country && !isEtf) cnt[country] = (cnt[country] || 0) + v;
-        else if (isEtf) cnt.r_etf = (cnt.r_etf || 0) + v;
+        const key = sectorOf(h, batch[symByHolding.get(h)]?.sector);
+        sec[key] = (sec[key] || 0) + v;
+        const country = countryFromISIN(h.isin || '');
+        if (country && !isEtf(h)) cnt[country] = (cnt[country] || 0) + v;
+        else if (isEtf(h)) cnt.r_etf = (cnt.r_etf || 0) + v;
       });
 
       setSectors(sec);
@@ -121,24 +116,22 @@ export function useInsights(holdings) {
   }, [holdings, reload, isDemo, portfolioKey]);
 
   const enriched = useMemo(() => (holdings || []).map(h => {
-    const sym = localStorage.getItem('isin_' + (h.isin || h.name)) || '';
+    const sym = isDemo ? '' : knownSymbol(h);
     const cachedSector = sym ? localStorage.getItem('sec_cache_' + sym) : '';
-    const isEtf = h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase());
     return {
       ...h,
       sym,
-      sector: cachedSector || sectorFromName(h.name) || (h.type === 'ETF' || isEtf ? 'ETF' : '') || 'Other',
+      sector: sectorOf(h, cachedSector),
       country: countryFromISIN(h.isin || ''),
-      regionBreakdown: getRegionalBreakdown(h.name, isEtf ? 'r_etf' : countryFromISIN(h.isin || '')),
+      regionBreakdown: getRegionalBreakdown(h.name, isEtf(h) ? 'r_etf' : countryFromISIN(h.isin || '')),
     };
-  }), [holdings, sectors]);
+  }), [holdings, sectors, isDemo]);
 
   const regions = useMemo(() => {
     const map = {};
     (holdings || []).forEach(h => {
       const v = safe(h.value);
-      const isEtf = (h.isin && ETF_DOMICILE.has(h.isin.slice(0, 2).toUpperCase())) || h.type === 'ETF';
-      const breakdown = getRegionalBreakdown(h.name, isEtf ? 'r_etf' : countryFromISIN(h.isin || ''));
+      const breakdown = getRegionalBreakdown(h.name, isEtf(h) ? 'r_etf' : countryFromISIN(h.isin || ''));
       Object.entries(breakdown).forEach(([reg, pct]) => {
         map[reg] = (map[reg] || 0) + v * pct;
       });

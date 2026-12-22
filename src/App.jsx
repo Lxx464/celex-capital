@@ -14,6 +14,7 @@ import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { useRoute, SCREENS, isDemoPath, pathOf, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
 import { DEMO_HOLDINGS } from './data/demoData';
+import { decodeText } from './lib/fileText';
 import { parsePortfolioCSV, exportPortfolioCSV, validateImportFile, looksLikeTransactions } from './lib/csv';
 
 import Sidebar from './shell/Sidebar';
@@ -168,16 +169,20 @@ export default function App() {
     return legalFromPath(window.location.pathname);
   });
 
+  const legalReturn = useRef('');   // address the legal page was opened from
   const openLegal = useCallback((type) => {
     if (!type) {
       setLegalModal(null);
       if (legalFromPath(window.location.pathname)) {
-        window.history.replaceState(null, '', pathOf(screen, isDemo));
+        // "/en" is a start page of its own; every other address follows the screen.
+        const back = langFromPath(legalReturn.current) ? legalReturn.current : pathOf(screen, isDemo);
+        window.history.replaceState(null, '', back);
       }
       return;
     }
     const path = pathToLegal(type);
     if (window.location.pathname !== path) {
+      if (!legalFromPath(window.location.pathname)) legalReturn.current = window.location.pathname;
       window.history.pushState(null, '', path);
     }
     setLegalModal(type);
@@ -577,20 +582,21 @@ export default function App() {
       reader.onload = ev => {
         if (request !== importGeneration.current) return;
         try {
+          const text = decodeText(ev.target.result);
           const info = {};
-          const parsed = parsePortfolioCSV(ev.target.result, info);
-          if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(ev.target.result) ? 'import_err_transactions' : 'import_err_empty'); return; }
+          const parsed = parsePortfolioCSV(text, info);
+          if (!parsed || !parsed.length) { showImportError(looksLikeTransactions(text) ? 'import_err_transactions' : 'import_err_empty'); return; }
           setOverlay(null);
           const previous = JSON.parse(localStorage.getItem('port_v2') || 'null');
           // Row count of the file for the review summary (display only). IBKR-style files hold several sections, so no count.
-          const dataLines = /Open Positions,"?Header|Positions,"?Header/.test(ev.target.result) ? undefined : Math.max(0, ev.target.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).length - 1);
-          setPendingImport({ rows: parsed, name: file.name, source: importSource(ev.target.result), numberFormat: info.numberFormat, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
+          const dataLines = /Open Positions,"?Header|Positions,"?Header/.test(text) ? undefined : Math.max(0, text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).length - 1);
+          setPendingImport({ rows: parsed, name: file.name, source: importSource(text), numberFormat: info.numberFormat, stats: { lines: dataLines }, previous: Array.isArray(previous) ? previous : [] });
         } catch (err) {
           console.error('[Import] file error', err);
           showImportError('import_err_parse');
         }
       };
-      reader.readAsText(file, 'utf-8');
+      reader.readAsArrayBuffer(file);
     }
   }, [showImportError]);
 

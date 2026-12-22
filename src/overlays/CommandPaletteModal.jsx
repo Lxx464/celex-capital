@@ -10,7 +10,7 @@ import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { SCREENS } from '../hooks/useRoute';
 import { searchTickers, fetchBulkQuotes } from '../lib/market';
-import { formatCurrency, fmtPct, safeUrl } from '../lib/utils';
+import { formatCurrency, formatQuote, fmtPct, safeUrl } from '../lib/utils';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { validTransactions } from '../lib/analysis';
 import { writeWorkspace } from '../lib/workspace';
@@ -34,7 +34,7 @@ function readCachedNews() {
     }
     const seen = new Set();
     return list.filter(item => {
-      const id = item.uuid || item.link || item.title;
+      const id = item.url || item.title;
       if (!id || seen.has(id)) return false;
       seen.add(id);
       return true;
@@ -137,13 +137,13 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
       (h.name || '').toLowerCase().includes(q) ||
       (h.isin || '').toLowerCase().includes(q) ||
       (h.wkn || '').toLowerCase().includes(q) ||
-      (h.symbol || '').toLowerCase().includes(q)
+      (h.liveSymbol || h.symbol || '').toLowerCase().includes(q)
     ).slice(0, 6);
   }, [holdings, q]);
 
   // Global Tickers (from Yahoo Finance search, excluding portfolio positions)
   const tickerMatches = useMemo(() => {
-    const ownedSymbols = new Set((holdings || []).map(h => (h.symbol || '').toUpperCase()).filter(Boolean));
+    const ownedSymbols = new Set((holdings || []).map(h => (h.liveSymbol || h.symbol || '').toUpperCase()).filter(Boolean));
     const ownedIsins = new Set((holdings || []).map(h => (h.isin || '').toUpperCase()).filter(Boolean));
     return tickerResults.filter(r => {
       const sym = (r.symbol || '').toUpperCase();
@@ -157,7 +157,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
     const cached = readCachedNews();
     return cached.filter(n =>
       (n.title || '').toLowerCase().includes(q) ||
-      (n.publisher || '').toLowerCase().includes(q)
+      (n.source || '').toLowerCase().includes(q)
     ).slice(0, 4);
   }, [q]);
 
@@ -210,11 +210,11 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
 
     newsMatches.forEach(n => {
       list.push({
-        id: `news-${n.uuid || n.link || n.title}`,
+        id: `news-${n.url || n.title}`,
         type: 'news',
         title: n.title,
         select: () => {
-          if (safeUrl(n.link)) window.open(n.link, '_blank', 'noopener,noreferrer');
+          if (safeUrl(n.url)) window.open(n.url, '_blank', 'noopener,noreferrer');
           onClose();
         }
       });
@@ -442,7 +442,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                     <div className="s-cmd__item-right">
                       {quote && quote.price != null && (
                         <div className="s-cmd__quote-val">
-                          <span><span data-private>{formatCurrency(quote.price, quote.currency)}</span></span>
+                          <span><span data-private>{formatQuote(quote.price, quote.currency)}</span></span>
                         </div>
                       )}
                       {quote && quote.pct != null && (
@@ -475,7 +475,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                 <span className="s-cmd__group-count">{newsMatches.length}</span>
               </div>
               {newsMatches.map(n => {
-                const itemId = `news-${n.uuid || n.link || n.title}`;
+                const itemId = `news-${n.url || n.title}`;
                 const isActive = flatItems[activeIndex]?.id === itemId;
                 return (
                   <button
@@ -483,7 +483,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                     ref={el => { itemRefs.current[itemId] = el; }}
                     className={`s-cmd__item ${isActive ? 's-cmd__item--active' : ''}`}
                     onClick={() => {
-                      if (safeUrl(n.link)) window.open(n.link, '_blank', 'noopener,noreferrer');
+                      if (safeUrl(n.url)) window.open(n.url, '_blank', 'noopener,noreferrer');
                       onClose();
                     }}
                     onMouseEnter={() => {
@@ -495,7 +495,7 @@ export default function CommandPaletteModal({ open, onClose, onNavigate, onActio
                       <div className="s-cmd__item-icon"><Newspaper size={15} /></div>
                       <div className="s-cmd__item-texts">
                         <span className="s-cmd__item-title">{n.title}</span>
-                        {n.publisher && <span className="s-cmd__item-sub">{n.publisher}</span>}
+                        {n.source && <span className="s-cmd__item-sub">{n.source}</span>}
                       </div>
                     </div>
                     <div className="s-cmd__item-right">

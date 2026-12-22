@@ -37,7 +37,7 @@ export default function ManualEntry({ open, onClose, onSubmit }) {
     setRows(old => [...old, { key, name: result.name, symbol: result.symbol, isin, qty: '', buyPrice: '', price: '', loading: true }]);
     const [quote] = await fetchBulkQuotes([result.symbol]).catch(() => []);
     const eur = quote && quote.symbol === result.symbol ? convertToEur(quote.price, quote.currency) : null;
-    setRows(old => old.map(r => r.key === key ? { ...r, price: eur ? String(Math.round(eur * 100) / 100) : '', loading: false } : r));
+    setRows(old => old.map(r => r.key === key ? { ...r, price: eur ? String(eur < 1 ? Number(eur.toPrecision(4)) : Math.round(eur * 100) / 100) : '', loading: false } : r));
   };
 
   const edit = (key, field, value) => setRows(old => old.map(r => r.key === key ? { ...r, [field]: value } : r));

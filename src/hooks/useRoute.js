@@ -35,8 +35,11 @@ export const LEGAL_ROUTES = {
   terms: ['/terms', '/nutzungsbedingungen', '/agb'],
 };
 
+/** nginx answers `/positionen/` like `/positionen`, so both must open the same screen. */
+const trimSlash = pathname => (pathname || '/').replace(/\/+$/, '') || '/';
+
 export function legalFromPath(pathname = typeof window !== 'undefined' ? window.location.pathname : '') {
-  const p = (pathname || '').toLowerCase();
+  const p = trimSlash(pathname).toLowerCase();
   for (const [type, paths] of Object.entries(LEGAL_ROUTES)) {
     if (paths.includes(p)) return type;
   }
@@ -55,13 +58,14 @@ export function isDemoPath(pathname) {
 }
 
 export function screenFromPath(pathname) {
-  const bare = isDemoPath(pathname) ? pathname.slice(DEMO_PREFIX.length) || '/' : pathname;
+  const p = trimSlash(pathname);
+  const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
   return BY_PATH[bare] || 'overview';
 }
 
 /** True for every URL the app answers on purpose; anything else is a soft 404 for crawlers. */
 export function isKnownPath(pathname) {
-  const p = (pathname || '/').replace(/\/+$/, '') || '/';
+  const p = trimSlash(pathname);
   if (legalFromPath(p) || langFromPath(p)) return true;
   const bare = isDemoPath(p) ? p.slice(DEMO_PREFIX.length) || '/' : p;
   return Object.hasOwn(BY_PATH, bare);

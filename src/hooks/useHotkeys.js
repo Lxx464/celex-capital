@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
-
-const isTyping = el =>
-  !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+import { isTyping, dialogOpen } from '../lib/keyboard';
 
 /**
  * Terminal keyboard layer. Inert while an input is focused so typing a
- * search term never navigates away.
+ * search term never navigates away, and while a dialog is open (except
+ * Escape), so a key pressed there never switches the screen behind it.
  */
 export function useHotkeys(map) {
   useEffect(() => {
@@ -22,7 +21,7 @@ export function useHotkeys(map) {
       }
 
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTyping(document.activeElement) && e.key !== 'Escape') return;
+      if (e.key !== 'Escape' && (isTyping(document.activeElement) || dialogOpen())) return;
 
       const fn = map[e.key] || map[keyLower];
       if (!fn) return;
