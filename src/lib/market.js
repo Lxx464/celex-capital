@@ -164,7 +164,9 @@ export function knownSymbol(h) {
  */
 export async function symbolOf(h) {
   if (h.quoteSymbol) return h.quoteSymbol;
-  return (await isinToSymbol(h.isin)) || (await wknToSymbol(h)) || (await nameToSymbol(h));
+  const found = (await isinToSymbol(h.isin)) || (await wknToSymbol(h));
+  // Brokers call a bond "Mai 2030" and a certificate "Long 110 $". No search can tell those apart.
+  return found || (/^(bond|derivative)$/i.test(h.type) ? null : nameToSymbol(h));
 }
 
 /** Raw search results, or null when the search could not be reached. */

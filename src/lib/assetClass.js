@@ -22,6 +22,9 @@ export function classifyAsset(h) {
   const isin = (h.isin || '').toUpperCase();
   const sym = (h.liveSymbol || h.wkn || '').toLowerCase();
 
+  // What the broker itself says goes before a guess from the name ("Netflix" contains "etf").
+  if (type === 'crypto') return 'asset_crypto';
+  if (type === 'stock') return 'asset_stock';
   if (CRYPTO_NAMES.some(k => name.includes(k)) || CRYPTO_SYMS.some(k => sym.includes(k))) return 'asset_crypto';
   if (ETF_NAMES.some(k => name.includes(k)) || type === 'etf' || ETF_DOMICILE.has(isin.slice(0, 2))) return 'asset_etf';
   return 'asset_stock';

@@ -79,12 +79,14 @@ test('a euro file needs no rate and shows no conversion note', async ({ page }) 
   expect((await stored(page))[0].buyCost).toBe(600);
 });
 
-test('a Scalable transaction list never becomes holdings', async ({ page }) => {
+test('a Scalable transaction list becomes holdings in euros, without cancelled orders and unexplained sales', async ({ page }) => {
   await open(page);
   await choose(page, 'scalable.csv', SCALABLE);
-  await expect(page.locator('.cx-toast[role=alert]')).toContainText('Buchungsliste');
-  await expect(review(page)).toHaveCount(0);
-  expect(await stored(page)).toBeNull();
+  await expect(currency(page)).toHaveValue('EUR');
+  await expect(review(page)).toContainText('Nicht ausgeführte Aufträge');
+  await expect(review(page).locator('.icheck__issues')).toContainText('SAP: Käufe fehlen in der Datei');
+  await confirm(page).click();
+  expect((await stored(page)).map(h => [h.name, h.qty, h.buyCost])).toEqual([['iShares Core MSCI World', 10, 1005]]);
 });
 
 test('a stored price of another security disappears', async ({ page }) => {

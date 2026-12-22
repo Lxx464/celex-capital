@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101010">
   <title>Import a Trade Republic portfolio: how it works | Celex</title>
-  <meta name="description" content="Trade Republic has no export for your list of positions. Here is how to move your portfolio into a tracker anyway: with a CSV template and no account.">
+  <meta name="description" content="Import your Trade Republic portfolio: load the transaction export and Celex works out your holdings. No account, with a preview and a CSV template.">
   <link rel="canonical" href="https://celexstrategy.com/en/help/import-trade-republic/">
   <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/import-trade-republic/">
   <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/trade-republic-depot-importieren/">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:title" content="Import a Trade Republic portfolio: how it works | Celex">
-  <meta property="og:description" content="Trade Republic has no export for your list of positions. Here is how to move your portfolio into a tracker anyway: with a CSV template and no account.">
+  <meta property="og:description" content="Import your Trade Republic portfolio: load the transaction export and Celex works out your holdings. No account, with a preview and a CSV template.">
   <meta property="og:url" content="https://celexstrategy.com/en/help/import-trade-republic/">
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/src/styles/csv-help.css">
@@ -29,41 +29,51 @@
     <article class="help-article">
       <p class="help-eyebrow">Guide · Trade Republic · As of December 2026</p>
       <h1>Move your Trade Republic portfolio into a portfolio tracker</h1>
-      <p><strong>In short:</strong> Trade Republic offers no export of your current positions. The CSV transaction export in the app only contains bookings, and Celex cannot read it yet. The reliable way is the Celex CSV template: copy name, ISIN, quantity and prices from the app once and import the file without an account.</p>
-      <div class="help-actions"><a href="/en/demo">Look at the demo with sample data first</a><a href="/en">Open Celex to import</a></div>
+      <p><strong>In short:</strong> Save the transaction export from the Trade Republic app as CSV and open it in Celex. Celex works out your current holdings from all purchases and sales, without an account. Trade Republic offers no ready-made list of your positions. If older purchases are missing from the file, use the CSV template.</p>
+      <div class="help-actions"><a href="/en/demo">Look at the demo with sample data first</a><a href="/en#import">Open Celex to import</a></div>
 
       <h2 id="exports">1. What Trade Republic can export</h2>
       <div class="help-table"><table><thead><tr><th scope="col">File</th><th scope="col">Where</th><th scope="col">Contents</th><th scope="col">In Celex</th></tr></thead><tbody>
-        <tr><td>Transaction export (CSV)</td><td>App: Profile → Account statements → Transaction export (in German: Profil → Kontoauszüge → Transaktionsexport; since April 2026)</td><td>Buys, sells, payments</td><td>Not readable yet</td></tr>
+        <tr><td>Transaction export (CSV)</td><td>App: Profile → Account statements → Transaction export (in German: Profil → Kontoauszüge → Transaktionsexport; since April 2026)</td><td>Buys, sells, payments</td><td>Holdings are worked out</td></tr>
         <tr><td>Trade confirmation (PDF)</td><td>App: inbox, or the documents of a position (German: “Wertpapierabrechnung”)</td><td>One single buy</td><td>Buy is added, sells are not</td></tr>
-        <tr><td>List of current positions</td><td>does not exist</td><td>–</td><td>via the template</td></tr>
+        <tr><td>List of current positions</td><td>does not exist</td><td>–</td><td>via the transaction export or the template</td></tr>
       </tbody></table></div>
-      <p>Single PDF confirmations only work if you have never sold anything. Otherwise the quantities will be wrong. For a clean starting point, the template is the better choice.</p>
+      <p>Single PDF confirmations only work if you have never sold anything. Otherwise the quantities will be wrong. For a clean starting point, the transaction export is the better choice.</p>
 
-      <h2 id="template">2. Copy your positions into the template</h2>
+      <h2 id="export">2. Save the transaction export</h2>
       <ol>
-        <li><a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>Download the CSV template</a> and open it in Excel, Numbers, LibreOffice or Google Sheets.</li>
-        <li>Open Trade Republic and go through your positions one by one in the portfolio tab (German: “Depot”). There you see the quantity, the current price and your cost price. The ISIN is in the details of the stock or ETF. Labels can differ between app versions.</li>
-        <li>Fill in one row per position: <strong>Name</strong>, <strong>ISIN</strong>, <strong>Quantity</strong>, current <strong>Price</strong> and, if shown, your average <strong>Buy Price</strong> in EUR.</li>
-        <li>Delete the marked example row and save the file as CSV.</li>
+        <li>Open the Trade Republic app and tap your profile.</li>
+        <li>Go to “Account statements” (German: “Kontoauszüge”) and then “Transaction export” (“Transaktionsexport”). Labels can differ between app versions.</li>
+        <li>Choose the period <strong>from your first purchase</strong> until today and save the CSV file. If older purchases are missing, Celex cannot work out the holdings correctly.</li>
       </ol>
-      <p>The ISIN matters: Celex uses it to find current prices later. Never guess it. For 10 shares at 100 EUR, enter <code>10</code> under “Quantity” and <code>100.00</code> under “Price”, not the total value.</p>
-      <p>With many positions this takes about 10 to 15 minutes, once. The <a href="/en/help/import-portfolio-csv/">general CSV guide</a> explains the template in more detail.</p>
 
       <h2 id="import">3. Import and check the preview</h2>
       <ol>
-        <li>Open <a href="/en">Celex</a> and choose “Import CSV”.</li>
+        <li>Open <a href="/en#import">the import in Celex</a> and choose “Import file”.</li>
         <li>Upload your file. Celex reads it in your browser; you don't need an account.</li>
-        <li>In the preview, check the number of positions, the quantities, prices and purchase prices.</li>
+        <li>In the preview, check the period, the number of positions and the quantities. Compare them with the app.</li>
         <li>Confirm only when everything is right.</li>
       </ol>
-      <p>To update later, import a new complete list with the “Replace holdings” mode. That way no position is counted twice.</p>
+      <p>The cost basis is the average of your purchases without fees. After partial sales, Trade Republic may show another value.</p>
+      <p>To update later, import a new complete export with the “Replace holdings” mode. That way no position is counted twice.</p>
+
+      <h2 id="template">4. Without the export: copy your positions into the template</h2>
+      <ol>
+        <li><a href="/en/help/import-portfolio-csv/celex-portfolio-template.csv" download>Download the CSV template</a> and open it in Excel, Numbers, LibreOffice or Google Sheets.</li>
+        <li>Open Trade Republic and go through your positions one by one in the portfolio tab (German: “Depot”). There you see the quantity, the current price and your cost price. The ISIN is in the details of the stock or ETF.</li>
+        <li>Fill in one row per position: <strong>Name</strong>, <strong>ISIN</strong>, <strong>Quantity</strong>, current <strong>Price</strong> and, if shown, your average <strong>Buy Price</strong> in EUR.</li>
+        <li>Delete the marked example row, save the file as CSV and import it as in step 3.</li>
+      </ol>
+      <p>The ISIN matters: Celex uses it to find current prices later. Never guess it. For 10 shares at 100 EUR, enter <code>10</code> under “Quantity” and <code>100.00</code> under “Price”, not the total value.</p>
+      <p>With many positions this takes about 10 to 15 minutes, once. The <a href="/en/help/import-portfolio-csv/">general CSV guide</a> explains the template in more detail.</p>
       <h2 id="faq">Frequently asked questions</h2>
 
-      <h3>Can Celex read the Trade Republic transaction export?</h3>
-      <p>Not yet. The file contains bookings instead of holdings, and Trade Republic does not publicly describe its structure. If you need this, tell us through “Feedback” in the app.</p>
+      <h3>How reliable is the result from the transaction export?</h3>
+      <p>Trade Republic does not publicly describe the structure of the file. We checked the import with public sample files, not with a real file from an account. So compare the quantities in the preview with the app. If something is wrong, tell us through “Feedback” in the app. Please don't send us any account data.</p>
+      <h3>Why is a position missing from the preview?</h3>
+      <p>Celex does not guess. If the bookings of a security don't add up, for example because purchases are missing or there was a merger, Celex leaves the position out and names it with the reason. You then enter it by hand.</p>
       <h3>Do savings plans and fractional shares work?</h3>
-      <p>Yes. Enter the current total quantity with its decimals, for example <code>12.3456</code>.</p>
+      <p>Yes. With the transaction export, Celex includes savings plans and fractional shares. In the template, enter the current total quantity with its decimals, for example <code>12.3456</code>.</p>
 
       <h3>Do I need a Celex account or my broker login?</h3>
       <p>No. You only upload a file, and Celex stores your portfolio in your browser. To get prices, Celex sends only identifiers such as the ISIN through its own server proxy to a price service, never quantities or values.</p>
@@ -73,7 +83,7 @@
       <ul><li><a href="/en/help/import-scalable-capital/">Scalable Capital</a></li><li><a href="/en/help/import-comdirect/">comdirect</a></li><li><a href="/en/help/import-consorsbank/">Consorsbank</a></li><li><a href="/en/help/import-smartbroker-plus/">Smartbroker+</a></li><li><a href="/en/help/import-interactive-brokers/">Interactive Brokers</a></li><li><a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel with the CSV template</a></li><li><a href="/en/help/">All guides at a glance</a></li></ul>
       <p class="help-sources">Sources for the menu paths (as of December 2026; brokers change their menus from time to time):</p>
       <ul class="help-sources"><li><a href="https://forum.portfolio-performance.info/t/import-trade-republic-csv-transaktionsexport/39126" rel="nofollow noopener">Portfolio Performance forum: Trade Republic transaction export (German)</a></li><li><a href="https://www.privatsparer.de/trade-republic-portfolio-performance/" rel="nofollow noopener">privatsparer.de: Trade Republic CSV (2026, German)</a></li></ul>
-      <div class="help-actions"><a href="/en/demo/positionen">See the positions list in the demo</a><a href="/en">Open Celex to import</a></div>
+      <div class="help-actions"><a href="/en/demo/positionen">See the positions list in the demo</a><a href="/en#import">Open Celex to import</a></div>
     </article>
   </main>
   <footer class="help-footer">

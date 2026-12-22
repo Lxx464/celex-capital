@@ -57,7 +57,7 @@ export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for St
 </div>
 <div>
 <h3>Which brokers are supported for CSV import?</h3>
-<p>The in-app guide covers 26 brokers. For Fidelity and Interactive Brokers the export path is confirmed (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Brokers without a readable positions export, such as Robinhood, Vanguard, Trading 212 or Trade Republic, are entered with the CSV template or manually.</p>
+<p>The in-app guide covers 26 brokers. For Fidelity and Interactive Brokers the export path is confirmed (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Trade Republic, Scalable Capital, Revolut and Trading 212 only export bookings: Celex works out your holdings from them (tested with public sample files). Brokers without a readable export, such as Robinhood or Vanguard, are entered with the CSV template or manually.</p>
 </div>
 <div>
 <h3>Where is my portfolio data stored?</h3>

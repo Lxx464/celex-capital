@@ -9,6 +9,13 @@
     gap: var(--s-6);
     padding: var(--s-6) var(--panel-gutter);
   }
+  /* ── Backup reminder ──────────────────────────────── */
+  .backup-reminder { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-4) var(--s-6); padding: var(--s-4) var(--panel-gutter); }
+  .backup-reminder__text { flex: 1 1 340px; min-width: 0; display: grid; gap: var(--s-1); max-width: 76ch; }
+  .backup-reminder__title { margin: 0; font-size: var(--text-h3); font-weight: var(--fw-medium); }
+  .backup-reminder__text p { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink-2); outline: none; }
+  .backup-reminder__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+
   .s-overview__hero-main { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; flex: 1; }
   .s-overview__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
   .s-overview__hero-side { flex: none; }
