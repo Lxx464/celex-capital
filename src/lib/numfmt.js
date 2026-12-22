@@ -16,16 +16,20 @@ export function setNumberLocale(lang) {
 
 export const isGermanNumbers = () => locale === 'de-DE';
 
+// Building an Intl formatter costs far more than using it, and a table of
+// positions formats hundreds of figures per price refresh: keep each one.
 const cache = new Map();
-function formatter(digits, grouping) {
-  const key = `${locale}|${digits}|${grouping}`;
+function cached(name, options) {
+  const key = `${locale}|${name}`;
   let f = cache.get(key);
   if (!f) {
-    f = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: grouping });
+    f = new Intl.NumberFormat(locale, options);
     cache.set(key, f);
   }
   return f;
 }
+const formatter = (digits, grouping) =>
+  cached(`${digits}|${grouping}`, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: grouping });
 
 /** A plain number with a fixed number of decimals, like toFixed but with the language's separators. */
 export function fmtNum(n, digits = 2, { grouping = false } = {}) {
@@ -35,7 +39,7 @@ export function fmtNum(n, digits = 2, { grouping = false } = {}) {
 /** A quantity: two decimals, more only when it has them (0,0042 BTC must not read 0,00). */
 export function fmtQty(n) {
   const v = Number.isFinite(Number(n)) ? Number(n) : 0;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 8, useGrouping: false }).format(v);
+  return cached('qty', { minimumFractionDigits: 2, maximumFractionDigits: 8, useGrouping: false }).format(v);
 }
 
 /** A percentage with its sign as given (no `+`), e.g. `32,42 %` or `32.42%`. */
@@ -52,7 +56,7 @@ export function fmtEur(value) {
 
 /** An amount in USD with the language's separators: `30.448,44 $` or `$30,448.44`. */
 export function fmtUsd(value) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  return cached('usd', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 }
 
 const GROUPED = { de: /^\d{1,3}(\.\d{3})+(,\d*)?$/, en: /^\d{1,3}(,\d{3})+(\.\d*)?$/ };
