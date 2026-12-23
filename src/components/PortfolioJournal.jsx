@@ -5,6 +5,7 @@ import { useLang } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { reconcileJournal, EVENT_TYPES, MAX_RECORDS, todayISO, validDate, sanitizeJournal } from '../lib/journal';
+import { newId } from '../lib/id';
 import { signed, signedPct, dirClass } from '../lib/portfolio';
 import { cashBalance } from '../lib/accounts';
 import MetricLabel from './MetricLabel';
@@ -34,7 +35,7 @@ export default function PortfolioJournal() {
     e.preventDefault();
     if (!validDate(snapshotDate) || !validAmount(snapshotValue, true)) return;
     if (journal.snapshots.length >= MAX_RECORDS && !journal.snapshots.some(s => s.date === snapshotDate)) { setMessage('journal_limit'); return; }
-    const id = crypto.randomUUID();
+    const id = newId();
     updateJournal(j => ({ ...j, snapshots: [...j.snapshots.filter(s => s.date !== snapshotDate), { id, date: snapshotDate, value: Number(snapshotValue), source: 'manual', holdings: [], ...(snapshotIncludesCash ? { cashIncluded: true } : {}) }], flowsConfirmed: false }));
     setSnapshotValue(''); resetSnapshot([snapshotDate, '', snapshotIncludesCash]); setMessage('journal_saved');
   };
@@ -42,7 +43,7 @@ export default function PortfolioJournal() {
     e.preventDefault();
     if (!validDate(eventDate) || !validAmount(eventValue)) return;
     if (journal.events.length >= MAX_RECORDS) { setMessage('journal_limit'); return; }
-    const id = crypto.randomUUID();
+    const id = newId();
     updateJournal(j => ({ ...j, events: [...j.events, { id, date: eventDate, type: eventType, amount: Number(eventValue) }], flowsConfirmed: false }));
     setEventValue(''); resetEvent([eventDate, eventType, '']); setMessage('journal_saved');
   };

@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v150',
+    date: '2026-12-23',
+    changes: {
+      de: ['Behoben: Wer Celex selbst betreibt und im Heimnetz ohne HTTPS öffnet, kann jetzt weitere Depots, Journaleinträge, Sparziele und Sparpläne anlegen. Auch das Kopieren von Text geht dort.'],
+      en: ['Fixed: if you host Celex yourself and open it in your home network without HTTPS, you can now add further portfolios, journal entries, savings goals and savings plans. Copying text works there too.'],
+      zh: ['修复：自行部署 Celex 并在家庭网络中不使用 HTTPS 打开时，现在可以新建更多投资组合、日志记录、储蓄目标和储蓄计划，复制文本也可正常使用。'],
+    },
+  },
+  {
     version: 'v149',
     date: '2026-12-23',
     changes: {
