@@ -5,6 +5,7 @@ import { useFmt } from '../context/CurrencyCtx';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { goalProgress, validGoals } from '../lib/savingsGoals';
 import { todayISO } from '../lib/journal';
+import { newId } from '../lib/id';
 import NumberInput, { NumberField } from '../ui/NumberInput';
 import EmptyState from '../ui/EmptyState';
 import { useFormDraft } from '../hooks/useFormDraft';
@@ -14,7 +15,7 @@ export default function SavingsGoals() {
   const [goals, setGoals, error] = useWorkspaceState('savings.goals', [], validGoals);
   const [name, setName] = useState(''), [target, setTarget] = useState(''), [saved, setSaved] = useState('0'), [date, setDate] = useState(todayISO());
   const [, resetDraft] = useFormDraft([name, target, saved, date]);
-  const save = e => { e.preventDefault(); const goal = { id: crypto.randomUUID(), name: name.trim(), target: Number(target), saved: Number(saved), date }; if (validGoals([...goals, goal])) { setGoals(old => [...old, goal]); setName(''); setTarget(''); setSaved('0'); resetDraft(['', '', '0', date]); } };
+  const save = e => { e.preventDefault(); const goal = { id: newId(), name: name.trim(), target: Number(target), saved: Number(saved), date }; if (validGoals([...goals, goal])) { setGoals(old => [...old, goal]); setName(''); setTarget(''); setSaved('0'); resetDraft(['', '', '0', date]); } };
   return <section className="cx-panel s-goals"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('goals_title')}</h2></header><div className="cx-panel__body u-stack">
     <p className="workspace-note">{t('goals_hint')}</p>
     {!goals.length && <EmptyState compact title={t('blank_goals')} hint={t('blank_goals_hint')} actionLabel={t('next_goal')} actionIcon={null} onAction={() => { const form = document.getElementById('goal-form'); form.parentElement.open = true; form.querySelector('input').focus(); }} />}

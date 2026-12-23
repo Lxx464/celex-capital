@@ -119,7 +119,7 @@ Then open http://localhost:8080. The image serves the build with Nginx as a non-
 
 - The container needs outgoing access to Yahoo Finance for prices.
 - To receive the feedback form by email, fill in `.env` (see `.env.example`) and add `--env-file .env`. Without it, only the form is unavailable.
-- Use HTTPS (e.g. a reverse proxy) if you open Celex from other devices. Over plain HTTP, browsers switch off functions that Celex needs for further portfolios, journal entries, savings goals and offline use.
+- Plain HTTP works, for example `http://192.168.1.20:8080` in your home network. Browsers only allow three things over HTTPS (e.g. behind a reverse proxy): opening Celex offline, installing it as an app, and copying or sharing the portfolio picture (saving it always works). Without HTTPS, traffic between your device and the server is not encrypted.
 
 ## Project structure
 

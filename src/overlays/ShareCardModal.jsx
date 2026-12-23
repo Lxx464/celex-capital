@@ -3,6 +3,7 @@ import { Copy, Check, Download, Share2 } from 'lucide-react';
 import { Dialog } from '../ui/Overlay';
 import { useLang, LangCtx } from '../context/LangCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
+import { canCopyImage } from '../lib/clipboard';
 import {
   SHARE_W, SHARE_H, buildShareData, drawShareImage, loadShareFonts, shareFileName,
 } from '../lib/shareImage';
@@ -66,7 +67,7 @@ export default function ShareCardModal({ open, onClose }) {
   const copyToClipboard = async () => {
     try {
       const blob = await toBlob();
-      if (!blob || !navigator.clipboard?.write) return;
+      if (!blob) return;
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -119,10 +120,12 @@ export default function ShareCardModal({ open, onClose }) {
               {t('share_card')}
             </button>
           )}
-          <button type="button" className="cx-btn" onClick={copyToClipboard}>
-            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-            {copied ? t('share_card_copied') : t('share_card_copy')}
-          </button>
+          {canCopyImage() && (
+            <button type="button" className="cx-btn" onClick={copyToClipboard}>
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {copied ? t('share_card_copied') : t('share_card_copy')}
+            </button>
+          )}
           <button type="button" className="cx-btn cx-btn--primary" onClick={downloadImage}>
             <Download size={14} aria-hidden="true" />
             {t('share_card_download')}

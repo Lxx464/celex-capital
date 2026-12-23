@@ -48,6 +48,7 @@ import SmoothScroll from './components/SmoothScroll';
 import DraftNotice from './components/DraftNotice';
 import { confirmDraftLeave, clearDrafts } from './hooks/useFormDraft';
 import { clearWorkspaceSession } from './lib/workspace';
+import { newId } from './lib/id';
 import DataBasis, { QuoteWarning } from './components/DataBasis';
 import InputGuidance from './components/InputGuidance';
 import { clearUndo, rememberChange } from './lib/undo';
@@ -333,7 +334,7 @@ export default function App() {
     const clean = name.trim();
     if (!clean || clean.length > 80 || accountsState.accounts.length >= 20) throw Error('account_invalid');
     if (!confirmDraftLeave()) return false;
-    const id = crypto.randomUUID();
+    const id = newId();
     const next = { ...accountsState, accounts: [...accountsState.accounts, { id, name: clean, data: {} }] };
     loadAccountState(activateAccount(next, id));
   };
