@@ -381,6 +381,8 @@
   .manual__fields label { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); }
   .manual__fields .cx-input { width: 100%; font-family: var(--font-mono); }
   .manual__warn { margin-top: var(--s-2); font-size: var(--text-sm); color: var(--warning); }
+  .manual__restored { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); }
+  .manual__restored p { margin: 0; }
   .manual__actions { display: flex; justify-content: flex-end; }
   @media (max-width: 480px) { .manual__fields { grid-template-columns: 1fr 1fr; } }
 

@@ -187,7 +187,7 @@
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires modern Web Browser (Chrome, Safari, Firefox, Edge) with JavaScript enabled",
-      "softwareVersion": "145",
+      "softwareVersion": "146",
       "description": "Kostenloser Portfolio Tracker & Manager für Aktien, ETFs und Dividenden mit minütlich aktualisierten Kursen via Yahoo Finance, CSV-Import mit Broker-Anleitungen und Vorlage und Speicherung der Depotdaten im Browser.",
       "inLanguage": ["de", "en", "zh"],
       "screenshot": {
@@ -223,77 +223,38 @@
     {
       "@type": "FAQPage",
       "@id": "https://celexstrategy.com/#faq",
+      "inLanguage": "de",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Was ist ein Portfolio Tracker?",
+          "name": "Wo werden meine Daten gespeichert?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ein Portfolio Tracker ist ein Werkzeug zur Erfassung und Analyse deiner Wertpapiere wie Aktien, ETFs, Anleihen und Kryptowährungen. Celex Tracker liefert dir aktuelle Kurse, Gesamtrendite, automatische Dividendenberechnung und Asset-Allokation – komplett kostenlos, werbefrei und ohne Benutzerkonto."
+            "text": "Im Speicher deines Browsers (localStorage) auf diesem Gerät. Celex hat kein Benutzerkonto und keine Server-Datenbank für Depotdaten. Für Kurse werden Wertpapierkennungen über unseren Server bei Yahoo Finance abgefragt, Stückzahlen und Werte nicht. Die Daten liegen unverschlüsselt wie andere Website-Daten; auf geteilten Geräten lösche sie nach der Nutzung."
           }
         },
         {
           "@type": "Question",
-          "name": "Ist der Celex Portfolio Tracker wirklich kostenlos?",
+          "name": "Wie werden die Kurse aktualisiert?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ja, Celex Tracker ist dauerhaft zu 100 % kostenlos. Es gibt kein Abonnement, keine versteckten Gebühren, keine Paywalls und keine Werbung. Die Nutzung ist ohne Registrierung sofort möglich."
+            "text": "Die App ruft die Kurse automatisch jede Minute über unseren Server von Yahoo Finance ab. Yahoo zeigt manche Börsen verzögert, XETRA zum Beispiel rund 15 Minuten. Gesendet werden ISIN, WKN oder Ticker; lässt sich eine Position darüber nicht finden, ersatzweise ihr Name als Suchbegriff. Stückzahlen und Werte werden nicht gesendet. Das Intervall kannst du in den Einstellungen ändern."
           }
         },
         {
           "@type": "Question",
-          "name": "Welche Broker werden beim CSV-Import unterstützt?",
+          "name": "Kostet die Plattform etwas?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Die Anleitung in der App beschreibt 26 Broker. Bei Fidelity und Interactive Brokers (Flex Query) ist der Exportweg durch öffentliche Quellen belegt (Direktimport). Für weitere Broker, etwa finanzen.net zero, Comdirect oder Smartbroker+, liest Celex das erwartete Exportformat, der Weg ist aber ungeprüft. Trade Republic, Scalable Capital, Revolut und Trading 212 exportieren nur Buchungen: Daraus berechnet Celex deinen Bestand (getestet mit öffentlichen Beispieldateien). Broker ohne lesbaren Export, etwa Robinhood oder Vanguard, trägst du über die CSV-Vorlage oder manuell ein."
+            "text": "Nein. Celex Strategy ist kostenlos und werbefrei. Es gibt keine Abos oder Daten-Monetarisierung."
           }
         },
         {
           "@type": "Question",
-          "name": "Wo werden meine Depotdaten gespeichert?",
+          "name": "Was bewirkt der Privacy Mode?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Im Speicher deines Browsers (LocalStorage / IndexedDB) auf deinem Gerät. Es gibt keine Server-Datenbank und kein Benutzerkonto. Für Kurse werden Wertpapierkennungen (ISIN, WKN oder Ticker, ersatzweise der Name) über unseren Server bei Yahoo Finance abgefragt; Stückzahlen und Werte werden nicht übertragen."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie funktioniert die Dividendenberechnung?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Celex Tracker ermittelt die historischen und prognostizierten Ausschüttungen deiner Aktien und ETFs automatisch über Yahoo Finance. Du siehst deine jährlichen Bruttodividenden, den monatlichen Cashflow sowie deine persönliche Dividendenrendite auf den Einstandskurs (Yield on Cost)."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Funktioniert der Depot Tracker auf dem Smartphone?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ja, Celex Tracker ist als Progressive Web App (PWA) konzipiert und vollständig für Smartphones (iOS & Android) sowie Tablets und Desktop optimiert. Du kannst ihn direkt im Browser nutzen oder zum Home-Bildschirm hinzufügen."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is Celex Tracker free for international investors?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes, Celex Tracker is completely free worldwide. No sign-up, no credit card, and no subscription fees. It supports USD and EUR currencies with automatic conversion."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which international brokers are supported for CSV import?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For Fidelity and Interactive Brokers the export path is confirmed by public sources (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Brokers without a readable positions export, such as Robinhood, Vanguard, E*TRADE, Webull, Revolut, Trading 212 or Lightyear, are entered with the CSV template or manually. The in-app guide covers 26 brokers."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Where is my portfolio data stored?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In your browser's storage on your device. There is no server database and no account. To look up prices, security identifiers (ISIN, WKN or ticker, or the name as a fallback) are sent through our server to Yahoo Finance; quantities and values are not sent. No ads."
+            "text": "Ein Klick auf das Auge-Symbol blurrt augenblicklich alle absoluten Geldbeträge auf dem Dashboard, damit du deine Ansicht in der Öffentlichkeit oder auf Screenshots schützen kannst."
           }
         }
       ]
@@ -312,7 +273,7 @@
 <body>
 <noscript>
   <div class="noscript-note">
-    Hinweis: Für interaktive Live-Aktienkurse und den automatischen CSV-Import wird JavaScript benötigt. Portfoliodaten werden in deinem Browser gespeichert.
+    Hinweis: Für aktuelle Kurse und den automatischen CSV-Import wird JavaScript benötigt. Portfoliodaten werden in deinem Browser gespeichert.
   </div>
 </noscript>
 <div id="cx-apple-splash">
@@ -348,6 +309,9 @@
   <a href="/hilfe/smartbroker-plus-depot-importieren/">Smartbroker+ Depot importieren</a>
   <a href="/hilfe/interactive-brokers-depot-importieren/">Interactive Brokers Depot importieren</a>
   <a href="/hilfe/portfolio-csv-import/">Depot aus Excel importieren</a>
+  <a href="/hilfe/trade-republic-csv-export/">Trade Republic CSV-Export</a>
+  <a href="/depot-tracker-ohne-anmeldung/">Depot-Tracker ohne Anmeldung</a>
+  <a href="/parqet-alternative/">Parqet-Alternative</a>
   <a href="/en" hreflang="en" lang="en">English</a>
 </nav>
 <section class="fb-sec">
@@ -372,20 +336,28 @@
 <section class="fb-sec">
 <h2>Häufig gestellte Fragen (FAQ)</h2>
 <div>
+<h3>Wo werden meine Daten gespeichert?</h3>
+<p>Im Speicher deines Browsers (localStorage) auf diesem Gerät. Celex hat kein Benutzerkonto und keine Server-Datenbank für Depotdaten. Für Kurse werden Wertpapierkennungen über unseren Server bei Yahoo Finance abgefragt, Stückzahlen und Werte nicht. Die Daten liegen unverschlüsselt wie andere Website-Daten; auf geteilten Geräten lösche sie nach der Nutzung.</p>
+</div>
+<div>
+<h3>Wie werden die Kurse aktualisiert?</h3>
+<p>Die App ruft die Kurse automatisch jede Minute über unseren Server von Yahoo Finance ab. Yahoo zeigt manche Börsen verzögert, XETRA zum Beispiel rund 15 Minuten. Gesendet werden ISIN, WKN oder Ticker; lässt sich eine Position darüber nicht finden, ersatzweise ihr Name als Suchbegriff. Stückzahlen und Werte werden nicht gesendet. Das Intervall kannst du in den Einstellungen ändern.</p>
+</div>
+<div>
+<h3>Kostet die Plattform etwas?</h3>
+<p>Nein. Celex Strategy ist kostenlos und werbefrei. Es gibt keine Abos oder Daten-Monetarisierung.</p>
+</div>
+<div>
+<h3>Was bewirkt der Privacy Mode?</h3>
+<p>Ein Klick auf das Auge-Symbol blurrt augenblicklich alle absoluten Geldbeträge auf dem Dashboard, damit du deine Ansicht in der Öffentlichkeit oder auf Screenshots schützen kannst.</p>
+</div>
+<div>
 <h3>Was ist ein Portfolio Tracker?</h3>
 <p>Ein Portfolio Tracker hilft dir, Aktien, ETFs, Fonds und Dividenden gebündelt an einem Ort im Blick zu behalten. Celex Tracker zeigt dir aktuelle Kurse, Gesamtrendite, Dividendeneinkommen und Asset-Allokation – kostenlos und ohne Registrierung.</p>
 </div>
 <div>
-<h3>Ist dieser Portfolio Tracker wirklich dauerhaft kostenlos?</h3>
-<p>Ja, Celex Tracker ist dauerhaft zu 100 % kostenlos – kein Abonnement, keine versteckten Kosten, keine Werbung. Es ist keine Registrierung oder E-Mail erforderlich.</p>
-</div>
-<div>
 <h3>Welche Broker werden beim CSV-Import unterstützt?</h3>
 <p>Die Anleitung in der App beschreibt 26 Broker. Bei Fidelity und Interactive Brokers ist der Exportweg belegt (Direktimport). Für weitere Broker, etwa finanzen.net zero, Comdirect oder Smartbroker+, liest Celex das erwartete Exportformat, der Weg ist aber ungeprüft. Trade Republic, Scalable Capital, Revolut und Trading 212 exportieren nur Buchungen: Daraus berechnet Celex deinen Bestand (getestet mit öffentlichen Beispieldateien). Broker ohne lesbaren Export, etwa Robinhood oder Vanguard, trägst du über die CSV-Vorlage oder manuell ein.</p>
-</div>
-<div>
-<h3>Wo werden meine Depotdaten gespeichert?</h3>
-<p>Im Speicher deines Browsers (LocalStorage / IndexedDB) auf deinem Gerät. Es gibt keine Server-Datenbank und kein Benutzerkonto. Für Kurse werden Wertpapierkennungen über unseren Server bei Yahoo Finance abgefragt; Stückzahlen und Werte werden nicht übertragen.</p>
 </div>
 <div>
 <h3>Wie funktioniert die Dividendenberechnung?</h3>

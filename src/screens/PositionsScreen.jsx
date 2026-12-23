@@ -351,7 +351,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
         <div className="cx-panel__body u-stack">
           {searchField}
           {chips_}
-          {summary}
+          {(search || filterChip !== 'all') && summary}
           {rows.length === 0 && <EmptyState compact title={t('workspace_no_results')} hint={t('no_matches_hint')} />}
           <div className="s-pos__mobile-sort">
             <select className="cx-input" aria-label={t('default_sort')} value={sort.key} onChange={e => setSort(s => ({ ...s, key: e.target.value }))}>

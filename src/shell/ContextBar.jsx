@@ -1,7 +1,9 @@
-import { ArrowRight, Languages, Play, Search } from 'lucide-react';
+import { ArrowRight, Languages, Play, RefreshCw, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
+import { usePortfolio } from '../context/PortfolioCtx';
 import LangLink from './LangLink';
+import { CelexMark } from './Sidebar';
 
 const TITLE_KEY = {
   import: 'import_csv',
@@ -21,19 +23,39 @@ const TITLE_KEY = {
  * whose address picks the language (start page, demo): a visitor with another
  * language finds the switch at the top.
  */
+/** Phones: the portfolio and its prices, always in reach while the full panels sit below the content. */
+function QuickAccess() {
+  const t = useLang();
+  const { accountsState, switchAccount, refresh, status } = usePortfolio();
+  const loading = status === 'loading';
+  return <>
+    {accountsState.accounts.length > 1 && (
+      <select className="cx-input contextbar__account" aria-label={t('account_active')} value={accountsState.active} onChange={e => { try { switchAccount(e.target.value); } catch { /* the panel below names the reason */ } }}>
+        {accountsState.accounts.map(a => <option key={a.id} value={a.id}>{a.name || t('account_default')}</option>)}
+      </select>
+    )}
+    <button type="button" className={`cx-iconbtn contextbar__refresh${loading ? ' is-busy' : ''}`} aria-label={t('data_refresh')} aria-busy={loading} disabled={loading} onClick={refresh}><RefreshCw size={14} strokeWidth={2} aria-hidden="true" /></button>
+  </>;
+}
+
 export default function ContextBar({ screen, isDemo, lang, onSwitchLang, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
   const isMobile = useIsMobile();
   // On a phone the demo's own two items need the row: icon and "EN" instead of words.
   const tight = isMobile && isDemo;
+  // On the start page the name needs it, so only the search drops its word.
+  const searchIcon = isMobile && (isDemo || screen === 'import');
 
   return (
     <header className="contextbar">
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
+      {isMobile && !isDemo && screen !== 'import' && <QuickAccess />}
+      {/* The sidebar carries the name on wide screens; phones have none. */}
+      {isMobile && !isDemo && screen === 'import' && <span className="contextbar__brand"><CelexMark />Celex Tracker</span>}
       <div className="contextbar__actions">
         {onOpenCommand && (
           <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K" aria-label={t('global_search')}>
-            <Search size={12} strokeWidth={2} aria-hidden="true" />{!tight && <> {t('ux_search')}</>}
+            <Search size={12} strokeWidth={2} aria-hidden="true" />{!searchIcon && <> {t('ux_search')}</>}
           </button>
         )}
         {onSwitchLang && (

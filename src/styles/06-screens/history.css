@@ -199,7 +199,13 @@
     color: var(--ink-3);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
+    font: inherit;
+    cursor: pointer;
   }
+  .ticker__head:hover, .ticker__head:hover .ticker__status { color: var(--ink-1); }
+  .ticker__head:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+  .ticker__toggle { display: inline-flex; color: var(--ink-1); }
+  .ticker__track.is-paused > * { animation-play-state: paused; }
   .ticker__pip { width: 5px; height: 5px; border-radius: var(--r-full); background: var(--ink-3); }
   .ticker__pip--live { background: var(--up); }
   .ticker__pip--stale { background: var(--warning); }
@@ -218,6 +224,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ticker__track { overflow-x: auto; }
     .ticker__track > * { animation: none; }
+    .ticker__toggle { display: none; }
   }
 
   .ticker__item { display: flex; align-items: baseline; gap: var(--s-2); }

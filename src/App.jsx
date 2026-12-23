@@ -34,20 +34,21 @@ import { importSource } from './lib/portfolioImport';
 import { rememberProfile } from './lib/importProfiles';
 import { readAccounts, ACCOUNTS_KEY, restoreFullBackup } from './lib/fullBackup';
 import { clearReminder, snoozeReminder } from './lib/backupReminder';
-import { activateAccount, accountHoldings } from './lib/accounts';
+import { activateAccount, accountHoldings, deleteAccount as dropAccount, renameAccount as nameAccount } from './lib/accounts';
+import { clearManualDraft } from './lib/manualDraft';
 import { useCashState } from './hooks/useCashState';
 import { useVisitDigest } from './hooks/useVisitDigest';
 import AccountsPanel from './components/AccountsPanel';
 import UndoBar from './components/UndoBar';
 import StatsConsent from './components/StatsConsent';
-import ScreenIntro from './components/ScreenIntro';
+import ScreenIntro, { ScreenHelp } from './components/ScreenIntro';
 import SaveNotice from './components/SaveNotice';
 import ScrollMemory from './components/ScrollMemory';
 import SmoothScroll from './components/SmoothScroll';
 import DraftNotice from './components/DraftNotice';
 import { confirmDraftLeave, clearDrafts } from './hooks/useFormDraft';
 import { clearWorkspaceSession } from './lib/workspace';
-import DataBasis from './components/DataBasis';
+import DataBasis, { QuoteWarning } from './components/DataBasis';
 import InputGuidance from './components/InputGuidance';
 import { clearUndo, rememberChange } from './lib/undo';
 import { readWorkspace, writeWorkspace } from './lib/workspace';
@@ -316,6 +317,7 @@ export default function App() {
 
   const loadAccountState = next => {
     importGeneration.current++;
+    clearUndo();
     setPendingImport(null);
     live.reset(true);
     journalState.restorePersonalJournal(JSON.parse(localStorage.getItem('celex_journal_v1') || '{"snapshots":[],"events":[],"flowsConfirmed":false}'));
@@ -335,7 +337,15 @@ export default function App() {
     const next = { ...accountsState, accounts: [...accountsState.accounts, { id, name: clean, data: {} }] };
     loadAccountState(activateAccount(next, id));
   };
-  const restoreBackup = data => { if (!confirmDraftLeave()) return false; restoreFullBackup(data); snoozeReminder(); clearWorkspaceSession(); clearDrafts(); window.location.assign('/'); };
+  const renameAccount = (id, name) => setAccountsState(nameAccount(accountsState, id, name));
+  const deleteAccount = id => {
+    const next = dropAccount(accountsState, id);
+    clearManualDraft(id);
+    if (next.active === accountsState.active) { setAccountsState(next); return; }
+    clearDrafts();
+    loadAccountState(next);
+  };
+  const restoreBackup = data => { if (!confirmDraftLeave()) return false; restoreFullBackup(data); snoozeReminder(); clearWorkspaceSession(); clearDrafts(); clearManualDraft(); window.location.assign('/'); };
 
   // Dark-only: the theme class is gone, density is the only root switch.
   useEffect(() => {
@@ -407,6 +417,7 @@ export default function App() {
     clearWorkspaceSession();
     clearDrafts();
     clearUndo();
+    clearManualDraft();
     setVisitEpoch(value => value + 1);
     setRawHoldings(null);
     setSyncedAt(null);
@@ -530,6 +541,7 @@ export default function App() {
       persistPortfolioImport(rows, stamp);
     } catch { showImportError('journal_storage_error'); return; }
     trackUsage('portfolio_import_completed');
+    if (pendingImport.source === 'manual') clearManualDraft();
     clearUndo();
     if (corrections && !writeWorkspace('personal', 'import.corrections', corrections)) showImportError('care_mapping_session');
     live.reset();
@@ -725,17 +737,19 @@ export default function App() {
     depotId, showDemo: loadDemo,
     defaultSort: settings.defaultSort,
     syncedAt,
-    accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest, openWorkspace, navigate: go,
+    accountsState, switchAccount, createAccount, renameAccount, deleteAccount, restoreBackup, cashState, visitDigest, openWorkspace, navigate: go,
     setHoldings,
     updateHolding,
     deleteHolding,
     clearAll,
     ...live,
     ...journalState,
-  }), [holdings, enriched, metrics, hasData, isDemo, depotId, loadDemo, syncedAt, setHoldings, updateHolding, deleteHolding, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
+  }), [holdings, enriched, metrics, hasData, isDemo, depotId, loadDemo, syncedAt, setHoldings, updateHolding, deleteHolding, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, renameAccount, deleteAccount, restoreBackup, visitDigest, openWorkspace, go]);
 
   const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
   const showImport = !hasData;
+  // Phones show the screen itself first; help, data source and portfolios follow it.
+  const below = isMobile && hasData;
 
   return (
     <LangCtx.Provider value={uiLang}>
@@ -773,13 +787,13 @@ export default function App() {
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
                       <InputGuidance />
                       <ErrorBoundary>
-                        {hasData && <ScreenIntro screen={screen} onImport={openAddPositions} />}
+                        {hasData && <ScreenIntro screen={screen} onImport={openAddPositions} brief={isMobile} />}
                         {hasData && <ScrollMemory screen={screen} />}
                         <SmoothScroll enabled={showImport} />
                         {hasData && <SaveNotice />}
                         {hasData && <DraftNotice />}
-                        {hasData && <DataBasis onStartOwn={startOwn} screen={screen} lang={uiLang} />}
-                        {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
+                        {below && !isDemo ? <QuoteWarning /> : hasData && <DataBasis onStartOwn={startOwn} screen={screen} lang={uiLang} />}
+                        {!below && !isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
                         <UndoBar key={isDemo ? depotId : accountsState.active} />
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
@@ -793,6 +807,8 @@ export default function App() {
                               onConsumeSearch={() => setPendingTickerSearch(null)}
                             />}
                         </Suspense>
+                        {below && <section className="screen-intro"><ScreenHelp screen={screen} /></section>}
+                        {below && !isDemo && <><DataBasis below /><AccountsPanel /></>}
                         {showImport && <details className="landing-restore"><summary>{t('landing_restore')}</summary><FullBackup /></details>}
                       </ErrorBoundary>
                     </main>
@@ -903,7 +919,7 @@ export default function App() {
                 <AddPositions open={overlay === 'add'} onClose={() => setOverlay(null)} onImportFile={file => { setOverlay(null); handleImportFile(file); }} onManualEntry={openManualEntry} onOpenGuide={openGuide} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'manual'}>
-                <ManualEntry open={overlay === 'manual'} onClose={() => setOverlay(null)} onSubmit={submitManualEntry} />
+                <ManualEntry key={accountsState.active} account={accountsState.active} open={overlay === 'manual'} onClose={() => setOverlay(null)} onSubmit={submitManualEntry} />
               </LazyOverlay>
               <LazyOverlay when={overlay === 'feedback'}>
                 <FeedbackPanel open={overlay === 'feedback'} onClose={() => setOverlay(null)} settings={settings} />

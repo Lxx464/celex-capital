@@ -125,10 +125,13 @@ for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const release = await start(page, '/positionen', { hold: true });
     await expect(page.locator('.data-basis [aria-busy]')).toBeVisible();
-    const before = (await box(page.locator('.accounts-panel'))).top;
+    const cards = page.locator('.h-card'), panel = page.locator('.accounts-panel');
+    const first = (await box(cards.first())).top, before = (await box(panel)).top;
     release();
     await expect(page.locator('.data-basis__counts')).toBeVisible();
-    expect(Math.abs((await box(page.locator('.accounts-panel'))).top - before)).toBeLessThan(4);
+    await expect(page.locator('.h-card .quote-badge--fresh').first()).toBeVisible();
+    await expect.poll(async () => Math.abs((await box(cards.first())).top - first)).toBeLessThan(4);  // the cards slide into their new order
+    expect(Math.abs((await box(panel)).top - before)).toBeLessThan(4);
   });
 }
 
@@ -137,6 +140,7 @@ test('the ticker has no gap on very wide screens', async ({ page }) => {
   await start(page, '/', { ticker: true });
   const track = page.locator('.ticker__track');
   await expect(track.locator('> *')).toHaveCount(3);
+  await expect(track.locator('.ticker__price').filter({ hasText: '—' })).toHaveCount(0);   // prices are wider than their placeholder
   // At the end of one round a full copy has left the screen on the left.
   const gap = await track.evaluate(el => {
     const copy = el.children[0].getBoundingClientRect().width;
@@ -222,16 +226,16 @@ test.describe('layout', () => {
     expect(pills.top - text.bottom).toBeGreaterThanOrEqual(12);
   });
 
-  test('a failed price update starts on the same line as the rows below it', async ({ page }) => {
+  test('a failed price update starts on the same line as the title', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await start(page, '/positionen');
     await page.unroute(/\/yf[12]\//);
     await page.route(/\/yf[12]\//, route => route.fulfill({ status: 500, body: '{}' }));
     await page.getByRole('button', { name: 'Kurse aktualisieren' }).first().click();
-    const warning = page.locator('.data-basis > .data-state');
+    const warning = page.locator('.app-shell__inner > .data-state');
     await expect(warning).toBeVisible();
     const left = l => l.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; });
-    expect(Math.abs(await left(warning) - await left(page.locator('.data-basis__counts')))).toBeLessThan(1);
+    expect(Math.abs(await left(warning) - await left(page.getByRole('main').locator('h1')))).toBeLessThan(1);
   });
 
   test('the import dialog always shows its whole confirm button', async ({ page }) => {

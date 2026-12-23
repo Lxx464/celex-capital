@@ -23,8 +23,14 @@ export const CALCULATORS = [
 ];
 export const CALCULATOR_HUB = { en: '/en/calculators/', de: '/rechner/' };
 export const DEPOT_HUB = { en: '/en/sample-portfolios/', de: '/beispieldepots/' };
+// Pages for one question each (v146), built like the guides.
+export const TOPIC_PAIRS = [
+  { en: '/en/help/trade-republic-csv-export/', de: '/hilfe/trade-republic-csv-export/' },
+  { en: '/en/parqet-alternative/', de: '/parqet-alternative/' },
+  { en: '/en/portfolio-tracker-without-account/', de: '/depot-tracker-ohne-anmeldung/' },
+];
 /** Every static page with a twin in the other language. */
-export const STATIC_PAIRS = [HELP_HUB, ...HELP_PAIRS, CALCULATOR_HUB, ...CALCULATORS, DEPOT_HUB];
+export const STATIC_PAIRS = [HELP_HUB, ...HELP_PAIRS, CALCULATOR_HUB, ...CALCULATORS, DEPOT_HUB, ...TOPIC_PAIRS];
 
 /** hreflang set of a pair; English is the default language of the guides. */
 export const helpAlternates = ({ en, de }) => [['en', en], ['de', de], ['x-default', en]]

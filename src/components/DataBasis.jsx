@@ -7,9 +7,15 @@ import { importDate } from '../lib/journal';
 import DataState from './DataState';
 import DemoDepots from './DemoDepots';
 
-export default function DataBasis({ onStartOwn, screen, lang }) {
+/** Prices could not be loaded: stays at the top where the rest of the block sits below the content. */
+export function QuoteWarning() {
+  const t = useLang(), { settledStatus } = usePortfolio();
+  return <DataState failed={['stale', 'error'].includes(settledStatus)} label={t('ux_quotes')} />;
+}
+
+export default function DataBasis({ onStartOwn, screen, lang, below }) {
   const t = useLang();
-  const { holdings, isDemo, syncedAt, updatedTimestamp, refresh, status, settledStatus } = usePortfolio();
+  const { holdings, isDemo, syncedAt, updatedTimestamp, refresh, status } = usePortfolio();
   const loading = !isDemo && status === 'loading';
   const [now, setNow] = useState(Date.now);
   // The demo's way out: import your own holdings, or return to them if they exist.
@@ -20,7 +26,7 @@ export default function DataBasis({ onStartOwn, screen, lang }) {
   // load: the warning waits for the result, and both texts of the row and of
   // the button share one place (u-swap).
   return <aside className="data-basis" aria-label={t('data_basis_title')}>
-    {!isDemo && <DataState failed={['stale', 'error'].includes(settledStatus)} label={t('ux_quotes')} />}
+    {!isDemo && !below && <QuoteWarning />}
     <div className="workspace-toolbar">{isDemo ? <><DemoDepots screen={screen} lang={lang} /><span className="workspace-note demo-depots__note">{t('data_sample')}</span></> : <div className="data-basis__status u-swap">
       <span className={`workspace-note data-basis__counts${loading ? ' is-off' : ''}`}>{sources.map(([key, count]) => `${t('data_' + key)}: ${count}`).join(' · ')}</span>
       {loading && <DataState loading brief label={t('ux_quotes')} />}

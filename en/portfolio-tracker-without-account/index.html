@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Portfolio Tracker Without an Account | Celex</title>
+  <meta name="description" content="A portfolio tracker with no account and no email: where your data is stored, what is sent, what the downsides are, and how to start in a minute.">
+  <link rel="canonical" href="https://celexstrategy.com/en/portfolio-tracker-without-account/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/portfolio-tracker-without-account/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/depot-tracker-ohne-anmeldung/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/portfolio-tracker-without-account/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Portfolio Tracker Without an Account | Celex">
+  <meta property="og:description" content="A portfolio tracker with no account and no email: where your data is stored, what is sent, what the downsides are, and how to start in a minute.">
+  <meta property="og:url" content="https://celexstrategy.com/en/portfolio-tracker-without-account/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/depot-tracker-ohne-anmeldung/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">No account · December 2026</p>
+      <h1>Portfolio tracker without an account</h1>
+      <p><strong>In short:</strong> Celex shows you the value, gain, allocation, history and dividends of your portfolio without asking you to create an account or give an email address. That works because your portfolio is kept in your browser’s storage and not on a server.</p>
+      <div class="help-actions"><a href="/en#import">Load your own portfolio</a><a href="/en/demo">See the demo now</a></div>
+
+      <h2 id="start">How to start</h2>
+      <ol>
+        <li><strong>Look around:</strong> the <a href="/en/demo">demo</a> and four <a href="/en/sample-portfolios/">sample portfolios</a> open with one click.</li>
+        <li><strong>Load:</strong> use a file from your broker, fill in the <a href="/en/help/import-portfolio-csv/">CSV template</a> or type in your positions. The <a href="/en/help/">guides</a> say which file your broker offers.</li>
+        <li><strong>Check:</strong> you see a preview before anything is saved. Only your confirmation takes over the holdings.</li>
+      </ol>
+
+      <h2 id="data">Where your data goes</h2>
+      <div class="help-table"><table><thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead><tbody>
+        <tr><td>Holdings, buy prices, notes</td><td>Only into your browser’s storage on this device</td></tr>
+        <tr><td>Your broker’s file</td><td>Read in the browser and not uploaded</td></tr>
+        <tr><td>ISIN, WKN or ticker, or the name as a fallback</td><td>Through the Celex server to Yahoo Finance to get prices and news. Without quantities or values</td></tr>
+        <tr><td>IP address</td><td>Goes to the server and to Cloudflare, which deliver the page, as with any website. Yahoo Finance does not receive it</td></tr>
+        <tr><td>Visitor statistics</td><td>Only if you agree, and without cookies</td></tr>
+      </tbody></table></div>
+      <p>You do not have to take our word for it: the <a href="https://github.com/Lxx464/celex-capital" rel="noopener">source code is open</a>, and the <a href="/datenschutz">privacy policy</a> has the details.</p>
+
+      <h2 id="downsides">What does not work without an account</h2>
+      <ul>
+        <li><strong>No automatic sync with your broker.</strong> You add new purchases yourself or load a new file.</li>
+        <li><strong>No shared state across devices.</strong> You can move your portfolio with a backup file, though.</li>
+        <li><strong>No rescue when the browser storage is cleared.</strong> Download a backup now and then. Celex reminds you.</li>
+      </ul>
+      <p>The data is stored unencrypted in the browser, like other website data. On a shared computer, delete it in Settings after use.</p>
+
+      <h2 id="backup">Back up and move</h2>
+      <ol>
+        <li>Open “History” in Celex and then “Report &amp; backup”.</li>
+        <li>Download the full backup and keep it somewhere safe.</li>
+        <li>Open Celex on the other device and load the file there.</li>
+      </ol>
+
+      <h2 id="questions">Common questions</h2>
+      <h3>Does it cost anything?</h3>
+      <p>No. There is no subscription, no ads and no paid features.</p>
+      <h3>Does it work in a private window?</h3>
+      <p>Yes, but the browser clears the storage as soon as you close the window. That is handy for a try, not for your own portfolio.</p>
+      <h3>How is this different from trackers with an account?</h3>
+      <p>Trackers with an account can fetch purchases automatically and keep several devices in step. In return, your portfolio is stored with them. See the <a href="/en/parqet-alternative/">comparison with Parqet</a> for an example.</p>
+      <div class="help-actions"><a href="/en/calculators/">Calculators without sign-up</a><a href="/en#import">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Legal notice</a><a href="/datenschutz">Privacy</a><a href="/terms">Terms</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>
