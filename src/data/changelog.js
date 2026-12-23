@@ -5,6 +5,24 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v147',
+    date: '2026-12-23',
+    changes: {
+      de: [
+        'Verbessert: Knöpfe haben überall dieselbe Schrift und Form. Sie sind besser lesbar und leichter zu treffen.',
+        'Verbessert: Der Wechsel zwischen den Beispieldepots der Demo ist größer und klarer.',
+      ],
+      en: [
+        'Improved: buttons share one typeface and shape everywhere. They are easier to read and to hit.',
+        'Improved: the switch between the sample portfolios of the demo is larger and clearer.',
+      ],
+      zh: [
+        '改进：所有按钮采用统一的字体和形状，更易阅读，也更容易点击。',
+        '改进：演示中切换示例投资组合的控件更大、更清晰。',
+      ],
+    },
+  },
+  {
     version: 'v146',
     date: '2026-12-23',
     changes: {
