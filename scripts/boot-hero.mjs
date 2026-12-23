@@ -48,8 +48,11 @@ export function heroCopy(lang) {
     + heroShot(lang, t);
 }
 
-const SHOT_SIZES = '(max-width: 639px) 92vw, 600px';
-const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-portfolio-${lang}-${w}.${ext} ${w}w`).join(', ');
+const SHOT_SIZES = '600px';
+const PHONE_SIZES = '92vw';
+const PHONE = '(max-width: 559px)';
+const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-chart-${lang}-${w}.${ext} ${w}w`).join(', ');
+const phoneSet = (lang, ext) => ['716', '1074'].map(w => `/landing/hero-chart-phone-${lang}-${w}.${ext} ${w}w`).join(', ');
 
 /**
  * The start picture is the largest thing on the start page, but the browser
@@ -59,14 +62,16 @@ const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-portfolio
  * The language chunk is not listed: boot.js already asks for it, and naming
  * it here made the picture later without making the app faster.
  */
-export const shotPreload = lang => `<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${shotSet(lang, 'avif')}" imagesizes="${SHOT_SIZES}">\n`;
+export const shotPreload = lang => `<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="${PHONE}" imagesrcset="${phoneSet(lang, 'avif')}" imagesizes="${PHONE_SIZES}">\n`
+  + `<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(min-width: 559.02px)" imagesrcset="${shotSet(lang, 'avif')}" imagesizes="${SHOT_SIZES}">\n`;
 
 /** components/landing/HeroShot.jsx, same files and sizes, so the browser
  *  starts the picture before the JavaScript and React reuses it. */
 function heroShot(lang, t) {
   return `<figure class="lp-hero__shot" aria-label="${t('hero_shot_label')}"><picture>`
+    + ['avif', 'webp'].map(ext => `<source media="${PHONE}" type="image/${ext}" srcset="${phoneSet(lang, ext)}" sizes="${PHONE_SIZES}" width="358" height="430">`).join('')
     + `<source type="image/avif" srcset="${shotSet(lang, 'avif')}" sizes="${SHOT_SIZES}">`
-    + `<img class="lp-hero__shot-img" src="/landing/hero-portfolio-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="678" alt="${t('hero_shot_alt')}" decoding="async">`
+    + `<img class="lp-hero__shot-img" src="/landing/hero-chart-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="640" alt="${t('hero_shot_alt')}" decoding="async">`
     + `</picture><figcaption class="lp-hero__shot-note">${t('landing_sample')}</figcaption></figure>`;
 }
 

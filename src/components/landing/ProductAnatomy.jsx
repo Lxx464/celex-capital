@@ -186,7 +186,7 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
                 <div className="anatomy__bars" aria-hidden="true">
                   {div.months.map((v, i) => (
                     <span key={i}>
-                      <i style={{ height: `${div.peak > 0 ? Math.max(4, (v / div.peak) * 100) : 4}%` }} />
+                      <i style={{ height: `${v > 0 ? Math.max(4, (v / div.peak) * 100) : 0}%` }} />
                       <b>{monthName(i)}</b>
                     </span>
                   ))}

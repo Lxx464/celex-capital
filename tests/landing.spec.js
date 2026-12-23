@@ -96,16 +96,16 @@ for (const [lang, cta, csv, manual, guide] of [
   }
 }
 
-test('hero: real screenshot beside the headline, proof line with the GitHub link, no 3D', async ({ page }) => {
+test('hero: picture of the sample portfolio beside the headline, proof line with the GitHub link, no 3D', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'de', refreshInterval: 0 })));
   await page.goto('/');
   const shot = page.locator('#app .lp-hero__shot');
   await expect(shot).toBeVisible();
   await expect(shot.locator('.lp-hero__shot-note')).toHaveText('Beispieldaten');
-  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/hero-portfolio-de-1448.webp');
+  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/hero-chart-de-1448.webp');
   await expect.poll(() => shot.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  // the screenshot sits beside the headline, not over it
+  // the picture sits beside the headline, not over it
   const title = await page.locator('#hero-title').boundingBox();
   const frame = await shot.locator('img').boundingBox();
   expect(frame.x).toBeGreaterThan(title.x + title.width);

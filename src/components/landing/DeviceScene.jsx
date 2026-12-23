@@ -44,7 +44,7 @@ function Layer({ name, alt = '', className }) {
 export default function DeviceScene() {
   const t = useLang();
   const lang = useContext(LangCtx);
-  const shot = `/landing/demo-overview-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
+  const shot = `/landing/demo-chart-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
   const csv = useMemo(() => [
     'Bezeichnung;ISIN;Bestand;Einstandskurs;Kurs;Wert',
     ...DEMO_HOLDINGS.map(h => [h.name, h.isin, h.qty, de(h.buyPrice), de(h.price), de(h.value)].join(';')),
@@ -54,9 +54,9 @@ export default function DeviceScene() {
     <figure className="lp-scene">
       <div className="lp-scene__frame">
         <div className="lp-scene__stage">
-          <Layer name="scene-desk" className="lp-scene__layer lp-scene__layer--back" />
+          <Layer name="scene-table" className="lp-scene__layer lp-scene__layer--back" />
           <div className="lp-scene__device">
-            <Layer name="scene-laptop" className="lp-scene__layer" />
+            <Layer name="scene-notebook" className="lp-scene__layer" />
             <div className="lp-scene__screen">
               <picture>
                 <source type="image/avif" srcSet={`${shot}-720.avif 720w, ${shot}-1200.avif 1200w`} sizes={SHOT_SIZES} />

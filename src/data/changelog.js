@@ -5,6 +5,33 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v148',
+    date: '2026-12-23',
+    changes: {
+      de: [
+        'Verbessert: Verlauf, Simulation und Dividenden zeigen jetzt Hilfslinien mit runden Werten. Verlauf und Simulation nennen auch Daten und Jahre dazwischen.',
+        'Verbessert: Der letzte Stand ist im Verlauf markiert, die Simulation zeigt die Spanne zwischen den Szenarien als Fläche.',
+        'Verbessert: Anteile und Beträge der Allokation stehen in Spalten untereinander.',
+        'Verbessert: Die Übersicht zeigt den Wert größer, die Aufteilung daneben und Top-Positionen direkt unter dem Verlauf.',
+        'Verbessert: Die Startseite zeigt ein neues Hauptbild mit Verlauf, Aufteilung und Dividenden und den Laptop größer und heller. Der Beispielverlauf der Demo schwankt jetzt wie ein echtes Depot.',
+      ],
+      en: [
+        'Improved: history, simulation and dividends now show guide lines at round values. History and simulation also name the dates and years in between.',
+        'Improved: the history marks the latest value, and the simulation shades the range between the scenarios.',
+        'Improved: shares and amounts of the allocation line up in columns.',
+        'Improved: the overview shows the value larger, the split beside it and the top positions right below the history.',
+        'Improved: the start page has a new main picture with history, allocation and dividends, and a larger, brighter laptop. The sample history of the demo now moves up and down like a real portfolio.',
+      ],
+      zh: [
+        '改进：走势、模拟和股息图表现在显示整数刻度的参考线，走势和模拟还会标出中间的日期和年份。',
+        '改进：走势图会标记最新数值，模拟图以阴影显示各情景之间的范围。',
+        '改进：资产配置的占比和金额按列对齐。',
+        '改进：概览以更大字号显示总值，旁边显示配置占比，主要持仓紧接在走势图下方。',
+        '改进：首页主图现在展示走势、资产配置和股息，笔记本电脑画面更大、更明亮。演示的示例走势现在像真实投资组合一样有涨有跌。',
+      ],
+    },
+  },
+  {
     version: 'v147',
     date: '2026-12-23',
     changes: {

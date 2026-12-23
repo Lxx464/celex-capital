@@ -6,7 +6,8 @@ import { fetchHistory, fetchCloses, parallelMap, symbolOf } from '../lib/market'
 import { fxCode, fxSymbol, portfolioSeries, tradesByIsin, tradesInTodaysShares } from '../lib/historyValue';
 import { validTransactions } from '../lib/analysis';
 import { eur, safe } from '../lib/utils';
-import { useFmt } from '../context/CurrencyCtx';
+import { useFmt, useMoneyMarks } from '../context/CurrencyCtx';
+import { percentMarks, spreadIndexes } from '../lib/chartAxis';
 import { getDemoHistoryData } from '../data/demoData';
 import { demoDepot } from '../data/demoDepots';
 import { usePortfolio } from '../context/PortfolioCtx';
@@ -15,6 +16,7 @@ import { dateEnd } from '../lib/journal';
 import { BENCHMARK_ASSETS, validBenchmark, combineBenchmark, EUR_BENCHMARK } from '../lib/customBenchmark';
 import { SkeletonChart } from '../ui/Skeleton';
 import SlideMark from '../ui/SlideMark';
+import { ChartScale, ChartGrid, ChartDates } from '../ui/ChartAxis';
 
 // The one-year label is the only one that differs by language.
 const RANGES = [['5d','1W'],['1mo','1M'],['3mo','3M'],['1y','1Y'],['max','Max']];
@@ -60,6 +62,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
+  const moneyMarks = useMoneyMarks();
   const markId = useId();
   const benchNoteId = useId();   // keeps each chart's sliding pill marks separate
   const { isPrivacyMode } = usePrivacy();
@@ -243,10 +246,11 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const up = pct >= 0;
   // DS §7: a single series is drawn in ink; direction lives in the delta.
   const color = 'var(--ink-1)';
-  const clipId = 'cc' + range;
+  const clipId = `${markId}-clip`, fillId = `${markId}-fill`;
+  const marks = (isCompareActive ? percentMarks(minV, maxV) : moneyMarks(minV, maxV)).map(m => ({ label: m.label, at: y(m.value) / H * 100 }));
   
   // Format dates appropriately based on chart scope & locale
-  const fmtDate = ts => {
+  const fmtDate = (ts, onAxis = false) => {
     const d = new Date(ts * 1000);
     const locale = lang === 'de' ? 'de-DE' : lang === 'zh' ? 'zh-CN' : 'en-US';
     // A recorded day is stored as its end in UTC; read in local time it
@@ -254,7 +258,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     const timeZone = recorded ? 'UTC' : undefined;
 
     if (range === '5d') {
-      return d.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone });
+      return d.toLocaleDateString(locale, { weekday: onAxis ? undefined : 'short', day: '2-digit', month: '2-digit', timeZone });
     }
     if (range === '1y') {
       return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit', timeZone });
@@ -315,16 +319,15 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                 </button>
               ))}
             </div>
-            {(isDemo || recorded) && <p className="chart-compare__note" id={benchNoteId}>{t(isDemo ? 'bench_demo_off' : 'bench_recorded_off')}</p>}
           </div>
+          {(isDemo || recorded) && <p className="chart-compare__note" id={benchNoteId}>{t(isDemo ? 'bench_demo_off' : 'bench_recorded_off')}</p>}
         </div>
       </div>
       
-      <div className={`chart-frame${embedded ? ' chart-frame--embedded' : ''}`}>
-      {!embedded && <div className="chart-scale" data-private>
-        {[maxV, (maxV + minV) / 2, minV].map((v, i) => <span key={i}>{isCompareActive ? fmtPercent(v, 1) : fmt(v)}</span>)}
-      </div>}
+      <div className="chart-frame">
+      <ChartScale marks={marks} />
       <div className="chart-plot">
+      <ChartGrid marks={marks} />
       <svg 
         key={range} 
         viewBox={`0 0 ${W} ${H}`} 
@@ -370,12 +373,16 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
           <clipPath id={clipId}>
             <rect className="chart-wipe" x="0" y="0" width={W} height={H} />
           </clipPath>
+          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity="0.16" />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </linearGradient>
         </defs>
         {isCompareActive && (
           <line className="chart-zero-line" x1="0" y1={y(0).toFixed(1)} x2={W} y2={y(0).toFixed(1)} />
         )}
         <g clipPath={`url(#${clipId})`}>
-          <polygon points={areaPts} fill={color} fillOpacity="0.04" />
+          <polygon points={areaPts} fill={`url(#${fillId})`} />
           {benchPts && (
             <polyline points={benchPts} fill="none" stroke="var(--ink-3)" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="4,4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           )}
@@ -397,6 +404,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
             </>
           );
         })()}
+        {/* The latest value, marked until a pointer or key asks for another day. */}
+        {hoveredIdx === null && <div className="chart-marker chart-marker--last" style={{ left: '100%', top: `${(y(chartPoints[chartPoints.length - 1].plotVal) / H * 100).toFixed(3)}%` }} />}
       {/* Floating Tooltip Box */}
         {hoveredIdx !== null && chartPoints[hoveredIdx] && (
           <div
@@ -431,10 +440,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
           </div>
         )}
       </div>
-      </div>
-      <div className="chart-dates">
-        <span className="chart-date">{fmtDate(data[0].ts)}</span>
-        <span className="chart-date">{fmtDate(data[data.length-1].ts)}</span>
+      <ChartDates points={spreadIndexes(data.length).map(i => ({ at: x(i) / W * 100, label: fmtDate(data[i].ts, true) }))} />
       </div>
       {coverage < 100 && (
         <div className="chart-coverage">
