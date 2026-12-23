@@ -174,3 +174,23 @@ test('server config matches the privacy policy: no access log, no client IP or c
     expect(block).toContain('proxy_hide_header Set-Cookie;');
   }
 });
+
+test('the Yahoo proxy forwards exactly the endpoints the app calls', () => {
+  const conf = fs.readFileSync('deploy/nginx.conf', 'utf8');
+  const source = ['src/lib/market.js', 'src/lib/news.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  // `/${host}/v8/…` runs against both hosts, `/yf1/v1/…` against the named one.
+  const used = [...source.matchAll(/`\/(yf[12]|\$\{host\})(\/v\d+\/[a-z/]+)/g)]
+    .flatMap(([, host, path]) => (host.startsWith('yf') ? [host] : ['yf1', 'yf2']).map(h => `/${h}${path}${path.endsWith('/') ? '%5EGDAXI' : ''}`));
+  expect(new Set(used.map(u => u.split('/')[4]))).toEqual(new Set(['search', 'spark', 'chart']));
+
+  for (const host of ['yf1', 'yf2']) {
+    const allowed = conf.match(new RegExp(`if \\(\\$uri !~ "(\\^/${host}/[^"]+)"\\) \\{\\s*return 403;`))?.[1];
+    expect(allowed, host).toBeTruthy();
+    const passes = path => new RegExp(allowed).test(decodeURIComponent(path));
+    for (const path of used.filter(u => u.startsWith(`/${host}/`))) expect(passes(path), path).toBe(true);
+    for (const symbol of ['EUR%3DX', 'BRK-B', 'SAP.DE', 'BTC-EUR']) expect(passes(`/${host}/v8/finance/chart/${symbol}`), symbol).toBe(true);
+    for (const path of ['/', '/v7/finance/quote', '/v10/finance/quoteSummary/SAP.DE', '/v1/test/getcrumb', '/v8/finance/chart/', '/v1/finance/search/x']) {
+      expect(passes(`/${host}${path}`), path).toBe(false);
+    }
+  }
+});
