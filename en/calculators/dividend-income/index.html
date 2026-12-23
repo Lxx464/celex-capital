@@ -68,7 +68,8 @@
       </tbody></table></div>
 
       <h2 id="formula">How the calculator works</h2>
-      <p class="calc-formula">after tax = before tax − (before tax − tax-free amount) × tax rate</p>
+      <p class="calc-formula">after tax = before tax − max(0, before tax − tax-free amount) × tax rate</p>
+      <p>If your dividends stay below the tax-free amount, you pay no tax. That is what max(0, …) stands for: the result never drops below zero.</p>
       <p>An example: €50,000 with a 3.5% yield pays €1,750 per year. With 25% tax and no tax-free amount, €437.50 goes to tax. That leaves €1,312.50 per year, or about €109 per month.</p>
       <p>The money does not arrive in equal parts. Many US companies pay four times a year, many European companies only once.</p>
 
