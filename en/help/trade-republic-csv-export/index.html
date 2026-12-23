@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Trade Republic CSV Export: How It Works | Celex</title>
+  <meta name="description" content="Export your Trade Republic transactions as CSV: where to find it in the app, what the file contains, how to open it in Excel and what is missing.">
+  <link rel="canonical" href="https://celexstrategy.com/en/help/trade-republic-csv-export/">
+  <link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/help/trade-republic-csv-export/">
+  <link rel="alternate" hreflang="de" href="https://celexstrategy.com/hilfe/trade-republic-csv-export/">
+  <link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/help/trade-republic-csv-export/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:title" content="Trade Republic CSV Export: How It Works | Celex">
+  <meta property="og:description" content="Export your Trade Republic transactions as CSV: where to find it in the app, what the file contains, how to open it in Excel and what is missing.">
+  <meta property="og:url" content="https://celexstrategy.com/en/help/trade-republic-csv-export/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/src/styles/csv-help.css">
+</head>
+<body>
+  <a class="help-skip" href="#content">Skip to content</a>
+  <header class="help-header">
+    <a class="help-brand" href="/en" aria-label="Celex home"><img src="/celex-mark.svg" width="32" height="32" alt="">Celex Strategy</a>
+    <div class="help-header__links"><a href="/hilfe/trade-republic-csv-export/" hreflang="de" lang="de">Deutsch</a><a href="/en/demo">View demo</a></div>
+  </header>
+  <main id="content">
+    <article class="help-article">
+      <p class="help-eyebrow">Guide · Trade Republic · December 2026</p>
+      <h1>Trade Republic: export your transactions as CSV</h1>
+      <p><strong>In short:</strong> since April 2026 Trade Republic gives you your bookings as a CSV file: in the app under your profile, “Account statements”, “Transaction export”. The file lists every single booking, but not your current positions and not the value of your portfolio.</p>
+      <div class="help-actions"><a href="/en/help/import-trade-republic/">Import it into Celex</a><a href="/en#import">Analyse the file now</a></div>
+
+      <h2 id="where">1. Download the file</h2>
+      <ol>
+        <li>Open the Trade Republic app and tap your profile at the top.</li>
+        <li>Choose “Account statements”, then “Transaction export”. Depending on the app version the items are named slightly differently.</li>
+        <li>Choose the period. For a complete picture, start <strong>before your first purchase</strong>.</li>
+        <li>Save the file or send it to your computer.</li>
+      </ol>
+      <p>Treat the file like a bank statement: it can contain names, IBANs and card payments.</p>
+
+      <h2 id="contents">2. What the file contains</h2>
+      <p>Trade Republic does not publish a description of the format. The public sample files we checked have 23 columns with English names. These are the most important ones:</p>
+      <div class="help-table"><table><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead><tbody>
+        <tr><td><code>date</code></td><td>Day of the booking, for example 2026-08-16</td></tr>
+        <tr><td><code>category</code></td><td>Area: <code>TRADING</code> for buys and sells, <code>CASH</code> for money, <code>CORPORATE_ACTION</code> for splits and similar events</td></tr>
+        <tr><td><code>type</code></td><td>Kind of booking, for example <code>BUY</code>, <code>SELL</code> or <code>DIVIDEND</code></td></tr>
+        <tr><td><code>name</code>, <code>symbol</code></td><td>Name and ISIN of the security</td></tr>
+        <tr><td><code>shares</code>, <code>price</code></td><td>Quantity and price</td></tr>
+        <tr><td><code>amount</code>, <code>fee</code>, <code>tax</code></td><td>Amount, fee and tax. Money going out has a minus sign</td></tr>
+        <tr><td><code>currency</code></td><td>Currency of the amount</td></tr>
+      </tbody></table></div>
+      <h2 id="excel">3. Open it correctly in Excel</h2>
+      <p>The file separates columns with commas and writes numbers with a point. An Excel that uses decimal commas, such as a German or French one, then puts everything into one column or reads numbers as text.</p>
+      <ol>
+        <li>Open an empty workbook and choose “Data”, “From Text/CSV”.</li>
+        <li>Set the delimiter to “Comma” and the file origin to “UTF-8”.</li>
+        <li>Load the data through “Transform Data” and set the type of the number columns with “Using Locale” to “English”. Quantities and amounts are then right.</li>
+      </ol>
+
+      <h2 id="missing">4. What the file does not contain</h2>
+      <ul>
+        <li><strong>Your current holdings.</strong> They only follow from all buys minus all sells. If the beginning is missing, the result is wrong.</li>
+        <li><strong>Current prices and the value of your portfolio.</strong></li>
+        <li><strong>A tax certificate.</strong> For your tax return you need the documents from the bank.</li>
+      </ul>
+
+      <h2 id="analyse">5. Analyse the file</h2>
+      <p>Celex reads the export in your browser and works out your holdings with quantity and average buy price. You then see value, gain, allocation and dividends. You need no account, and the file is not uploaded. The guide <a href="/en/help/import-trade-republic/">Import a Trade Republic portfolio</a> takes you through it step by step.</p>
+
+      <h2 id="questions">Common questions</h2>
+      <h3>I cannot find the transaction export. What now?</h3>
+      <p>Update the app. If the item still does not appear, ask Trade Republic’s customer service. Single purchases are also available as PDF statements in your inbox.</p>
+      <h3>Why does the calculated buy price differ from the app?</h3>
+      <p>Celex takes the average of your purchases without fees. After partial sales or a portfolio transfer Trade Republic may calculate differently.</p>
+      <h3>Does this work with other brokers?</h3>
+      <p>Yes. The <a href="/en/help/">overview of all guides</a> says which file your broker offers. If you are coming from another tracker, see <a href="/en/parqet-alternative/">Parqet alternative</a>.</p>
+
+      <p class="help-sources">Sources (December 2026, in German; Trade Republic changes its menus from time to time):</p>
+      <ul class="help-sources"><li><a href="https://www.privatsparer.de/trade-republic-portfolio-performance/" rel="nofollow noopener">privatsparer.de: Trade Republic CSV</a></li><li><a href="https://forum.portfolio-performance.info/t/import-trade-republic-csv-transaktionsexport/39126" rel="nofollow noopener">Portfolio Performance forum: transaction export</a></li></ul>
+      <div class="help-actions"><a href="/en/demo">View the demo with sample data</a><a href="/en#import">Open Celex to import</a></div>
+    </article>
+  </main>
+  <footer class="help-footer">
+    <a href="/en">Open Celex</a>
+    <nav aria-label="Legal information"><a href="/impressum">Legal notice</a><a href="/datenschutz">Privacy</a><a href="/terms">Terms</a></nav>
+  </footer>
+<script defer src="/analytics.js"></script>
+</body>
+</html>

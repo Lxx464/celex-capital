@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { LangCtx, useLang } from '../../context/LangCtx';
 
 /**
- * A real screenshot of the demo overview beside the headline: only the value
+ * A real screenshot of the overview with the sample portfolio beside the headline: only the value
  * card and the history chart, so the figures stay readable at this size. The
  * picture has the page's own background, so the two cards sit on the page
  * without a second frame around them. Loaded eagerly with fixed sizes, so
@@ -14,7 +14,7 @@ const SIZES = '(max-width: 639px) 92vw, 600px';
 export default function HeroShot() {
   const t = useLang();
   const lang = useContext(LangCtx);
-  const shot = `/landing/hero-overview-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
+  const shot = `/landing/hero-portfolio-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
   return (
     <figure className="lp-hero__shot" aria-label={t('hero_shot_label')}>
       <picture>
@@ -25,7 +25,7 @@ export default function HeroShot() {
           srcSet={`${shot}-724.webp 724w, ${shot}-1448.webp 1448w`}
           sizes={SIZES}
           width="724"
-          height="756"
+          height="678"
           alt={t('hero_shot_alt')}
           decoding="async"
         />

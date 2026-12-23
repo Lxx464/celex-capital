@@ -55,10 +55,10 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (/^\/(yf1|yf2|api)\//.test(url.pathname)) return;
 
-  // Standalone pages (guides, calculators, sample portfolios) are not the SPA
+  // Standalone pages (guides, calculators, sample portfolios, comparison) are not the SPA
   // shell, including their downloads. Never store their HTML as '/' or show
   // the app in their place while offline.
-  if (/^\/(hilfe|en\/help|rechner|en\/calculators|beispieldepots|en\/sample-portfolios)(\/|$)/.test(url.pathname)) return;
+  if (/^\/(hilfe|en\/help|rechner|en\/calculators|beispieldepots|en\/sample-portfolios|parqet-alternative|en\/parqet-alternative|depot-tracker-ohne-anmeldung|en\/portfolio-tracker-without-account)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

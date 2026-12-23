@@ -185,12 +185,13 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   test(`a refresh does not move the page while a price is missing (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await start(page, '/positionen', { missing: 'M3.DE', delay: 80 });
-    await expect(page.locator('.data-basis > .data-state')).toBeVisible();
+    // On phones the warning stays at the top while the rest of the block sits below the content.
+    await expect(page.locator(':is(.data-basis, .app-shell__inner) > .data-state')).toBeVisible();
     await expect(page.locator('.data-basis [aria-busy]')).toHaveCount(0);
     await page.waitForTimeout(400);
     const seen = await watchRefresh(page, () => {
       const area = document.querySelector('.app-shell__scroll'), basis = document.querySelector('.data-basis');
-      return [area.scrollHeight, basis.offsetHeight, basis.querySelector('.btn, button').offsetWidth, !!document.querySelector('.data-basis > .data-state')];
+      return [area.scrollHeight, basis.offsetHeight, basis.querySelector('.btn, button').offsetWidth, !!document.querySelector(':is(.data-basis, .app-shell__inner) > .data-state')];
     });
     expect(seen).toHaveLength(1);
     expect(seen[0][3]).toBe(true);

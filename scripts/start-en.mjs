@@ -1,10 +1,17 @@
+import { TRANSLATIONS } from '../src/data/translations.js';
+
 /**
- * The English pages (/en, /en/demo…) before the JavaScript: what crawlers without
+ * The English start page (/en) before the JavaScript: what crawlers without
  * a renderer and visitors without JavaScript see. Same facts as the German
  * fallback in index.html, in English; the app replaces it on first render.
- * scripts/seo-prerender.mjs swaps it in for the files under dist/en/.
+ * scripts/seo-prerender.mjs swaps it in. The demo pages have their own text
+ * (scripts/route-text.mjs).
  */
-export const EN_NOSCRIPT = 'Note: live prices and the automatic CSV import need JavaScript. Portfolio data is stored in your browser.';
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// The questions the page itself shows (components/FAQSection.jsx), then a few more.
+const FAQ = [1, 2, 3, 4].map(i => `<div>\n<h3>${esc(TRANSLATIONS.en['faq_q' + i])}</h3>\n<p>${esc(TRANSLATIONS.en['faq_a' + i])}</p>\n</div>`).join('\n');
+
+export const EN_NOSCRIPT = 'Note: current prices and the automatic CSV import need JavaScript. Portfolio data is stored in your browser.';
 
 export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for Stocks, ETFs &amp; Dividends</h1>
 <p>Your free, private portfolio tracker for stocks, ETFs, crypto and dividends. Manage your portfolio with prices updated every minute via Yahoo Finance, CSV import with broker guides and a template, detailed dividend analysis and asset allocation – no sign-up, your holdings stay in your browser.</p>
@@ -26,6 +33,9 @@ export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for St
   <a href="/en/help/import-smartbroker-plus/">Import a Smartbroker+ portfolio</a>
   <a href="/en/help/import-interactive-brokers/">Import an Interactive Brokers portfolio</a>
   <a href="/en/help/import-portfolio-csv/">Import a portfolio from Excel</a>
+  <a href="/en/help/trade-republic-csv-export/">Trade Republic CSV export</a>
+  <a href="/en/portfolio-tracker-without-account/">Portfolio tracker without an account</a>
+  <a href="/en/parqet-alternative/">Parqet alternative</a>
   <a href="/" hreflang="de" lang="de">Deutsch</a>
 </nav>
 <section class="fb-sec">
@@ -49,21 +59,14 @@ export const EN_FALLBACK = `<h1>Celex Strategy – Free Portfolio Tracker for St
 </section>
 <section class="fb-sec">
 <h2>Frequently asked questions</h2>
+${FAQ}
 <div>
 <h3>What is a portfolio tracker?</h3>
 <p>A portfolio tracker keeps your stocks, ETFs, funds and dividends in one place. Celex Tracker shows current prices, total return, dividend income and asset allocation – free and without sign-up.</p>
 </div>
 <div>
-<h3>Is this portfolio tracker really free?</h3>
-<p>Yes. Celex Tracker is completely free – no subscription, no hidden costs, no ads. No sign-up or email address is needed.</p>
-</div>
-<div>
 <h3>Which brokers are supported for CSV import?</h3>
 <p>The in-app guide covers 26 brokers. For Fidelity and Interactive Brokers the export path is confirmed (direct import). For brokers such as Schwab, DEGIRO, eToro or Saxo Bank, Celex reads the expected export format, but the path is not verified. Trade Republic, Scalable Capital, Revolut and Trading 212 only export bookings: Celex works out your holdings from them (tested with public sample files). Brokers without a readable export, such as Robinhood or Vanguard, are entered with the CSV template or manually.</p>
-</div>
-<div>
-<h3>Where is my portfolio data stored?</h3>
-<p>In your browser's storage (LocalStorage / IndexedDB) on your device. There is no server database and no account. To look up prices, security identifiers are sent through our server to Yahoo Finance; quantities and values are not sent.</p>
 </div>
 <div>
 <h3>How does the dividend calculation work?</h3>

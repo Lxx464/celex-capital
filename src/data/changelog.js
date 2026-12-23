@@ -5,6 +5,42 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v146',
+    date: '2026-12-23',
+    changes: {
+      de: [
+        'Verbessert: Am Handy stehen deine Zahlen jetzt ganz oben. Kennzahlen und Hinweise folgen kompakter darunter.',
+        'Neu: Du kannst Depots umbenennen und löschen.',
+        'Verbessert: Von Hand eingetippte Positionen bleiben beim Neuladen und Zurückgehen erhalten, solange der Tab offen ist.',
+        'Verbessert: Regler und Ergebnis der Simulation stehen am Handy näher zusammen, viele Knöpfe sind größer.',
+        'Neu: Das Kursband lässt sich anhalten.',
+        'Verbessert: Die Startseite nennt den Namen, zeigt ein neues Bild und lädt schneller. „Aktuelle Kurse“ ersetzt „Live-Kurse“, weil manche Börsen verzögert sind, XETRA rund 15 Minuten.',
+        'Neu: Hilfeseiten zum CSV-Export von Trade Republic, zum Vergleich mit Parqet und zum Tracken ohne Anmeldung.',
+        'Behoben: Tabellen der Hilfeseiten brechen am Handy nicht mehr mitten im Wort um.',
+      ],
+      en: [
+        'Improved: on phones your numbers now come first. Key figures and notes follow below in a more compact form.',
+        'New: you can rename and delete portfolios.',
+        'Improved: positions typed in by hand survive a reload or going back while the tab is open.',
+        'Improved: on phones the controls and the result of the simulation are closer together, and many buttons are larger.',
+        'New: you can pause the price ticker.',
+        'Improved: the start page shows the name and a new picture and loads faster. It now says "current prices" instead of "live prices", because some exchanges are delayed, XETRA by about 15 minutes.',
+        'New: help pages on the Trade Republic CSV export, the comparison with Parqet and tracking without an account.',
+        'Fixed: tables on the help pages no longer break in the middle of a word on phones.',
+      ],
+      zh: [
+        '改进：在手机上，你的数据现在显示在最上方，关键指标和提示以更紧凑的形式排在下方。',
+        '新增：可以重命名和删除投资组合。',
+        '改进：手动输入的持仓在刷新或返回后仍会保留，只要标签页未关闭。',
+        '改进：在手机上，模拟的调节项与结果更靠近，许多按钮也更大。',
+        '新增：可以暂停行情滚动条。',
+        '改进：首页显示名称和新图片，加载更快。“最新价格”取代“实时价格”，因为部分交易所有延迟，XETRA 约 15 分钟。',
+        '新增：关于 Trade Republic CSV 导出、与 Parqet 对比以及无需注册使用的帮助页面（英文和德文）。',
+        '修复：帮助页面的表格在手机上不再在单词中间断行。',
+      ],
+    },
+  },
+  {
     version: 'v145',
     date: '2026-12-22',
     changes: {

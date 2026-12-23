@@ -49,7 +49,7 @@ export default function HistoryScreen() {
         <h2 className="cx-panel__title">{t('perf_title')}</h2>
       </header>
       <div className="cx-panel__body">
-        <PerformanceChart holdings={holdings} source={source} />
+        <PerformanceChart holdings={holdings} source={source} sourcePicked={!!chosen} />
       </div>
     </section>
     <CustomBenchmarkEditor />

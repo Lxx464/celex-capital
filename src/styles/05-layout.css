@@ -978,7 +978,7 @@
   @media (max-width: 359px) {
     .kpibar__cell { padding-inline: var(--s-2); }
     .kpibar__cell > .kpibar__label { letter-spacing: 0; }
-    .kpibar__value { font-size: 13px; }
+    .kpibar__value { font-size: 12px; }
   }
 
   @media (max-width: 599px) {

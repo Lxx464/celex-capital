@@ -64,7 +64,9 @@
   .quote-badge__time { display: none; }
   .h-detail__src .quote-badge { white-space: normal; flex-wrap: wrap; }
   .h-detail__src .quote-badge__time { display: inline; }
+  /* The state of the price has its own line, so a card keeps its height when prices arrive. */
   .h-card__meta { flex-wrap: wrap; }
+  .h-card__meta .quote-badge { order: 1; flex-basis: 100%; }
   .data-basis { padding: var(--s-2) var(--panel-gutter); border: 1px solid var(--line-soft); border-radius: var(--r-md); min-width: 0; }
   .data-basis summary { cursor: pointer; color: var(--ink-2); }
   .data-basis .workspace-note { overflow-wrap: anywhere; }
@@ -72,7 +74,7 @@
      not move each time prices are fetched. */
   .data-basis .workspace-toolbar .data-state { padding: 0; }
   /* A failed fetch lines up with the rows below it. */
-  .data-basis > .data-state { padding-inline: 0; }
+  :is(.data-basis, .app-shell__inner) > .data-state { padding-inline: 0; }
   .data-basis__status { flex: 1 1 110px; min-width: 0; }
   /* Too narrow for both side by side: the button takes its own line in either
      state, so its shorter loading label does not change the height. */
@@ -94,26 +96,38 @@
   .scenario-cards { display: none; }
   .s-targets .cx-panel__head .cx-tag { flex: none; white-space: nowrap; }
   .s-targets .cx-panel__title { min-width: 0; }
+  .cx-iconbtn.is-busy svg { animation: cx-spin 700ms linear infinite; }
+  .accounts-panel__name { display: flex; align-items: center; gap: var(--s-2); }
+  .accounts-panel__name > span:first-child { min-width: 110px; overflow-wrap: anywhere; white-space: normal; }
+  .accounts-panel__actions { display: inline-flex; flex: none; }
+  .accounts-panel__rename { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 210px; }
+  .accounts-panel__rename .cx-input { flex: 1 1 160px; }
+  .accounts-panel__confirm { justify-content: flex-end; }
   .line-key { flex: none; width: 24px; height: 4px; }
   .cx-footer--terminal .cx-footer__resources { border-top: 1px solid var(--line-soft); }
   .cx-footer--terminal .cx-footer__resources:not([open]) { padding-bottom: 0; }
+  .contextbar__brand { display: none; }
   @media (max-width: 767px) {
     .contextbar { height: auto; min-height: 48px; }
+    .contextbar__brand { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; font: 400 16px/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink-1); white-space: nowrap; }
     .contextbar button, .contextbar a { min-height: 44px; }
     /* The screen title repeats the h1 right below it and was being
        truncated next to the actions; the actions get the row instead. */
     .contextbar__title { display: none; }
+    .contextbar__account { flex: 1 1 auto; width: auto; min-width: 0; max-width: 260px; min-height: 40px; margin: 3px 0; text-overflow: ellipsis; }
+    .contextbar__refresh { flex: none; margin-left: auto; }
+    .contextbar__refresh ~ .contextbar__actions { margin-left: 0; }
     .contextbar__actions { margin-left: auto; }
     .app-shell__inner .switch__content, .drawer .switch__content { min-height: 44px; display: flex; align-items: center; }
-    .app-shell__inner button, .drawer button, .more-sheet button, .s-import-hero__broker-pill,
-    .app-shell__inner summary, .drawer summary { min-height: 44px; align-content: center; }
+    .app-shell__inner button, .drawer button, .dialog button, .more-sheet button, .s-import-hero__broker-pill,
+    .app-shell__inner summary, .drawer summary, .dialog summary { min-height: 44px; align-content: center; }
     /* A closed 44px row already brings 12px of air, so the spacing below it
        gives that much back. */
     .screen-intro > details:last-child:not([open]) { margin-bottom: calc(-1 * var(--s-2)); }
     .cx-panel__body > details:last-child:not([open]) { margin-bottom: calc(-1 * var(--s-3)); }
-    .app-shell__inner .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
+    .app-shell__inner .cx-iconbtn, .dialog .cx-iconbtn, .drawer .cx-iconbtn, .contextbar .cx-iconbtn, .app-shell__inner .chart-pill { min-width: 44px; }
     .app-shell__inner input:not([type="checkbox"]):not([type="file"]):not([type="range"]),
-    .app-shell__inner select, .drawer input:not([type="checkbox"]):not([type="file"]):not([type="range"]), .drawer select { min-height: 44px; }
+    .app-shell__inner select, :is(.drawer, .dialog) input:not([type="checkbox"]):not([type="file"]):not([type="range"]), :is(.drawer, .dialog) select { min-height: 44px; }
     .drawer .row { flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); }
     .drawer .s-set__labels { flex-basis: 100%; }
     .drawer .cx-seg { max-width: 100%; flex-wrap: wrap; }
