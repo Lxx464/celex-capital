@@ -59,3 +59,15 @@ test('months without a payment have no bar', async ({ page }) => {
   expect(heights[0]).toBe(0);
   expect(heights[1]).toBeGreaterThanOrEqual(2);
 });
+
+test('phones load their own arrangement of the start picture, and only that one', async ({ page }) => {
+  const seen = [];
+  page.on('request', r => { const m = r.url().match(/\/landing\/(hero-chart[^/]+)$/); if (m) seen.push(m[1]); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const img = page.locator('#app .lp-hero__shot img');
+  await expect.poll(() => img.evaluate(el => el.complete && el.currentSrc)).toContain('hero-chart-phone-de-');
+  await expect.poll(() => img.evaluate(el => el.clientWidth / el.clientHeight)).toBeCloseTo(358 / 430, 2);
+  expect(seen.filter(name => !name.startsWith('hero-chart-phone-'))).toEqual([]);
+  expect(new Set(seen).size).toBe(1);
+});
