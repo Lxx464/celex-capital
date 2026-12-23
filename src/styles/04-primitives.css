@@ -5,24 +5,22 @@
     align-items: center;
     justify-content: center;
     gap: var(--s-2);
-    height: var(--control-h);
-    padding: 0 var(--s-4);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: var(--fw-medium);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
+    min-height: 44px;
+    padding: 8px var(--s-4);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
     color: var(--ink-1);
     background: transparent;
     border: 1px solid var(--line-hard);
-    border-radius: var(--r-pill);
+    border-radius: var(--r-md);
     white-space: nowrap;
     flex-shrink: 0;
     line-height: 1;
-    transition: background var(--dur-fast) var(--ease),
-                border-color var(--dur-fast) var(--ease),
-                color var(--dur-fast) var(--ease),
-                transform var(--dur-fast) var(--ease);
+    transition: background 160ms var(--ease),
+                border-color 160ms var(--ease),
+                color 160ms var(--ease),
+                transform 160ms var(--ease);
   }
   .cx-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--ink-3); color: var(--ink-1); }
   .cx-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
@@ -35,8 +33,9 @@
     .cx-btn:active:not(:disabled) { transform: none; }
   }
   .cx-btn--primary {
+    font-weight: 700;
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--ink-on-accent);
     color: var(--ink-on-accent);
   }
   .cx-btn--primary:hover:not(:disabled) { background: var(--ink-1); border-color: var(--ink-1); color: var(--ink-on-accent); }
@@ -65,7 +64,7 @@
   .cx-panel {
     background: var(--bg-panel);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
+    border-radius: var(--r-md);
   }
   .cx-panel__head {
     display: flex;
@@ -94,7 +93,7 @@
   .cx-panel > .cx-panel__body--flush:last-child,
   .cx-panel > .u-scroll-x:last-child {
     overflow-y: clip;
-    border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px);
+    border-radius: 0 0 calc(var(--r-md) - 1px) calc(var(--r-md) - 1px);
   }
   .cx-panel > .u-scroll-x:last-child > .cx-table > tbody:last-child > tr:last-child > td { border-bottom: 0; }
   /* A closed <details> panel is only its head: no rule under it. */
@@ -102,7 +101,7 @@
 
   /* ── Input ────────────────────────────────────────── */
   .cx-input {
-    height: var(--control-h);
+    min-height: 44px;
     width: 100%;
     padding: 0 var(--s-3);
     font-size: var(--text-sm);
@@ -111,6 +110,12 @@
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     transition: border-color var(--dur-fast) var(--ease);
+  }
+  @media (min-width: 768px) and (pointer: fine) and (not (any-pointer: coarse)) {
+    :is(.cx-table, [data-density='compact'] .cx-panel) :is(.cx-btn, .cx-input) {
+      min-height: 32px;
+      padding: 4px 12px;
+    }
   }
   .cx-input::placeholder { color: var(--ink-3); }
   .cx-input:focus-visible { border-color: var(--line-hard); outline: none; box-shadow: 0 0 0 2px var(--signal-soft); }
