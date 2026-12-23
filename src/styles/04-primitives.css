@@ -159,7 +159,7 @@
   .cx-seg__btn--on { background: var(--bg-active); color: var(--ink-1); }
 
   /* The demo portfolio switch is a navigation control, not a chart label. */
-  .demo-depots .cx-seg {
+  .demo-depots.cx-seg {
     max-width: 100%;
     flex-wrap: wrap;
     border-radius: var(--r-md);
