@@ -105,6 +105,7 @@ export default function LegalModal({ type, lang, onSwitchLang, onSelectType, onC
         { h: t('terms_s3_h'), p: t('terms_s3_p') },
         { h: t('terms_s4_h'), p: t('terms_s4_p') },
         { h: t('terms_s5_h'), p: t('terms_s5_p') },
+        { h: t('terms_s6_h'), p: t('terms_s6_p') },
       ].filter(s => s.h && s.p),
     },
     imprint: {

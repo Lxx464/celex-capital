@@ -49,6 +49,17 @@ test.describe('legal pages and modal', () => {
     await expect(page.locator('.dialog__head')).toContainText(/Nutzungsbedingungen|Terms/i);
   });
 
+  test('the terms keep the liability that cannot be excluded, in both languages', async ({ page }) => {
+    await page.goto('/terms');
+    const text = page.locator('.reader-style');
+    await expect(text).toContainText(/unbeschränkt bei Vorsatz und grober Fahrlässigkeit|without limitation for intent and gross negligence/);
+    await expect(text).toContainText('Produkthaftungsgesetz');
+    await expect(text).not.toContainText(/Wir haften nicht|accept no liability/);
+    await page.locator('.legal-lang button').click();
+    await expect(text).toContainText('Produkthaftungsgesetz');
+    await expect(text).not.toContainText(/Wir haften nicht|accept no liability/);
+  });
+
   test('closing modal restores original URL', async ({ page }) => {
     await page.goto('/impressum');
     await expect(page.locator('.reader-style')).toBeVisible();

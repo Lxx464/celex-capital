@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v152',
+    date: '2026-12-24',
+    changes: {
+      de: [
+        'Verbessert: Nutzungsbedingungen und Datenschutzerklärung überarbeitet. Die Haftung hat einen eigenen Abschnitt, und Kursabrufe, Speicherung und Empfänger sind genauer beschrieben.',
+        'Verbessert: Fehlerberichte weisen Sentry jetzt an, keine IP-Adresse abzuleiten.',
+        'Verbessert: Der Server leitet nur noch die Yahoo-Abrufe weiter, die Celex braucht.',
+      ],
+      en: [
+        'Improved: revised terms of use and privacy policy. Liability has its own section, and price lookups, storage and recipients are described more precisely.',
+        'Improved: error reports now tell Sentry not to infer an IP address.',
+        'Improved: the server only forwards the Yahoo requests Celex needs.',
+      ],
+      zh: [
+        '改进：修订了使用条款和隐私政策。责任条款单独成节，并更准确地说明了行情查询、存储和数据接收方。',
+        '改进：错误报告现在会要求 Sentry 不推断 IP 地址。',
+        '改进：服务器只转发 Celex 所需的 Yahoo 请求。',
+      ],
+    },
+  },
+  {
     version: 'v151',
     date: '2026-12-24',
     changes: {

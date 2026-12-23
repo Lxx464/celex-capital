@@ -23,7 +23,9 @@ if (enabled) {
     dsn: process.env.SENTRY_DSN,
     environment: process.env.SENTRY_ENVIRONMENT || 'production',
     release: appRelease(),
-    sendDefaultPii: false,
+    // Sentry 11 dropped sendDefaultPii and collects user info by default, which
+    // asks Sentry to store the sender's IP address with each event.
+    dataCollection: { userInfo: false },
     sendClientReports: false,
     tracesSampleRate: 0,
     autoSessionTracking: false,
