@@ -210,7 +210,14 @@ test.describe('layout', () => {
       await page.setViewportSize({ width, height: 900 });
       if (width === 1440) await start(page, '/verlauf', { journal: JOURNAL });
       const header = await box(page.locator('.chart-header').first());
-      for (const part of ['.chart-pills', '.chart-compare', '.chart-compare__note']) {
+      // With room for both, the range buttons stand on the same line, left of the comparison.
+      const wide = width === 1440;
+      if (wide) {
+        const pills = await box(page.locator('.chart-pills').first()), compare = await box(page.locator('.chart-compare').first());
+        expect(pills.right).toBeLessThan(compare.left);
+        expect(Math.abs((pills.top + pills.bottom) / 2 - (compare.top + compare.bottom) / 2)).toBeLessThan(2);
+      }
+      for (const part of [...(wide ? [] : ['.chart-pills']), '.chart-compare', '.chart-compare__note']) {
         expect(Math.abs((await box(page.locator(part).first())).right - header.right), `${part} at ${width}`).toBeLessThan(2);
       }
       const note = await box(page.locator('.chart-compare__note').first()), label = await box(page.locator('.chart-compare__lbl').first());

@@ -117,12 +117,20 @@ export default function OverviewScreen({ onNavigate }) {
           <div className="s-overview__hero-side">
             <Donut
               segments={donutSegments}
-              size={128}
-              thickness={12}
+              size={136}
+              thickness={13}
               centerLabel={t('positions_lbl')}
               centerValue={metrics.count}
               formatValue={fmt}
             />
+            <ul className="chart-legend chart-legend--rows s-overview__split">
+              {donutSegments.map(seg => (
+                <li key={seg.key} className="chart-legend__item">
+                  <span className="chart-legend__name"><span className="chart-legend__swatch" style={{ background: seg.color }} />{seg.label}</span>
+                  <span className="chart-legend__value chart-legend__share">{fmtPercent(seg.pct, 1)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </section>
@@ -141,8 +149,6 @@ export default function OverviewScreen({ onNavigate }) {
         </div>
       </section>
 
-      <LocalNotices />
-      <VisitDigest />
       <div className="u-grid-2 cx-reveal">
         <section className="cx-panel">
           <header className="cx-panel__head">
@@ -204,6 +210,10 @@ export default function OverviewScreen({ onNavigate }) {
             </ul>
           </div>
         </section>
+      </div>
+      <div className="u-grid-2">
+        <LocalNotices />
+        <VisitDigest />
       </div>
       <ShareCardModal open={shareOpen} onClose={() => setShareOpen(false)} />
     </>

@@ -319,8 +319,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
                 </button>
               ))}
             </div>
-            {(isDemo || recorded) && <p className="chart-compare__note" id={benchNoteId}>{t(isDemo ? 'bench_demo_off' : 'bench_recorded_off')}</p>}
           </div>
+          {(isDemo || recorded) && <p className="chart-compare__note" id={benchNoteId}>{t(isDemo ? 'bench_demo_off' : 'bench_recorded_off')}</p>}
         </div>
       </div>
       

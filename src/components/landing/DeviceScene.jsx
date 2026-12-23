@@ -56,7 +56,7 @@ export default function DeviceScene() {
         <div className="lp-scene__stage">
           <Layer name="scene-table" className="lp-scene__layer lp-scene__layer--back" />
           <div className="lp-scene__device">
-            <Layer name="scene-laptop" className="lp-scene__layer" />
+            <Layer name="scene-notebook" className="lp-scene__layer" />
             <div className="lp-scene__screen">
               <picture>
                 <source type="image/avif" srcSet={`${shot}-720.avif 720w, ${shot}-1200.avif 1200w`} sizes={SHOT_SIZES} />

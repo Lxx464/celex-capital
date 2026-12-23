@@ -8,8 +8,8 @@ const rows = [
   ['dock_step_2', 'Datei hier ablegen oder auswählen.', 'Drop the file here or choose it.', '将文件拖放到此处或选择文件。'],
   ['dock_step_3', 'Vorschau prüfen und übernehmen.', 'Check the preview and confirm.', '检查预览并确认。'],
   // v129: screenshot beside the headline and the proof line under the buttons.
-  ['hero_shot_label', 'Echter Screenshot von Celex mit Beispieldaten', 'Real screenshot of Celex with sample data', '使用示例数据的 Celex 真实截图'],
-  ['hero_shot_alt', 'Celex-Übersicht des Beispieldepots: Wertpapierwert 28.193 €, Gewinn seit Kauf und Verlauf der letzten drei Monate', 'Celex overview of the sample portfolio: holdings value €28,193, gain since purchase and the last three months', 'Celex 示例投资组合概览：证券价值 28,193 欧元、买入以来收益及近三个月走势'],
+  ['hero_shot_label', 'Celex mit Beispieldaten', 'Celex with sample data', '使用示例数据的 Celex'],
+  ['hero_shot_alt', 'Beispieldepot in Celex: Wertpapierwert 28.193 €, Gewinn seit Kauf, Verlauf der letzten drei Monate, Aufteilung in Aktien und ETFs, erwartete Dividenden je Monat', 'Sample portfolio in Celex: securities value €28,193, gain since cost, the last three months, split between stocks and ETFs, expected dividends per month', 'Celex 示例投资组合：证券价值 28,193 欧元、自成本以来收益、近三个月走势、股票与 ETF 占比及每月预期股息'],
   ['proof_label', 'Nachprüfbar', 'Verifiable', '可核实'],
   ['proof_oss', 'Open Source', 'Open source', '开源'],
   ['proof_oss_where', 'auf GitHub', 'on GitHub', '（GitHub）'],
