@@ -17,9 +17,12 @@
   .app-shell--overview .kpibar { display: none; }
 }
 @layer screens {
-  .chart-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); }
-  .chart-frame--embedded { grid-template-columns: minmax(0, 1fr); }
-  .chart-scale { display: flex; flex-direction: column; justify-content: space-between; padding: var(--s-1) 0; color: var(--ink-3); font: var(--text-micro) var(--font-mono); white-space: nowrap; text-align: right; }
+  .chart-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+  .chart-scale { position: relative; color: var(--ink-3); font: var(--text-micro)/1.4 var(--font-mono); white-space: nowrap; text-align: right; }
+  .chart-scale__size { visibility: hidden; }
+  .chart-scale__mark { position: absolute; right: 0; transform: translateY(-50%); }
+  .chart-grid { position: absolute; inset: 0; pointer-events: none; }
+  .chart-grid i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
   .chart-svg:focus-visible,
   .s-sim__chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .s-pos__mobile-sort { display: flex; align-items: center; gap: var(--s-2); }
@@ -57,7 +60,7 @@
     .data-basis .workspace-toolbar > button { min-height: 44px; padding-inline: var(--s-3); font-size: 14px; }
     .s-overview__hero { padding: var(--s-4) var(--panel-gutter); }
     .s-overview__deltas { gap: var(--s-3); }
-    .s-div__bars { height: 120px; }
+    .s-div__chart { --div-plot: 112px; }
     .s-div__cell { min-height: 72px; }
     .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .s-news__filters { flex-wrap: wrap; }

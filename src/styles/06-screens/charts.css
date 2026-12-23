@@ -114,12 +114,20 @@
   .chart-legend__swatch { width: 8px; height: 8px; border-radius: var(--r-sm); flex: none; }
   .chart-legend__value { color: var(--ink-3); font-family: var(--font-mono); }
 
+  /* Name, share and amount in columns, so the figures of all rows line up. */
+  .chart-legend--rows { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--s-5); }
+  .chart-legend--rows .chart-legend__item { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--s-5); min-height: var(--row-h); border-top: 1px solid var(--line-soft); font-size: var(--text-data); }
+  .chart-legend--rows .chart-legend__item:first-child { border-top: 0; }
+  .chart-legend__name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .chart-legend--rows .chart-legend__value { text-align: right; }
+  .chart-legend--rows .chart-legend__share { color: var(--ink-1); }
+
   /* ── Stacked weight bar ───────────────────────────── */
   .chart-stack {
     display: flex;
     gap: 2px;               /* surface gap between segments */
-    height: 10px;
-    border-radius: var(--r-sm);
+    height: 12px;
+    border-radius: 3px;
     overflow: hidden;
     background: var(--bg-raised);
   }

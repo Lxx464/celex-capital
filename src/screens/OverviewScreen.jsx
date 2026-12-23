@@ -193,12 +193,11 @@ export default function OverviewScreen({ onNavigate }) {
                 />
               ))}
             </div>
-            <ul className="chart-legend s-overview__legend">
+            <ul className="chart-legend chart-legend--rows">
               {classSegments.map(seg => (
                 <li key={seg.key} className="chart-legend__item">
-                  <span className="chart-legend__swatch" style={{ background: seg.color }} />
-                  {seg.label}
-                  <span className="chart-legend__value">{fmtPercent(seg.pct, 1)}</span>
+                  <span className="chart-legend__name"><span className="chart-legend__swatch" style={{ background: seg.color }} />{seg.label}</span>
+                  <span className="chart-legend__value chart-legend__share">{fmtPercent(seg.pct, 1)}</span>
                   <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
                 </li>
               ))}

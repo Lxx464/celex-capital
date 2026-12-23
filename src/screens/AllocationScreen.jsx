@@ -84,6 +84,7 @@ export default function AllocationScreen() {
         <div className="cx-panel__body s-alloc__classes">
           <Donut
             segments={classSegments}
+            size={168}
             centerLabel={t('alloc_lbl')}
             centerValue={fmt(metrics.totalValue)}
             formatValue={fmt}
@@ -92,7 +93,7 @@ export default function AllocationScreen() {
             hoverKey={hoverClass}
             onHover={setHoverClass}
           />
-          <ul className="chart-legend s-alloc__legend" onMouseLeave={() => setHoverClass(null)}>
+          <ul className="chart-legend chart-legend--rows s-alloc__legend" onMouseLeave={() => setHoverClass(null)}>
             {classSegments.map(seg => (
               <li
                 key={seg.key}
@@ -100,9 +101,8 @@ export default function AllocationScreen() {
                 onMouseEnter={() => setHoverClass(seg.key)}
                 onClick={() => select('class')(selectedFor('class') === seg.key ? null : seg.key)}
               >
-                <span className="chart-legend__swatch" style={{ background: seg.color }} />
-                {seg.label}
-                <span className="chart-legend__value">{fmtPercent(seg.pct, 1)}</span>
+                <span className="chart-legend__name"><span className="chart-legend__swatch" style={{ background: seg.color }} />{seg.label}</span>
+                <span className="chart-legend__value chart-legend__share">{fmtPercent(seg.pct, 1)}</span>
                 <span className="chart-legend__value" data-private>{fmt(seg.val)}</span>
               </li>
             ))}

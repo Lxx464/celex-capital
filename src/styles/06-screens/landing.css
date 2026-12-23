@@ -133,20 +133,20 @@
   .lp-scene__frame {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 16 / 8;
+    aspect-ratio: 16 / 8.6;
     isolation: isolate;
     /* No box: the photo fades into the page on every side, so the desk
        reads as part of the dark page rather than a picture pasted in. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 72%, transparent 100%), linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 5%, #000 13%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%), linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.3) 8%, #000 24%, #000 76%, rgba(0, 0, 0, 0.3) 92%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 72%, transparent 100%), linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 5%, #000 13%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%), linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.3) 8%, #000 24%, #000 76%, rgba(0, 0, 0, 0.3) 92%, transparent 100%);
     mask-composite: intersect;
   }
   .lp-scene__stage {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 100%;
+    width: 136%;
     aspect-ratio: 16 / 9;
     translate: -50% -50%;
   }

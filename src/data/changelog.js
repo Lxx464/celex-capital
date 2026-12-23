@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v148',
+    date: '2026-12-23',
+    changes: {
+      de: [
+        'Verbessert: Verlauf, Simulation und Dividenden zeigen jetzt Hilfslinien mit runden Werten. Verlauf und Simulation nennen auch Daten und Jahre dazwischen.',
+        'Verbessert: Der letzte Stand ist im Verlauf markiert, die Simulation zeigt die Spanne zwischen den Szenarien als Fläche.',
+        'Verbessert: Anteile und Beträge der Allokation stehen in Spalten untereinander.',
+        'Verbessert: Die Startseite zeigt neue Produktbilder und den Laptop deutlich größer. Der Beispielverlauf der Demo schwankt jetzt wie ein echtes Depot.',
+      ],
+      en: [
+        'Improved: history, simulation and dividends now show guide lines at round values. History and simulation also name the dates and years in between.',
+        'Improved: the history marks the latest value, and the simulation shades the range between the scenarios.',
+        'Improved: shares and amounts of the allocation line up in columns.',
+        'Improved: the start page has new product pictures and a much larger laptop. The sample history of the demo now moves up and down like a real portfolio.',
+      ],
+      zh: [
+        '改进：走势、模拟和股息图表现在显示整数刻度的参考线，走势和模拟还会标出中间的日期和年份。',
+        '改进：走势图会标记最新数值，模拟图以阴影显示各情景之间的范围。',
+        '改进：资产配置的占比和金额按列对齐。',
+        '改进：首页使用新的产品图片，笔记本电脑画面更大。演示的示例走势现在像真实投资组合一样有涨有跌。',
+      ],
+    },
+  },
+  {
     version: 'v147',
     date: '2026-12-23',
     changes: {

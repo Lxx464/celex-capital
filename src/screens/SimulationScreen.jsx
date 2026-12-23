@@ -1,7 +1,9 @@
 import { fmtPercent } from '../lib/numfmt';
 import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
-import { useFmt } from '../context/CurrencyCtx';
+import { useFmt, useMoneyMarks } from '../context/CurrencyCtx';
+import { axisTicks } from '../lib/chartAxis';
+import { ChartScale, ChartGrid, ChartDates } from '../ui/ChartAxis';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
 import { safe } from '../lib/utils';
@@ -66,6 +68,7 @@ function LineKey({ dash }) {
 export default function SimulationScreen() {
   const t = useLang();
   const fmt = useFmt();
+  const moneyMarks = useMoneyMarks();
   const { holdings } = usePortfolio();
   const isMobile = useIsMobile();
 
@@ -105,6 +108,11 @@ export default function SimulationScreen() {
   const y = v => H - (v / maxVal) * (H - 16) - 8;
 
   const wealthLine = points => points.map(p => `${x(p.year).toFixed(1)},${y(wealth(p)).toFixed(1)}`).join(' ');
+  // The space between the two outer scenarios: how far the assumptions reach.
+  const outer = [scenarios[0], scenarios[scenarios.length - 1]].map(s => wealthLine(s.points));
+  const rangeArea = `${outer[0]} ${outer[1].split(' ').reverse().join(' ')}`;
+  const marks = moneyMarks(0, maxVal).map(m => ({ label: m.label, at: y(m.value) / H * 100 }));
+  const yearMarks = [...new Set([...axisTicks(0, years, 5).values.filter(v => Number.isInteger(v) && years - v > years / 12), years])].map(v => ({ at: v / years * 100, label: `${v} ${t('years_short')}` }));
   const contribLine = points.map(p => `${x(p.year).toFixed(1)},${y(contributions(p)).toFixed(1)}`).join(' ');
 
   // On a phone the inputs follow the result directly, and the result stays in view above them.
@@ -178,8 +186,9 @@ export default function SimulationScreen() {
           </header>
           <div className="cx-panel__body">
             <div className="chart-frame">
-            <div className="chart-scale" data-private>{[maxVal, maxVal / 2, 0].map((v, i) => <span key={i}>{fmt(v)}</span>)}</div>
+            <ChartScale marks={marks} />
             <div className="chart-plot">
+              <ChartGrid marks={marks} />
               <svg
                 className="s-sim__chart"
                 viewBox={`0 0 ${W} ${H}`}
@@ -211,6 +220,7 @@ export default function SimulationScreen() {
                 }}
                 onTouchEnd={() => setHoverYear(null)}
               >
+                <polygon points={rangeArea} fill="var(--ink-1)" fillOpacity="0.06" />
                 <polyline points={contribLine} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={DASH.contributions} vectorEffect="non-scaling-stroke" />
                 {scenarios.filter(s => s.id !== selectedScenario).map(s => <polyline key={s.id} points={wealthLine(s.points)} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray={DASH[s.id]} vectorEffect="non-scaling-stroke" />)}
                 <polyline points={wealthLine(points)} fill="none" stroke="var(--ink-1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -240,8 +250,8 @@ export default function SimulationScreen() {
                 );
               })()}
             </div>
+            <ChartDates points={yearMarks} />
             </div>
-            <div className="chart-dates"><span>0 {t('years_short')}</span><span>{years} {t('years_short')}</span></div>
             <ul className="chart-legend s-sim__legend">
               <li className="chart-legend__item">
                 <LineKey />

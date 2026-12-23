@@ -14,7 +14,7 @@ const SIZES = '(max-width: 639px) 92vw, 600px';
 export default function HeroShot() {
   const t = useLang();
   const lang = useContext(LangCtx);
-  const shot = `/landing/hero-portfolio-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
+  const shot = `/landing/hero-chart-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
   return (
     <figure className="lp-hero__shot" aria-label={t('hero_shot_label')}>
       <picture>
@@ -25,7 +25,7 @@ export default function HeroShot() {
           srcSet={`${shot}-724.webp 724w, ${shot}-1448.webp 1448w`}
           sizes={SIZES}
           width="724"
-          height="678"
+          height="714"
           alt={t('hero_shot_alt')}
           decoding="async"
         />

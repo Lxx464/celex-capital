@@ -2,7 +2,8 @@ import { fmtPercent } from '../lib/numfmt';
 import { Coins } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { useLang } from '../context/LangCtx';
-import { useFmt } from '../context/CurrencyCtx';
+import { useFmt, useMoneyMarks } from '../context/CurrencyCtx';
+import { ChartScale, ChartGrid } from '../ui/ChartAxis';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useDividends } from '../hooks/useDividends';
 import { usePrivacy } from '../context/PrivacyCtx';
@@ -29,6 +30,7 @@ function seqStep(value, max) {
 export default function DividendsScreen({ onOpenGuide }) {
   const t = useLang();
   const fmt = useFmt();
+  const moneyMarks = useMoneyMarks();
   const { holdings, refresh, journal } = usePortfolio();
   const { isPrivacyMode } = usePrivacy();
   const { divData, loading, failed, totalAnnual, avgYield, monthlyDist, monthlyDetails, nextPayout } = useDividends(holdings);
@@ -69,6 +71,7 @@ export default function DividendsScreen({ onOpenGuide }) {
   }
 
   const max = Math.max(...monthlyDist, 1);
+  const marks = moneyMarks(0, max, 3).map(m => ({ label: m.label, at: 100 - m.value / max * 100 }));
 
   return (
     <>
@@ -101,6 +104,10 @@ export default function DividendsScreen({ onOpenGuide }) {
             <h2 className="cx-panel__title">{t('div_monthly_distribution')}</h2>
           </header>
           <div className="cx-panel__body">
+            <div className="s-div__chart">
+            <ChartScale marks={marks} />
+            <div className="s-div__plot">
+            <ChartGrid marks={marks} />
             <div className="s-div__bars" onMouseLeave={() => setHoverMonth(null)}>
               {monthlyDist.map((v, i) => (
                 <button
@@ -108,7 +115,7 @@ export default function DividendsScreen({ onOpenGuide }) {
                   aria-pressed={activeMonth === i}
                   aria-label={isPrivacyMode ? t('month_' + MONTHS[i]) : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
                   key={i}
-                  className={`s-div__bar-col${monthState(i)}`}
+                  className={`s-div__bar-col${v > 0 ? '' : ' is-empty'}${monthState(i)}`}
                   title={isPrivacyMode ? `${t('month_' + MONTHS[i])}: ••••` : `${t('month_' + MONTHS[i])}: ${v > 0 ? fmt(v) : '—'}`}
                   onClick={() => setActiveMonth(m => m === i ? null : i)}
                   onMouseEnter={() => setHoverMonth(i)}
@@ -128,6 +135,8 @@ export default function DividendsScreen({ onOpenGuide }) {
                   <span className="s-div__bar-label">{t('month_' + MONTHS[i]).slice(0, 3)}</span>
                 </button>
               ))}
+            </div>
+            </div>
             </div>
           </div>
         </section>
