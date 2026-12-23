@@ -16,11 +16,15 @@
   .s-div__kpi:last-child { border-right: 0; }
 
   /* Monthly bars — anchored to the baseline, 4px rounded data end. */
+  .s-div__chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); --div-plot: 172px; }
+  .s-div__chart .chart-scale, .s-div__plot .chart-grid { height: var(--div-plot); }
+  .s-div__plot { position: relative; }
+  .s-div__plot .chart-grid { bottom: auto; }
   .s-div__bars {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--s-1);
-    height: 180px;
   }
   .s-div__bar-col {
     position: relative;
@@ -34,7 +38,8 @@
   .s-div__bar-fill { transition: height var(--dur-slow) var(--ease), opacity var(--dur) var(--ease); }
   .s-div__bars:hover .s-div__bar-col:not(.is-hover) .s-div__bar-fill { opacity: 0.45; }
   .s-div__bar-col.is-hover .s-div__bar-label { color: var(--ink-1); }
-  .s-div__bar-col.is-active .s-div__bar-track { border-bottom-color: var(--accent); }
+  /* The zero line itself belongs to the grid behind the bars. */
+  .s-div__bar-col.is-active .s-div__bar-track { box-shadow: 0 1px 0 var(--accent); }
   .s-div__bar-col.is-active .s-div__bar-fill { background: var(--accent); }
   .s-div__bar-col.is-active .s-div__bar-label { color: var(--ink-1); }
   .s-div__tip {
@@ -64,19 +69,20 @@
   }
   .s-div__tip-val { font-size: var(--text-sm); color: var(--ink-1); }
   .s-div__bar-track {
-    flex: 1;
+    height: var(--div-plot);
     display: flex;
     align-items: flex-end;
-    border-bottom: 1px solid var(--line);
+    justify-content: center;
   }
   /* One series → ink, not a categorical colour (DS §7). The selected
      month carries the accent. */
   .s-div__bar-fill {
-    width: 100%;
+    width: min(100%, 28px);
     min-height: 2px;
     background: var(--ink-2);
-    border-radius: var(--r-md) var(--r-md) 0 0;
+    border-radius: 3px 3px 0 0;
   }
+  .s-div__bar-col.is-empty .s-div__bar-fill { min-height: 0; }
   .s-div__bar-label {
     text-align: center;
     font-family: var(--font-mono);
@@ -134,7 +140,6 @@
   }
 
   @media (max-width: 599px) {
-    .s-div__bars { height: 130px; }
     .s-div__heatmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 359px) {

@@ -1,6 +1,4 @@
 @layer screens {
-  .s-overview__legend { flex-direction: column; gap: var(--s-2); }
-
   /* ── Hero stat ────────────────────────────────────── */
   .s-overview__hero {
     display: flex;

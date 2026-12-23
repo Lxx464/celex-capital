@@ -58,24 +58,38 @@ export const DEMO_HOLDINGS = [
   },
 ];
 
+/** Where the sample value stood, as a share of today: days ago → share. */
+const DEMO_ANCHORS = [[500, 0.65], [250, 0.81], [90, 0.91], [30, 0.96], [5, 0.985], [0, 1]];
+
+/**
+ * Ups and downs between two anchors, zero at both ends. A fixed random walk,
+ * so every visit and every range shows the same made-up days.
+ */
+const DEMO_WAVES = (() => {
+  let seed = 41;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  const waves = {};
+  for (let a = 1; a < DEMO_ANCHORS.length; a++) {
+    const from = DEMO_ANCHORS[a - 1][0], to = DEMO_ANCHORS[a][0], n = from - to, walk = [0];
+    for (let k = 1; k <= n; k++) walk.push(walk[k - 1] + next() * 0.021);
+    walk.forEach((w, k) => { waves[from - k] = w - walk[n] * k / n; });
+  }
+  return waves;
+})();
+
+function demoShare(daysAgo, swing) {
+  const a = Math.max(1, DEMO_ANCHORS.findIndex(([d]) => d <= daysAgo));
+  const [from, low] = DEMO_ANCHORS[a - 1], [to, high] = DEMO_ANCHORS[a];
+  return (low + (high - low) * (from - daysAgo) / (from - to)) * (1 + swing * DEMO_WAVES[daysAgo]);
+}
+
 export function getDemoHistoryData(range = '3mo', totalValue = 28193, swing = 1) {
   const days = range === '5d' ? 5 : range === '1mo' ? 30 : range === '1y' ? 250 : range === 'max' ? 500 : 90;
   const now = Math.floor(Date.now() / 1000);
-  const step = 86400;
-  const start = now - days * step;
-  const startRatio = range === '5d' ? 0.985 : range === '1mo' ? 0.96 : range === '1y' ? 0.81 : range === 'max' ? 0.65 : 0.91;
-  const startVal = totalValue * startRatio;
   const pts = [];
-
-  for (let i = 0; i <= days; i++) {
-    const t = start + i * step;
-    const progress = i / days;
-    const noise = swing * (Math.sin(i * 0.42) * 0.012 + Math.cos(i * 1.15) * 0.008 + Math.sin(i * 2.2) * 0.005);
-    const growth = Math.pow(progress, 0.92);
-    const val = startVal + (totalValue - startVal) * growth * (1 + noise);
-    pts.push({ ts: t, val: Math.round(val * 100) / 100 });
+  for (let ago = days; ago >= 0; ago--) {
+    pts.push({ ts: now - ago * 86400, val: ago ? Math.round(totalValue * demoShare(ago, swing) * 100) / 100 : totalValue });
   }
-  if (pts.length > 0) pts[pts.length - 1].val = totalValue;
   return pts;
 }
 

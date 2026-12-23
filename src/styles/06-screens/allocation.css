@@ -5,7 +5,7 @@
     gap: var(--s-8);
     flex-wrap: wrap;
   }
-  .s-alloc__legend { flex-direction: column; gap: var(--s-2); }
+  .s-alloc__legend { flex: 0 1 520px; }
   .s-alloc__bars { padding: var(--s-2) 0; }
   .s-alloc__foot {
     display: flex;

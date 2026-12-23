@@ -49,7 +49,7 @@ export function heroCopy(lang) {
 }
 
 const SHOT_SIZES = '(max-width: 639px) 92vw, 600px';
-const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-portfolio-${lang}-${w}.${ext} ${w}w`).join(', ');
+const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-chart-${lang}-${w}.${ext} ${w}w`).join(', ');
 
 /**
  * The start picture is the largest thing on the start page, but the browser
@@ -66,7 +66,7 @@ export const shotPreload = lang => `<link rel="preload" as="image" type="image/a
 function heroShot(lang, t) {
   return `<figure class="lp-hero__shot" aria-label="${t('hero_shot_label')}"><picture>`
     + `<source type="image/avif" srcset="${shotSet(lang, 'avif')}" sizes="${SHOT_SIZES}">`
-    + `<img class="lp-hero__shot-img" src="/landing/hero-portfolio-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="678" alt="${t('hero_shot_alt')}" decoding="async">`
+    + `<img class="lp-hero__shot-img" src="/landing/hero-chart-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="714" alt="${t('hero_shot_alt')}" decoding="async">`
     + `</picture><figcaption class="lp-hero__shot-note">${t('landing_sample')}</figcaption></figure>`;
 }
 
