@@ -11,7 +11,8 @@
     letter-spacing: normal;
     text-transform: none;
     white-space: normal;
-    overflow-wrap: anywhere;
+    /* Not "anywhere": that lets a table column shrink a label to a few letters. */
+    overflow-wrap: break-word;
     text-align: center;
     transition: background-color 160ms var(--ease), transform 160ms var(--ease);
   }
