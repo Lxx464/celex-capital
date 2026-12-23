@@ -1,16 +1,16 @@
 # Celex – Portfolio Tracker
 
-**All your brokers on one screen. No account. Your holdings never leave your browser.**
+**All your brokers on one screen. No account. Quantities and values stay in your browser.**
 
-Celex is a free, open-source (MIT) portfolio tracker for stocks, ETFs and dividends. You import the CSV export from your broker, and Celex shows value, gains, allocation, dividends and history. Everything is stored locally in your browser.
+Celex is a free, open-source (MIT) portfolio tracker for stocks, ETFs and dividends. You import the CSV export from your broker, and Celex shows value, gains, allocation, dividends and history. Your portfolio is stored in your browser, not on a server.
 
 **[Open the demo with sample data →](https://celexstrategy.com/en/demo)** · no sign-up, nothing to install · [four sample portfolios](https://celexstrategy.com/en/sample-portfolios/) · [celexstrategy.com](https://celexstrategy.com/en)
 
-![Celex overview with sample data: portfolio value, gain since cost, positions ring and history chart](docs/screenshots/01-overview-en.jpg)
+![Celex overview with sample data: portfolio value, gain since cost, positions split into stocks and ETFs, and history chart](docs/screenshots/01-overview-en.jpg)
 
 ## Why Celex
 
-Most investors end up with holdings spread over several brokers. Cloud trackers combine them, but you need an account and your holdings live on someone else's server. Desktop tools keep data local, but are slow to learn. Celex sits in between.
+Most investors end up with holdings spread over several brokers. Cloud trackers combine them, but you need an account and your holdings live on someone else's server. Desktop tools keep data local, but you install and set them up first. Celex sits in between.
 
 | | Cloud trackers | Desktop tools | **Celex** |
 | --- | --- | --- | --- |
@@ -22,14 +22,22 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 
 ## What stays private
 
-- **No account, no portfolio database.** Holdings live in your browser (`localStorage` / IndexedDB).
-- **Prices without your positions.** To fetch quotes, only security identifiers (ISIN, WKN or ticker, or the name as a search term) go through a same-origin proxy. Quantities and values are never sent.
+- **No account, no portfolio database.** Holdings live in your browser (`localStorage`), unencrypted like other website data. If you clear the browser storage, they are gone, so keep a backup.
+- **Prices without quantities.** To load prices, dividends and news, the identifiers of your securities (ISIN, WKN or ticker, or the name as a search term) go through the proxy of the site to Yahoo Finance. Quantities and values are not sent. Yahoo sees the address of the server, not yours. The Nginx config in this repo writes no access log ([nginx.conf](deploy/nginx.conf)); celexstrategy.com is delivered through Cloudflare.
+- **Statistics only if you agree.** celexstrategy.com asks before it loads cookieless page statistics (Umami). Crash reports go to Sentry with error type and code location, without portfolio data. A copy you host yourself sends neither.
 - **Backups are files you keep.** Export a full backup and restore it on another device.
 
 ## Import from your broker
 
-- **CSV import with in-app guides for 26 brokers**, e.g. Interactive Brokers (Flex Query), Fidelity, finanzen.net zero, comdirect, Smartbroker+ and DEGIRO.
-- **Holdings from a transaction list.** Trade Republic, Scalable Capital, Revolut and Trading 212 export bookings, not positions. Celex works the positions out from all purchases and sales and names every position that does not add up.
+The app has guides for 26 brokers. How well each one is covered differs:
+
+| Brokers | What works |
+| --- | --- |
+| Interactive Brokers (Flex Query), Fidelity | Positions export, path confirmed by public sources |
+| Trade Republic, Scalable Capital, Revolut, Trading 212 | Transaction export. Celex works the positions out from all purchases and sales and names every position that does not add up. Tried with public sample files |
+| finanzen.net zero, comdirect, Smartbroker+, DEGIRO, ING, Schwab and 7 more | Celex reads the expected columns, but the export path is not confirmed |
+| Robinhood, Vanguard, Webull, E\*TRADE, Lightyear, XTB, Tiger Brokers | No export that Celex can read: CSV template or manual entry |
+
 - **Match columns yourself** if a file uses names Celex does not know. It remembers them for the next export.
 - **PDF purchase confirmations** from Trade Republic and Scalable Capital (text PDFs, one purchase per file).
 - **CSV template** for every other broker or a spreadsheet you already keep.
@@ -41,7 +49,7 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 
 ## Features
 
-- Live prices, refreshed every minute
+- Prices from Yahoo Finance, refreshed every minute (some exchanges are delayed, Xetra by about 15 minutes)
 - Performance and history charts, gain/loss since purchase
 - Dividend calendar and expected yearly income
 - Allocation by asset class, sector and region, with target weights
@@ -55,6 +63,13 @@ Most investors end up with holdings spread over several brokers. Cloud trackers 
 | ![Positions table with sample data](docs/screenshots/02-positions-en.jpg) | ![Allocation by asset class with sample data](docs/screenshots/03-allocation-en.jpg) |
 
 Screenshots show the demo with sample data.
+
+### Limits
+
+- No sync between devices and no broker connection. You import a file again or add purchases yourself.
+- Celex calculates in euros and shows euros or US dollars. Other currencies are converted to euros at the current rate.
+- Prices depend on public Yahoo Finance endpoints without a contract. If Yahoo changes or limits them, Celex keeps the last known prices and marks them as old.
+- No tax report and no investment advice.
 
 ## Free calculators
 
@@ -97,10 +112,14 @@ npm run server
 
 ```bash
 docker build -t celex .
-docker run -p 8080:80 --env-file .env celex
+docker run -p 8080:80 celex
 ```
 
-The image serves the build with Nginx and runs the feedback server alongside it.
+Then open http://localhost:8080. The image serves the build with Nginx as a non-root user and runs the feedback server alongside it.
+
+- The container needs outgoing access to Yahoo Finance for prices.
+- To receive the feedback form by email, fill in `.env` (see `.env.example`) and add `--env-file .env`. Without it, only the form is unavailable.
+- Use HTTPS (e.g. a reverse proxy) if you open Celex from other devices. Over plain HTTP, browsers switch off functions that Celex needs for further portfolios, journal entries, savings goals and offline use.
 
 ## Project structure
 
