@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v145',
+    date: '2026-12-22',
+    changes: {
+      de: [
+        'Neu: Vier kostenlose Rechner ohne Anmeldung: Durchschnittskurs, Dividenden mit deutscher Steuer, Rebalancing und ETF-Sparplan.',
+        'Neu: Drei weitere Beispieldepots in der Demo: ETF, Dividenden und Tech. Du wechselst direkt in der Demo oder öffnest sie über einen eigenen Link.',
+        'Neu: Rechner und Beispieldepots haben eigene Übersichtsseiten auf Deutsch und Englisch.',
+      ],
+      en: [
+        'New: four free calculators without sign-up: average share price, dividend income, portfolio rebalancing and savings plan.',
+        'New: three more sample portfolios in the demo: ETF, dividends and tech. Switch inside the demo or open each one with its own link.',
+        'New: calculators and sample portfolios have their own overview pages in German and English.',
+      ],
+      zh: [
+        '新增：四个免费计算器，无需注册：平均成本价、股息收入、投资组合再平衡和定投计划（英文和德文）。',
+        '新增：演示中增加三个示例组合：ETF、股息和科技。可在演示中直接切换，也可通过各自的链接打开。',
+        '新增：计算器和示例组合有各自的概览页面（英文和德文）。',
+      ],
+    },
+  },
+  {
     version: 'v144',
     date: '2026-12-22',
     changes: {
