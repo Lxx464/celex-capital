@@ -54,7 +54,7 @@
     .app-shell--overview .screen-intro > .workspace-note { display: none; }
     /* The demo notice is one short line plus a smaller button. */
     .data-basis .workspace-toolbar { gap: var(--s-2); }
-    .data-basis .workspace-toolbar > button { min-height: 36px; padding-inline: var(--s-3); font-size: var(--text-label); }
+    .data-basis .workspace-toolbar > button { min-height: 44px; padding-inline: var(--s-3); font-size: 14px; }
     .s-overview__hero { padding: var(--s-4) var(--panel-gutter); }
     .s-overview__deltas { gap: var(--s-3); }
     .s-div__bars { height: 120px; }
