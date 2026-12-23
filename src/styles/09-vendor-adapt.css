@@ -1,29 +1,36 @@
-/* HeroUI → Celex DS-v2 adaptations. Colours come from the bridge in
-   02-tokens.css; this file only fixes shape, type and motion where
-   HeroUI's defaults break the design rules (pill actions, mono labels,
-   no press scale, square-ish data containers). */
+/* Match HeroUI actions to Celex while preserving semantic colours. */
 @layer primitives {
   .button {
-    border-radius: var(--r-pill);
-    height: var(--control-h);
-    padding: 0 16px;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: var(--fw-medium);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    border-radius: var(--r-md);
+    height: auto;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px var(--s-4);
+    gap: var(--s-2);
+    font: 400 14px/1.4 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    transition: background-color 160ms var(--ease), transform 160ms var(--ease);
   }
-  .button--sm { height: var(--control-h-sm); padding: 0 8px; }
-  /* Very narrow phones (320 px): a long mono label must wrap inside its row
-     instead of pushing the page wider than the screen. Above this width the
-     fixed pill height is unchanged. */
-  @media (max-width: 359px) {
-    .button { height: auto; min-height: var(--control-h); padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; }
-    .button--sm { min-height: var(--control-h-sm); }
+  .button--primary { font-weight: 700; }
+  .button--sm { padding-inline: var(--s-2); }
+  @media (min-width: 768px) and (pointer: fine) and (not (any-pointer: coarse)) {
+    :is(.cx-table, [data-density='compact'] .cx-panel) .button--sm {
+      min-height: 32px;
+      padding-block: 4px;
+    }
   }
-  .button:active,
-  .button[data-pressed='true'] { transform: scale(0.98); }
+  @media (prefers-reduced-motion: no-preference) {
+    .button:active:not(:disabled),
+    .button[data-pressed='true'] { transform: scale(0.98); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+    .button:active, .button[data-pressed='true'] { transform: none; }
+  }
 
   .button--secondary,
   .button--outline {

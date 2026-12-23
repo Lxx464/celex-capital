@@ -30,7 +30,7 @@
   .anatomy__detail p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; margin: 0 0 var(--s-3); max-width: 40ch; }
   .anatomy__open {
     display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px;
-    font: 500 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-1);
+    font: 500 14px/1.4 var(--font-sans); color: var(--ink-1);
     transition: color var(--dur) var(--ease);
   }
   .anatomy__open:hover { color: var(--signal); }

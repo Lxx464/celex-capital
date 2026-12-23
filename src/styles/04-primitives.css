@@ -158,6 +158,21 @@
   @media (max-width: 767px) { .s-news__filters .cx-seg, .workspace-toolbar .cx-seg, .drawer .cx-seg { border-radius: 24px; } }
   .cx-seg__btn--on { background: var(--bg-active); color: var(--ink-1); }
 
+  /* The demo portfolio switch is a navigation control, not a chart label. */
+  .demo-depots .cx-seg {
+    max-width: 100%;
+    flex-wrap: wrap;
+    border-radius: var(--r-md);
+  }
+  .demo-depots .cx-seg__btn {
+    min-height: 44px;
+    border-radius: var(--r-md);
+    font: 400 14px/1.4 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .demo-depots .cx-seg__btn--on { font-weight: 700; }
+
   /* ── Slide mark (ui/SlideMark, Framer Motion layoutId) ─────────
      The selected fill sits behind the label and slides between items.
      Where a mark is present it replaces the item's own static fill, so
