@@ -103,7 +103,7 @@ test('hero: real screenshot beside the headline, proof line with the GitHub link
   const shot = page.locator('#app .lp-hero__shot');
   await expect(shot).toBeVisible();
   await expect(shot.locator('.lp-hero__shot-note')).toHaveText('Beispieldaten');
-  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/hero-overview-de-1448.webp');
+  await expect(shot.locator('img')).toHaveAttribute('src', '/landing/hero-portfolio-de-1448.webp');
   await expect.poll(() => shot.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   // the screenshot sits beside the headline, not over it
   const title = await page.locator('#hero-title').boundingBox();

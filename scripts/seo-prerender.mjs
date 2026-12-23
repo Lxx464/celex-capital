@@ -3,6 +3,8 @@ import path from 'node:path';
 import { TRANSLATIONS } from '../src/data/translations.js';
 import { alternatesFor, stripLang } from '../src/lib/langPath.js';
 import { DEFAULT_DEPOT, DEMO_DEPOTS } from '../src/data/demoDepots.js';
+import { shotPreload } from './boot-hero.mjs';
+import { routeText } from './route-text.mjs';
 import { EN_FALLBACK, EN_NOSCRIPT } from './start-en.mjs';
 
 /**
@@ -63,8 +65,24 @@ const EN_SWAPS = [
   [/(<meta name="twitter:image:alt" content=")[^"]*(")/, '$1Celex Strategy – Portfolio tracker for stocks, ETFs &amp; dividends$2'],
   [/(<meta name="keywords" content=")[^"]*(")/, '$1portfolio tracker, free portfolio tracker, stock portfolio tracker, ETF tracker, dividend tracker, portfolio manager, CSV portfolio import, celex tracker, celex strategy$2'],
   [/(<div class="noscript-note">\s*)[^<]*?(\s*<\/div>)/, `$1${EN_NOSCRIPT}$2`],
-  [/(<div id="app"><div id="app-fallback">\n)[\s\S]*?(\n<\/div><\/div>)/, `$1${EN_FALLBACK}$2`],
 ];
+const FALLBACK = /(<div id="app"><div id="app-fallback">\n)[\s\S]*?(\n<\/div><\/div>)/;
+const JSON_LD = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
+
+/** The questions of the start page (components/FAQSection.jsx) as structured data. */
+export const faqEntities = tr => [1, 2, 3, 4].map(i => ({
+  '@type': 'Question', name: tr['faq_q' + i], acceptedAnswer: { '@type': 'Answer', text: tr['faq_a' + i] },
+}));
+
+/** FAQ markup belongs where the questions stand: "/" and "/en", each in its language. */
+function faqMarkup(html, route) {
+  return html.replace(JSON_LD, (_, open, json, close) => {
+    const data = JSON.parse(json);
+    data['@graph'] = data['@graph'].filter(g => route === '/en' || g['@type'] !== 'FAQPage')
+      .map(g => (g['@type'] === 'FAQPage' ? { ...g, '@id': ORIGIN + '/en#faq', inLanguage: 'en', mainEntity: faqEntities(en) } : g));
+    return `${open}\n${JSON.stringify(data, null, 2).replace(/</g, '\\u003c')}\n${close}`;
+  });
+}
 
 export function renderRoute(html, { path: route, title, desc, lang, twins }) {
   const url = ORIGIN + route;
@@ -74,6 +92,13 @@ export function renderRoute(html, { path: route, title, desc, lang, twins }) {
       html = html.replace(re, to);
     }
   }
+  // Every page but the start page says its own thing before the JavaScript.
+  const body = routeText(route, lang) || (lang === 'en' ? EN_FALLBACK : null);
+  if (!FALLBACK.test(html)) throw new Error('seo-prerender: #app-fallback not found in index.html');
+  if (body) html = html.replace(FALLBACK, (_, open, close) => open + body + close);
+  html = faqMarkup(html, route);
+  // The start picture is only on the start page, in its language (scripts/boot-hero.mjs).
+  html = html.replace(shotPreload('de'), route === '/en' ? shotPreload('en') : '');
   if (!ALTERNATES.test(html)) throw new Error('seo-prerender: hreflang links not found in index.html');
   html = html.replace(ALTERNATES, twins ? alternateLinks(route) : '');
   const swaps = [

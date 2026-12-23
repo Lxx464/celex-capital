@@ -91,11 +91,14 @@ export default function OverviewScreen({ onNavigate }) {
           </div>
           <NetWorth value={metrics.totalValue} />
           <div className="s-overview__deltas">
-            <span className="s-overview__delta">
-              <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>
-              <DeltaTag value={metrics.dayChangePct} />
-              <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
-            </span>
+            {/* Sample prices never move, so the demo has no change of the day to show. */}
+            {!isDemo && (
+              <span className="s-overview__delta">
+                <span className={`num ${dirClass(metrics.dayChangeEur)}`} data-private><TweenNum value={metrics.dayChangeEur} render={v => signed(v, fmt)} /></span>
+                <DeltaTag value={metrics.dayChangePct} />
+                <span className="s-overview__delta-lbl">{t('today_lbl')}</span>
+              </span>
+            )}
             <span className="s-overview__delta">
               {metrics.missingCost && !metrics.totalCost ? <span className="num">—</span> : <>
                 <span className={`num ${dirClass(metrics.totalGainEur)}`} data-private><TweenNum value={metrics.totalGainEur} render={v => signed(v, fmt)} /></span>

@@ -1,6 +1,7 @@
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
+import { useIsMobile } from '../context/BreakpointCtx';
 import { direction, dirClass, signed, signedPct } from '../lib/portfolio';
 import { useChangeFlash, flashClass } from '../lib/motion';
 import TweenNum from '../ui/TweenNum';
@@ -48,13 +49,15 @@ function Cell({ label, raw, render, tone, priv = true, delta, unknown }) {
 export default function KpiBar() {
   const t = useLang();
   const fmt = useFmt();
-  const { metrics } = usePortfolio();
+  const { metrics, isDemo } = usePortfolio();
+  // On a phone the long labels wrapped, and the page moved when prices arrived.
+  const isMobile = useIsMobile();
 
   return (
     <div className="kpibar" role="status" aria-live="polite">
       <Cell label={t('ux_value')} raw={metrics.totalValue} render={fmt} />
       <Cell
-        label={t('ux_gain')}
+        label={t(isMobile ? 'kpi_gain_short' : 'ux_gain')}
         raw={metrics.totalGainEur}
         render={v => signed(v, fmt)}
         tone={dirClass(metrics.totalGainEur)}
@@ -62,11 +65,12 @@ export default function KpiBar() {
         unknown={metrics.missingCost > 0 && !metrics.totalCost}
       />
       <Cell
-        label={t('day_change')}
+        label={t(isMobile ? 'today_lbl' : 'day_change')}
         raw={metrics.dayChangeEur}
         render={v => signed(v, fmt)}
         tone={dirClass(metrics.dayChangeEur)}
         delta={metrics.dayChangePct}
+        unknown={isDemo}
       />
       <div className="kpibar__cell kpibar__spacer" />
     </div>

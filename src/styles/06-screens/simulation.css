@@ -34,34 +34,46 @@
   .s-sim__source { margin: 0; }
   .s-sim__reset { padding: 0; color: var(--ink-1); font: inherit; text-align: start; background: none; border: 0; text-decoration: underline; text-decoration-color: var(--line-hard); text-underline-offset: 3px; cursor: pointer; }
 
-  /* Native range input. The filled part is a gradient up to --pct, which
+  /* Native range input. The track is 4px, the element itself tall enough
+     for a finger. The filled part is a gradient up to --pct, which
      SimulationScreen sets from the value; the thumb is styled per engine. */
   .s-sim__slider {
     -webkit-appearance: none;
     appearance: none;
     display: block;
     width: 100%;
-    height: 4px;
-    margin: var(--s-2) 0;
-    background: linear-gradient(to right, var(--ink-3) var(--pct, 0%), var(--bg-raised) var(--pct, 0%));
-    border-radius: var(--r-full);
+    height: 24px;
+    margin: -2px 0;
+    background: linear-gradient(to right, var(--ink-3) var(--pct, 0%), var(--bg-raised) var(--pct, 0%)) center / 100% 4px no-repeat;
     cursor: pointer;
-    touch-action: none;
+    /* A finger that moves up or down scrolls the page instead of the value. */
+    touch-action: pan-y;
   }
   .s-sim__slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 12px; height: 12px;
+    width: 16px; height: 16px;
     background: var(--accent);
     border: 0;
     border-radius: var(--r-full);
   }
   .s-sim__slider::-moz-range-thumb {
-    width: 12px; height: 12px;
+    width: 16px; height: 16px;
     background: var(--accent);
     border: 0;
     border-radius: var(--r-full);
   }
+  @media (max-width: 767px), (pointer: coarse) {
+    .s-sim__slider { height: 44px; margin: calc(-1 * var(--s-3)) 0; }
+    .s-sim__slider::-webkit-slider-thumb { width: 22px; height: 22px; }
+    .s-sim__slider::-moz-range-thumb { width: 22px; height: 22px; }
+  }
+  /* Phones: the result stays above the inputs that change it. */
+  @media (max-width: 767px) {
+    #simulation-controls .cx-panel__head { position: sticky; top: 0; z-index: 2; background: var(--bg-panel); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  }
+  .s-sim__result { display: grid; justify-items: end; gap: 2px; min-width: 0; color: var(--ink-2); font-size: var(--text-micro); text-align: end; }
+  .s-sim__result .num { color: var(--ink-1); font-size: var(--text-body); font-weight: var(--fw-medium); }
   .s-sim__slider:focus-visible { outline: none; }
   .s-sim__slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--signal); outline-offset: 2px; }
   .s-sim__slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--signal); outline-offset: 2px; }

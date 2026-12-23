@@ -125,7 +125,7 @@ for (const lang of ['de', 'en', 'zh']) {
       await page.setViewportSize({ width, height: 450 });
       for (const route of ['', '/positionen', '/verlauf', '/allokation', '/dividenden', '/simulation', '/news']) {
         await page.goto('/demo' + route);
-        await expect(page.locator('.screen-intro')).toBeVisible();
+        await expect(page.locator('.screen-intro').first()).toBeVisible();
         await page.addStyleTag({ content: '.app-shell { --text-sm: 15px; --text-body: 17px; --text-data: 16px; }' });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ':' + width).toBe(true);
       }

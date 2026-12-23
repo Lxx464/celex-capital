@@ -56,7 +56,7 @@ const spansRange = (points, range) => points.length > 1 && points.at(-1).ts - po
  * of the positions). Without it the chart picks: recorded once there is enough
  * of it, estimated from the first day until then.
  */
-export default function PerformanceChart({ holdings, embedded = false, source = null }) {
+export default function PerformanceChart({ holdings, embedded = false, source = null, sourcePicked = true }) {
   const t = useLang();
   const lang = useContext(LangCtx);
   const fmt = useFmt();
@@ -441,7 +441,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
           {t('coverage')}: {coverage}% ({Math.round(holdings.length * coverage / 100)}/{holdings.length})
         </div>
       )}
-      <p className="workspace-note">{t(recorded ? 'history_recorded_note' : isDemo ? 'sample_data' : 'history_estimated_note')}{auto && !recorded && ' ' + t('history_auto_note')}</p>
+      {/* The overview names the estimate in one line; the history screen explains it. */}
+      <p className="workspace-note">{t(recorded ? 'history_recorded_note' : isDemo ? 'sample_data' : embedded ? 'history_estimated_short' : 'history_estimated_note')}{!sourcePicked && !recorded && !isDemo && ' ' + t('history_auto_note')}</p>
     </div>
   );
 }

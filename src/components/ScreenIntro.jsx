@@ -10,7 +10,20 @@ const TOPICS = {
   simulation: ['assumptions'], news: ['news'],
 };
 const HISTORY_TOPICS = { journal: ['recorded', 'flow'], transactions: ['flow'], analysis: ['gain', 'flow'], planning: ['planning'], backup: ['backup'] };
-export default function ScreenIntro({ screen, onImport }) {
+const useHistoryView = () => useWorkspaceState('history.view', 'journal', value => ['journal', 'transactions', 'analysis', 'planning', 'backup'].includes(value))[0];
+
+/** What the screen is for and what its terms mean. */
+export function ScreenHelp({ screen }) {
+  const t = useLang(), view = useHistoryView();
+  const topics = [...(screen === 'history' ? HISTORY_TOPICS[view] : TOPICS[screen] || []), 'missing'];
+  return <>
+    <p className="workspace-note">{t(screen === 'history' ? 'ux_history_' + view : 'ux_' + screen)}</p>
+    <details><summary>{t('ux_help')}</summary><dl className="screen-intro__terms">{topics.map(key => <div key={key}><dt>{t(key === 'news' ? 'nav_news' : 'ux_' + key)}</dt><dd>{t('ux_' + key + '_help')}</dd></div>)}</dl><p className="workspace-note">{t('input_help')}</p></details>
+  </>;
+}
+
+/** Title and the screen's main action. On a phone the help follows the content (App), so the content starts at the top. */
+export default function ScreenIntro({ screen, onImport, brief }) {
   const t = useLang();
   const { navigate, openWorkspace } = usePortfolio();
   const [pending, setPending] = useState(null);
@@ -32,8 +45,7 @@ export default function ScreenIntro({ screen, onImport }) {
     reveal();
     return () => observer.disconnect();
   }, [pending, screen]);
-  const [view] = useWorkspaceState('history.view', 'journal', value => ['journal', 'transactions', 'analysis', 'planning', 'backup'].includes(value));
-  const topics = [...(screen === 'history' ? HISTORY_TOPICS[view] : TOPICS[screen] || []), 'missing'];
+  const view = useHistoryView();
   const focus = (selector, activate = false) => setPending({ selector, activate, screen });
   const actions = {
     overview: ['next_positions', () => navigate('positions')],
@@ -47,7 +59,6 @@ export default function ScreenIntro({ screen, onImport }) {
   const action = screen === 'history' ? history[view] : actions[screen];
   return <header className="screen-intro">
     <div className="workspace-toolbar"><h1>{t('nav_' + screen)}</h1>{action?.[1] && <Button variant="primary" className="screen-intro__action" onPress={action[1]}>{t(action[0])}</Button>}</div>
-    <p className="workspace-note">{t(screen === 'history' ? 'ux_history_' + view : 'ux_' + screen)}</p>
-    <details><summary>{t('ux_help')}</summary><dl className="screen-intro__terms">{topics.map(key => <div key={key}><dt>{t(key === 'news' ? 'nav_news' : 'ux_' + key)}</dt><dd>{t('ux_' + key + '_help')}</dd></div>)}</dl><p className="workspace-note">{t('input_help')}</p></details>
+    {!brief && <ScreenHelp screen={screen} />}
   </header>;
 }
