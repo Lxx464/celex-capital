@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useLang } from '../context/LangCtx';
 import { useFmt } from '../context/CurrencyCtx';
 import { usePortfolio } from '../context/PortfolioCtx';
+import { useIsMobile } from '../context/BreakpointCtx';
 import { safe } from '../lib/utils';
 import { Switch, Button } from '@heroui/react';
 import TweenNum from '../ui/TweenNum';
@@ -66,6 +67,7 @@ export default function SimulationScreen() {
   const t = useLang();
   const fmt = useFmt();
   const { holdings } = usePortfolio();
+  const isMobile = useIsMobile();
 
   const initialValue = useMemo(
     () => (holdings || []).reduce((s, h) => s + safe(h.value), 0),
@@ -105,9 +107,41 @@ export default function SimulationScreen() {
   const wealthLine = points => points.map(p => `${x(p.year).toFixed(1)},${y(wealth(p)).toFixed(1)}`).join(' ');
   const contribLine = points.map(p => `${x(p.year).toFixed(1)},${y(contributions(p)).toFixed(1)}`).join(' ');
 
+  // On a phone the inputs follow the result directly, and the result stays in view above them.
+  const controls = (
+    <section id="simulation-controls" className="cx-panel">
+      <header className="cx-panel__head">
+        <h2 className="cx-panel__title">{t('settings_nav')}</h2>
+        {isMobile && <output className="s-sim__result"><span>{t(realTerms ? 'scenario_real_wealth' : 'sim_wealth')} · {t('scenario_' + selectedScenario)}</span><span className="num" data-private><TweenNum value={finalWealth} render={fmt} duration={0} /></span></output>}
+      </header>
+      <div className="cx-panel__body u-stack">
+        <Control label={t('sim_monthly') + ' (EUR)'} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="EUR" />
+        <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%">
+          <p className="workspace-note s-sim__source">
+            {ownYield !== null && ownYield !== portfolioYield && !yieldLoading
+              ? <button type="button" className="s-sim__reset" onClick={() => setDivYield(null)}>{t('sim_yield_use', { value: fmtPercent(portfolioYield, 2) })}</button>
+              : t(yieldLoading ? 'sim_yield_loading' : portfolioYield > 0 ? 'sim_yield_portfolio' : 'sim_yield_none')}
+          </p>
+        </Control>
+        <Control label={t('scenario_growth')} value={growth} onChange={setGrowth} min={-15} max={20} step={0.1} suffix="%" />
+        <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
+        <div className="row">
+          <span className="row__label">{t('sim_reinvest')}</span>
+          <Switch isSelected={reinvest} onChange={setReinvest} aria-label={t('sim_reinvest')}>
+            <Switch.Content aria-label={t('sim_reinvest')}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
+          </Switch>
+        </div>
+        <div className="workspace-toggle"><span>{t('scenario_include_fees')}</span><Switch aria-label={t('scenario_include_fees')} isSelected={includeFees} onChange={setIncludeFees}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
+        <Control label={t('scenario_fee_rate')} value={fees} onChange={setFees} min={0} max={5} step={0.1} suffix="%" />
+        <div className="workspace-toggle"><span>{t('scenario_real_terms')}</span><Switch aria-label={t('scenario_real_terms')} isSelected={realTerms} onChange={setRealTerms}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
+        <Control label={t('scenario_inflation_rate')} value={inflation} onChange={setInflation} min={0} max={15} step={0.1} suffix="%" />
+      </div>
+    </section>
+  );
+
   return (
     <>
-      <p className="s-sim__disclaimer">{t('sim_assumptions')}</p>
+      {!isMobile && <p className="s-sim__disclaimer">{t('sim_assumptions')}</p>}
       <section className="cx-panel">
         <div className="s-div__kpis">
           <div className="s-div__kpi">
@@ -124,6 +158,8 @@ export default function SimulationScreen() {
           </div>
         </div>
       </section>
+      {isMobile && <p className="s-sim__disclaimer">{t('sim_assumptions')}</p>}
+      {isMobile && controls}
 
       <section className="cx-panel s-scenarios"><header className="cx-panel__head"><h2 className="cx-panel__title">{t('scenario_title')}</h2></header>
         <div className="cx-panel__body"><p className="workspace-note">{t('scenario_note')}</p></div>
@@ -223,33 +259,7 @@ export default function SimulationScreen() {
           </div>
         </section>
 
-        <section id="simulation-controls" className="cx-panel">
-          <header className="cx-panel__head">
-            <h2 className="cx-panel__title">{t('settings_nav')}</h2>
-          </header>
-          <div className="cx-panel__body u-stack">
-            <Control label={t('sim_monthly') + ' (EUR)'} value={monthly} onChange={setMonthly} min={0} max={5000} step={50} suffix="EUR" />
-            <Control label={t('sim_yield')} value={divYield} onChange={setDivYield} min={0} max={12} step={0.1} suffix="%">
-              <p className="workspace-note s-sim__source">
-                {ownYield !== null && ownYield !== portfolioYield && !yieldLoading
-                  ? <button type="button" className="s-sim__reset" onClick={() => setDivYield(null)}>{t('sim_yield_use', { value: fmtPercent(portfolioYield, 2) })}</button>
-                  : t(yieldLoading ? 'sim_yield_loading' : portfolioYield > 0 ? 'sim_yield_portfolio' : 'sim_yield_none')}
-              </p>
-            </Control>
-            <Control label={t('scenario_growth')} value={growth} onChange={setGrowth} min={-15} max={20} step={0.1} suffix="%" />
-            <Control label={t('sim_horizon')} value={years} onChange={setYears} min={1} max={50} step={1} suffix={t('years_short')} />
-            <div className="row">
-              <span className="row__label">{t('sim_reinvest')}</span>
-              <Switch isSelected={reinvest} onChange={setReinvest} aria-label={t('sim_reinvest')}>
-                <Switch.Content aria-label={t('sim_reinvest')}><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
-              </Switch>
-            </div>
-            <div className="workspace-toggle"><span>{t('scenario_include_fees')}</span><Switch aria-label={t('scenario_include_fees')} isSelected={includeFees} onChange={setIncludeFees}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
-            <Control label={t('scenario_fee_rate')} value={fees} onChange={setFees} min={0} max={5} step={0.1} suffix="%" />
-            <div className="workspace-toggle"><span>{t('scenario_real_terms')}</span><Switch aria-label={t('scenario_real_terms')} isSelected={realTerms} onChange={setRealTerms}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
-            <Control label={t('scenario_inflation_rate')} value={inflation} onChange={setInflation} min={0} max={15} step={0.1} suffix="%" />
-          </div>
-        </section>
+        {!isMobile && controls}
       </div>
     </>
   );

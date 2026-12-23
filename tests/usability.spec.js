@@ -9,8 +9,8 @@ for (const lang of ['de', 'en', 'zh']) {
     await page.addInitScript(lang => localStorage.setItem('app_settings_v2', JSON.stringify({ lang, refreshInterval: 0, showTicker: false })), lang);
     for (const route of routes) {
       await page.goto(route);
-      const intro = page.locator('.screen-intro');
-      await expect(intro).toBeVisible();
+      await expect(page.locator('header.screen-intro')).toBeVisible();
+      const intro = page.locator('section.screen-intro');           // on phones the explanation sits below the content
       await expect(page.getByRole('main').locator('h1')).toHaveCount(1);
       await expect(intro.locator(':scope > p')).not.toBeEmpty();
       await expect(page.locator('.accounts-panel')).toHaveCount(0);

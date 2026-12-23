@@ -48,14 +48,25 @@ export function heroCopy(lang) {
     + heroShot(lang, t);
 }
 
+const SHOT_SIZES = '(max-width: 639px) 92vw, 600px';
+const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-portfolio-${lang}-${w}.${ext} ${w}w`).join(', ');
+
+/**
+ * The start picture is the largest thing on the start page, but the browser
+ * only learns of it once boot.js has filled the template. This link starts
+ * it with the HTML (1.65 s to 1.41 s LCP on a slow phone connection).
+ * German here, English on /en; seo-prerender.mjs drops it on every other page.
+ * The language chunk is not listed: boot.js already asks for it, and naming
+ * it here made the picture later without making the app faster.
+ */
+export const shotPreload = lang => `<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${shotSet(lang, 'avif')}" imagesizes="${SHOT_SIZES}">\n`;
+
 /** components/landing/HeroShot.jsx, same files and sizes, so the browser
  *  starts the picture before the JavaScript and React reuses it. */
 function heroShot(lang, t) {
-  const shot = `/landing/hero-overview-${lang}`;
-  const sizes = '(max-width: 639px) 92vw, 600px';
   return `<figure class="lp-hero__shot" aria-label="${t('hero_shot_label')}"><picture>`
-    + `<source type="image/avif" srcset="${shot}-724.avif 724w, ${shot}-1448.avif 1448w" sizes="${sizes}">`
-    + `<img class="lp-hero__shot-img" src="${shot}-1448.webp" srcset="${shot}-724.webp 724w, ${shot}-1448.webp 1448w" sizes="${sizes}" width="724" height="756" alt="${t('hero_shot_alt')}" decoding="async">`
+    + `<source type="image/avif" srcset="${shotSet(lang, 'avif')}" sizes="${SHOT_SIZES}">`
+    + `<img class="lp-hero__shot-img" src="/landing/hero-portfolio-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="678" alt="${t('hero_shot_alt')}" decoding="async">`
     + `</picture><figcaption class="lp-hero__shot-note">${t('landing_sample')}</figcaption></figure>`;
 }
 
@@ -64,7 +75,7 @@ export function bootMarkup() {
   const templates = LANGS.map(l => `<template data-boot-lang="${l}">${heroCopy(l)}</template>`).join('\n');
   return `<div id="cx-boot" hidden aria-hidden="true" inert>
 <div class="app-shell app-shell--overview"><div class="app-shell__sidebar"><nav class="sidebar"></nav></div>
-<div class="app-shell__main"><header class="contextbar"></header><div class="app-shell__scroll"><main class="app-shell__inner"><div class="s-import">
+<div class="app-shell__main"><header class="contextbar"><span class="contextbar__brand"><img class="sidebar__logo" src="/celex-mark.svg?v=brand1" width="20" height="20" alt="">Celex Tracker</span></header><div class="app-shell__scroll"><main class="app-shell__inner"><div class="s-import">
 <section class="lp-hero"><div class="lp-hero__stage" data-boot-copy></div></section>
 </div></main></div></div>
 <div class="app-shell__status"><div class="statusbar"></div></div><nav class="mobilenav"></nav></div>
@@ -83,6 +94,7 @@ export default function bootHero() {
       // Only the app's index.html; the CSV help page has no hero.
       if (!html.includes('<!-- cx-boot -->')) return html;
       let out = html.replace('<!-- cx-boot -->', bootMarkup());
+      out = out.replace('<link rel="preload"', shotPreload('de') + '<link rel="preload"');
       if (build) {
         // Unhashed public files get a content version, so the service
         // worker's cache-first copy never outlives a change (public/sw.js).

@@ -65,10 +65,11 @@ test('the first day after an import already shows a chart, named as an estimate'
   await start(page, '/', { journal: today });
   await expect(page.locator('.chart-svg').first()).toBeVisible();
   await expect(page.getByText('Mindestens zwei Depotstände')).toHaveCount(0);
-  await expect(page.getByText('Geschätzt aus früheren Kursen').first()).toContainText('eigene Depotstände');
+  await expect(page.getByText('Geschätzt aus früheren Kursen').first()).toContainText('keine tatsächliche Depotrendite');
   await expect(page.locator('.chart-pct').first()).toContainText('+10,00');
   await page.goto('/verlauf');
   await expect(page.locator('.chart-svg').first()).toBeVisible();
+  await expect(page.getByText('Geschätzt aus früheren Kursen').first()).toContainText('eigene Depotstände');
 });
 
 test('all prices arrive in one request, whatever the number of positions', async ({ page }) => {

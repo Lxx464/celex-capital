@@ -28,18 +28,23 @@ ul, ol { padding-left: var(--s-6); }
 .help-contents ol { margin-bottom: var(--s-3); }
 .help-contents a { display: inline-flex; align-items: center; min-height: 44px; }
 h2[id] { scroll-margin-top: var(--s-6); }
-.help-table { margin-bottom: var(--s-6); }
+.help-table { margin-bottom: var(--s-6); overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* Cells break between words, on phones also at a syllable, never at any letter. */
+th, td { padding: var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
 th { background: var(--bg-panel); }
 th:first-child, td:first-child { width: 24%; }
 /* Broker names never break inside a word. */
-.help-table--brokers td:first-child { overflow-wrap: normal; }
+.help-table--brokers td:first-child { overflow-wrap: normal; hyphens: manual; }
 pre { margin: var(--s-6) 0; padding: var(--s-4); overflow-x: auto; background: var(--bg-sunken); border: 1px solid var(--line); border-radius: var(--r-lg); font-family: var(--font-mono); font-size: var(--text-sm); }
 .help-footer { border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--text-sm); flex-wrap: wrap; }
 .help-footer nav { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .help-skip { position: absolute; top: var(--s-2); left: var(--s-4); padding: var(--s-3); background: var(--bg-raised); transform: translateY(-200%); }
 .help-skip:focus { transform: none; }
+@media (max-width: 760px) {
+  th, td { hyphens: auto; hyphenate-limit-chars: 8 3 3; }
+  td code { hyphens: none; }
+}
 @media (max-width: 480px) {
   .help-header { gap: var(--s-3); font-size: var(--text-sm); }
   .help-header__links { gap: var(--s-3); }
@@ -47,5 +52,7 @@ pre { margin: var(--s-6) 0; padding: var(--s-4); overflow-x: auto; background: v
   .help-article { padding-top: var(--s-8); }
   h1 { font-size: var(--text-display); }
   .help-actions a { width: 100%; justify-content: center; }
+  table { font-size: var(--text-h3); line-height: 1.5; }
   th, td { padding: var(--s-3) var(--s-2); }
+  th:first-child, td:first-child { width: auto; }
 }

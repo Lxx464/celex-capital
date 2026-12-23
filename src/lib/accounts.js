@@ -1,12 +1,9 @@
 import { ACCOUNTS_KEY, capturePersonal, replacePersonal } from './fullBackup';
 import { validDate } from './journal';
 
-export function activateAccount(state, id, storage = localStorage) {
-  const target = state.accounts.find(a => a.id === id);
-  if (!target) throw Error('account_invalid');
+/** Stores the account list and the open account's data together; if either fails, both stay as they were. */
+function commit(next, data, storage) {
   const previous = capturePersonal(storage), accountsRaw = storage.getItem(ACCOUNTS_KEY);
-  const next = { active: id, accounts: state.accounts.map(a => a.id === id ? { ...a, data: {} } : a.id === state.active ? { ...a, data: previous } : a) };
-  const data = id === state.active ? previous : target.data;
   try {
     storage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
     replacePersonal(data, storage);
@@ -17,6 +14,32 @@ export function activateAccount(state, id, storage = localStorage) {
     throw error;
   }
   return next;
+}
+export function activateAccount(state, id, storage = localStorage) {
+  const target = state.accounts.find(a => a.id === id);
+  if (!target) throw Error('account_invalid');
+  const previous = capturePersonal(storage);
+  const next = { active: id, accounts: state.accounts.map(a => a.id === id ? { ...a, data: {} } : a.id === state.active ? { ...a, data: previous } : a) };
+  return commit(next, id === state.active ? previous : target.data, storage);
+}
+export function renameAccount(state, id, name, storage = localStorage) {
+  const clean = name.trim();
+  if (!clean || clean.length > 80 || !state.accounts.some(a => a.id === id)) throw Error('account_invalid');
+  const next = { ...state, accounts: state.accounts.map(a => a.id === id ? { ...a, name: clean } : a) };
+  storage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
+  return next;
+}
+/** Deletes one account with everything in it. The last one stays: emptying that is "delete all data" in the settings. */
+export function deleteAccount(state, id, storage = localStorage) {
+  const rest = state.accounts.filter(a => a.id !== id);
+  if (!rest.length || rest.length === state.accounts.length) throw Error('account_invalid');
+  if (id !== state.active) {
+    const next = { ...state, accounts: rest };
+    storage.setItem(ACCOUNTS_KEY, JSON.stringify(next));
+    return next;
+  }
+  const [target] = rest;
+  return commit({ active: target.id, accounts: rest.map(a => a.id === target.id ? { ...a, data: {} } : a) }, target.data, storage);
 }
 /** The positions stored in an account that is not open. */
 export function accountHoldings(account) {

@@ -1,22 +1,33 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Dialog } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { searchTickers, fetchBulkQuotes, convertToEur } from '../lib/market';
 import { manualHoldings } from '../lib/csv';
+import { readManualDraft, writeManualDraft, onManualDraftCleared } from '../lib/manualDraft';
 import { NumberField } from '../ui/NumberInput';
 
 const ISIN_RE = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 
 // Enter positions by hand for brokers without a usable export: search a security,
 // the current price is filled in (EUR), the investor adds quantity and buy price.
-export default function ManualEntry({ open, onClose, onSubmit }) {
+// What is entered survives a reload, the back button and a cancelled check (lib/manualDraft).
+export default function ManualEntry({ account, open, onClose, onSubmit }) {
   const t = useLang();
   const searchId = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
-  const [rows, setRows] = useState([]);
+  const [rows, setRows] = useState(() => readManualDraft(account));
+  const [restored, setRestored] = useState(rows.length > 0);
+  useEffect(() => { writeManualDraft(account, rows); if (!rows.length) setRestored(false); }, [account, rows]);
+  useEffect(() => onManualDraftCleared(() => setRows([])), []);
+
+  const loadPrice = useCallback(async symbol => {
+    const [quote] = await fetchBulkQuotes([symbol]).catch(() => []);
+    const eur = quote && quote.symbol === symbol ? convertToEur(quote.price, quote.currency) : null;
+    setRows(old => old.map(r => r.key === symbol ? { ...r, price: eur ? String(eur < 1 ? Number(eur.toPrecision(4)) : Math.round(eur * 100) / 100) : r.price, loading: false } : r));
+  }, []);
 
   useEffect(() => {
     const term = query.trim();
@@ -29,16 +40,14 @@ export default function ManualEntry({ open, onClose, onSubmit }) {
     return () => { live = false; clearTimeout(timer); };
   }, [query]);
 
-  const pick = async result => {
+  const pick = result => {
     const isin = ISIN_RE.test(query.trim().toUpperCase()) ? query.trim().toUpperCase() : '';
     const key = result.symbol;
     setQuery('');
     setResults([]);
     if (rows.some(r => r.key === key)) return;
     setRows(old => [...old, { key, name: result.name, symbol: result.symbol, isin, qty: '', buyPrice: '', price: '', loading: true }]);
-    const [quote] = await fetchBulkQuotes([result.symbol]).catch(() => []);
-    const eur = quote && quote.symbol === result.symbol ? convertToEur(quote.price, quote.currency) : null;
-    setRows(old => old.map(r => r.key === key ? { ...r, price: eur ? String(eur < 1 ? Number(eur.toPrecision(4)) : Math.round(eur * 100) / 100) : '', loading: false } : r));
+    loadPrice(key);
   };
 
   const edit = (key, field, value) => setRows(old => old.map(r => r.key === key ? { ...r, [field]: value } : r));
@@ -46,7 +55,7 @@ export default function ManualEntry({ open, onClose, onSubmit }) {
 
   const submit = () => {
     onSubmit(manualHoldings(rows.map(r => ({ ...r, qty: Number(r.qty), buyPrice: Number(r.buyPrice) || 0, price: Number(r.price) }))));
-    setRows([]);
+    setRestored(true);   // reopened, the entries are there again until the import is confirmed
   };
 
   return (
@@ -73,6 +82,7 @@ export default function ManualEntry({ open, onClose, onSubmit }) {
           </ul>
         )}
 
+        {restored && rows.length > 0 && <div className="manual__restored"><p>{t('manual_restored')}</p><button type="button" className="cx-btn cx-btn--ghost" onClick={() => setRows([])}>{t('manual_discard')}</button></div>}
         {rows.length ? (
           <ul className="manual__rows">
             {rows.map(r => (

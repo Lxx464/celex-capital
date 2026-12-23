@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { TICKER_SYMBOLS, fetchBulkQuotes } from '../lib/market';
 import { fmtTkr, fmtPct } from '../lib/utils';
 import { flashClass } from '../lib/motion';
 import { Marquee } from '../ui/shadcn/marquee';
+
+let stopped = false;   // kept while the page is open; the settings turn the tape off for good
 
 export default function Ticker() {
   const t = useLang();
@@ -12,6 +15,9 @@ export default function Ticker() {
   );
   const [status, setStatus] = useState('seed');
   const [updatedIndices, setUpdatedKeys] = useState(() => new Map());
+
+  const [paused, setPaused] = useState(stopped);
+  const toggle = () => { stopped = !paused; setPaused(stopped); };
 
   const quotesRef = useRef(quotes);
   quotesRef.current = quotes;
@@ -97,12 +103,14 @@ export default function Ticker() {
 
   return (
     <div className="ticker">
-      <div className="ticker__head">
-        <div className={`ticker__pip ticker__pip--${status}`} />
+      {/* The whole head is the button: moving text needs a way to stop it by touch and keyboard too. */}
+      <button type="button" className="ticker__head" aria-label={`${t('market_watch')} ${statusLabel}: ${t(paused ? 'tape_play' : 'tape_pause')}`} title={t(paused ? 'tape_play' : 'tape_pause')} onClick={toggle}>
+        <span className={`ticker__pip ticker__pip--${status}`} />
         <span>{t('market_watch')}</span>
         <span className="ticker__status">{statusLabel}</span>
-      </div>
-      <Marquee className="ticker__track" repeat={3} pauseOnHover>{row}</Marquee>
+        <span className="ticker__toggle" aria-hidden="true">{paused ? <Play size={11} strokeWidth={2.4} /> : <Pause size={11} strokeWidth={2.4} />}</span>
+      </button>
+      <Marquee className={`ticker__track${paused ? ' is-paused' : ''}`} repeat={3} pauseOnHover>{row}</Marquee>
     </div>
   );
 }
