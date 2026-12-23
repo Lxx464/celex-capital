@@ -1,5 +1,5 @@
-/* Start-page hero (components/landing/LandingHero): copy beside a real
-   screenshot, stacked when the content column is narrow. scripts/boot-hero.mjs
+/* Start-page hero (components/landing/LandingHero): copy beside a
+   picture of the sample portfolio, stacked when the content column is narrow. scripts/boot-hero.mjs
    uses the same classes before the JavaScript runs. */
 @layer screens {
   .lp-hero { container-type: inline-size; }

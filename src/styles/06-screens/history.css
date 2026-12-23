@@ -20,6 +20,13 @@
     margin-left: auto;
   }
 
+  /* Range and comparison share one line where both fit, so the chart starts
+     right under the figure instead of below a block of controls. */
+  @media (min-width: 900px) {
+    .chart-header__right { flex: 1 1 0; flex-flow: row wrap; align-items: center; justify-content: flex-end; gap: var(--s-2) var(--s-5); }
+    .chart-header__right .chart-compare__note { flex: 1 0 100%; max-width: none; }
+  }
+
   .chart-val {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
@@ -62,9 +69,7 @@
   .chart-pill--sm { padding: 0 var(--s-3); font-size: var(--text-micro); }
 
   .chart-compare { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; max-width: 440px; }
-  /* The width limit sits on the row above: on the note itself it let the note
-     slide up beside the buttons and pushed the whole block out of line. */
-  .chart-compare__note { flex-basis: 100%; margin: 0; text-align: right; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+  .chart-compare__note { max-width: 440px; margin: 0; text-align: right; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
   .chart-compare__lbl {
     font-size: var(--text-sm);
     color: var(--ink-2);
@@ -73,22 +78,26 @@
   .chart-svg {
     display: block;
     width: 100%;
-    height: 260px;
-    background: var(--bg-sunken);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--r-md);
+    position: relative;
+    height: 300px;
+    border-radius: var(--r-sm);
     cursor: crosshair;
   }
   .chart-zero-line { stroke: var(--line-hard); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 
   .chart-dates {
-    display: flex;
-    justify-content: space-between;
-    margin-top: var(--s-2);
+    position: relative;
+    grid-column: 2;
+    height: 1.5em;
+    margin-bottom: var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     color: var(--ink-3);
   }
+  .chart-date { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .chart-date--first { transform: none; }
+  .chart-date--last { transform: translateX(-100%); }
+  @media (max-width: 599px) { .chart-date--minor { display: none; } }
   .chart-coverage {
     margin-top: var(--s-2);
     font-size: var(--text-micro);
@@ -118,11 +127,13 @@
     width: 9px; height: 9px;
     border-radius: 50%;
     background: var(--marker, var(--ink-1));
-    border: 2px solid var(--bg-sunken);
+    border: 2px solid var(--bg-panel);
     box-shadow: 0 0 0 1px var(--marker, var(--ink-1));
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
+  /* The latest value, on the edge of the plot. */
+  .chart-marker--last { width: 8px; height: 8px; border: 0; box-shadow: 0 0 0 4px rgba(248, 247, 242, 0.14); }
   .chart-marker--bench {
     width: 7px; height: 7px;
     background: var(--ink-3);
@@ -171,7 +182,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 260px;
+    height: 300px;
     color: var(--ink-3);
     font-size: var(--text-sm);
   }

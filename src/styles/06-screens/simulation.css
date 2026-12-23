@@ -2,10 +2,9 @@
   .s-sim__chart {
     display: block;
     width: 100%;
+    position: relative;
     height: 220px;
-    background: var(--bg-sunken);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--r-md);
+    border-radius: var(--r-sm);
     cursor: crosshair;
   }
 
