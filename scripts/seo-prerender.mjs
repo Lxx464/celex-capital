@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TRANSLATIONS } from '../src/data/translations.js';
 import { alternatesFor, stripLang } from '../src/lib/langPath.js';
+import { DEFAULT_DEPOT, DEMO_DEPOTS } from '../src/data/demoDepots.js';
 import { EN_FALLBACK, EN_NOSCRIPT } from './start-en.mjs';
 
 /**
@@ -29,6 +30,10 @@ const demoRoutes = (tr, prefix, lang) => [
     desc: tr['seo_desc_' + screen],
     lang,
     twins: true,
+  })),
+  // Every further sample portfolio has a page of its own; its other screens do not (App.jsx).
+  ...DEMO_DEPOTS.filter(d => d.id !== DEFAULT_DEPOT).map(({ id }) => ({
+    path: `${prefix}/demo/${id}`, title: tr['demo_depot_title_' + id], desc: tr['demo_depot_desc_' + id], lang, twins: true,
   })),
 ];
 

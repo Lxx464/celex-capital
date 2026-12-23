@@ -8,6 +8,7 @@ import { validTransactions } from '../lib/analysis';
 import { eur, safe } from '../lib/utils';
 import { useFmt } from '../context/CurrencyCtx';
 import { getDemoHistoryData } from '../data/demoData';
+import { demoDepot } from '../data/demoDepots';
 import { usePortfolio } from '../context/PortfolioCtx';
 import { useWorkspaceState } from '../hooks/useWorkspaceState';
 import { dateEnd } from '../lib/journal';
@@ -62,12 +63,12 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const markId = useId();
   const benchNoteId = useId();   // keeps each chart's sliding pill marks separate
   const { isPrivacyMode } = usePrivacy();
-  const { isDemo, journal } = usePortfolio();
+  const { isDemo, depotId, journal } = usePortfolio();
   const [range, setRange] = useWorkspaceState('history.range', '3mo', value => RANGES.some(([r]) => r === value));
   const [estimate, setEstimate] = useState(() => {
     if (isDemo && holdings && holdings.length) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      return { points: getDemoHistoryData('3mo', totalVal), coverage: 100 };
+      return { points: getDemoHistoryData('3mo', totalVal, demoDepot(depotId).swing), coverage: 100 };
     }
     return { points: [], coverage: 0 };
   });
@@ -106,7 +107,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     if (!estimating) return;
     if (isDemo) {
       const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      setEstimate({ points: getDemoHistoryData(range, totalVal), coverage: 100 });
+      setEstimate({ points: getDemoHistoryData(range, totalVal, demoDepot(depotId).swing), coverage: 100 });
       setLoading(false);
       return;
     }
@@ -122,7 +123,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range, isDemo, estimating, transactions]);
+  }, [holdings, range, isDemo, depotId, estimating, transactions]);
   useEffect(() => { setHoveredIdx(null); }, [range, isDemo, recorded]);
 
   useEffect(() => {

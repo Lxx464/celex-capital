@@ -5,8 +5,9 @@ import { usePortfolio } from '../context/PortfolioCtx';
 import { dataBasis, displayTime } from '../lib/displayData';
 import { importDate } from '../lib/journal';
 import DataState from './DataState';
+import DemoDepots from './DemoDepots';
 
-export default function DataBasis({ onStartOwn }) {
+export default function DataBasis({ onStartOwn, screen, lang }) {
   const t = useLang();
   const { holdings, isDemo, syncedAt, updatedTimestamp, refresh, status, settledStatus } = usePortfolio();
   const loading = !isDemo && status === 'loading';
@@ -20,7 +21,7 @@ export default function DataBasis({ onStartOwn }) {
   // the button share one place (u-swap).
   return <aside className="data-basis" aria-label={t('data_basis_title')}>
     {!isDemo && <DataState failed={['stale', 'error'].includes(settledStatus)} label={t('ux_quotes')} />}
-    <div className="workspace-toolbar">{isDemo ? <span className="workspace-note">{t('data_sample')}</span> : <div className="data-basis__status u-swap">
+    <div className="workspace-toolbar">{isDemo ? <><DemoDepots screen={screen} lang={lang} /><span className="workspace-note demo-depots__note">{t('data_sample')}</span></> : <div className="data-basis__status u-swap">
       <span className={`workspace-note data-basis__counts${loading ? ' is-off' : ''}`}>{sources.map(([key, count]) => `${t('data_' + key)}: ${count}`).join(' · ')}</span>
       {loading && <DataState loading brief label={t('ux_quotes')} />}
     </div>}{isDemo && onStartOwn && <Button variant="primary" onPress={onStartOwn}>{t(ownExists ? 'demo_back_own' : 'demo_start_own')}</Button>}{!isDemo && <Button variant="ghost" isDisabled={loading} onPress={refresh}><span className="u-swap"><span className={loading ? 'is-off' : undefined}>{t('data_refresh')}</span><span className={loading ? undefined : 'is-off'}>{t('updating')}</span></span></Button>}</div>
