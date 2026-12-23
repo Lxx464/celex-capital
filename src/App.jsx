@@ -13,9 +13,9 @@ import { useLivePrices } from './hooks/useLivePrices';
 import { useJournal } from './hooks/useJournal';
 import { applyLivePrices, portfolioMetrics } from './lib/portfolio';
 import { forgetSymbols } from './lib/market';
-import { useRoute, SCREENS, isDemoPath, pathOf, screenFromPath, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
+import { useRoute, SCREENS, isDemoPath, depotFromPath, pathOf, screenFromPath, legalFromPath, pathToLegal, isKnownPath } from './hooks/useRoute';
 import { useHotkeys } from './hooks/useHotkeys';
-import { DEMO_HOLDINGS } from './data/demoData';
+import { DEFAULT_DEPOT, demoDepot } from './data/demoDepots';
 import { decodeText } from './lib/fileText';
 import { exportPortfolioCSV, validateImportFile } from './lib/csv';
 
@@ -161,8 +161,9 @@ export default function App() {
   const [visitEpoch, setVisitEpoch] = useState(0);
   const importGeneration = useRef(0);
   const [isDemo, setIsDemo] = useState(() => isDemoPath(window.location.pathname));
+  const [depotId, setDepotId] = useState(() => depotFromPath(window.location.pathname));   // which sample portfolio the demo shows
   const [holdings, setRawHoldings] = useState(() => {
-    if (isDemoPath(window.location.pathname)) return DEMO_HOLDINGS;
+    if (isDemoPath(window.location.pathname)) return demoDepot(depotFromPath(window.location.pathname)).holdings;
     try { const s = localStorage.getItem('port_v2'); return s ? JSON.parse(s) : null; } catch { return null; }
   });
   const [syncedAt, setSyncedAt] = useState(() => {
@@ -170,7 +171,7 @@ export default function App() {
     try { return localStorage.getItem('port_synced') || null; } catch { return null; }
   });
   const [settings, setSettings] = useState(loadSettings);
-  const [screen, navigate] = useRoute(isDemo, settings.lang);
+  const [screen, navigate] = useRoute(isDemo, settings.lang, depotId);
   const [overlay, setOverlay] = useState(null);   // settings | guide | feedback | more | shortcuts
   const [settingsSection, setSettingsSection] = useState(null);   // group to scroll to when settings open
   const [guideBroker, setGuideBroker] = useState(null);
@@ -185,7 +186,7 @@ export default function App() {
       setLegalModal(null);
       if (legalFromPath(window.location.pathname)) {
         // The /en addresses are pages of their own; every other address follows the screen.
-        const back = langFromPath(legalReturn.current) ? legalReturn.current : pathOf(screen, isDemo, settings.lang);
+        const back = langFromPath(legalReturn.current) ? legalReturn.current : pathOf(screen, isDemo, settings.lang, depotId);
         window.history.replaceState(null, '', back);
       }
       return;
@@ -196,7 +197,7 @@ export default function App() {
       window.history.pushState(null, '', path);
     }
     setLegalModal(type);
-  }, [screen, isDemo, settings.lang]);
+  }, [screen, isDemo, settings.lang, depotId]);
 
   useEffect(() => {
     const onPop = () => {
@@ -229,7 +230,7 @@ export default function App() {
   const enriched = useMemo(() => applyLivePrices(holdings, live.prices), [holdings, live.prices]);
   const metrics = useMemo(() => portfolioMetrics(enriched), [enriched]);
   const cashState = useCashState(isDemo, accountsState.active);
-  const journalState = useJournal(holdings, enriched, isDemo, live.updatedTimestamp, live.status, syncedAt, cashState);
+  const journalState = useJournal(holdings, enriched, isDemo, live.updatedTimestamp, live.status, syncedAt, cashState, depotId);
   const visitDigest = useVisitDigest(isDemo, accountsState.active + ':' + visitEpoch, enriched, cashState, journalState.journal);
 
   const updateSettings = useCallback(next => {
@@ -257,7 +258,7 @@ export default function App() {
     shownLang.current = settings.lang;
     const here = window.location.pathname;
     if (legalModal || !(isStartPath(here) || isDemoPath(here))) return;
-    const next = isDemoPath(here) ? pathOf(screenFromPath(here), true, settings.lang) : startPathFor(settings.lang);
+    const next = isDemoPath(here) ? pathOf(screenFromPath(here), true, settings.lang, depotFromPath(here)) : startPathFor(settings.lang);
     if (here !== next) window.history.replaceState(window.history.state, '', next + window.location.search + window.location.hash);
   }, [settings.lang, legalModal]);
 
@@ -346,7 +347,10 @@ export default function App() {
     // Writing `lang` restyles the whole page, even with the same value.
     if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
 
-    const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo, uiLang);
+    // A further sample portfolio is a page of its own only on the overview; its
+    // other screens show what the default demo shows and name that as canonical.
+    const ownDepot = isDemo && screen === 'overview' && depotId !== DEFAULT_DEPOT ? depotId : null;
+    const currentPath = legalModal ? pathToLegal(legalModal) : pathOf(screen, isDemo, uiLang, ownDepot || DEFAULT_DEPOT);
     // Without a saved portfolio every app screen shows the start page, so
     // crawlers see one page: point those duplicates at "/".
     const showsStart = !hasData && !isDemo && !legalModal;
@@ -360,7 +364,7 @@ export default function App() {
     const titleText = legalKey
       ? t('seo_title_' + legalKey)
       : isDemo
-        ? (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
+        ? ownDepot ? t('demo_depot_title_' + ownDepot) : (screen === 'overview' ? t('demo_meta_title') : `${t('nav_' + screen)} – ${t('demo_meta_title')}`)
         : showsStart ? t('seo_title_overview') : (t('seo_title_' + screen) || t('seo_title_overview'));
     // Tab title: a Chrome tab shows ~25 characters, so while the app is in
     // use the screen name leads ("Positionen · Celex") and tabs stay
@@ -373,7 +377,7 @@ export default function App() {
     const descText = legalKey
       ? t('seo_desc_' + legalKey)
       : isDemo && screen === 'overview'
-        ? t('demo_meta_desc')
+        ? t(ownDepot ? 'demo_depot_desc_' + ownDepot : 'demo_meta_desc')
         : showsStart ? t('seo_desc_overview') : (t('seo_desc_' + screen) || t('seo_desc_overview'));
 
     document.title = tabTitle;
@@ -396,8 +400,8 @@ export default function App() {
     setAttr('meta[name="googlebot"]', 'content', robots);
     setAttr('meta[name="bingbot"]', 'content', robots);
     // Pages with an English twin name each other (hreflang).
-    syncAlternates(showsStart ? START_ALTERNATES : isDemo && !legalModal ? alternatesFor(pathOf(screen, true)) : null);
-  }, [screen, isDemo, hasData, legalModal, uiLang, t]);
+    syncAlternates(showsStart ? START_ALTERNATES : isDemo && !legalModal ? alternatesFor(pathOf(screen, true, 'de', ownDepot || DEFAULT_DEPOT)) : null);
+  }, [screen, isDemo, depotId, hasData, legalModal, uiLang, t]);
 
   const clearAll = useCallback(() => {
     clearWorkspaceSession();
@@ -426,13 +430,18 @@ export default function App() {
     forgetSymbols();
   }, []);
 
-  const loadDemo = useCallback((targetScreen = 'overview') => {
-    if (navigate(targetScreen, true) === false) return;
-    setRawHoldings(DEMO_HOLDINGS);
+  const showDepot = useCallback(id => {
+    setRawHoldings(demoDepot(id).holdings);
     setSyncedAt('demo');
+    setDepotId(id);
     setIsDemo(true);
+  }, []);
+
+  const loadDemo = useCallback((targetScreen = 'overview', id = DEFAULT_DEPOT) => {
+    if (navigate(targetScreen, true, false, id) === false) return;
+    showDepot(id);
     setOverlay(null);
-  }, [navigate]);
+  }, [navigate, showDepot]);
 
   // State transition covers button entry, direct links and browser history.
   // The ref also prevents a duplicate event under React StrictMode.
@@ -465,38 +474,28 @@ export default function App() {
     if (!own) setImportFocus(true);
   }, [exitDemo]);
 
-  // Entering on any /demo path loads the sample portfolio; sync with browser back/forward.
+  // Sync with browser back/forward: into the demo, out of it, or to another sample portfolio.
+  const shownDepot = useRef(null);
+  shownDepot.current = isDemo ? depotId : null;
   useEffect(() => {
-    if (isDemoPath(window.location.pathname)) {
-      setRawHoldings(DEMO_HOLDINGS);
-      setSyncedAt('demo');
-      setIsDemo(true);
-    }
     const onPop = () => {
-      const demoNow = isDemoPath(window.location.pathname);
-      setIsDemo(prev => {
-        if (prev !== demoNow) {
-          if (demoNow) {
-            setRawHoldings(DEMO_HOLDINGS);
-            setSyncedAt('demo');
-          } else {
-            try {
-              const saved = localStorage.getItem('port_v2');
-              setRawHoldings(saved ? JSON.parse(saved) : null);
-              setSyncedAt(localStorage.getItem('port_synced') || null);
-            } catch {
-              setRawHoldings(null);
-              setSyncedAt(null);
-            }
-          }
-          return demoNow;
-        }
-        return prev;
-      });
+      const { pathname } = window.location;
+      const next = isDemoPath(pathname) ? depotFromPath(pathname) : null;
+      if (next === shownDepot.current) return;
+      if (next) { showDepot(next); return; }
+      setIsDemo(false);
+      try {
+        const saved = localStorage.getItem('port_v2');
+        setRawHoldings(saved ? JSON.parse(saved) : null);
+        setSyncedAt(localStorage.getItem('port_synced') || null);
+      } catch {
+        setRawHoldings(null);
+        setSyncedAt(null);
+      }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [showDepot]);
 
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [importError, setImportError] = useState(null);   // translation key
@@ -723,6 +722,7 @@ export default function App() {
     metrics,
     hasData,
     isDemo,
+    depotId, showDemo: loadDemo,
     defaultSort: settings.defaultSort,
     syncedAt,
     accountsState, switchAccount, createAccount, restoreBackup, cashState, visitDigest, openWorkspace, navigate: go,
@@ -732,7 +732,7 @@ export default function App() {
     clearAll,
     ...live,
     ...journalState,
-  }), [holdings, enriched, metrics, hasData, isDemo, syncedAt, setHoldings, updateHolding, deleteHolding, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
+  }), [holdings, enriched, metrics, hasData, isDemo, depotId, loadDemo, syncedAt, setHoldings, updateHolding, deleteHolding, clearAll, live, settings.defaultSort, journalState, accountsState, cashState, switchAccount, createAccount, restoreBackup, visitDigest, openWorkspace, go]);
 
   const Screen = SCREEN_COMPONENTS[screen] || OverviewScreen;
   const showImport = !hasData;
@@ -778,9 +778,9 @@ export default function App() {
                         <SmoothScroll enabled={showImport} />
                         {hasData && <SaveNotice />}
                         {hasData && <DraftNotice />}
-                        {hasData && <DataBasis onStartOwn={startOwn} />}
+                        {hasData && <DataBasis onStartOwn={startOwn} screen={screen} lang={uiLang} />}
                         {!isDemo && (hasData || accountsState.accounts.length > 1) && <AccountsPanel />}
-                        <UndoBar key={accountsState.active} />
+                        <UndoBar key={isDemo ? depotId : accountsState.active} />
                         <Suspense fallback={<SkeletonPanel variant="rows" label={t('workspace_loading')} />}>
                         {showImport
                           ? <ImportScreen lang={uiLang} onLoadDemo={loadDemo} onOpenGuide={openGuide} onImportFile={handleImportFile} onManualEntry={openManualEntry} focusImport={importFocus} onFocusImportDone={() => setImportFocus(false)} />

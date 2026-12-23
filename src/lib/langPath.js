@@ -45,6 +45,18 @@ export function guideLink(id, lang) {
 
 export const csvHelpFor = lang => guideLink('csv', lang);
 
+/** The other static pages: calculators and the sample portfolios of the demo. */
+export const PAGE_PATHS = {
+  calculators: { de: '/rechner/', en: '/en/calculators/' },
+  depots: { de: '/beispieldepots/', en: '/en/sample-portfolios/' },
+};
+
+/** Link props of such a page, in the same way as guideLink. */
+export function pageLink(id, lang) {
+  const hrefLang = lang === 'de' ? 'de' : 'en';
+  return { href: PAGE_PATHS[id][hrefLang], hrefLang };
+}
+
 /** True for "/" and every language start page. */
 export const isStartPath = pathname => stripLang(pathname).replace(/\/+$/, '') === '';
 

@@ -58,7 +58,7 @@ jobs:
           # Source maps must never be served (SPA fallback would otherwise answer 200).
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/any.js.map)" = 404
           # Real routes answer 200, unknown URLs 404 (the app shell is still served).
-          for path in /demo/positionen /en /en/demo/positionen /impressum /hilfe/ /en/help/ /hilfe/portfolio-csv-import/ /en/help/import-portfolio-csv/; do
+          for path in /demo/positionen /en /en/demo/positionen /impressum /hilfe/ /en/help/ /hilfe/portfolio-csv-import/ /en/help/import-portfolio-csv/ /rechner/ /en/calculators/savings-plan/ /beispieldepots/ /en/sample-portfolios/ /demo/etf-depot /en/demo/tech-depot/positionen; do
             test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080$path)" = 200
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/does-not-exist)" = 404

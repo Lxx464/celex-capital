@@ -2,8 +2,9 @@
 <!-- Only URLs with their own content. App screens without a saved portfolio
      show the start page and point their canonical at "/"; their demo versions
      (/demo/…) are listed instead. Prerendered by scripts/seo-prerender.mjs.
-     The start page and the demo (/en, lib/langPath.js) and the import guides
-     (/en/help/) have language versions. -->
+     The start page and the demo (/en, lib/langPath.js), the import guides
+     (/en/help/), the calculators (/en/calculators/) and the sample portfolios
+     (/en/sample-portfolios/) have language versions. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://celexstrategy.com/</loc>
@@ -226,5 +227,131 @@
   <url>
     <loc>https://celexstrategy.com/terms</loc>
     <lastmod>2026-10-24</lastmod>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/demo/etf-depot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/etf-depot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/etf-depot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/etf-depot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/etf-depot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/etf-depot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/etf-depot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/etf-depot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/demo/dividendendepot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/dividendendepot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/dividendendepot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/dividendendepot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/dividendendepot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/dividendendepot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/dividendendepot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/dividendendepot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/demo/tech-depot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/tech-depot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/tech-depot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/tech-depot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/demo/tech-depot</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/demo/tech-depot"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/demo/tech-depot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/demo/tech-depot"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/beispieldepots/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/sample-portfolios/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/beispieldepots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/sample-portfolios/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/sample-portfolios/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/sample-portfolios/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/beispieldepots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/sample-portfolios/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/durchschnittskurs-rechner/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/average-share-price/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/durchschnittskurs-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/average-share-price/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/average-share-price/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/average-share-price/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/durchschnittskurs-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/average-share-price/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/dividendenrechner/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/dividend-income/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/dividendenrechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/dividend-income/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/dividend-income/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/dividend-income/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/dividendenrechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/dividend-income/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/rebalancing-rechner/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/rebalancing-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/portfolio-rebalancing/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/rebalancing-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/etf-sparplanrechner/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/savings-plan/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/etf-sparplanrechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/savings-plan/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/savings-plan/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/savings-plan/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/etf-sparplanrechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/savings-plan/"/>
   </url>
 </urlset>
