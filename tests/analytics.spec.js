@@ -72,6 +72,24 @@ test('without an answer nothing loads; Allow loads Umami at once and the panel s
   expect(violations).toEqual([]);
 });
 
+test('the question covers neither the start picture nor the buttons on a computer', async ({ page, baseURL }) => {
+  await asProduction(page, baseURL);
+  for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('https://celexstrategy.com/');
+    const panel = page.locator('.stats-consent');
+    await expect(panel).toBeVisible();
+    await expect.poll(() => panel.evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+    const box = await panel.boundingBox();
+    for (const part of ['.lp-hero__shot', '.lp-hero__actions', '.landing-proof']) {
+      const other = await page.locator(`#app ${part}`).boundingBox();
+      expect(other.y + other.height, `${part} at ${width}`).toBeLessThanOrEqual(box.y);
+    }
+    const nav = await page.locator('.sidebar').boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(nav.x + nav.width);
+  }
+});
+
 test('Decline keeps Umami off for good; an earlier opt-out is not asked again', async ({ browser, baseURL }) => {
   for (const before of [null, 'umami.disabled']) {
     const ctx = await browser.newContext({ serviceWorkers: 'block' });

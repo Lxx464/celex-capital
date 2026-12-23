@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v149',
+    date: '2026-12-23',
+    changes: {
+      de: ['Verbessert: Die Frage zur Nutzungsstatistik steht am Computer jetzt als schmale Leiste unten und verdeckt das Bild der Startseite nicht mehr.'],
+      en: ['Improved: on computers the question about usage statistics is now a slim strip at the bottom and no longer covers the picture on the start page.'],
+      zh: ['改进：在电脑上，使用统计的询问现在是底部的窄条，不再遮挡首页图片。'],
+    },
+  },
+  {
     version: 'v148',
     date: '2026-12-23',
     changes: {
