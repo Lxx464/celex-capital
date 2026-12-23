@@ -68,7 +68,8 @@
       </tbody></table></div>
 
       <h2 id="formel">So rechnet der Rechner</h2>
-      <p class="calc-formula">Netto = Brutto − (steuerpflichtiger Teil − Pauschbetrag) × Steuersatz</p>
+      <p class="calc-formula">Netto = Brutto − max(0; steuerpflichtiger Teil − Pauschbetrag) × Steuersatz</p>
+      <p>Liegt der steuerpflichtige Teil unter dem Pauschbetrag, zahlst du keine Steuern. Dafür steht max(0; …): Das Ergebnis wird nie kleiner als null.</p>
       <p>Ein Beispiel: 50.000 € mit 3,5 % Rendite schütten 1.750 € im Jahr aus. Nach 1.000 € Pauschbetrag sind 750 € steuerpflichtig, darauf fallen 197,81 € Steuern an. Es bleiben 1.552,19 € im Jahr oder rund 129 € im Monat.</p>
       <p>Ausgezahlt wird aber nicht jeden Monat gleich viel. Viele deutsche Aktien zahlen einmal im Jahr, meist im Frühjahr. US-Aktien zahlen oft viermal im Jahr.</p>
 
