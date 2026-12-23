@@ -38,7 +38,7 @@ const SHIELD = icon(14, '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01
 export function heroCopy(lang) {
   const d = dictFor(lang);
   const t = k => esc(d[k] || k);
-  return `<div class="lp-hero__copy"><p class="lp-hero__eyebrow"><span class="lp-hero__dot"></span>${t('landing_eyebrow')}</p>`
+  return `<div class="lp-hero__copy"><p class="lp-hero__eyebrow">${t('landing_eyebrow')}</p>`
     + `<p class="lp-hero__title">${t('hero_title')} <em>${t('hero_title_em')}</em></p>`
     + `<p class="lp-hero__sub">${t('hero_sub')}</p>`
     + `<div class="lp-hero__actions"><button type="button" tabindex="-1" class="button button--lg button--primary">${PLAY}<span>${t('demo_load')}</span></button>`

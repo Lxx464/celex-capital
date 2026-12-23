@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v151',
+    date: '2026-12-24',
+    changes: {
+      de: ['Verbessert: Der grüne Punkt vor der ersten Zeile der Startseite ist entfernt.'],
+      en: ['Improved: removed the green dot in front of the first line on the start page.'],
+      zh: ['改进：移除了首页第一行文字前的绿色圆点。'],
+    },
+  },
+  {
     version: 'v150',
     date: '2026-12-23',
     changes: {

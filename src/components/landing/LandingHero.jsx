@@ -16,7 +16,7 @@ export default function LandingHero({ onStart, onLoadDemo }) {
     <section className="lp-hero" aria-labelledby="hero-title">
       <div className="lp-hero__stage">
         <div className="lp-hero__copy">
-          <p className="lp-hero__eyebrow"><span className="lp-hero__dot" />{t('landing_eyebrow')}</p>
+          <p className="lp-hero__eyebrow">{t('landing_eyebrow')}</p>
           <h1 id="hero-title" className="lp-hero__title">
             {t('hero_title')} <em>{t('hero_title_em')}</em>
           </h1>
