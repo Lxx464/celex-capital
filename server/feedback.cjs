@@ -1,4 +1,6 @@
 // Public, unauthenticated feedback endpoint. Only explicitly configured deployments send mail.
+const fs = require('node:fs');
+const path = require('node:path');
 const CATEGORIES = new Set(['bug', 'feature', 'question', 'other']);
 const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 const clip = (v, max) => typeof v === 'string'
@@ -6,16 +8,22 @@ const clip = (v, max) => typeof v === 'string'
 const META = { userAgent: 300, screen: 40, language: 20, currency: 12, theme: 20 };
 
 function config(env) {
+  let password = env.SMTP_PASS;
+  if (env.SMTP_PASS_FILE) {
+    try { password = fs.readFileSync(env.SMTP_PASS_FILE, 'utf8').trim(); }
+    catch { return null; }
+  }
   const from = (env.SMTP_FROM_ADDRESS || env.SMTP_USER || '').trim();
   const to = (env.FEEDBACK_TO || '').trim();
   if (env.FEEDBACK_DIRECT_ENABLED !== 'true' || !env.SMTP_HOST || !env.SMTP_USER ||
-      !env.SMTP_PASS || !EMAIL_RE.test(from) || !EMAIL_RE.test(to)) return null;
+      !password || !env.FEEDBACK_BUDGET_DIR || !path.isAbsolute(env.FEEDBACK_BUDGET_DIR) ||
+      !EMAIL_RE.test(from) || !EMAIL_RE.test(to)) return null;
   const port = Number(env.SMTP_PORT || 587);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
   const secure = env.SMTP_SECURE === 'true' || port === 465 || port === 2465;
   return { from, to, transport: {
     host: env.SMTP_HOST, port, secure, requireTLS: !secure,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+    auth: { user: env.SMTP_USER, pass: password },
     tls: { rejectUnauthorized: true },
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
   } };
@@ -23,11 +31,9 @@ function config(env) {
 
 function createFeedbackHandler({ env = process.env, createTransport, now = Date.now, onError = () => {}, onSent = () => {} }) {
   const hits = new Map();
-  let day = '';
-  let daily = 0;
-  // Conservative budget to leave room for other account traffic. Backstop only:
-  // process restarts reset this count; the provider's account-level quota still applies.
-  const dayLimit = Math.floor(Math.min(80, Math.max(1, Number(env.FEEDBACK_DAILY_LIMIT) || 30)));
+  // Never send more than 30 attempts per UTC day. Exclusive file creation
+  // reserves each slot atomically across process/container restarts and workers.
+  const dayLimit = Math.floor(Math.min(30, Math.max(1, Number(env.FEEDBACK_DAILY_LIMIT) || 30)));
 
   return async function feedback(req, res) {
     const cfg = config(env);
@@ -66,9 +72,24 @@ function createFeedbackHandler({ env = process.env, createTransport, now = Date.
     const text = 'Category: ' + category + '\nEmail: ' + (email || 'Not provided') +
       '\n\nMessage:\n' + message + (meta.length ? '\n\nSystem information:\n' + meta.join('\n') : '');
     const nextDay = new Date(current).toISOString().slice(0, 10);
-    if (day !== nextDay) { day = nextDay; daily = 0; }
-    if (daily >= dayLimit) return res.status(429).json({ error: 'Feedback temporarily unavailable.' });
-    daily += 1; // reserve before the asynchronous send, including uncertain results
+    let reserved = false;
+    try {
+      for (let slot = 1; slot <= dayLimit; slot += 1) {
+        try {
+          const fd = fs.openSync(path.join(env.FEEDBACK_BUDGET_DIR, nextDay + '-' + slot), 'wx', 0o600);
+          fs.closeSync(fd);
+          reserved = true;
+          break;
+        } catch (error) {
+          if (error.code !== 'EEXIST') throw error;
+        }
+      }
+    } catch {
+      onError();
+      return res.status(503).json({ error: 'Feedback temporarily unavailable.' });
+    }
+    // Count unsuccessful and uncertain sends, too, without storing feedback contents.
+    if (!reserved) return res.status(429).json({ error: 'Feedback temporarily unavailable.' });
 
     try {
       const transport = createTransport(cfg.transport);
