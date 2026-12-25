@@ -98,6 +98,8 @@
   .chart-date--first { transform: none; }
   .chart-date--last { transform: translateX(-100%); }
   @media (max-width: 599px) { .chart-date--minor { display: none; } }
+  /* At very narrow phone widths the plot is too short for intermediate date labels. */
+  @media (max-width: 359px) { .chart-date:not(.chart-date--first):not(.chart-date--last) { display: none; } }
   .chart-coverage {
     margin-top: var(--s-2);
     font-size: var(--text-micro);
