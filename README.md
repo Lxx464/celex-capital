@@ -97,7 +97,7 @@ cp .env.example .env   # fill in your SMTP settings
 npm run server
 ```
 
-For Resend, use `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=resend`, a sending-only key in the server-only `SMTP_PASS` secret, and a verified `SMTP_FROM_ADDRESS` (e.g. `noreply@mail.celexstrategy.com`). Set `FEEDBACK_TO` to a confirmed, single receiving mailbox. Keep the key out of Git and Vite variables. Check the provider's [data processing terms](https://resend.com/security/gdpr), quota and retention settings before enabling `FEEDBACK_DIRECT_ENABLED=true`. The default local send-attempt budget is 30 per UTC day (in memory, not a persistent account quota).
+For Resend, use `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=resend`, a domain-restricted sending-only key in a read-only runtime-mounted file referenced by `SMTP_PASS_FILE`, and a verified `SMTP_FROM_ADDRESS` (e.g. `noreply@mail.celexstrategy.com`). Set `FEEDBACK_TO` to a confirmed, single receiving mailbox. Keep the key out of Git and Vite variables. Check the provider's [data processing terms](https://resend.com/security/gdpr), quota and retention settings before enabling `FEEDBACK_DIRECT_ENABLED=true`. Set `FEEDBACK_BUDGET_DIR` to an absolute, private, writable persistent directory shared across Tracker container restarts/workers. The endpoint fails closed when the directory is absent or unwritable. Atomic empty reservation files enforce at most 30 send attempts per UTC day (including failed/uncertain sends); keep the current UTC day's files across deploys. This cap is separate from the provider account quota.
 
 ## Scripts
 
@@ -120,7 +120,7 @@ docker run -p 8080:80 celex
 Then open http://localhost:8080. The image serves the build with Nginx as a non-root user and runs the feedback server alongside it.
 
 - The container needs outgoing access to Yahoo Finance for prices.
-- To receive the feedback form by email, fill in `.env` (see `.env.example`) and add `--env-file .env`. Direct delivery is disabled unless `FEEDBACK_DIRECT_ENABLED=true` and SMTP is configured. If unavailable, the form offers a manual email/copy fallback. No automatic reply emails are sent.
+- To receive the feedback form by email, fill in `.env` (see `.env.example`) and add `--env-file .env`. Direct delivery is disabled unless `FEEDBACK_DIRECT_ENABLED=true`, SMTP is configured, and the persistent feedback budget directory is writable. If unavailable, the form offers a manual email/copy fallback. No automatic reply emails are sent.
 - Plain HTTP works, for example `http://192.168.1.20:8080` in your home network. Browsers only allow three things over HTTPS (e.g. behind a reverse proxy): opening Celex offline, installing it as an app, and copying or sharing the portfolio picture (saving it always works). Without HTTPS, traffic between your device and the server is not encrypted.
 
 ## Project structure
