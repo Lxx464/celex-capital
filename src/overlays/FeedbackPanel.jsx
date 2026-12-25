@@ -1,8 +1,8 @@
 import { Drawer } from '../ui/Overlay';
-import { useState, useContext } from 'react';
+import { useState, useContext, useRef } from 'react';
 import { LangCtx } from '../context/LangCtx';
 import { copyText } from '../lib/clipboard';
-import { X, MessageSquare, Check, Clipboard, Mail, Loader2 } from 'lucide-react';
+import { Check, Clipboard, Mail, AlertCircle } from 'lucide-react';
 import { Switch } from '@heroui/react';
 import SlideMark from '../ui/SlideMark';
 
@@ -18,7 +18,9 @@ const T = {
     feedback_submit: 'Feedback absenden',
     feedback_sending: 'Feedback wird gesendet...',
     feedback_copied: 'In die Zwischenablage kopiert!',
-    feedback_instructions: 'Bitte sende die E-Mail ab, die sich geöffnet hat, oder sende den kopierten Text manuell an support@celexstrategy.com. Der Text wurde auch in deine Zwischenablage kopiert.',
+    feedback_instructions: 'Der direkte Versand wurde nicht bestätigt. Du kannst dein Feedback kopieren oder manuell per E-Mail senden. Bei einem Verbindungsfehler könnte es bereits versendet worden sein.',
+    feedback_unconfirmed: 'Versand nicht bestätigt',
+    feedback_privacy: 'Beim Absenden werden Kategorie, Nachricht, optionale E-Mail-Adresse und ausdrücklich ausgewählte technische Angaben an unseren Server und ggf. an Resend (USA) zur Bearbeitung gesendet. Keine Depotdaten oder vertraulichen Angaben eingeben.',
     feedback_meta: 'System-Metadaten anhängen',
     feedback_meta_hint: 'Browserkennung, Auflösung, Sprache, Währung. Nur wenn aktiviert.',
     feedback_success: 'Vielen Dank für dein Feedback!',
@@ -40,7 +42,9 @@ const T = {
     feedback_submit: 'Submit Feedback',
     feedback_sending: 'Sending feedback...',
     feedback_copied: 'Copied to clipboard!',
-    feedback_instructions: 'Please send the email that opened, or manually send the text to support@celexstrategy.com. The text has also been copied to your clipboard.',
+    feedback_instructions: 'Direct delivery was not confirmed. You can copy your feedback or send it manually by email. After a connection failure, it may already have been sent.',
+    feedback_unconfirmed: 'Delivery not confirmed',
+    feedback_privacy: 'Submitting sends the category, message, optional email address and explicitly selected technical details to our server and, if configured, Resend (US) to handle your request. Do not enter portfolio data or confidential information.',
     feedback_meta: 'Attach system metadata',
     feedback_meta_hint: 'Browser identifier, screen size, language, currency. Only when switched on.',
     feedback_success: 'Thank you for your feedback!',
@@ -62,7 +66,9 @@ const T = {
     feedback_submit: '提交反馈',
     feedback_sending: '正在发送反馈...',
     feedback_copied: '已复制到剪贴板！',
-    feedback_instructions: '请发送刚刚打开的电子邮件，或手动将复制的文本发送至 support@celexstrategy.com。反馈内容已复制到剪贴板。',
+    feedback_instructions: '未确认直接发送成功。您可以复制反馈或通过电子邮件手动发送。如连接中断，反馈可能已发送。',
+    feedback_unconfirmed: '未确认发送',
+    feedback_privacy: '提交时，类别、留言、选填邮箱及明确选择的技术信息会发送到我们的服务器，并可能通过 Resend（美国）处理。请勿输入投资组合或其他机密信息。',
     feedback_meta: '附带系统元数据',
     feedback_meta_hint: '浏览器标识、屏幕分辨率、语言、货币。仅在开启时附带。',
     feedback_success: '感谢您的反馈！',
@@ -82,8 +88,9 @@ export default function FeedbackPanel({ open, onClose, settings }) {
   const [category, setCategory] = useState('feature');
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
-  const [attachMeta, setAttachMeta] = useState(true);
+  const [attachMeta, setAttachMeta] = useState(false);
   
+  const inFlight = useRef(false);
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isDirect, setIsDirect] = useState(false); // true if sent directly, false if via mailto fallback
@@ -114,18 +121,38 @@ export default function FeedbackPanel({ open, onClose, settings }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!message.trim()) return;
-
-    const bodyText = getEmailBody();
-    
-    // Copy to clipboard for user convenience
-    if (await copyText(bodyText)) setCopied(true);
-
+    if (!message.trim() || inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
     setIsDirect(false);
-    setSubmitted(true);
-
-    // Open local email client
-    window.location.href = getMailtoUrl(bodyText);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const systemInfo = attachMeta ? {
+        userAgent: navigator.userAgent,
+        screen: window.screen.width + 'x' + window.screen.height,
+        language: lang,
+        currency: settings?.displayCurrency || 'EUR',
+        theme: settings?.theme || 'auto',
+      } : undefined;
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category, message, email, systemInfo }),
+        signal: controller.signal,
+      });
+      if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+        const result = await response.json();
+        if (result.success === true) setIsDirect(true);
+      }
+    } catch {
+      // A timeout can occur after SMTP acceptance. Never auto-retry or open mailto.
+    } finally {
+      clearTimeout(timeout);
+      inFlight.current = false;
+      setSending(false);
+      setSubmitted(true);
+    }
   };
 
   const handleCopyOnly = async () => {
@@ -149,13 +176,13 @@ export default function FeedbackPanel({ open, onClose, settings }) {
           {submitted ? (
             <div className="feedback-success">
               <div className="feedback-success__icon">
-                <Check size={28} strokeWidth={3} />
+                {isDirect ? <Check size={28} strokeWidth={3} /> : <AlertCircle size={28} />}
               </div>
               <h3 className="feedback-success__title">
-                {text.feedback_success}
+                {isDirect ? text.feedback_success : text.feedback_unconfirmed}
               </h3>
 
-              <p className="feedback-success__desc">
+              <p className="feedback-success__desc" role="status">
                 {isDirect ? text.feedback_direct_success : text.feedback_instructions}
               </p>
 
@@ -216,6 +243,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                 </div>
                 <textarea
                   className="cx-input cx-textarea"
+                  maxLength={5000}
                   value={message}
                   onChange={e => setMessage(e.target.value)}
                   placeholder={text.feedback_placeholder}
@@ -231,6 +259,7 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                 </div>
                 <input
                   type="email"
+                  maxLength={254}
                   className="cx-input"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
@@ -256,6 +285,8 @@ export default function FeedbackPanel({ open, onClose, settings }) {
                   </Switch>
                 </div>
               </div>
+
+              <p className="s-hint">{text.feedback_privacy}</p>
 
               {/* Submit */}
               <div className="feedback-submit-wrap">
