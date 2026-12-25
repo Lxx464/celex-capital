@@ -1,4 +1,7 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import feedback from './feedback.cjs';
 
@@ -7,12 +10,20 @@ const env = { FEEDBACK_DIRECT_ENABLED: 'true', SMTP_HOST: 'smtp.resend.com',
   SMTP_FROM_NAME: 'Celex Tracker', SMTP_FROM_ADDRESS: 'noreply@example.com',
   FEEDBACK_TO: 'support@example.com', FEEDBACK_DAILY_LIMIT: '3' };
 
+const dirs = [];
+function budgetDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'celex-feedback-'));
+  dirs.push(dir);
+  return dir;
+}
+after(() => { for (const dir of dirs) rmSync(dir, { recursive: true, force: true }); });
+
 function fixture(override = {}, smtp = {}) {
   const calls = [];
   let errors = 0;
   let time = Date.UTC(2026, 11, 24);
   const handler = feedback.createFeedbackHandler({
-    env: { ...env, ...override }, now: () => time,
+    env: { ...env, FEEDBACK_BUDGET_DIR: budgetDir(), ...override }, now: () => time,
     createTransport: options => ({ sendMail: async message => {
       calls.push({ options, message });
       if (smtp.fail) throw new Error('test-only');
@@ -94,10 +105,44 @@ test('SMTP error or rejected recipient is never reported as delivered', async ()
   }
 });
 test('malformed transport or recipient configuration fails closed', () => {
-  assert.equal(feedback.config({ ...env, FEEDBACK_TO: 'a@example.com,b@example.com' }), null);
-  assert.equal(feedback.config({ ...env, SMTP_FROM_ADDRESS: '', SMTP_USER: 'resend' }), null);
-  assert.equal(feedback.config({ ...env, SMTP_PORT: 'NaN' }), null);
-  const cfg = feedback.config({ ...env, SMTP_PORT: '587', SMTP_SECURE: 'false' });
+  const configured = { ...env, FEEDBACK_BUDGET_DIR: budgetDir() };
+  assert.equal(feedback.config({ ...configured, FEEDBACK_TO: 'a@example.com,b@example.com' }), null);
+  assert.equal(feedback.config({ ...configured, SMTP_FROM_ADDRESS: '', SMTP_USER: 'resend' }), null);
+  assert.equal(feedback.config({ ...configured, SMTP_PORT: 'NaN' }), null);
+  const cfg = feedback.config({ ...configured, SMTP_PORT: '587', SMTP_SECURE: 'false' });
   assert.equal(cfg.transport.requireTLS, true);
   assert.equal(cfg.transport.tls.rejectUnauthorized, true);
+});
+
+test('daily budget survives handler restart and clamps to 30 across distinct IPs', async () => {
+  const dir = budgetDir();
+  const a = fixture({ FEEDBACK_BUDGET_DIR: dir, FEEDBACK_DAILY_LIMIT: '999' });
+  const b = fixture({ FEEDBACK_BUDGET_DIR: dir, FEEDBACK_DAILY_LIMIT: '999' });
+  for (let i = 0; i < 30; i++) {
+    assert.equal((await (i % 2 ? a : b).send(undefined, { 'x-real-ip': 'ip' + i })).code, 200);
+  }
+  const restarted = fixture({ FEEDBACK_BUDGET_DIR: dir });
+  assert.equal((await restarted.send()).code, 429);
+  assert.equal(restarted.calls.length, 0);
+  restarted.advance(24 * 60 * 60 * 1000);
+  assert.equal((await restarted.send()).code, 200);
+});
+test('unavailable persistent budget fails closed; failed SMTP consumes a slot', async () => {
+  const broken = fixture({ FEEDBACK_BUDGET_DIR: join(budgetDir(), 'missing') });
+  assert.equal((await broken.send()).code, 503);
+  assert.equal(broken.calls.length, 0);
+  const dir = budgetDir();
+  const failing = fixture({ FEEDBACK_BUDGET_DIR: dir, FEEDBACK_DAILY_LIMIT: '1' }, { fail: true });
+  assert.equal((await failing.send()).code, 502);
+  const restarted = fixture({ FEEDBACK_BUDGET_DIR: dir, FEEDBACK_DAILY_LIMIT: '1' });
+  assert.equal((await restarted.send()).code, 429);
+  assert.equal(restarted.calls.length, 0);
+});
+test('read-only secret file is preferred; missing configured secret fails closed', () => {
+  const dir = budgetDir();
+  const secret = join(dir, 'smtp-key');
+  writeFileSync(secret, 'fake-file-key\n', { mode: 0o600 });
+  const cfg = feedback.config({ ...env, FEEDBACK_BUDGET_DIR: dir, SMTP_PASS_FILE: secret, SMTP_PASS: 'fake-fallback' });
+  assert.equal(cfg.transport.auth.pass, 'fake-file-key');
+  assert.equal(feedback.config({ ...env, FEEDBACK_BUDGET_DIR: dir, SMTP_PASS_FILE: secret + '.missing' }), null);
 });
