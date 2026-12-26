@@ -68,13 +68,13 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   const { isPrivacyMode } = usePrivacy();
   const { isDemo, depotId, journal } = usePortfolio();
   const [range, setRange] = useWorkspaceState('history.range', '3mo', value => RANGES.some(([r]) => r === value));
-  const [estimate, setEstimate] = useState(() => {
-    if (isDemo && holdings && holdings.length) {
-      const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      return { points: getDemoHistoryData('3mo', totalVal, demoDepot(depotId).swing), coverage: 100 };
-    }
-    return { points: [], coverage: 0 };
-  });
+  const [fetched, setFetched] = useState({ points: [], coverage: 0 });
+  const demo = useMemo(() => {
+    if (!isDemo || !holdings?.length) return null;
+    const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
+    return { points: getDemoHistoryData(range, totalVal, demoDepot(depotId).swing), coverage: 100 };
+  }, [holdings, range, isDemo, depotId]);
+  const estimate = demo || fetched;
   const [pending, setLoading] = useState(() => !isDemo && !!holdings?.length);
   const own = useMemo(() => {
     const cutoff = RANGE_DAYS[range] ? Date.now() - RANGE_DAYS[range] * 86400000 : 0;
@@ -82,7 +82,8 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   }, [journal?.snapshots, range]);
   const auto = !source && !isDemo;
   const estimating = source ? source === 'estimated' : isDemo || !spansRange(own, range);
-  const loading = estimating && pending;
+  // Points of another range never appear under this range's dates, not even for one frame.
+  const loading = estimating && !isDemo && !!holdings?.length && (pending || fetched.range !== range);
   // Without any price (offline) two recorded values are still better than an empty chart.
   const recorded = !estimating || (auto && !loading && !estimate.points.length && own.length > 1);
   const allData = recorded ? own : estimate.points;
@@ -107,13 +108,7 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
   useEffect(() => {
     if (!holdings || !holdings.length) return;
     if (!estimating || isDemo) loaded.current = null;
-    if (!estimating) return;
-    if (isDemo) {
-      const totalVal = holdings.reduce((s, h) => s + safe(h.value), 0) || 28193;
-      setEstimate({ points: getDemoHistoryData(range, totalVal, demoDepot(depotId).swing), coverage: 100 });
-      setLoading(false);
-      return;
-    }
+    if (!estimating || isDemo) return;
     let alive = true;
     // Every price update calls this again. The line stays up meanwhile; only
     // another range, set of positions or list of trades starts from a skeleton.
@@ -122,11 +117,11 @@ export default function PerformanceChart({ holdings, embedded = false, source = 
     fetchPortfolioHistory(holdings, range, transactions).then(({ points, traded, covered }) => {
       if (!alive) return;
       loaded.current = key;
-      setEstimate({ points, traded, coverage: Math.round(100 * covered / holdings.length) });
+      setFetched({ range, points, traded, coverage: Math.round(100 * covered / holdings.length) });
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [holdings, range, isDemo, depotId, estimating, transactions]);
+  }, [holdings, range, isDemo, estimating, transactions]);
   useEffect(() => { setHoveredIdx(null); }, [range, isDemo, recorded]);
 
   useEffect(() => {

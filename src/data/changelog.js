@@ -5,6 +5,27 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v153',
+    date: '2026-12-26',
+    changes: {
+      de: [
+        'Behoben: Beim Wechsel des Zeitraums zeigte das Diagramm einen Moment lang die alte Linie mit den neuen Datumsangaben.',
+        'Behoben: Direkt nach dem Öffnen gingen Klicks kurz ins Leere, während der Ladebildschirm ausblendete.',
+        'Behoben: Unerwartete Fehler in der App werden jetzt vollständig gemeldet, weiterhin ohne Depotdaten.',
+      ],
+      en: [
+        'Fixed: when you changed the period, the chart briefly showed the old line with the new dates.',
+        'Fixed: right after opening, clicks were lost for a moment while the loading screen faded out.',
+        'Fixed: unexpected errors in the app are now all reported, still without portfolio data.',
+      ],
+      zh: [
+        '修复：切换时间范围时，图表会短暂显示旧曲线和新日期。',
+        '修复：刚打开应用时，加载画面淡出期间的点击会短暂失效。',
+        '修复：应用中的意外错误现在会完整上报，仍不包含投资组合数据。',
+      ],
+    },
+  },
+  {
     version: 'v152',
     date: '2026-12-24',
     changes: {

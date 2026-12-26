@@ -26,6 +26,26 @@ for (const width of [320, 390, 768, 1280]) {
   });
 }
 
+test('a new period never shows its dates on the line of the period before', async ({ page }) => {
+  await german(page);
+  await page.goto('/demo');
+  await page.locator('.chart-pill', { hasText: '1W' }).first().click();
+  await expect(page.locator('.chart-date').first()).toHaveText(/^\d\d\.\d\d\.$/);
+  // Every state React commits, including those that last a single frame.
+  await page.evaluate(() => {
+    window.__dates = [];
+    new MutationObserver(() => window.__dates.push([...document.querySelectorAll('.chart-date')].map(el => el.textContent)))
+      .observe(document.querySelector('.chart-wrap'), { subtree: true, childList: true, characterData: true });
+  });
+  await page.locator('.chart-pill', { hasText: '1J' }).first().click();
+  await expect(page.locator('.chart-date').first()).toHaveText(/^\d\d\.\d\d\.\d\d$/);
+  await expect.poll(() => page.evaluate(() => window.__dates.length)).toBeGreaterThan(0);
+  const day = text => { const [d, m, y] = text.split('.').map(Number); return Date.UTC(2000 + y, m - 1, d) / 86400000; };
+  for (const dates of await page.evaluate(() => window.__dates)) {
+    if (/^\d\d\.\d\d\.\d\d$/.test(dates[0])) expect(day(dates.at(-1)) - day(dates[0]), dates.join(' ')).toBeGreaterThan(200);
+  }
+});
+
 test('each scale label sits on its line, and the line ends in a marker', async ({ page }) => {
   await german(page);
   await page.goto('/demo');
@@ -54,6 +74,8 @@ test('months without a payment have no bar', async ({ page }) => {
   await german(page);
   await page.goto('/demo/dividenden');
   await expect(page.locator('.s-div__bars')).toBeVisible();
+  // The bars grow in; their height counts once they have.
+  await page.locator('.s-div__bars').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
   const heights = await page.locator('.s-div__bar-fill').evaluateAll(els => els.map(e => e.getBoundingClientRect().height));
   expect(heights).toHaveLength(12);
   expect(heights[0]).toBe(0);
