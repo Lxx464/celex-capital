@@ -141,6 +141,7 @@
     .app-shell__scroll { padding-bottom: calc(84px + var(--safe-b)); }
     .app-shell__inner { gap: var(--s-4); padding-top: 0; }
     .contextbar { min-height: 48px; padding: 0 var(--s-2) 0 var(--s-4); gap: var(--s-2); }
+    .contextbar:has(.contextbar__brand) .contextbar__title { display: none; }
     .contextbar__actions { flex: none; flex-wrap: nowrap; gap: 0; }
     .contextbar__actions .cx-btn { padding-inline: 10px; }
     .screen-intro h1 { font-size: 2rem; }
