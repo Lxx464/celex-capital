@@ -1,4 +1,4 @@
-import { LayoutDashboard, Table2, Coins, MoreHorizontal } from 'lucide-react';
+import { LayoutDashboard, Table2, Coins, MoreHorizontal, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import SlideMark from '../ui/SlideMark';
 
@@ -12,12 +12,13 @@ const PRIMARY = [
  * Mobile is deliberately reduced: three core screens plus a sheet for
  * everything else. The dense terminal grid is desktop-only.
  */
-export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
+export default function MobileNav({ screen, onNavigate, onOpenMore, onOpenCommand }) {
   const t = useLang();
   const inSheet = !PRIMARY.some(p => p.id === screen);
 
   return (
     <nav className="mobilenav" aria-label={t('nav_primary')}>
+      <div className="mobilenav__bar">
       {PRIMARY.map(({ id, key, Icon }) => (
         <button
           key={id}
@@ -26,7 +27,7 @@ export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
           onClick={() => onNavigate(id)}
         >
           {screen === id && <SlideMark id="mobilenav-active" className="cx-mark--tab" />}
-          <Icon size={18} strokeWidth={1.8} />
+          <Icon size={22} strokeWidth={1.7} />
           {t(key)}
         </button>
       ))}
@@ -36,9 +37,11 @@ export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
         onClick={onOpenMore}
       >
         {inSheet && <SlideMark id="mobilenav-active" className="cx-mark--tab" />}
-        <MoreHorizontal size={18} strokeWidth={1.8} />
+        <MoreHorizontal size={22} strokeWidth={1.7} />
         {t('nav_more')}
       </button>
+      </div>
+      <button type="button" className="mobilenav__search" aria-label={t('global_search')} onClick={onOpenCommand}><Search size={21} strokeWidth={1.9} aria-hidden="true" /></button>
     </nav>
   );
 }

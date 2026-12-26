@@ -3,7 +3,7 @@
    The pre-redesign stylesheet is fully retired: the `legacy` layer is
    still declared first, so any stray old rule would lose to everything
    new, but nothing is left in it. */
-@layer legacy, reset, heroui, tokens, base, primitives, layout, screens, utilities;
+@layer legacy, reset, heroui, tokens, base, primitives, layout, screens, utilities, apple;
 
 @import './00-fonts.css';
 @import './01-reset.css';
@@ -34,3 +34,4 @@
 @import './08-vendor.css';
 @import './09-vendor-adapt.css';
 @import './10-motion.css';
+@import './11-apple.css';

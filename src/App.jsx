@@ -773,22 +773,24 @@ export default function App() {
                 </div>
 
                 <div className="app-shell__main">
-                  {hasData && <KpiBar />}
-                  {hasData && !isDemo && settings.showTicker && <div className="tickerband"><Ticker /></div>}
-                  <ContextBar
-                    screen={showImport ? 'import' : screen}
-                    isDemo={isDemo}
-                    lang={uiLang}
-                    onSwitchLang={showImport || isDemo ? switchLang : undefined}
-                    onExitDemo={exitDemo}
-                    onOpenGuide={openGuide}
-                    onOpenCommand={() => setOverlay('command')}
-                  />
                   <div className="app-shell__scroll">
+                    <div className="topbar">
+                    <ContextBar
+                      screen={showImport ? 'import' : screen}
+                      isDemo={isDemo}
+                      lang={uiLang}
+                      onSwitchLang={showImport || isDemo ? switchLang : undefined}
+                      onExitDemo={exitDemo}
+                      onOpenGuide={openGuide}
+                      onOpenCommand={() => setOverlay('command')}
+                    />
+                    {hasData && !isDemo && settings.showTicker && <div className="tickerband"><Ticker /></div>}
+                    </div>
                     <main id="workspace-main" tabIndex={-1} className="app-shell__inner" aria-label={t('nav_' + screen)}>
                       <InputGuidance />
                       <ErrorBoundary>
                         {hasData && <ScreenIntro screen={screen} onImport={openAddPositions} brief={isMobile} />}
+                        {hasData && <KpiBar />}
                         {hasData && <ScrollMemory screen={screen} />}
                         <SmoothScroll enabled={showImport} />
                         {hasData && <SaveNotice />}
@@ -850,6 +852,7 @@ export default function App() {
                     onNavigate={go}
                     hasData={hasData}
                     onOpenMore={() => setOverlay('more')}
+                    onOpenCommand={() => setOverlay('command')}
                   />
                 )}
               </div>

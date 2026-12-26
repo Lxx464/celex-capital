@@ -15,7 +15,7 @@ function Group({ title, children, groupRef, focus }) {
   return (
     <section className={`s-set__group${focus ? ' is-focus' : ''}`} ref={groupRef}>
       <h3 className="s-set__group-title">{title}</h3>
-      {children}
+      <div className="s-set__card">{children}</div>
     </section>
   );
 }
