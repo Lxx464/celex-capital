@@ -30,6 +30,20 @@ test('deleted transactions can be undone and session history does not persist', 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:transactions')))).toHaveLength(1);
   await page.reload(); await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
 });
+test('Ctrl+Z undoes the last change, but not while typing', async ({ page }) => {
+  await seed(page); await page.goto('/verlauf'); await page.getByRole('tab', { name: 'Transactions', exact: true }).click();
+  await page.getByText('Review entries', { exact: false }).click();
+  const count = () => page.evaluate(() => JSON.parse(localStorage.getItem('celex_workspace_v1:personal:transactions')).length);
+  await page.getByRole('button', { name: 'Remove unique-payment', exact: true }).click();
+  await expect.poll(count).toBe(0);
+  // The empty list has no search field, so any text field stands in for one.
+  await page.evaluate(() => { const field = document.createElement('input'); document.querySelector('#workspace-main').append(field); field.focus(); });
+  await page.keyboard.press('Control+z');
+  expect(await count()).toBe(0);
+  await page.getByRole('tab', { name: 'Transactions', exact: true }).focus();
+  await page.keyboard.press('Control+z');
+  await expect.poll(count).toBe(1);
+});
 test('savings goals show contributions, persist independently and deletion can be undone', async ({ page }) => {
   await seed(page); await page.goto('/verlauf'); await page.getByRole('tab', { name: 'Planning', exact: true }).click();
   await page.getByText('Add savings goal', { exact: true }).click();

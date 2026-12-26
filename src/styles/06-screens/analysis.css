@@ -1,5 +1,7 @@
 @layer screens {
   .workspace-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-4); }
+  /* A selected tab says where you are; the accent stays with the one main action. */
+  .workspace-tabs > [data-state='active'] { background: var(--bg-active); border-color: var(--ink-3); color: var(--ink-1); font-weight: var(--fw-semibold); }
   .workspace-view:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--s-4); }
   .workspace-view > * { min-width: 0; }
   .workspace-view[hidden] { display: none; }

@@ -58,21 +58,22 @@
     --accent: var(--brand-lime);
 
 
-    /* ── Typography ──────────────────────────────────── */
+    /* ── Typography (rem: 1rem is the reader's own browser text size, 16px
+       by default, so a larger setting enlarges the app too) ──────────────────────────────────── */
     --font-display: var(--font-sans);
     --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --font-mono: 'Martian Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
     --mono-width: 87.5%;   /* Martian Mono width axis; only the mono has one */
 
-    --text-hero:    40px;
-    --text-display: 32px;
-    --text-h1: 24px;
-    --text-h2: 16px;
-    --text-h3: 14px;
-    --text-body: 13px;
-    --text-sm: 12px;
-    --text-label: 11px;
-    --text-micro: 10px;
+    --text-hero:    2.5rem;
+    --text-display: 2rem;
+    --text-h1: 1.5rem;
+    --text-h2: 1rem;
+    --text-h3: 0.875rem;
+    --text-body: 0.8125rem;
+    --text-sm: 0.75rem;
+    --text-label: 0.6875rem;
+    --text-micro: 0.625rem;
 
     --fw-regular: 400;
     --fw-medium: 500;
@@ -109,14 +110,20 @@
     --fw-bold: 700;
     --scrim: rgba(6, 6, 5, 0.72);
 
+    /* Screen areas a notch, rounded corner or home indicator covers. */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+
     /* ── Shell metrics ───────────────────────────────── */
-    --sidebar-w: 200px;
+    --sidebar-w: 12.5rem;
     --sidebar-rail-w: 56px;
-    --statusbar-h: 28px;
-    --kpi-h: 60px;
-    --contextbar-h: 40px;
+    --statusbar-h: 1.75rem;
+    --kpi-h: 3.75rem;
+    --contextbar-h: 2.5rem;
     --content-max: 1440px;
-    --drawer-w: 380px;
+    --drawer-w: 23.75rem;
 
     /* ── Motion ──────────────────────────────────────── */
     --dur-fast: 90ms;
@@ -125,15 +132,15 @@
     --ease: cubic-bezier(0.2, 0, 0.2, 1);
 
     /* ── Density axis — the only five tokens that switch ── */
-    --row-h: 40px;
+    --row-h: 2.5rem;
     --cell-pad-x: 12px;
     --cell-pad-y: 8px;
-    --text-data: 13px;
+    --text-data: 0.8125rem;
     --panel-gutter: 16px;
 
     /* derived control sizes */
-    --control-h: 30px;
-    --control-h-sm: 24px;
+    --control-h: 1.875rem;
+    --control-h-sm: 1.5rem;
   }
 
   /* ── HeroUI bridge ────────────────────────────────────
@@ -206,26 +213,63 @@
   }
 
   :root[data-density='compact'] {
-    --row-h: 28px;
+    --row-h: 1.75rem;
     --cell-pad-x: 8px;
     --cell-pad-y: 2px;
-    --text-data: 12px;
+    --text-data: 0.75rem;
     --panel-gutter: 8px;
-    --control-h: 26px;
-    --control-h-sm: 22px;
+    --control-h: 1.625rem;
+    --control-h-sm: 1.375rem;
   }
 
   /* Mobile is always comfortable — the compact grid is not
      usable at touch target sizes. */
   @media (max-width: 599px) {
     :root[data-density='compact'] {
-      --row-h: 40px;
+      --row-h: 2.5rem;
       --cell-pad-x: 12px;
       --cell-pad-y: 8px;
-      --text-data: 13px;
+      --text-data: 0.8125rem;
       --panel-gutter: 16px;
-      --control-h: 34px;
-      --control-h-sm: 28px;
+      --control-h: 2.125rem;
+      --control-h-sm: 1.75rem;
+    }
+  }
+
+  /* Phones are read at arm's length and in motion: nothing under 11px, and
+     running text one step up. Desktop keeps its dense scale. */
+  @media (max-width: 599px) {
+    :root, :root[data-density='compact'] {
+      --text-h2: 1.0625rem;
+      --text-h3: 0.9375rem;
+      --text-body: 0.9375rem;
+      --text-data: 0.875rem;
+      --text-sm: 0.8125rem;
+      --text-label: 0.75rem;
+      --text-micro: 0.6875rem;
+    }
+  }
+
+  /* The narrowest phones: figures and names must share a line. */
+  @media (max-width: 359px) {
+    :root, :root[data-density='compact'] { --text-body: 0.875rem; --text-data: 0.8125rem; --text-sm: 0.75rem; }
+  }
+
+  /* System setting "Increase contrast": secondary text and every line step
+     up; all text reaches at least 7:1 on the lightest surface. */
+  @media (prefers-contrast: more) {
+    :root {
+      --ink-2: #E6E5DF;
+      --ink-3: #CFCFC9;
+      --flat:  #CFCFC9;
+      --down:  #FF9E9E;
+      --line-soft: #6E6D6A;
+      --line:      #85847F;
+      --line-hard: #A9A8A2;
+      --cat-4: #D9713A;
+      --cat-5: #7C9FDB;
+      --cat-other: #8E95A6;
+      --scrim: rgba(6, 6, 5, 0.9);
     }
   }
 

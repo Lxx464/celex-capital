@@ -24,6 +24,7 @@ export default function ShortcutsDialog({ open, onClose }) {
         { label: t('privacy_mode'), keys: ['P'] },
         { label: t('density'), keys: ['D'] },
         { label: t('refresh'), keys: ['R'] },
+        { label: t('undo_title'), keys: ['⌘ / Ctrl', 'Z'] },
       ],
     },
     {

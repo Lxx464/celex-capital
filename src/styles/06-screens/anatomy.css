@@ -5,7 +5,7 @@
   .anatomy { padding: var(--s-4) 0 var(--s-8); }
   .anatomy__head { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-12); align-items: end; margin-bottom: var(--s-10); }
   .anatomy__head h2 { font: 400 clamp(30px, 3.3vw, 46px)/1.1 var(--font-display); letter-spacing: -0.02em; max-width: 16ch; }
-  .anatomy__head p { color: var(--ink-2); font-size: 14px; line-height: 1.7; max-width: 46ch; }
+  .anatomy__head p { color: var(--ink-2); font-size: 0.875rem; line-height: 1.7; max-width: 46ch; }
 
   .anatomy__body { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 2fr); gap: var(--s-10); align-items: start; }
 
@@ -139,7 +139,7 @@
     .anatomy__item { border: 1px solid var(--line); border-radius: var(--r-md); }
     .anatomy__item.is-active { border-color: var(--signal); }
     .anatomy__pick { grid-template-columns: 1fr; gap: var(--s-1); padding: var(--s-3); height: 100%; align-content: start; }
-    .anatomy__name { font-size: 15px; }
+    .anatomy__name { font-size: 0.9375rem; }
     /* The chosen feature's text moves under the row of picks. */
     .anatomy__detail { display: none; }
     .anatomy__note { display: block; }

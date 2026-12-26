@@ -23,6 +23,7 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
           <div key={id}>
             <button
               title={!hasData ? t('nav_preview_hint') : undefined}
+              aria-current={screen === id ? 'page' : undefined}
               className={`navitem${screen === id ? ' navitem--on' : ''}`}
               onClick={() => onNavigate(id)}
             >

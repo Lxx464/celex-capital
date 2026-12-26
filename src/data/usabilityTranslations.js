@@ -42,5 +42,6 @@ const rows = [
   ['ux_delete_scope_hint', 'Alle persönlichen Depots samt Buchungen, Journalen und Sparzielen. Nicht nur das gerade geöffnete Depot.', 'All personal portfolios with transactions, journals and savings goals, not just the currently open portfolio.', '包括所有个人组合、交易、日志及储蓄目标，不仅是当前打开的组合。'],
   ['ux_delete_warning', 'Das entfernt alle persönlichen Depots, Buchungen, Journale und Sparziele aus diesem Browser. Nicht rückgängig zu machen. Exportiere vorher eine vollständige Sicherung.', 'This removes all personal portfolios, transactions, journals and savings goals from this browser. It cannot be undone. Export a complete backup first.', '此操作从浏览器删除所有个人组合、交易、日志及储蓄目标，无法撤销。请先导出完整备份。'],
   ['ux_delete_confirm', 'Ja, alle persönlichen Daten löschen', 'Yes, delete all personal data', '确认删除所有个人数据'],
+  ['privacy_toggle', 'Werte verbergen', 'Hide values', '隐藏金额'],
 ];
 export const USABILITY_TRANSLATIONS = Object.fromEntries(['de', 'en', 'zh'].map((lang, i) => [lang, Object.fromEntries(rows.map(row => [row[0], row[i + 1]]))]));

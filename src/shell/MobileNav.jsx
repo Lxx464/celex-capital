@@ -32,6 +32,7 @@ export default function MobileNav({ screen, onNavigate, hasData, onOpenMore }) {
       ))}
       <button
         className={`mobilenav__item${inSheet ? ' mobilenav__item--on' : ''}`}
+        aria-haspopup="dialog"
         onClick={onOpenMore}
       >
         {inSheet && <SlideMark id="mobilenav-active" className="cx-mark--tab" />}
