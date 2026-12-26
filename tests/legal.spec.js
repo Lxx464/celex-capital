@@ -1,4 +1,35 @@
 import { test, expect } from '@playwright/test';
+import { TRANSLATIONS } from '../src/data/translations';
+import { routeText } from '../scripts/route-text.mjs';
+
+test('contact notice discloses Resend Inbox processing in all translations and the German fallback', () => {
+  for (const lang of ['de', 'en', 'zh']) {
+    const text = TRANSLATIONS[lang].privacy_s5_p;
+    for (const value of ['noreply@mail.celexstrategy.com', 'support@celexstrategy.com', 'info@celexstrategy.com', 'luca-b1@gmx.net', 'GMX', 'Resend', 'Anthropic', 'TypeSafe', 'https://resend.com/security/gdpr', 'https://resend.com/legal/dpa', 'https://resend.com/legal/subprocessors']) {
+      expect(text, lang).toContain(value);
+    }
+    expect(text.match(/30\s*(?:Tage[n]?|days|天)/g), lang).toHaveLength(2);
+  }
+  const fallback = routeText('/datenschutz');
+  expect(fallback).toContain('Anthropic');
+  expect(fallback).toContain('<a href="mailto:support@celexstrategy.com">support@celexstrategy.com</a>');
+  expect(fallback).toContain('<a href="https://resend.com/legal/dpa">https://resend.com/legal/dpa</a>');
+});
+
+test('contact notice renders in German and English without changing the feedback channel', async ({ page }) => {
+  await page.goto('/datenschutz');
+  const body = page.locator('.reader-style');
+  await expect(body).toContainText('Anthropic');
+  await expect(body.getByRole('link', { name: 'support@celexstrategy.com' }).first()).toHaveAttribute('href', 'mailto:support@celexstrategy.com');
+  await expect(body.getByRole('link', { name: 'https://resend.com/legal/dpa' })).toHaveAttribute('href', 'https://resend.com/legal/dpa');
+  const before = await body.innerText();
+  await page.locator('.legal-lang button').click();
+  await expect(body).toContainText('Anthropic');
+  await expect(body).toContainText('info@celexstrategy.com');
+  await expect(body).not.toHaveText(before);
+  await expect(body.getByRole('link', { name: 'https://resend.com/legal/dpa' })).toHaveAttribute('href', 'https://resend.com/legal/dpa');
+});
+
 
 test.describe('legal pages and modal', () => {
   test('direct navigation to /impressum opens imprint modal', async ({ page }) => {
