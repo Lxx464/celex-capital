@@ -40,8 +40,7 @@
   }
   .h-card__badge {
     font-family: var(--font-mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
   }
   .h-card__live-dot {
     width: 5px; height: 5px;
@@ -128,7 +127,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-label);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
     border-radius: var(--r-pill);
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
@@ -250,7 +248,7 @@
   }
   .guide-broker__mono {
     font-family: var(--font-mono);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     color: var(--ink-2);
     background: var(--bg-sunken);
     border: 1px solid var(--line);
@@ -334,7 +332,6 @@
     font-size: var(--text-micro);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .guide-format__cols { display: flex; flex-wrap: wrap; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
@@ -358,7 +355,6 @@
     font-size: var(--text-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .manual__search { position: relative; display: flex; align-items: center; }

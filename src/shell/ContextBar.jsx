@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowRight, Languages, Play, RefreshCw, Search } from 'lucide-react';
 import { useLang } from '../context/LangCtx';
 import { useIsMobile } from '../context/BreakpointCtx';
@@ -41,21 +42,34 @@ function QuickAccess() {
 export default function ContextBar({ screen, isDemo, lang, onSwitchLang, onExitDemo, onOpenGuide, onOpenCommand }) {
   const t = useLang();
   const isMobile = useIsMobile();
+  const bar = useRef(null);
+  // The large title scrolls away with the page; from then on the bar names the
+  // screen and turns to glass. Written to the DOM directly: no render per scroll.
+  useEffect(() => {
+    const scroller = bar.current?.closest('.app-shell__scroll');
+    if (!scroller) return undefined;
+    const sync = () => {
+      const past = scroller.scrollTop > 44;
+      if (scroller.hasAttribute('data-scrolled') !== past) scroller.toggleAttribute('data-scrolled', past);
+    };
+    sync();
+    scroller.addEventListener('scroll', sync, { passive: true });
+    return () => scroller.removeEventListener('scroll', sync);
+  }, []);
   // On a phone the demo's own two items need the row: icon and "EN" instead of words.
   const tight = isMobile && isDemo;
-  // On the start page the name needs it, so only the search drops its word.
-  const searchIcon = isMobile && (isDemo || screen === 'import');
 
   return (
-    <header className="contextbar">
+    <header className="contextbar" ref={bar}>
       <span className="contextbar__title">{t(TITLE_KEY[screen] || 'nav_overview')}</span>
       {isMobile && !isDemo && screen !== 'import' && <QuickAccess />}
       {/* The sidebar carries the name on wide screens; phones have none. */}
       {isMobile && !isDemo && screen === 'import' && <span className="contextbar__brand"><CelexMark />Celex Tracker</span>}
       <div className="contextbar__actions">
-        {onOpenCommand && (
+        {/* Phones have the search beside the tab bar, in reach of the thumb. */}
+        {onOpenCommand && !isMobile && (
           <button className="cx-btn cx-btn--ghost" onClick={onOpenCommand} title="Cmd+K / Ctrl+K" aria-label={t('global_search')}>
-            <Search size={12} strokeWidth={2} aria-hidden="true" />{!searchIcon && <> {t('ux_search')}</>}
+            <Search size={12} strokeWidth={2} aria-hidden="true" /> {t('ux_search')}
           </button>
         )}
         {onSwitchLang && (

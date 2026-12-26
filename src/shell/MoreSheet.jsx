@@ -1,4 +1,4 @@
-import { LineChart, PieChart, Calculator, Newspaper, Settings, BookOpen, MessageSquare } from 'lucide-react';
+import { LineChart, PieChart, Calculator, Newspaper, Settings, BookOpen, MessageSquare, ChevronRight } from 'lucide-react';
 import { Drawer } from '../ui/Overlay';
 import { useLang } from '../context/LangCtx';
 import { SCREENS } from '../hooks/useRoute';
@@ -27,24 +27,24 @@ export default function MoreSheet({ open, onClose, screen, onNavigate, hasData, 
               className={`navitem${screen === id ? ' navitem--on' : ''}`}
               onClick={() => onNavigate(id)}
             >
-              <span className="navitem__icon">{(() => { const I = ICONS[id]; return <I size={14} strokeWidth={1.9} />; })()}</span>
-              <span className="navitem__label">{t(LABEL_KEY[id])}</span>
+              <span className="navitem__icon">{(() => { const I = ICONS[id]; return <I size={17} strokeWidth={1.8} />; })()}</span>
+              <span className="navitem__label">{t(LABEL_KEY[id])}</span><ChevronRight className="navitem__chev" size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         ))}
       </div>
       <div className="sidebar__group">
         <button className="navitem" onClick={onOpenSettings}>
-          <span className="navitem__icon"><Settings size={14} strokeWidth={1.9} /></span>
-          <span className="navitem__label">{t('settings_nav')}</span>
+          <span className="navitem__icon"><Settings size={17} strokeWidth={1.8} /></span>
+          <span className="navitem__label">{t('settings_nav')}</span><ChevronRight className="navitem__chev" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
         <button className="navitem" onClick={onOpenGuide}>
-          <span className="navitem__icon"><BookOpen size={14} strokeWidth={1.9} /></span>
-          <span className="navitem__label">{t('nav_guide')}</span>
+          <span className="navitem__icon"><BookOpen size={17} strokeWidth={1.8} /></span>
+          <span className="navitem__label">{t('nav_guide')}</span><ChevronRight className="navitem__chev" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
         <button className="navitem" onClick={onOpenFeedback}>
-          <span className="navitem__icon"><MessageSquare size={14} strokeWidth={1.9} /></span>
-          <span className="navitem__label">{t('feedback')}</span>
+          <span className="navitem__icon"><MessageSquare size={17} strokeWidth={1.8} /></span>
+          <span className="navitem__label">{t('feedback')}</span><ChevronRight className="navitem__chev" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </Drawer>

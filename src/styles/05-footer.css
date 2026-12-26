@@ -149,8 +149,7 @@
   .cx-footer__state {
     font-family: var(--font-mono);
     font-size: var(--text-label);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     white-space: nowrap;
     color: var(--ink-3);
   }

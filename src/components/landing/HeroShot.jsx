@@ -18,8 +18,8 @@ export default function HeroShot() {
   const t = useLang();
   const lang = useContext(LangCtx);
   const key = SHOT_LANGS.includes(lang) ? lang : 'en';
-  const shot = `/landing/hero-chart-${key}`;
-  const phone = `/landing/hero-chart-phone-${key}`;
+  const shot = `/landing/hero-card-${key}`;
+  const phone = `/landing/hero-card-phone-${key}`;
   return (
     <figure className="lp-hero__shot" aria-label={t('hero_shot_label')}>
       <picture>

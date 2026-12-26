@@ -360,6 +360,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
             <button type="button" className="cx-btn" aria-label={t('sort_direction')} onClick={() => setSort(s => ({ ...s, dir: s.dir === 'asc' ? 'desc' : 'asc' }))}>{sort.dir === 'asc' ? '↑' : '↓'}</button>
           </div>
           {pagination}
+          <div className="h-list">
           {rows.map(h => {
             const id = h.isin || h.name;
             return (
@@ -376,6 +377,7 @@ export default function PositionsScreen({ pendingSearch, onConsumeSearch }) {
               </motion.div>
             );
           })}
+          </div>
         </div>
 
         <EditPositionModal

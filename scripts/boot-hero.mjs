@@ -51,8 +51,8 @@ export function heroCopy(lang) {
 const SHOT_SIZES = '600px';
 const PHONE_SIZES = '92vw';
 const PHONE = '(max-width: 559px)';
-const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-chart-${lang}-${w}.${ext} ${w}w`).join(', ');
-const phoneSet = (lang, ext) => ['716', '1074'].map(w => `/landing/hero-chart-phone-${lang}-${w}.${ext} ${w}w`).join(', ');
+const shotSet = (lang, ext) => ['724', '1448'].map(w => `/landing/hero-card-${lang}-${w}.${ext} ${w}w`).join(', ');
+const phoneSet = (lang, ext) => ['716', '1074'].map(w => `/landing/hero-card-phone-${lang}-${w}.${ext} ${w}w`).join(', ');
 
 /**
  * The start picture is the largest thing on the start page, but the browser
@@ -71,7 +71,7 @@ function heroShot(lang, t) {
   return `<figure class="lp-hero__shot" aria-label="${t('hero_shot_label')}"><picture>`
     + ['avif', 'webp'].map(ext => `<source media="${PHONE}" type="image/${ext}" srcset="${phoneSet(lang, ext)}" sizes="${PHONE_SIZES}" width="358" height="430">`).join('')
     + `<source type="image/avif" srcset="${shotSet(lang, 'avif')}" sizes="${SHOT_SIZES}">`
-    + `<img class="lp-hero__shot-img" src="/landing/hero-chart-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="640" alt="${t('hero_shot_alt')}" decoding="async">`
+    + `<img class="lp-hero__shot-img" src="/landing/hero-card-${lang}-1448.webp" srcset="${shotSet(lang, 'webp')}" sizes="${SHOT_SIZES}" width="724" height="640" alt="${t('hero_shot_alt')}" decoding="async">`
     + `</picture><figcaption class="lp-hero__shot-note">${t('landing_sample')}</figcaption></figure>`;
 }
 

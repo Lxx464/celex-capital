@@ -58,7 +58,7 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
                 onClick={() => onNavigate(id)}
               >
                 {screen === id && <SlideMark id="nav-active" className="cx-mark--nav" />}
-                <span className="navitem__icon"><Icon size={14} strokeWidth={1.9} /></span>
+                <span className="navitem__icon"><Icon size={17} strokeWidth={1.7} /></span>
                 <span className="navitem__label">{t(LABEL_KEY[id])}</span>
                 <span className="navitem__key">{i + 1}</span>
               </button>
@@ -69,15 +69,15 @@ export default function Sidebar({ screen, onNavigate, hasData, onOpenSettings, o
 
       <div className="sidebar__group sidebar__group--end">
         <button className="navitem" onClick={onOpenSettings} title={t('settings_nav')}>
-          <span className="navitem__icon"><Settings size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__icon"><Settings size={17} strokeWidth={1.7} /></span>
           <span className="navitem__label">{t('settings_nav')}</span>
         </button>
         <button className="navitem" onClick={onOpenGuide} title={t('nav_guide')}>
-          <span className="navitem__icon"><BookOpen size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__icon"><BookOpen size={17} strokeWidth={1.7} /></span>
           <span className="navitem__label">{t('nav_guide')}</span>
         </button>
         <button className="navitem" onClick={onOpenFeedback} title={t('feedback')}>
-          <span className="navitem__icon"><MessageSquare size={14} strokeWidth={1.9} /></span>
+          <span className="navitem__icon"><MessageSquare size={17} strokeWidth={1.7} /></span>
           <span className="navitem__label">{t('feedback')}</span>
         </button>
       </div>

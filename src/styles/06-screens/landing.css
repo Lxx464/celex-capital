@@ -73,55 +73,9 @@
     .s-import *, .s-import *::before, .s-import *::after { animation: none; transition: none; scroll-behavior: auto; }
   }
 
-  /* ── Section seam (ui/SectionSeam) ─────────────────────────────
-     Start-page sections are divided like a chart axis rather than by a
-     plain rule: ring-dot index + mono label, a tick ruler (SVG mask in
-     --line-hard, no gradient) and a running count. The ruler draws in
-     from the left as it scrolls into view. */
-  .cx-seam {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-16) 0 var(--s-6);
-    font: var(--fw-medium) var(--text-label) / 1 var(--font-mono);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  .cx-seam__dot {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border: 1px solid var(--ink-2);
-    border-radius: var(--r-pill);
-  }
-  .cx-seam__index { color: var(--ink-1); letter-spacing: var(--ls-mono); }
-  .cx-seam__label { white-space: nowrap; }
-  .cx-seam__rule {
-    flex: 1 1 auto;
-    min-width: var(--s-8);
-    height: 12px;
-    background-color: var(--line-hard);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12'%3E%3Crect x='0' y='11' width='64' height='1'/%3E%3Crect x='0' y='0' width='1' height='12'/%3E%3Crect x='32' y='5' width='1' height='7'/%3E%3Crect x='8' y='8' width='1' height='4'/%3E%3Crect x='16' y='8' width='1' height='4'/%3E%3Crect x='24' y='8' width='1' height='4'/%3E%3Crect x='40' y='8' width='1' height='4'/%3E%3Crect x='48' y='8' width='1' height='4'/%3E%3Crect x='56' y='8' width='1' height='4'/%3E%3C/svg%3E") left bottom / 64px 12px repeat-x;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12'%3E%3Crect x='0' y='11' width='64' height='1'/%3E%3Crect x='0' y='0' width='1' height='12'/%3E%3Crect x='32' y='5' width='1' height='7'/%3E%3Crect x='8' y='8' width='1' height='4'/%3E%3Crect x='16' y='8' width='1' height='4'/%3E%3Crect x='24' y='8' width='1' height='4'/%3E%3Crect x='40' y='8' width='1' height='4'/%3E%3Crect x='48' y='8' width='1' height='4'/%3E%3Crect x='56' y='8' width='1' height='4'/%3E%3C/svg%3E") left bottom / 64px 12px repeat-x;
-    transform-origin: left center;
-  }
-  .cx-seam__count { color: var(--ink-3); letter-spacing: var(--ls-mono); white-space: nowrap; }
-  /* The dot fills once its section is reached — the DS "active index". */
-  @supports (animation-timeline: view()) {
-    @keyframes cx-seam-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes cx-seam-dot { to { background: var(--ink-1); border-color: var(--ink-1); } }
-    .cx-seam__rule { animation: cx-seam-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
-    .cx-seam__dot { animation: cx-seam-dot linear both; animation-timeline: view(); animation-range: entry 60% cover 35%; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cx-seam__rule, .cx-seam__dot { animation: none; }
-  }
-  @media (max-width: 599px) {
-    .cx-seam { padding-top: var(--s-12); gap: var(--s-2); }
-    .cx-seam__count { display: none; }
-  }
-
+  /* ── Section label (ui/SectionSeam) ─────────────────────────── */
+  .cx-seam { padding: var(--s-16) 0 var(--s-2); font: 700 var(--text-body) / 1.4 var(--font-sans); color: var(--ink-2); }
+  @media (max-width: 599px) { .cx-seam { padding-top: var(--s-12); } }
 
   /* ── Device scene (components/landing/DeviceScene) ─────────────
      Three layers on one 16:9 canvas: desk (back), laptop (front) and the
@@ -204,7 +158,7 @@
   }
   .lp-scene__csv-file { margin-bottom: 0.8em; color: #6b6760; font-family: var(--font-sans); font-size: 1.15em; }
   .lp-scene__csv code:first-of-type { font-weight: 600; }
-  .lp-scene__caption { margin-top: var(--s-3); color: var(--ink-3); font: var(--fw-regular) var(--text-micro) / var(--lh-label) var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; }
+  .lp-scene__caption { margin-top: var(--s-3); color: var(--ink-3); font: var(--fw-regular) var(--text-micro) / var(--lh-label) var(--font-mono); letter-spacing: var(--ls-label); }
 
   /* Scroll story, only where the browser drives animation from the scroll
      position and the visitor allows motion: the desk drifts less than the
@@ -268,7 +222,7 @@
 
   /* ── Import steps (dock, left column) ── */
   .s-import-dock__steps { display: grid; gap: var(--s-3); margin: var(--s-2) 0 0; padding: 0; list-style: none; counter-reset: dock; }
-  .s-import-dock__steps-label { margin: var(--s-4) 0 0; color: var(--ink-3); font: var(--fw-medium) var(--text-label) / var(--lh-label) var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; }
+  .s-import-dock__steps-label { margin: var(--s-4) 0 0; color: var(--ink-3); font: var(--fw-medium) var(--text-label) / var(--lh-label) var(--font-mono); letter-spacing: var(--ls-label); }
   .s-import-dock__steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; counter-increment: dock; }
   .s-import-dock__steps li::before { content: counter(dock, decimal-leading-zero); color: var(--ink-1); font: var(--fw-medium) var(--text-label) / 1 var(--font-mono); letter-spacing: var(--ls-mono); }
 

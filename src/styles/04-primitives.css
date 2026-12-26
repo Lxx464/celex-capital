@@ -83,7 +83,6 @@
     line-height: var(--lh-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-micro);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .cx-panel__body { padding: var(--panel-gutter); }
@@ -142,7 +141,6 @@
     font-size: var(--text-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
     border-radius: var(--r-pill);
     white-space: nowrap;
@@ -204,7 +202,6 @@
     border: 1px solid var(--line);
     border-radius: var(--r-pill);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
   }
   .cx-tag--delta { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
   .cx-tag--up { color: var(--up); background: var(--up-soft); border-color: transparent; }
@@ -228,7 +225,6 @@
     line-height: var(--lh-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-micro);
-    text-transform: uppercase;
     color: var(--ink-3);
     text-align: left;
     vertical-align: middle;
@@ -462,7 +458,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-label);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .cx-error__details pre {

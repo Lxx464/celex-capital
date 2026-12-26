@@ -22,7 +22,7 @@ for (const lang of ['de', 'en', 'zh']) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       const bar = page.locator('.contextbar');
       expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      await bar.getByRole('button', { name: searchLabels[lang], exact: true }).click();
+      await page.locator('.mobilenav').getByRole('button', { name: searchLabels[lang], exact: true }).click();
       await expect(page.getByRole('dialog', { name: searchLabels[lang], exact: true })).toBeVisible();
       await page.keyboard.press('Escape');
     }

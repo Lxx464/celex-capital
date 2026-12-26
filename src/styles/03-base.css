@@ -46,7 +46,6 @@
     line-height: var(--lh-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
 

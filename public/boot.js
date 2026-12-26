@@ -63,11 +63,11 @@
   document.documentElement.lang = l;
   document.documentElement.setAttribute('data-boot', 'hero');
 
-  // The splash stays on top until the three faces are in: text that first
+  // The splash stays on top until the faces are in: text that first
   // paints in a fallback font would reflow when they swap in.
   var splash = document.getElementById('cx-apple-splash');
   if (!splash || !document.fonts || !document.fonts.load) return;
-  Promise.all(['700 40px "Inter"', '400 13px "Inter"', '500 11px "Martian Mono"']
+  Promise.all(['700 40px "Inter"', '400 13px "Inter"']
     .map(function (f) { return document.fonts.load(f); }))
     .then(function () {
       if (!splash.isConnected) return;
