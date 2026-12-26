@@ -5,7 +5,7 @@
   .s-import-dock__header { grid-row: auto; gap: 8px; }
   .s-import-dock__title { font-size: var(--text-display); }
   .s-import-dock__desc { font-size: var(--text-h3); line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
-  .s-import-dock .s-import__note { grid-column: 1; font-size: 13px; color: var(--ink-2); }
+  .s-import-dock .s-import__note { grid-column: 1; font-size: 0.8125rem; color: var(--ink-2); }
 
   .ipaths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .ipath {

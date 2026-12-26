@@ -57,7 +57,8 @@
     .app-shell--overview .screen-intro > .workspace-note { display: none; }
     /* The demo notice is one short line plus a smaller button. */
     .data-basis .workspace-toolbar { gap: var(--s-2); }
-    .data-basis .workspace-toolbar > button { min-height: 44px; padding-inline: var(--s-3); font-size: 14px; }
+    .data-basis .workspace-toolbar > button { min-height: 44px; padding-inline: var(--s-3); font-size: 0.875rem; }
+    .workspace-note.demo-depots__note { font-size: var(--text-label); }
     .s-overview__hero { padding: var(--s-4) var(--panel-gutter); }
     .s-overview__deltas { gap: var(--s-3); }
     .s-div__chart { --div-plot: 112px; }

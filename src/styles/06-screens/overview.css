@@ -41,7 +41,7 @@
 
   .s-overview__numeral {
     font-family: var(--font-mono);
-    font-size: 48px;
+    font-size: 3rem;
     font-weight: var(--fw-medium);
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -81,6 +81,6 @@
     .s-overview__sync::before { content: none; }
     .s-overview__hero { flex-direction: column; align-items: flex-start; }
     .s-overview__hero-side { align-self: center; }
-    .s-overview__numeral { font-size: clamp(28px, 9vw, 40px); }
+    .s-overview__numeral { font-size: clamp(1.75rem, 9vw, 2.5rem); }
   }
 }

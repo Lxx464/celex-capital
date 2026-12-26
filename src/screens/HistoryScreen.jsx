@@ -37,7 +37,7 @@ export default function HistoryScreen() {
 
   return (
     <WorkspaceTabs.Root value={view} onValueChange={selectView}>
-    <WorkspaceTabs.List className="workspace-tabs" aria-label={t('workspace_views')}>{['journal', 'transactions', 'analysis', 'planning', 'backup'].map(key => <WorkspaceTabs.Trigger key={key} value={key} className={`cx-btn${view === key ? ' cx-btn--primary' : ''}`}>{t('workspace_' + key)}</WorkspaceTabs.Trigger>)}</WorkspaceTabs.List>
+    <WorkspaceTabs.List className="workspace-tabs" aria-label={t('workspace_views')}>{['journal', 'transactions', 'analysis', 'planning', 'backup'].map(key => <WorkspaceTabs.Trigger key={key} value={key} className="cx-btn">{t('workspace_' + key)}</WorkspaceTabs.Trigger>)}</WorkspaceTabs.List>
     <WorkspaceTabs.Content forceMount value="journal" hidden={view !== 'journal'} className="workspace-view">
     {mounted('journal') && <>
     <div className="workspace-toolbar"><div className="cx-seg workspace-source" aria-label={t('history_source')}>

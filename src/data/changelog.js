@@ -5,6 +5,30 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v154',
+    date: '2026-12-26',
+    changes: {
+      de: [
+        'Besser lesbar am Handy: größere Schrift, und beim Tippen in ein Feld zoomt das iPhone nicht mehr hinein.',
+        'Celex richtet sich nach deinen Geräteeinstellungen: Eine größere Schrift im Browser vergrößert auch die App, „Kontrast erhöhen“ macht Texte und Linien deutlicher.',
+        'Das Menü „Mehr“ lässt sich nach unten wegwischen. Als App auf dem iPhone bleibt der Inhalt unter der Statusleiste und über dem unteren Rand frei.',
+        'Pro Ansicht gibt es nur noch einen hervorgehobenen Knopf in der Demo, und ⌘Z oder Strg+Z nimmt Änderungen zurück.',
+      ],
+      en: [
+        'Easier to read on phones: larger text, and iPhones no longer zoom in when you tap a field.',
+        'Celex follows your device settings: a larger browser text size enlarges the app too, and “Increase contrast” makes text and lines clearer.',
+        'The “More” menu can be swiped down to close it. Installed on an iPhone, the content stays clear of the status bar and the bottom edge.',
+        'The demo highlights only one button per view, and ⌘Z or Ctrl+Z undoes changes.',
+      ],
+      zh: [
+        '手机上更易阅读：文字更大，在 iPhone 上点按输入框时页面不再放大。',
+        'Celex 会遵循设备设置：调大浏览器文字时应用也随之放大，“增强对比度”会让文字和线条更清晰。',
+        '“更多”菜单可向下滑动关闭。作为应用安装在 iPhone 上时，内容不再被状态栏和屏幕底部遮挡。',
+        '演示中每个页面只突出一个按钮，并可用 ⌘Z 或 Ctrl+Z 撤销更改。',
+      ],
+    },
+  },
+  {
     version: 'v153',
     date: '2026-12-26',
     changes: {

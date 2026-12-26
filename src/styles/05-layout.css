@@ -3,12 +3,13 @@
   .app-shell {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) var(--statusbar-h);
+    grid-template-rows: minmax(0, 1fr) calc(var(--statusbar-h) + var(--safe-b));
     grid-template-areas:
       'sidebar main'
       'status  status';
     height: 100vh;
     height: 100dvh;
+    padding: var(--safe-t) var(--safe-r) 0 var(--safe-l);
     background: var(--bg-void);
   }
 
@@ -20,7 +21,7 @@
     min-width: 0;
     min-height: 0;
   }
-  .app-shell__status { grid-area: status; }
+  .app-shell__status { grid-area: status; padding-bottom: var(--safe-b); }
 
   .app-shell__scroll {
     position: relative;
@@ -71,7 +72,7 @@
   .sidebar__logo { width: 20px; height: 20px; flex: none; }
   .sidebar__name {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: 400;
     letter-spacing: -0.01em;
     line-height: 1;
@@ -105,7 +106,7 @@
     min-height: 44px;
     padding: 0 var(--s-3);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 400;
     color: var(--ink-2);
     border-radius: var(--r-md);
@@ -177,7 +178,7 @@
   .kpibar__value {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: var(--fw-medium);
     color: var(--ink-1);
     line-height: 1.1;
@@ -239,7 +240,7 @@
     .contextbar__actions { gap: var(--s-1); }
     .contextbar__actions .cx-btn {
       padding-inline: var(--s-2);
-      font-size: 13px;
+      font-size: 0.8125rem;
       min-height: 44px;
     }
   }
@@ -259,6 +260,9 @@
     white-space: nowrap;
     overflow-x: auto;
   }
+  /* Narrow windows: closer together, and the legal links only in the footer. */
+  @media (max-width: 1365px) { .statusbar { gap: var(--s-2); } }
+  .statusbar svg { flex: none; }
   .statusbar__item { display: flex; align-items: center; gap: 8px; }
   /* Takes the place of the dot, so the text beside it does not move. The bars
      of the spinner reach past its box and sit a little low in it. */
@@ -278,6 +282,8 @@
     font-size: inherit;
   }
   .statusbar__btn:hover { background: var(--bg-hover); color: var(--ink-1); }
+  @media (max-width: 1365px) { .statusbar__btn { padding-inline: 6px; } }
+  @media (max-width: 1199px) { .statusbar__legal { display: none; } }
 
   .dot {
     width: 6px; height: 6px;
@@ -328,8 +334,8 @@
 
   .cx-toast {
     position: fixed;
-    top: 16px;
-    right: 16px;
+    top: calc(16px + var(--safe-t));
+    right: calc(16px + var(--safe-r));
     z-index: 100;
     display: flex;
     align-items: center;
@@ -414,7 +420,7 @@
       padding: var(--s-3);
       font-size: var(--text-sm);
       line-height: 1.45;
-      bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--s-2));
+      bottom: calc(56px + var(--safe-b) + var(--s-2));
     }
     .stats-consent__actions .cx-btn { min-height: 44px; }
     body:has(.stats-consent) .app-shell__scroll { padding-bottom: 180px; }
@@ -448,7 +454,7 @@
     padding: var(--s-3);
     border-color: var(--line);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    font-size: 11px;
+    font-size: 0.6875rem;
     line-height: 1.45;
     color: var(--ink-3);
   }
@@ -475,7 +481,7 @@
     .stats-consent { left: calc(var(--sidebar-rail-w) + var(--s-4)); }
   }
   @media (max-width: 599px) {
-    .stats-consent { max-width: none; padding: var(--s-2) var(--s-3); gap: 6px; font-size: 11px; }
+    .stats-consent { max-width: none; padding: var(--s-2) var(--s-3); gap: 6px; font-size: 0.6875rem; }
     .stats-consent__actions .cx-btn { min-height: 44px; }
   }
   .sidebar__group--quiet .navitem__key { visibility: hidden; }
@@ -527,7 +533,7 @@
     letter-spacing: 0.05em;
   }
   .s-cmd__group-count {
-    font-size: 10px;
+    font-size: 0.625rem;
     color: var(--ink-3);
     font-family: var(--font-mono);
   }
@@ -620,7 +626,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s-1);
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: var(--ink-3);
   }
   .s-cmd__loading {
@@ -659,7 +665,7 @@
     height: 22px;
     padding: 0 var(--s-2);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: var(--fw-bold);
     color: var(--ink-1);
     background: var(--bg-raised);
@@ -853,7 +859,8 @@
     position: fixed;
     top: 0; right: 0; bottom: 0;
     z-index: 61;
-    width: min(var(--drawer-w), 100vw);
+    width: min(calc(var(--drawer-w) + var(--safe-r)), 100vw);
+    padding: var(--safe-t) var(--safe-r) var(--safe-b) 0;
     display: flex;
     flex-direction: column;
     background: var(--bg-panel);
@@ -893,7 +900,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--s-4);
+    padding: calc(var(--s-4) + var(--safe-t)) calc(var(--s-4) + var(--safe-r)) calc(var(--s-4) + var(--safe-b)) calc(var(--s-4) + var(--safe-l));
     pointer-events: none;
   }
   .dialog {
@@ -948,11 +955,8 @@
     .kpibar__cell { flex: 1 1 0; justify-content: flex-start; min-width: 0; padding: var(--s-2) var(--s-4); }
     .kpibar__label { padding-top: 2px; }
     .kpibar__row { flex-wrap: wrap; row-gap: var(--s-1); }
-    .kpibar__value { font-size: 16px; }
+    .kpibar__value { font-size: 1rem; }
     .kpibar__spacer { display: none; }
-
-    /* Legal links already live in the footer. */
-    .statusbar__legal { display: none; }
   }
   /* Narrow tablets: keyboard shortcuts are not a touch feature. */
   @media (max-width: 767px) {
@@ -980,17 +984,17 @@
     .kpibar__row { flex-wrap: wrap; align-content: flex-start; row-gap: 2px; }
     .kpibar__spacer { display: none; }
   }
-  @media (max-width: 599px) { .kpibar__value { font-size: 14px; } }
+  @media (max-width: 599px) { .kpibar__value { font-size: 0.875rem; } }
   @media (max-width: 359px) {
     .kpibar__cell { padding-inline: var(--s-2); }
     .kpibar__cell > .kpibar__label { letter-spacing: 0; }
-    .kpibar__value { font-size: 12px; }
+    .kpibar__value { font-size: 0.75rem; }
   }
 
   @media (max-width: 599px) {
     .app-shell {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) 56px;
+      grid-template-rows: minmax(0, 1fr) calc(3.5rem + var(--safe-b));
       grid-template-areas: 'main' 'status';
     }
     .app-shell__sidebar { display: none; }
@@ -1003,7 +1007,7 @@
       grid-template-columns: repeat(4, 1fr);
       background: var(--bg-panel);
       border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: var(--safe-b);
     }
     .mobilenav__item {
       display: flex;
@@ -1011,7 +1015,8 @@
       align-items: center;
       justify-content: center;
       gap: var(--s-1);
-      font-size: var(--text-micro);
+      /* Capped, so four labels stay apart with enlarged text. */
+      font-size: min(var(--text-micro), 4vw);
       color: var(--ink-3);
     }
     .mobilenav__item--on { color: var(--signal); }
@@ -1029,8 +1034,8 @@
     }
 
     /* Dialogs sit at the top so the soft keyboard never covers them. */
-    .dialog-wrap { align-items: flex-start; padding-top: var(--s-4); }
-    .dialog { max-height: calc(100dvh - var(--s-8)); }
+    .dialog-wrap { align-items: flex-start; }
+    .dialog { max-height: calc(100dvh - var(--s-8) - var(--safe-t) - var(--safe-b)); }
 
     /* The More sheet rises from the bottom, sized to its content. */
     .drawer--sheet {
@@ -1041,13 +1046,27 @@
       border-left: 0;
       border-top: 1px solid var(--line-hard);
       border-radius: var(--r-lg) var(--r-lg) 0 0;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding: 0 0 var(--safe-b);
       animation: sheet-in var(--dur-slow) var(--ease);
     }
     @keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
     .drawer--sheet[data-state='closed'] { animation: sheet-out var(--dur-fast) var(--ease) forwards; }
     @keyframes sheet-out { to { transform: translateY(16px); opacity: 0; } }
     .drawer--sheet .navitem { height: 44px; padding: 0 var(--s-3); }
+    /* Drag handle: the sheet follows the finger from its head (ui/Overlay). */
+    .drawer--sheet .drawer__head { position: relative; touch-action: none; }
+    .drawer--sheet .drawer__head::before {
+      content: '';
+      position: absolute;
+      top: var(--s-2);
+      left: 50%;
+      width: 36px;
+      height: 4px;
+      margin-left: -18px;
+      border-radius: var(--r-full);
+      background: var(--line-hard);
+    }
+    .drawer--sheet.is-settling { transition: translate var(--dur) var(--ease); }
     .contextbar { padding: 0 var(--s-3); }
     .drawer { width: 100vw; border-left: 0; }
   }

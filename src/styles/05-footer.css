@@ -24,7 +24,7 @@
   .cx-footer__inner {
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: var(--s-10) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+    padding: var(--s-10) var(--s-4) calc(var(--s-6) + var(--safe-b));
     display: flex;
     flex-direction: column;
     gap: var(--s-10);
@@ -55,7 +55,7 @@
   .cx-footer__hero-desc {
     margin: 0;
     max-width: 46ch;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--ink-2);
   }
@@ -250,7 +250,7 @@
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
       column-gap: var(--s-12);
     }
-    .cx-footer__hero-title { font-size: clamp(40px, 5.2cqi, 64px); }
+    .cx-footer__hero-title { font-size: clamp(2.5rem, 5.2cqi, 4rem); }
     .cx-footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.7fr) minmax(0, 1.3fr); }
     .cx-footer__bottom { flex-direction: row; align-items: center; justify-content: space-between; }
     .cx-footer__brand-area { align-self: center; }

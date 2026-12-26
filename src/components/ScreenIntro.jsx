@@ -25,7 +25,7 @@ export function ScreenHelp({ screen }) {
 /** Title and the screen's main action. On a phone the help follows the content (App), so the content starts at the top. */
 export default function ScreenIntro({ screen, onImport, brief }) {
   const t = useLang();
-  const { navigate, openWorkspace } = usePortfolio();
+  const { navigate, openWorkspace, isDemo } = usePortfolio();
   const [pending, setPending] = useState(null);
   useEffect(() => {
     if (!pending || pending.screen !== screen) return;
@@ -57,8 +57,9 @@ export default function ScreenIntro({ screen, onImport, brief }) {
   };
   const history = { journal: ['next_journal', () => openWorkspace('journal', 'journal-entry-tools')], transactions: ['next_transactions', () => focus('#transactions-upload', true)], analysis: ['next_quality', () => focus('#quality-panel')], planning: ['next_goal', () => focus('#goal-form input')], backup: ['next_backup', () => focus('#backup-panel button', true)] };
   const action = screen === 'history' ? history[view] : actions[screen];
+  // One prominent button per view: in the demo that is the way to your own portfolio (DataBasis).
   return <header className="screen-intro">
-    <div className="workspace-toolbar"><h1>{t('nav_' + screen)}</h1>{action?.[1] && <Button variant="primary" className="screen-intro__action" onPress={action[1]}>{t(action[0])}</Button>}</div>
+    <div className="workspace-toolbar"><h1>{t('nav_' + screen)}</h1>{action?.[1] && <Button variant={isDemo ? 'secondary' : 'primary'} className="screen-intro__action" onPress={action[1]}>{t(action[0])}</Button>}</div>
     {!brief && <ScreenHelp screen={screen} />}
   </header>;
 }

@@ -8,7 +8,7 @@
     min-height: 44px;
     padding: 8px var(--s-4);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 400;
     color: var(--ink-1);
     background: transparent;
@@ -167,7 +167,7 @@
   .demo-depots .cx-seg__btn {
     min-height: 44px;
     border-radius: var(--r-md);
-    font: 400 14px/1.4 var(--font-sans);
+    font: 400 0.875rem/1.4 var(--font-sans);
     letter-spacing: normal;
     text-transform: none;
   }

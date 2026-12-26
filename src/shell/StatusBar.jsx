@@ -110,7 +110,7 @@ export default function StatusBar({ density, onToggleDensity, currency, onCycleC
         aria-pressed={isPrivacyMode}
       >
         {isPrivacyMode ? <EyeOff size={11} strokeWidth={2} /> : <Eye size={11} strokeWidth={2} />}
-        {isPrivacyMode ? 'ON' : 'OFF'}
+        {t('privacy_toggle')}
       </button>
 
       {onCycleCurrency ? (

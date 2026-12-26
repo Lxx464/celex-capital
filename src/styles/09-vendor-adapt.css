@@ -7,7 +7,7 @@
     max-width: 100%;
     padding: 8px var(--s-4);
     gap: var(--s-2);
-    font: 400 14px/1.4 var(--font-sans);
+    font: 400 0.875rem/1.4 var(--font-sans);
     letter-spacing: normal;
     text-transform: none;
     white-space: normal;
