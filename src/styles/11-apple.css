@@ -242,6 +242,9 @@
     .contextbar__actions { flex: none; flex-wrap: nowrap; gap: 0; }
     .contextbar__actions .cx-btn { padding-inline: 10px; }
     .screen-intro h1 { font-size: 2rem; }
+    /* Room to spare beside the title: some browsers set Inter a little wider */
+    .screen-intro > .workspace-toolbar { gap: var(--s-2); }
+    .screen-intro__action { padding-inline: var(--s-3); }
     .kpibar__cell:nth-last-child(2) { border-right: 0; }
     .chart-pills { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .chart-pills .chart-pill { flex: none; }
