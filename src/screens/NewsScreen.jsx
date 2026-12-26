@@ -202,11 +202,9 @@ export default function NewsScreen() {
       <FilterSummary shown={total} total={portfolioNews.length + trendingNews.length} filters={[tag]} onClear={() => setTag(null)} />
 
       <div ref={listRef}>
-      {groups.map((g, gi) => (
+      {groups.map(g => (
         <div key={g.id} className="s-news__group">
           <div className="s-news__group-head">
-            <span className="s-news__group-dot" aria-hidden="true" />
-            <span className="s-news__group-index num">{String(gi + 1).padStart(2, '0')}</span>
             <span className="s-news__group-label">{g.label}</span>
             <span className="s-news__group-count num">· {g.rows.length}</span>
           </div>

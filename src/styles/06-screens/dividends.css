@@ -64,7 +64,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .s-div__tip-val { font-size: var(--text-sm); color: var(--ink-1); }
@@ -115,7 +114,6 @@
     font-size: var(--text-micro);
     line-height: var(--lh-label);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .s-div__cell-value {

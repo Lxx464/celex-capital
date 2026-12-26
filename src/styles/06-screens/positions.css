@@ -1,5 +1,5 @@
 @layer screens {
-  .s-pos__search { width: 300px; height: var(--control-h); }
+  .s-pos__search { width: 300px; min-width: 0; height: var(--control-h); }
 
   .s-pos__table { min-width: 900px; }
   /* Ten columns: slightly tighter, so the day change stays in view at 1440. */

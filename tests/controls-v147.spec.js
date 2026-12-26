@@ -21,11 +21,11 @@ test('scenario names in the simulation table are never split inside a word', asy
 });
 
 for (const width of [320, 390, 768, 1280]) {
-  test(`the demo portfolio switch has 8px corners and 44px targets at ${width}px`, async ({ page }) => {
+  test(`the demo portfolio switch is a capsule and 44px targets at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/demo');
     const nav = page.locator('.demo-depots');
-    await expect(nav).toHaveCSS('border-radius', '8px');
+    await expect(nav).toHaveCSS('border-radius', '999px');
     for (const link of await nav.getByRole('link').all()) {
       expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }

@@ -154,6 +154,7 @@ test('local and preview builds never ask or contact Umami; the switch gives and 
   await page.getByRole('button', { name: 'Settings' }).first().click();
   const toggle = page.getByRole('switch', { name: 'Usage statistics' });
   await expect(toggle).not.toBeChecked();
+  await page.getByRole('dialog').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));   // the drawer slides in
   await toggle.click({ force: true });
   await expect(toggle).toBeChecked();
   expect(await page.evaluate(() => [localStorage.getItem('celex_stats_consent_v1'), localStorage.getItem('umami.disabled')])).toEqual(['granted', null]);

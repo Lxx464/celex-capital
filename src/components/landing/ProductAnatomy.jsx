@@ -69,7 +69,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
         : <button type="button" className="anatomy__open" onClick={onStart}>{t('landing_start')} <ArrowDown size={13} /></button>}
     </>
   );
-  const marker = n => <span className="anatomy__marker num" aria-hidden="true">{String(n).padStart(2, '0')}</span>;
 
   return (
     <section className="anatomy" aria-labelledby="anatomy-title" data-active={active}>
@@ -91,7 +90,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
                   aria-controls="anatomy-window"
                   onClick={() => setActive(f.key)}
                 >
-                  <span className="anatomy__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <span className="anatomy__name">{t(`anatomy_${f.key}_title`)}</span>
                   <span className="anatomy__short">{shortLabel(f)}</span>
                 </button>
@@ -107,13 +105,11 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
           aria-label={t('anatomy_window')}
         >
           <div className="anatomy__chrome">
-            <span className="anatomy__dots" aria-hidden="true"><i /><i /><i /></span>
             <span className="anatomy__crumb">{shortLabel(activeFeature)}</span>
             <span className="anatomy__sample">{t('landing_sample')}</span>
           </div>
 
           <div {...part('overview')}>
-            {marker(1)}
             <div className="kpibar anatomy__kpis">
               <div className="kpibar__cell">
                 <span className="kpibar__label">{t('ux_value')}</span>
@@ -139,7 +135,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
 
           <div className="anatomy__grid">
             <div {...part('positions')}>
-              {marker(2)}
               <table className="cx-table anatomy__table">
                 <thead>
                   <tr>
@@ -164,7 +159,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
 
             <div className="anatomy__side">
               <div {...part('allocation')}>
-                {marker(3)}
                 <p className="anatomy__label">{t('asset_alloc')}</p>
                 <div className="anatomy__stack" aria-hidden="true">
                   {classes.map(c => <i key={c.key} style={{ flexGrow: c.pct, background: CLASS_COLORS[c.key] }} />)}
@@ -181,7 +175,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
               </div>
 
               <div {...part('dividends')}>
-                {marker(4)}
                 <p className="anatomy__label">{t('tour_dividends_year')} <span className="num" data-private>{fmtEur(div.year)}</span></p>
                 <div className="anatomy__bars" aria-hidden="true">
                   {div.months.map((v, i) => (
@@ -194,7 +187,6 @@ export default function ProductAnatomy({ onLoadDemo, onStart }) {
               </div>
             </div>
           </div>
-          <span className="anatomy__privacy-mark" aria-hidden="true">{marker(5)}</span>
         </figure>
         <div className="anatomy__note" aria-live="polite">
           {detail(activeFeature)}

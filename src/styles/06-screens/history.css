@@ -166,7 +166,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: var(--ls-micro);
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .chart-tooltip__row { display: flex; align-items: center; gap: var(--s-3); white-space: nowrap; }
@@ -211,7 +210,6 @@
     border-right: 1px solid var(--line);
     color: var(--ink-3);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     font: inherit;
     cursor: pointer;
   }
@@ -241,7 +239,7 @@
   }
 
   .ticker__item { display: flex; align-items: baseline; gap: var(--s-2); }
-  .ticker__label { color: var(--ink-3); letter-spacing: 0.06em; }
+  .ticker__label { color: var(--ink-3); letter-spacing: 0; }
   .ticker__price { color: var(--ink-1); font-weight: var(--fw-medium); }
 }
 

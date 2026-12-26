@@ -86,7 +86,6 @@ const C = {
 export const SEGMENT_COLORS = ['#F8F7F2', '#A9A49C', '#6E6A63', '#45423E'];
 
 const SANS = '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
-const MONO = '"Martian Mono", ui-monospace, monospace';
 
 /** Makes sure the brand fonts are ready before drawing (canvas does not wait). */
 export async function loadShareFonts(doc = typeof document !== 'undefined' ? document : null) {
@@ -94,8 +93,7 @@ export async function loadShareFonts(doc = typeof document !== 'undefined' ? doc
   try {
     await Promise.all([
       doc.fonts.load(`700 40px ${SANS}`),
-      doc.fonts.load(`500 24px ${SANS}`),
-      doc.fonts.load(`400 24px ${MONO}`),
+      doc.fonts.load(`400 24px ${SANS}`),
     ]);
   } catch { /* fall back to system fonts */ }
 }
@@ -130,16 +128,6 @@ function drawMark(ctx, x, y, size, color) {
   }
 }
 
-function tracked(ctx, text, x, y, spacing) {
-  // letterSpacing is not in every canvas yet; draw letter by letter.
-  let cx = x;
-  for (const ch of text) {
-    ctx.fillText(ch, cx, y);
-    cx += ctx.measureText(ch).width + spacing;
-  }
-  return cx - spacing;
-}
-
 /**
  * Draws the share image at SHARE_W × SHARE_H (logical px).
  * labels: { title, classesHead, positionsHead, rest, demo, footnote, date, classNames: {key: text}, positionsCount }
@@ -155,18 +143,18 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
   // Header: mark + wordmark, date on the right
   drawMark(ctx, P, 92, 46, C.logo);
   ctx.fillStyle = C.ink;
-  ctx.font = `500 26px ${MONO}`;
-  tracked(ctx, 'CELEX', P + 64, 126, 6);
+  ctx.font = `700 30px ${SANS}`;
+  ctx.fillText('Celex', P + 64, 126);
   ctx.fillStyle = C.stone;
-  ctx.font = `400 22px ${MONO}`;
+  ctx.font = `400 22px ${SANS}`;
   ctx.textAlign = 'right';
   ctx.fillText(labels.date || '', W - P, 126);
   ctx.textAlign = 'left';
 
   let y = 176;
   if (isDemo) {
-    ctx.font = `500 20px ${MONO}`;
-    const txt = (labels.demo || '').toUpperCase();
+    ctx.font = `500 20px ${SANS}`;
+    const txt = labels.demo || '';
     const w = ctx.measureText(txt).width + 36;
     ctx.strokeStyle = C.bronze;
     ctx.lineWidth = 2;
@@ -187,8 +175,8 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
   // Asset classes: one stacked bar + legend
   y = 470;
   ctx.fillStyle = C.stone;
-  ctx.font = `400 20px ${MONO}`;
-  tracked(ctx, (labels.classesHead || '').toUpperCase(), P, y, 3);
+  ctx.font = `400 26px ${SANS}`;
+  ctx.fillText(labels.classesHead || '', P, y);
   y += 30;
   const barH = 36;
   ctx.fillStyle = C.track;
@@ -207,7 +195,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
     ctx.fillStyle = C.ink;
     ctx.font = `500 32px ${SANS}`;
     ctx.fillText(labels.classNames?.[c.key] || c.key, P + 40, y);
-    ctx.font = `400 30px ${MONO}`;
+    ctx.font = `400 30px ${SANS}`;
     ctx.textAlign = 'right';
     ctx.fillText(formatPct(c.pct, lang), W - P, y);
     ctx.textAlign = 'left';
@@ -222,8 +210,8 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
     ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
     y += 66;
     ctx.fillStyle = C.stone;
-    ctx.font = `400 20px ${MONO}`;
-    tracked(ctx, (labels.positionsHead || '').toUpperCase(), P, y, 3);
+    ctx.font = `400 26px ${SANS}`;
+    ctx.fillText(labels.positionsHead || '', P, y);
     y += 58;
     const maxPct = Math.max(...data.positions.map(p => p.pct), data.restPct, 1);
     const rows = data.positions.map(p => ({ ...p, rest: false }));
@@ -238,7 +226,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
       ctx.font = `400 28px ${SANS}`;
       ctx.fillText(fit(ctx, r.name, nameW), P, y);
       ctx.fillStyle = r.rest ? C.stone : C.ink;
-      ctx.font = `400 26px ${MONO}`;
+      ctx.font = `400 26px ${SANS}`;
       ctx.textAlign = 'right';
       ctx.fillText(formatPct(r.pct, lang), W - P, y);
       ctx.textAlign = 'left';
@@ -258,7 +246,7 @@ export function drawShareImage(ctx, data, labels, { lang = 'de', showPositions =
   ctx.font = `400 22px ${SANS}`;
   ctx.fillText(fit(ctx, labels.footnote || '', inner - 330), P, H - 78);
   ctx.fillStyle = C.ink;
-  ctx.font = `400 22px ${MONO}`;
+  ctx.font = `400 22px ${SANS}`;
   ctx.textAlign = 'right';
   ctx.fillText('celexstrategy.com', W - P, H - 78);
   ctx.textAlign = 'left';

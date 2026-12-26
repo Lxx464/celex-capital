@@ -13,18 +13,16 @@
   .anatomy__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: none; }
   .anatomy__item { border-bottom: 1px solid var(--line); }
   .anatomy__pick {
-    display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: baseline; gap: var(--s-2);
+    display: grid; align-items: center;
     width: 100%; min-height: 48px; padding: var(--s-3) 0; text-align: left; color: var(--ink-2);
     transition: color var(--dur) var(--ease);
   }
   .anatomy__pick:hover { color: var(--ink-1); }
   .anatomy__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: var(--r-sm); }
-  .anatomy__num { font: 500 var(--text-label)/1 var(--font-mono); color: var(--ink-3); letter-spacing: 0.04em; }
   .anatomy__short { display: none; }
   .anatomy__name { font: 400 19px/1.25 var(--font-display); letter-spacing: -0.01em; }
   .anatomy__item.is-active .anatomy__pick { color: var(--ink-1); }
-  .anatomy__item.is-active .anatomy__num { color: var(--signal); }
-  .anatomy__detail { padding: 0 0 var(--s-4) 40px; }
+  .anatomy__detail { padding: 0 0 var(--s-4); }
   .anatomy__note { display: none; margin-top: calc(-1 * var(--s-2)); }
   .anatomy__note p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; margin: 0 0 var(--s-2); max-width: 60ch; }
   .anatomy__detail p { color: var(--ink-2); font-size: var(--text-body); line-height: 1.6; margin: 0 0 var(--s-3); max-width: 40ch; }
@@ -47,10 +45,8 @@
   .anatomy__chrome {
     display: flex; align-items: center; gap: var(--s-3); height: 36px; padding: 0 var(--s-4);
     border-bottom: 1px solid var(--line); background: var(--bg-sunken);
-    font: 500 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3);
+    font: 500 var(--text-label)/1 var(--font-mono); letter-spacing: 0; color: var(--ink-3);
   }
-  .anatomy__dots { display: inline-flex; gap: 6px; }
-  .anatomy__dots i { width: 7px; height: 7px; border-radius: var(--r-full); background: var(--line-hard); }
   /* Room above the capitals: it clips, and „Übersicht“ lost its dots. */
   .anatomy__crumb { flex: 1; min-width: 0; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .anatomy__sample { color: var(--signal); }
@@ -77,17 +73,6 @@
   .anatomy__part.is-active::after { box-shadow: inset 0 0 0 1px var(--signal); }
   .anatomy__part:hover { filter: none !important; }
 
-  .anatomy__marker {
-    position: absolute; top: var(--s-2); right: var(--s-2); z-index: 1;
-    padding: 2px 5px; border-radius: var(--r-sm); border: 1px solid var(--line-hard);
-    font: 500 var(--text-micro)/1.2 var(--font-mono); color: var(--ink-2); background: var(--bg-raised);
-  }
-  .anatomy__part.is-active .anatomy__marker { color: var(--bg-void); background: var(--signal); border-color: var(--signal); }
-  .anatomy__privacy-mark { position: absolute; right: var(--s-4); top: 9px; }
-  .anatomy__privacy-mark .anatomy__marker { position: static; }
-  .anatomy[data-active='privacy'] .anatomy__privacy-mark .anatomy__marker { color: var(--bg-void); background: var(--signal); border-color: var(--signal); }
-  .anatomy__chrome { padding-right: 56px; }
-
   /* Real KPI bar, freed from the app shell's fixed height. */
   /* Beats the shell rule that hides the KPI bar on the phone overview. */
   .anatomy__window .anatomy__kpis.kpibar { display: flex; height: auto; border: 0; background: transparent; padding-right: 32px; }
@@ -100,12 +85,11 @@
   .anatomy__table th:first-child, .anatomy__table td:first-child { width: 100%; max-width: 0; padding-left: var(--s-4); }
   .anatomy__table th:last-child, .anatomy__table td:last-child { padding-right: var(--s-4); }
   .anatomy__pos { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .anatomy__part--positions .anatomy__marker { top: auto; bottom: var(--s-2); }
 
   .anatomy__part--allocation, .anatomy__part--dividends { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
   .anatomy__label {
     display: flex; justify-content: space-between; gap: var(--s-2); margin: 0; padding-right: 32px;
-    font: 500 var(--text-label)/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3);
+    font: 500 var(--text-label)/1.3 var(--font-mono); letter-spacing: 0; color: var(--ink-3);
   }
   .anatomy__label .num { color: var(--ink-1); text-transform: none; white-space: nowrap; }
   .anatomy__stack { display: flex; gap: 2px; height: 12px; }
@@ -138,7 +122,7 @@
     .anatomy__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 0; gap: var(--s-2); }
     .anatomy__item { border: 1px solid var(--line); border-radius: var(--r-md); }
     .anatomy__item.is-active { border-color: var(--signal); }
-    .anatomy__pick { grid-template-columns: 1fr; gap: var(--s-1); padding: var(--s-3); height: 100%; align-content: start; }
+    .anatomy__pick { padding: var(--s-3); height: 100%; align-content: start; }
     .anatomy__name { font-size: 0.9375rem; }
     /* The chosen feature's text moves under the row of picks. */
     .anatomy__detail { display: none; }
@@ -155,7 +139,7 @@
     .anatomy__list { grid-area: choices; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
     .anatomy__item:last-child { grid-column: 1 / -1; }
     .anatomy__item.is-active { background: var(--bg-raised); }
-    .anatomy__pick { grid-template-columns: 2ch minmax(0, 1fr); align-content: center; align-items: baseline; gap: var(--s-2); min-height: 44px; padding: var(--s-2) var(--s-3); }
+    .anatomy__pick { align-content: center; min-height: 44px; padding: var(--s-2) var(--s-3); }
     .anatomy__name { display: none; }
     .anatomy__short { display: block; font: 500 var(--text-body)/1.35 var(--font-sans); overflow-wrap: anywhere; }
     .anatomy__note { grid-area: detail; margin: 0; }
@@ -167,8 +151,6 @@
     .anatomy:is([data-active="overview"], [data-active="privacy"]) .anatomy__grid,
     .anatomy[data-active="positions"] .anatomy__side { display: none; }
     .anatomy[data-active="privacy"] .anatomy__part--overview { display: block; pointer-events: none; }
-    .anatomy__privacy-mark { display: none; }
-    .anatomy__chrome { padding-right: var(--s-4); }
     .anatomy__bars { height: 110px; flex: none; }
     .anatomy__grid { grid-template-columns: 1fr; }
     .anatomy__side { border-left: 0; border-top: 1px solid var(--line); }

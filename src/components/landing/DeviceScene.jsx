@@ -44,7 +44,7 @@ function Layer({ name, alt = '', className }) {
 export default function DeviceScene() {
   const t = useLang();
   const lang = useContext(LangCtx);
-  const shot = `/landing/demo-chart-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
+  const shot = `/landing/demo-view-${SHOT_LANGS.includes(lang) ? lang : 'en'}`;
   const csv = useMemo(() => [
     'Bezeichnung;ISIN;Bestand;Einstandskurs;Kurs;Wert',
     ...DEMO_HOLDINGS.map(h => [h.name, h.isin, h.qty, de(h.buyPrice), de(h.price), de(h.value)].join(';')),

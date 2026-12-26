@@ -31,7 +31,7 @@
   .workspace-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); }
   .workspace-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); font-size: var(--text-body); }
   .workspace-details > summary,
-  .cx-footer__resources > summary { cursor: pointer; padding: var(--s-3) 0; color: var(--ink-2); font: var(--text-label) var(--font-mono); letter-spacing: var(--ls-label); text-transform: uppercase; }
+  .cx-footer__resources > summary { cursor: pointer; padding: var(--s-3) 0; color: var(--ink-2); font: var(--text-label) var(--font-mono); letter-spacing: var(--ls-label); }
   .workspace-details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: var(--s-3); }
   .workspace-details > summary:focus-visible,
   .cx-footer__resources > summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }

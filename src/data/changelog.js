@@ -5,6 +5,33 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v155',
+    date: '2026-12-26',
+    changes: {
+      de: [
+        'Neues Aussehen nach Apples Vorbild: große Überschriften, ruhige Karten ohne Rahmen, abgerundete Knöpfe und eine Leiste oben, die beim Scrollen zu Glas wird.',
+        'Am Handy schwebt die Navigation als Glasleiste über dem Inhalt, die Suche hat daneben einen eigenen Knopf. Fenster gleiten von unten herein.',
+        'Zahlen stehen jetzt in derselben Schrift wie der Text und bleiben in Tabellen genau untereinander. Eine Schriftdatei weniger zu laden.',
+        'Startseite, Anleitungen, Rechner und das Bild zum Teilen passen zum neuen Aussehen.',
+        'Mit „Transparenz reduzieren“ oder „Kontrast erhöhen“ zeigt Celex feste Flächen statt Glas.',
+      ],
+      en: [
+        'A new look modelled on Apple: large titles, calm cards without frames, rounded buttons and a top bar that turns to glass as you scroll.',
+        'On phones the navigation floats above the content as a glass bar, with search as its own button beside it. Windows slide in from the bottom.',
+        'Figures now use the same typeface as the text and still line up in tables. One font less to download.',
+        'The start page, guides, calculators and the share image match the new look.',
+        'With “Reduce transparency” or “Increase contrast” Celex shows solid surfaces instead of glass.',
+      ],
+      zh: [
+        '参考 Apple 设计的全新外观：大标题、无边框的简洁卡片、圆角按钮，滚动时顶部栏变为玻璃效果。',
+        '在手机上，导航以玻璃栏的形式悬浮于内容之上，旁边是独立的搜索按钮；窗口从底部滑入。',
+        '数字现在与正文使用同一字体，在表格中依然对齐，并且少加载一个字体文件。',
+        '首页、导入指南、计算器和分享图片均已采用新外观。',
+        '开启“降低透明度”或“增强对比度”后，Celex 会以实色表面代替玻璃效果。',
+      ],
+    },
+  },
+  {
     version: 'v154',
     date: '2026-12-26',
     changes: {

@@ -24,12 +24,10 @@
     font-size: var(--text-micro);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--signal);
   }
 
-  /* Section index (DS §5): ring-dot, two-digit index, mono label.
-     Groups are separated by a dashed rule, rows by solid hairlines. */
+  /* Groups are separated by a dashed rule, rows by solid hairlines. */
   .s-news__group + .s-news__group { border-top: 1px dashed var(--line-hard); }
   .s-news__group-head {
     display: flex;
@@ -41,15 +39,8 @@
     font-size: var(--text-label);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
     border-bottom: 1px solid var(--line-soft);
-  }
-  .s-news__group-dot {
-    width: 6px; height: 6px;
-    border: 1px solid var(--ink-3);
-    border-radius: var(--r-full);
-    flex: none;
   }
   .s-news__group-label { color: var(--ink-2); }
   .s-news__group-count { letter-spacing: 0; }
@@ -63,7 +54,6 @@
     font-size: var(--text-micro);
     font-weight: var(--fw-medium);
     letter-spacing: var(--ls-label);
-    text-transform: uppercase;
     color: var(--ink-3);
     background: var(--bg-sunken);
     border-bottom: 1px solid var(--line-soft);
@@ -97,8 +87,7 @@
   .s-news__source {
     color: var(--ink-3);
     font-size: var(--text-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

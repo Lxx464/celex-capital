@@ -76,11 +76,11 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
           </button>
         </div>
 
-      <SectionSeam index={1} total={4} label={t('landing_perspective')} />
+      <SectionSeam label={t('landing_perspective')} />
       <ProductAnatomy onLoadDemo={onLoadDemo} onStart={scrollToDropzone} />
 
       {/* ── 2. Principles: device scene (CSV → Celex) and three equal columns ── */}
-      <SectionSeam index={2} total={4} label={t('seam_principles')} />
+      <SectionSeam label={t('seam_principles')} />
       <section className="s-import-pillars-section">
         <div className="s-import-pillars-section__header">
           <h2 className="s-import-pillars-section__title">{t('story_pillars_title')}</h2>
@@ -93,11 +93,7 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
           {/* Card 01: Privacy */}
           <article className="s-import-pillar-card">
             <div className="s-import-pillar-card__header">
-              <div className="s-import-pillar-card__index">
-                <span className="s-import-pillar-card__num">01</span>
-                <span className="s-import-pillar-card__line" />
-                <span className="s-import-pillar-card__badge">{t('story_step_1_badge')}</span>
-              </div>
+              <span className="s-import-pillar-card__badge">{t('story_step_1_badge')}</span>
               <ShieldCheck size={18} className="s-import-pillar-card__icon" />
             </div>
 
@@ -119,11 +115,7 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
           {/* Card 02: Market Data */}
           <article className="s-import-pillar-card">
             <div className="s-import-pillar-card__header">
-              <div className="s-import-pillar-card__index">
-                <span className="s-import-pillar-card__num">02</span>
-                <span className="s-import-pillar-card__line" />
-                <span className="s-import-pillar-card__badge">{t('story_step_2_badge')}</span>
-              </div>
+              <span className="s-import-pillar-card__badge">{t('story_step_2_badge')}</span>
               <TrendingUp size={18} className="s-import-pillar-card__icon" />
             </div>
 
@@ -145,11 +137,7 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
           {/* Card 03: Precision Analytics */}
           <article className="s-import-pillar-card">
             <div className="s-import-pillar-card__header">
-              <div className="s-import-pillar-card__index">
-                <span className="s-import-pillar-card__num">03</span>
-                <span className="s-import-pillar-card__line" />
-                <span className="s-import-pillar-card__badge">{t('story_step_3_badge')}</span>
-              </div>
+              <span className="s-import-pillar-card__badge">{t('story_step_3_badge')}</span>
               <PieChart size={18} className="s-import-pillar-card__icon" />
             </div>
 
@@ -171,11 +159,11 @@ export default function ImportScreen({ lang, onLoadDemo, onOpenGuide, onImportFi
       </section>
 
       {/* ── 3. Import dock: the call to action after the visitor has seen and trusted it ── */}
-      <SectionSeam index={3} total={4} label={t('seam_start')} />
+      <SectionSeam label={t('seam_start')} />
       <ImportDock dockRef={dropzoneRef} onImportFile={onImportFile} onManualEntry={onManualEntry} onOpenGuide={onOpenGuide} />
 
       {/* ── 4. FAQ Section ── */}
-      <SectionSeam index={4} total={4} label={t('seam_faq')} />
+      <SectionSeam label={t('seam_faq')} />
       <FAQSection />
     </div>
   );

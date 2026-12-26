@@ -22,9 +22,8 @@ test('overview leads with the value card; greeting is a quiet line below the fig
   const numeral = await page.locator('.s-overview__numeral').boundingBox();
   const greeting = await page.locator('.s-overview__date').boundingBox();
   expect(greeting.y).toBeGreaterThan(numeral.y);
-  // Explanatory labels are set in the UI face, numbers stay monospaced.
-  expect(await page.locator('.s-overview__delta-lbl').first().evaluate(el => getComputedStyle(el).fontFamily)).not.toMatch(/mono/i);
-  expect(await page.locator('.s-overview__numeral').evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/mono/i);
+  // One typeface; the figures keep equal widths.
+  expect(await page.locator('.s-overview__numeral').evaluate(el => getComputedStyle(el).fontVariantNumeric)).toMatch(/tabular-nums/);
 });
 
 for (const [lang, text] of [['de', /Demo nicht wählbar/], ['en', /not available in the demo/i]]) {
