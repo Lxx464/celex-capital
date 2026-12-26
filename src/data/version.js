@@ -3,4 +3,4 @@
  * the changelog so the first screen does not load every release note; bump it
  * together with the new entry at the top of `changelog.js`.
  */
-export const APP_VERSION = '152';
+export const APP_VERSION = '153';

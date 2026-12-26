@@ -110,6 +110,17 @@ test.describe('terminal shell', () => {
   });
 });
 
+test('crash guard leaves the error reporter in place that the app installed first', async ({ page }) => {
+  await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
+  // Sentry assigns window.onerror while the app starts, before the guard runs.
+  await page.addInitScript(() => { window.__reported = []; window.onerror = message => { window.__reported.push(message); }; });
+  await page.goto('/demo/positionen');
+  await expect(page.locator('.s-pos__table')).toBeVisible();
+  await page.evaluate(() => { setTimeout(() => { throw new TypeError('late failure'); }); });
+  await expect(page.locator('#js-error')).toContainText('late failure');
+  expect(await page.evaluate(() => window.__reported)).toEqual(['Uncaught TypeError: late failure']);
+});
+
 test('crash guard ignores benign ResizeObserver notices but still shows real errors', async ({ page }) => {
   await page.route('**/yf*/**', route => route.fulfill({ status: 503, body: '{}' }));
   await page.goto('/demo/positionen');

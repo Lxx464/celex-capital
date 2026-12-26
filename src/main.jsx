@@ -25,6 +25,8 @@ loadLang(loadSettings().lang).catch(() => {}).then(() => createRoot(document.get
   requestAnimationFrame(() => {
     const splash = document.getElementById('cx-apple-splash');
     if (!splash) return;
+    // Clicks go to the app beneath while the splash fades.
+    splash.style.pointerEvents = 'none';
     splash.style.opacity = '0';
     setTimeout(() => splash.remove(), 160);
   });

@@ -77,6 +77,8 @@ test('the switch fits narrow phones and moves nothing when used', async ({ page 
     for (const path of ['/demo', '/en/demo']) {
       await page.goto(path);
       await expect(nav(page)).toBeVisible();
+      // While the splash covers the page, Playwright scrolls to get a click through.
+      await expect(page.locator('#cx-apple-splash')).toHaveCount(0);
       const top = (await page.locator('.s-overview__hero').boundingBox()).y;
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} ${path}`).toBe(true);
       expect(await nav(page).evaluate(el => el.scrollWidth <= el.clientWidth && [...el.children].every(a => a.scrollWidth <= a.clientWidth)), `${width} ${path}`).toBe(true);
