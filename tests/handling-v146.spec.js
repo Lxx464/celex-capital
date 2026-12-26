@@ -28,6 +28,7 @@ test.describe('phones start with the content', () => {
       await start(page, path);
       const first = page.locator(`main :is(${content})`).first();
       await expect(first).toBeVisible();
+      if (path === '/positionen') await expect(page.locator('main .data-state[role=alert]')).toBeVisible();   // the note about old prices pushes the list down
       expect(await top(first)).toBeLessThan(path === '/positionen' ? 480 : 300);   // the list has its own search and filter above
       // One reading for all three: charts below still load and change their height.
       const [panel, help, begin] = await page.evaluate(content => ['.accounts-panel', 'section.screen-intro', `main :is(${content})`].map(q => document.querySelector(q).getBoundingClientRect().top), content);

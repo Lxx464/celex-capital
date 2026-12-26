@@ -85,7 +85,7 @@ test('the question covers neither the start picture nor the buttons on a compute
       const other = await page.locator(`#app ${part}`).boundingBox();
       expect(other.y + other.height, `${part} at ${width}`).toBeLessThanOrEqual(box.y);
     }
-    const nav = await page.locator('.sidebar').boundingBox();
+    const nav = await page.locator('#app .sidebar').boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(nav.x + nav.width);
   }
 });

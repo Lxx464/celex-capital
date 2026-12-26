@@ -276,6 +276,11 @@
     /* Positions: controls on the page, one inset grouped list */
     .cx-panel:has(> .cx-panel__body > .h-list) { background: none; }
     .cx-panel:has(> .cx-panel__body > .h-list) > :is(.cx-panel__head, .cx-panel__body) { padding-inline: 0; }
+    /* The list has to start on the first screen, also under the note about old prices */
+    main .kpibar { padding-block: var(--s-3); }
+    .data-state.workspace-note { padding-block: 0; }
+    .cx-panel:has(> .cx-panel__body > .h-list) > .cx-panel__head { padding-block: 0; }
+    .cx-panel__body:has(> .h-list) { gap: var(--s-2); }
     .s-pos__chips { background: none; padding: 0; gap: var(--s-2); }
     .s-pos__chips .cx-seg__btn { background: var(--fill); height: 36px; padding-inline: 14px; }
     .h-list { overflow: hidden; border-radius: var(--r-card); background: var(--bg-panel); }
