@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v156',
+    date: '2026-12-26',
+    changes: {
+      de: ['Zwischen dem laufenden Kursband und dem Seitentitel ist wieder Platz.'],
+      en: ['There is room again between the running price band and the page title.'],
+      zh: ['滚动行情栏与页面标题之间恢复了间距。'],
+    },
+  },
+  {
     version: 'v155',
     date: '2026-12-26',
     changes: {

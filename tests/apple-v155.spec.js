@@ -79,3 +79,19 @@ for (const width of [600, 700, 768, 1024]) {
     }
   });
 }
+
+test('the title keeps its distance from the price band', async ({ page }) => {
+  await page.route(/\/yf[12]\//, route => route.fulfill({ status: 503, body: '{}' }));
+  await page.addInitScript(() => {
+    localStorage.setItem('app_settings_v2', JSON.stringify({ lang: 'de', refreshInterval: 0, showTicker: true }));
+    localStorage.setItem('port_v2', JSON.stringify([{ name: 'SAP SE', isin: 'DE0007164600', wkn: '', type: 'Asset', qty: 10, buyPrice: 100, buyCost: 1000, price: 200, value: 2000, gainEur: 1000, gainPct: 100, priceDate: '' }]));
+  });
+  for (const width of [320, 390, 700, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/positionen');
+    await expect(page.locator('.tickerband')).toBeVisible();
+    await expect(page.locator('#cx-apple-splash')).toHaveCount(0);
+    const gap = await page.evaluate(() => document.querySelector('.screen-intro .workspace-toolbar').getBoundingClientRect().top - document.querySelector('.tickerband').getBoundingClientRect().bottom);
+    expect(gap, `at ${width}`).toBeGreaterThanOrEqual(12);
+  }
+});
