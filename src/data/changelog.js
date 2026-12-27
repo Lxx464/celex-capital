@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v157',
+    date: '2026-12-27',
+    changes: {
+      de: ['Karten und Fenster haben in Chrome und Edge weichere Ecken, wie bei Apple. Gedrückte Knöpfe reagieren auch bei reduzierter Bewegung sichtbar.'],
+      en: ['Cards and windows have smoother corners in Chrome and Edge, like Apple’s. Pressed buttons react visibly even with reduced motion.'],
+      zh: ['在 Chrome 和 Edge 中，卡片和窗口采用类似 Apple 的更平滑圆角。即使开启减弱动态效果，按下按钮时也有明显反馈。'],
+    },
+  },
+  {
     version: 'v156',
     date: '2026-12-26',
     changes: {

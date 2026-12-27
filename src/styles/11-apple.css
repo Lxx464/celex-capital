@@ -340,4 +340,18 @@
   /* Frames come back where surfaces alone may be too close. */
   @media (prefers-contrast: more) { .cx-panel, .kpibar, .cx-seg, .chart-pills, .cx-input, .h-list, .s-set__card, .faq-list, .sidebar, .topbar::before, .s-div__cell, .ipath, .anatomy__window { outline: 1px solid var(--line); outline-offset: -1px; } }
   @media (prefers-contrast: more) and (max-width: 599px) { .s-overview__hero { outline: 0; } }
+
+  /* Cards and sheets get Apple's continuous corner where the browser can draw it. It looks tighter than
+     a circle of the same radius, so the radius grows by 1.6 to match. Elsewhere: round corners. */
+  @supports (corner-shape: squircle) {
+    :root { --r-card: 32px; }
+    .cx-panel, .cx-panel > .cx-panel__body--flush:last-child, .cx-panel > .u-scroll-x:last-child, .analysis-stats, .kpibar, .sidebar,
+    .anatomy__list, .anatomy__window, .s-import-pillar-card, .s-import-dock, .faq-list, .h-list, .drawer, .dialog,
+    .drawer--sheet .sidebar__group { corner-shape: squircle; }
+    .drawer, .dialog { border-radius: 38px; }
+    @media (max-width: 599px) { .drawer, .drawer--sheet { border-radius: 48px 48px 0 0; } }
+  }
+
+  /* A pressed button reacts even without motion. */
+  @media (prefers-reduced-motion: reduce) { :is(.cx-btn, .button):active:not(:disabled) { opacity: 0.75; } }
 }
