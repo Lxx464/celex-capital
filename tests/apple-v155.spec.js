@@ -52,7 +52,10 @@ test('content is opaque, borderless and rounded; figures share the text typeface
   await open(page);
   const card = page.locator('.cx-panel').first();
   await expect(card).toHaveCSS('border-top-width', '0px');
-  await expect(card).toHaveCSS('border-top-left-radius', '20px');
+  // A squircle needs a larger radius to look as round as a 20px circle.
+  const squircle = await page.evaluate(() => CSS.supports('corner-shape', 'squircle'));
+  await expect(card).toHaveCSS('border-top-left-radius', squircle ? '32px' : '20px');
+  if (squircle) expect(await card.evaluate(el => getComputedStyle(el).cornerShape)).toMatch(/squircle|superellipse\(2\)/);
   expect(await blur(card)).toBe('none');
   expect(await page.locator('.s-overview__numeral').evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/^"?Inter/);
   expect(await page.evaluate(() => performance.getEntriesByType('resource').filter(r => /martian/.test(r.name)).length)).toBe(0);
