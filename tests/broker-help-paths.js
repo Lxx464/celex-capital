@@ -19,6 +19,7 @@ export const CALCULATORS = [
   { id: 'average', en: '/en/calculators/average-share-price/', de: '/rechner/durchschnittskurs-rechner/' },
   { id: 'dividends', en: '/en/calculators/dividend-income/', de: '/rechner/dividendenrechner/' },
   { id: 'rebalancing', en: '/en/calculators/portfolio-rebalancing/', de: '/rechner/rebalancing-rechner/' },
+  { id: 'advance', en: '/en/calculators/vorabpauschale/', de: '/rechner/vorabpauschale-rechner/' },
   { id: 'savings', en: '/en/calculators/savings-plan/', de: '/rechner/etf-sparplanrechner/' },
 ];
 export const CALCULATOR_HUB = { en: '/en/calculators/', de: '/rechner/' };

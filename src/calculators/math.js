@@ -38,6 +38,19 @@ export function capitalForIncome({ net, yieldPct, taxPct, allowance, exemptPct =
 }
 
 /**
+ * Advance lump sum (Vorabpauschale) of one fund, § 18 InvStG, worked out per
+ * share. `twelfths` is 12 for a whole year; every full month before the month
+ * of purchase takes one off. `reason` says why nothing is due, or that the
+ * year's gain capped the amount.
+ */
+export function advanceLumpSum({ qty, start, end, payout, ratePct, twelfths = 12, exemptPct = 0 }) {
+  const base = start * ratePct / 100 * 0.7, growth = Math.max(0, end - start + payout);
+  const total = qty * Math.max(0, Math.min(base, growth) - payout) * twelfths / 12;
+  const reason = growth <= 0 ? 'noGain' : payout >= Math.min(base, growth) ? 'paidOut' : growth < base ? 'capped' : '';
+  return { total, taxable: total * (1 - exemptPct / 100), reason };
+}
+
+/**
  * Buys (and sells) that bring a portfolio closest to its target weights.
  * `targets` are percentages that add up to 100, `money` is new cash.
  * Without `sell`, the cash fills up whatever lags furthest behind its target.

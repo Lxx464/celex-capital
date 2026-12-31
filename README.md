@@ -75,7 +75,7 @@ Screenshots show the demo with sample data.
 
 Public pages that need no portfolio and no account. The numbers you type stay in the browser.
 
-[Average share price](https://celexstrategy.com/en/calculators/average-share-price/) · [Dividend income](https://celexstrategy.com/en/calculators/dividend-income/) · [Portfolio rebalancing](https://celexstrategy.com/en/calculators/portfolio-rebalancing/) · [ETF savings plan](https://celexstrategy.com/en/calculators/savings-plan/) · [in German](https://celexstrategy.com/rechner/)
+[Average share price](https://celexstrategy.com/en/calculators/average-share-price/) · [Dividend income](https://celexstrategy.com/en/calculators/dividend-income/) · [Portfolio rebalancing](https://celexstrategy.com/en/calculators/portfolio-rebalancing/) · [Vorabpauschale (German fund tax)](https://celexstrategy.com/en/calculators/vorabpauschale/) · [ETF savings plan](https://celexstrategy.com/en/calculators/savings-plan/) · [in German](https://celexstrategy.com/rechner/)
 
 ## Tech stack
 

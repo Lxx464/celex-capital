@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { averagePrice, capitalForIncome, dividendIncome, moneyWithoutSelling, rebalance, sharesForAverage } from '../src/calculators/math';
+import { advanceLumpSum, averagePrice, capitalForIncome, dividendIncome, moneyWithoutSelling, rebalance, sharesForAverage } from '../src/calculators/math';
 
 const buys = [{ qty: 10, price: 120, fee: 1 }, { qty: 15, price: 98.5, fee: 1 }];
 
@@ -50,6 +50,26 @@ test('the church tax rates on the page follow from the law', () => {
   expect(rate(0)).toBeCloseTo(26.375, 4);
   expect(rate(0.08)).toBeCloseTo(27.8186, 4);
   expect(rate(0.09)).toBeCloseTo(27.9951, 4);
+});
+
+test('advance lump sum follows § 18 InvStG', () => {
+  const fund = { qty: 100, start: 100, end: 120, payout: 0, ratePct: 3.2, exemptPct: 30 };
+  // 10,000 × 3.2 % × 0.7 = 224, of which 70 % is taxable.
+  expect(advanceLumpSum(fund).total).toBeCloseTo(224, 8);
+  expect(advanceLumpSum(fund).taxable).toBeCloseTo(156.8, 8);
+  // Payouts of the year come off; from the base return upwards nothing is left.
+  expect(advanceLumpSum({ ...fund, payout: 1 }).total).toBeCloseTo(124, 8);
+  expect(advanceLumpSum({ ...fund, payout: 2.24 })).toMatchObject({ total: 0, reason: 'paidOut' });
+  // The base return is capped at the gain plus payouts, so a small gain counts in full.
+  expect(advanceLumpSum({ ...fund, end: 101 })).toMatchObject({ reason: 'capped' });
+  expect(advanceLumpSum({ ...fund, end: 101 }).total).toBeCloseTo(100, 8);
+  expect(advanceLumpSum({ ...fund, end: 99.5, payout: 1 }).total).toBe(0);
+  expect(advanceLumpSum({ ...fund, end: 90 })).toMatchObject({ total: 0, reason: 'noGain' });
+  // One twelfth less for every full month before the purchase.
+  expect(advanceLumpSum({ ...fund, twelfths: 7 }).total).toBeCloseTo(224 * 7 / 12, 8);
+  // A savings plan is the average of twelve monthly purchases.
+  const monthly = Array.from({ length: 12 }, (_, i) => advanceLumpSum({ ...fund, qty: 100 / 12, twelfths: 12 - i }).total);
+  expect(monthly.reduce((a, b) => a + b, 0)).toBeCloseTo(advanceLumpSum({ ...fund, twelfths: 6.5 }).total, 8);
 });
 
 test('new money goes to what lags furthest behind, and nothing is sold', () => {

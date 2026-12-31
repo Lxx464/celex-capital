@@ -18,7 +18,7 @@
 .calc p { margin: 0; }
 @media (min-width: 760px) {
   .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .calc[data-calc="rebalancing"] { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .calc:is([data-calc="rebalancing"], [data-calc="advance"]) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 }
 
 /* ── Fields ────────────────────────────────────────────── */
@@ -50,6 +50,14 @@
 @media (max-width: 480px) {
   .calc-row--named .calc-row__fields { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .calc-row--named .calc-field--name { grid-column: 1 / -1; }
+}
+/* A fund has seven fields: two rows of two, then the three prices. */
+.calc-row__fields.calc-row__fields--fund { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: var(--s-3) var(--s-2); }
+.calc-row__fields--fund .calc-field { grid-column: span 3; }
+.calc-row__fields--fund .calc-field--price { grid-column: span 2; }
+@media (max-width: 480px) {
+  .calc-row__fields--fund .calc-field--price { grid-column: span 3; }
+  .calc-row__fields--fund :is(.calc-field--wide, .calc-field--payout) { grid-column: 1 / -1; }
 }
 .calc-add { align-self: flex-start; min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink-1); font: 400 var(--text-h3) var(--font-sans); letter-spacing: var(--ls-label); cursor: pointer; }
 .calc-add:hover { background: var(--fill-hover); }
@@ -97,7 +105,7 @@
 .calc-list dd[data-tone="up"] { color: var(--up); }
 .calc-list dd[data-tone="down"] { color: var(--down); }
 .calc-answer { padding-top: var(--s-4); border-top: 1px solid var(--line); font-size: var(--text-h3); }
-.calc.is-blank .calc-answer { display: none; }
+.calc.is-blank :is(.calc-answer, .calc-plan) { display: none; }
 
 .calc-plan h2.calc-plan__title { margin: 0 0 var(--s-2); padding: 0; border: 0; font-size: var(--text-h2); }
 .calc-plan ul { margin: 0; padding: 0; list-style: none; }

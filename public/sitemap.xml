@@ -286,14 +286,14 @@
   </url>
   <url>
     <loc>https://celexstrategy.com/rechner/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/en/calculators/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/"/>
@@ -339,6 +339,20 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/rebalancing-rechner/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/portfolio-rebalancing/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/rechner/vorabpauschale-rechner/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/vorabpauschale/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/vorabpauschale-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/vorabpauschale/"/>
+  </url>
+  <url>
+    <loc>https://celexstrategy.com/en/calculators/vorabpauschale/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://celexstrategy.com/en/calculators/vorabpauschale/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://celexstrategy.com/rechner/vorabpauschale-rechner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://celexstrategy.com/en/calculators/vorabpauschale/"/>
   </url>
   <url>
     <loc>https://celexstrategy.com/rechner/etf-sparplanrechner/</loc>
