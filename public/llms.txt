@@ -49,6 +49,8 @@ The app screens show the start page until a portfolio is imported; the demo URLs
 - Average share price calculator: https://celexstrategy.com/en/calculators/average-share-price/
 - Dividend income calculator: https://celexstrategy.com/en/calculators/dividend-income/
 - Portfolio rebalancing calculator: https://celexstrategy.com/en/calculators/portfolio-rebalancing/
+- Vorabpauschale calculator (German tax on funds): https://celexstrategy.com/en/calculators/vorabpauschale/
+- Vorabpauschale calculator (German): https://celexstrategy.com/rechner/vorabpauschale-rechner/
 - ETF savings plan calculator: https://celexstrategy.com/en/calculators/savings-plan/
 - All import guides: https://celexstrategy.com/en/help/
 - All import guides (German): https://celexstrategy.com/hilfe/

@@ -5,6 +5,15 @@ export { APP_VERSION } from './version';
 
 export const CHANGELOG = [
   {
+    version: 'v158',
+    date: '2026-12-31',
+    changes: {
+      de: ['Neu: Vorabpauschale-Rechner. Er zeigt für mehrere ETFs zusammen, wie viel Steuer dein Broker Anfang 2027 abbucht. Ohne Anmeldung.'],
+      en: ['New: a Vorabpauschale calculator. It shows for several ETFs at once how much tax your German broker collects in early 2027. Without an account.'],
+      zh: ['新增：德国基金预提税（Vorabpauschale）计算器。可同时计算多只 ETF 在 2027 年初由德国券商代扣的税额，无需注册。'],
+    },
+  },
+  {
     version: 'v157',
     date: '2026-12-27',
     changes: {

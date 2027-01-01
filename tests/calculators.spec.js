@@ -32,7 +32,8 @@ for (const { lang, path, other, pair } of PAGES) {
       await expect(plain.locator(`main a[href="${sibling[lang]}"]`).first()).toBeAttached();
     }
     const links = await plain.locator('main a').evaluateAll(els => els.map(el => el.getAttribute('href')));
-    for (const href of links) expect(/^\/en(\/|#|$)/.test(href), href).toBe(lang === 'en' && !href.startsWith('#'));
+    // Links to the law and the ministry leave the site on purpose.
+    for (const href of links.filter(href => !href.startsWith('https://'))) expect(/^\/en(\/|#|$)/.test(href), href).toBe(lang === 'en' && !href.startsWith('#'));
     for (const hash of links.filter(href => href.startsWith('#'))) await expect(plain.locator(hash), hash).toHaveCount(1);
     const jsonLd = await plain.locator('script[type="application/ld+json"]').allTextContents();
     for (const text of jsonLd) expect(JSON.parse(text).itemListElement[0].item).toBe(ORIGIN + CALCULATOR_HUB[lang]);
@@ -117,6 +118,43 @@ test('dividends: both questions, funds, allowance', async ({ page }) => {
   await field(page, 'yield').fill('0');
   await expect(page.locator('[data-message]')).toHaveText('Ohne Dividendenrendite gibt es keine Ausschüttung.');
   await expect(out(page, 'need')).toHaveText('–');
+});
+
+test('Vorabpauschale: several funds, purchases during the year, allowance', async ({ page }) => {
+  await page.goto(path('advance'));
+  const funds = page.locator('[data-table="funds"] li');
+  await expect(out(page, 'due')).toHaveText('67,10 €');
+  await expect(funds).toHaveCount(2);
+  await field(page, 'allowance').fill('2000');
+  await expect(out(page, 'due')).toHaveText('0,00 €');
+  await expect(out(page, 'advice')).toHaveText('Dein Pauschbetrag deckt alles ab, es wird nichts abgebucht. Danach sind noch 745,60 € frei.');
+  // Bought in June: five full months before it, so 7/12 of 1,792.
+  await field(page, 'bought').first().selectOption({ label: 'Im Juni 2026' });
+  await expect(out(page, 'total')).toHaveText('1.045,33 €');
+  await field(page, 'bought').first().selectOption({ label: 'Sparplan, jeden Monat 2026' });
+  await expect(out(page, 'total')).toHaveText('970,67 €');
+  // A loss leaves nothing to tax, for the one fund and for all of them.
+  await field(page, 'end').first().fill('95');
+  await expect(funds.first()).toContainText('Kein Plus im Jahr');
+  await expect(out(page, 'advice')).toHaveText('Für diese Fonds fällt keine Vorabpauschale an.');
+
+  await page.getByRole('button', { name: 'Fonds hinzufügen' }).click();
+  const third = page.getByRole('group', { name: 'Fonds 3' });
+  await third.locator('[data-in="name"]').fill('<b>Anleihen</b>');
+  await expect(page.locator('[data-message]')).toHaveText('');
+  await third.locator('[data-in="qty"]').fill('1.000');
+  await expect(page.locator('[data-message]')).toHaveText('Fonds 3 zählt noch nicht: Stück und beide Kurse müssen ausgefüllt sein.');
+  await third.locator('[data-in="start"]').fill('50');
+  await third.locator('[data-in="end"]').fill('50,50');
+  await third.locator('[data-in="exempt"]').selectOption('0');
+  // The base return would be 1.12 per share, the gain is only 0.50.
+  await expect(funds.last()).toContainText('<b>Anleihen</b>');
+  await expect(funds.last()).toContainText('Auf den Wertzuwachs begrenzt. Davon steuerpflichtig: 500,00 €');
+
+  await field(page, 'rate').fill('0');
+  await expect(page.locator('[data-message]')).toHaveText('Basiszins: bitte eine Zahl von 0,01 bis 20 eingeben.');
+  await expect(out(page, 'due')).toHaveText('–');
+  await expect(funds.first()).toBeHidden();
 });
 
 test('rebalancing: with and without selling, targets must add up', async ({ page }) => {

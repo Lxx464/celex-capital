@@ -1,6 +1,6 @@
 import { fmtInput, fmtNum, fmtPercent, isGermanNumbers, parseInput, setNumberLocale } from '../lib/numfmt';
 import { projectScenario } from '../lib/projection';
-import { averagePrice, capitalForIncome, dividendIncome, moneyWithoutSelling, rebalance, sharesForAverage } from './math';
+import { advanceLumpSum, averagePrice, capitalForIncome, dividendIncome, moneyWithoutSelling, rebalance, sharesForAverage } from './math';
 
 /**
  * Behaviour of the public calculators (rechner/, en/calculators/). The pages
@@ -29,6 +29,14 @@ const TEXT = {
     onTarget: 'Danach entspricht dein Depot genau dem Ziel.',
     without: money => `Ganz ohne Verkauf erreichst du das Ziel mit ${money} neuem Geld.`,
     never: 'Ganz ohne Verkauf ist das Ziel nicht erreichbar, weil eine Position den Zielanteil 0\u202F% hat.',
+    fund: n => `Fonds ${n}`,
+    skippedFund: n => `Fonds ${n} zählt noch nicht: Stück und beide Kurse müssen ausgefüllt sein.`,
+    noFunds: 'Trage mindestens einen Fonds mit Stück und beiden Kursen ein.',
+    fundTax: taxable => `Davon steuerpflichtig: ${taxable}`,
+    fundWhy: { noGain: 'Kein Plus im Jahr, deshalb keine Vorabpauschale', paidOut: 'Die Ausschüttung deckt den Basisertrag, deshalb keine Vorabpauschale', capped: 'Auf den Wertzuwachs begrenzt.' },
+    due: (tax, taxable) => `Halte ${tax} auf dem Verrechnungskonto bereit. Abgebucht wird nichts, wenn dein Freistellungsauftrag noch ${taxable} frei hat.`,
+    covered: left => `Dein Pauschbetrag deckt alles ab, es wird nichts abgebucht. Danach sind noch ${left} frei.`,
+    nothingDue: 'Für diese Fonds fällt keine Vorabpauschale an.',
     buyWord: 'Kaufen', sellWord: 'Verkaufen',
     now: 'Heute', target: 'Ziel', after: 'Danach', noTrade: 'nichts tun',
     year: n => (n === 1 ? '1 Jahr' : `${n} Jahre`),
@@ -51,6 +59,14 @@ const TEXT = {
     onTarget: 'After that, your portfolio matches the target exactly.',
     without: money => `Without selling anything, you reach the target with ${money} of new money.`,
     never: 'The target cannot be reached without selling, because one position has a target of 0%.',
+    fund: n => `Fund ${n}`,
+    skippedFund: n => `Fund ${n} is not counted yet: shares and both prices are needed.`,
+    noFunds: 'Enter at least one fund with shares and both prices.',
+    fundTax: taxable => `Taxable part: ${taxable}`,
+    fundWhy: { noGain: 'No gain in the year, so nothing is due', paidOut: 'The payouts cover the base return, so nothing is due', capped: 'Capped at the gain of the year.' },
+    due: (tax, taxable) => `Keep ${tax} ready in your cash account. Nothing is collected if your exemption order still has ${taxable} left.`,
+    covered: left => `Your allowance covers everything, so nothing is collected. After that, ${left} of it is left.`,
+    nothingDue: 'No Vorabpauschale is due for these funds.',
     buyWord: 'Buy', sellWord: 'Sell',
     now: 'Today', target: 'Target', after: 'After', noTrade: 'leave as is',
     year: n => (n === 1 ? '1 year' : `${n} years`),
@@ -212,6 +228,50 @@ function dividends() {
   };
 }
 
+function advance() {
+  const funds = rows(T.fund, { min: 1 });
+  const VALUES = [10000, 25000, 50000, 100000, 250000];
+  return () => {
+    const list = funds();
+    const filled = list.map(row => [row.qty, row.start, row.end].every(input => input.value.trim()));
+    const numbers = row => Object.entries(row).filter(([name]) => name !== 'name').map(([, input]) => input);
+    const issue = problem(list.flatMap((row, i) => (filled[i] ? numbers(row) : [])).concat(field('rate'), field('tax'), field('allowance')));
+    list.forEach((row, i) => { if (!filled[i]) numbers(row).forEach(input => input.removeAttribute('aria-invalid')); });
+    if (issue || !filled.includes(true)) return message(issue || T.noFunds);
+    const started = list.findIndex((row, i) => !filled[i] && [row.qty, row.start, row.end].some(input => input.value.trim()));
+    message(started >= 0 ? T.skippedFund(started + 1) : '', false);
+
+    const ratePct = read(field('rate')), allowance = read(field('allowance')), taxRate = read(field('tax')) / 100;
+    const taxOn = (taxable, free) => Math.max(0, taxable - free) * taxRate;
+    const results = list.map((row, i) => filled[i] && advanceLumpSum({
+      qty: read(row.qty), start: read(row.start), end: read(row.end), payout: read(row.payout), twelfths: read(row.bought), exemptPct: read(row.exempt), ratePct,
+    }));
+    const sum = key => results.reduce((all, result) => all + (result ? result[key] : 0), 0);
+    const taxable = sum('taxable'), tax = taxOn(taxable, allowance);
+    out('due', money(tax));
+    out('total', money(sum('total')));
+    out('taxable', money(taxable));
+    out('covered', money(Math.min(taxable, allowance)));
+    out('full', money(taxOn(taxable, 0)));
+    out('advice', tax >= 0.005 ? T.due(money(tax), money(taxable)) : taxable >= 0.005 ? T.covered(money(Math.max(0, allowance - taxable))) : T.nothingDue);
+    $('[data-table="funds"]').replaceChildren(...results.flatMap((result, i) => {
+      if (!result) return [];
+      const item = document.createElement('li'), head = cell('div', '', 'calc-plan__head');
+      head.append(cell('span', list[i].name.value.trim() || T.fund(i + 1), 'calc-plan__name'), cell('strong', money(result.total)));
+      const why = T.fundWhy[result.reason], due = T.fundTax(money(result.taxable));
+      item.append(head, cell('span', !why ? due : result.reason === 'capped' ? `${why} ${due}` : why, 'calc-plan__shares'));
+      return [item];
+    }));
+    document.querySelector('[data-table="values"]').replaceChildren(...VALUES.map(value => {
+      const fund = advanceLumpSum({ qty: 1, start: value, end: value * 2, payout: 0, exemptPct: 30, ratePct });
+      const row = document.createElement('tr'), head = cell('th', money(value, 0));
+      head.scope = 'row';
+      row.append(head, ...[fund.total, taxOn(fund.taxable, 0), taxOn(fund.taxable, allowance)].map(amount => cell('td', money(amount))));
+      return row;
+    }));
+  };
+}
+
 function rebalancing() {
   const positions = rows(T.position, { min: 2 });
   const table = $('[data-table="plan"]');
@@ -311,7 +371,7 @@ function savings() {
 
 /* ── Start ─────────────────────────────────────────────── */
 
-const calculate = { average, dividends, rebalancing, savings }[form.dataset.calc]();
+const calculate = { advance, average, dividends, rebalancing, savings }[form.dataset.calc]();
 function update() {
   const sign = { EUR: '€', USD: '$', GBP: '£' }[currency()];
   document.querySelectorAll('[data-unit]').forEach(el => setText(el, sign));
